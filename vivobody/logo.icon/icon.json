@@ -30,10 +30,6 @@
           "image-name-specializations" : [
             {
               "value" : "forge_background 3.png"
-            },
-            {
-              "appearance" : "light",
-              "value" : "forge_background_light.png"
             }
           ],
           "name" : "forge_background_light",
