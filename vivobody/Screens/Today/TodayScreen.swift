@@ -139,9 +139,6 @@ struct TodayScreen: View {
             // workout always follow, as placeholders before the
             // first archived workout.
             VStack(alignment: .leading, spacing: Space.section) {
-                if showsWelcome {
-                    TodayWelcomeLine()
-                }
                 bodySection
                     // Depth: the figure settles back into the stage as
                     // you scroll past it. Driven by .scrollTransition
@@ -230,11 +227,6 @@ struct TodayScreen: View {
                 appState.selectedTab = .library
             }
         }
-    }
-
-    /// Only before the first archived workout and outside an active one.
-    var showsWelcome: Bool {
-        latestSession == nil && barSession == nil
     }
 
     var consistencySection: some View {

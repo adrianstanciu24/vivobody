@@ -55,9 +55,6 @@ extension TodayScreen {
     private func detailsPane(upNext: UpNext) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                if showsWelcome {
-                    TodayWelcomeLine()
-                }
                 // Up next leads this pane, so without it nothing sits above
                 // Consistency to divide from.
                 if barSession == nil {

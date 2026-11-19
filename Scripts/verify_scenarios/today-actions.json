@@ -22,9 +22,6 @@
             "identifier": "todayStartWorkoutButton",
             "label": "Start Fresh Workout",
             "role": "AXButton"
-          },
-          {
-            "identifier": "todayWelcomeLine"
           }
         ],
         "forbidden": [
@@ -200,13 +197,6 @@
           },
           {
             "identifier": "todayLastWorkoutPlaceholder",
-            "visible": false
-          },
-          {
-            "identifier": "todayWelcomeLine"
-          },
-          {
-            "identifier": "todayWelcomeLine",
             "visible": false
           }
         ]

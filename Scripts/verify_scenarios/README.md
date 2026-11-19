@@ -148,8 +148,7 @@ and proves the scheduled start through set completion.
 
 - Empty, unscheduled Today exposes one `Start Fresh Workout` action that opens
   the exercise picker directly, with no redundant chooser or scheduled or
-  active action. A one-line welcome leads the screen until the first archived
-  workout. The Up next placeholder is a single button that opens the Library
+  active action. The Up next placeholder is a single button that opens the Library
   tab and never starts a workout; Last workout stays a non-interactive
   placeholder, and Consistency shows an empty two-week strip.
 - History without templates restores `Start Workout`; its chooser offers both
