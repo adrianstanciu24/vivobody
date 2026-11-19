@@ -12,7 +12,7 @@ import VivoKit
 
 struct ActiveExerciseEffortSection: View {
     let input: ActiveExerciseEffortActionInput
-    @Binding var rir: Int
+    @Binding var rir: Int?
 
     var body: some View {
         if input.showsRIRControl {

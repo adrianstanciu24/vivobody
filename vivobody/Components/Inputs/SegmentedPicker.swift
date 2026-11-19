@@ -14,7 +14,8 @@ import SwiftUI
 import VivoKit
 
 struct SegmentedPicker<Option: Hashable, Label: View>: View {
-    @Binding var selection: Option
+    /// `nil` highlights no segment, for values the user has not chosen yet.
+    @Binding var selection: Option?
     let options: [Option]
     /// Spoken name for each segment. Scenarios and VoiceOver read this.
     let accessibilityLabel: (Option) -> String
@@ -28,6 +29,55 @@ struct SegmentedPicker<Option: Hashable, Label: View>: View {
     var stacksAtAccessibilitySizes: Bool = false
     var minSegmentHeight: CGFloat = Space.tapMin
     @ViewBuilder let label: (Option, Bool) -> Label
+
+    init(
+        selection: Binding<Option?>,
+        options: [Option],
+        accessibilityLabel: @escaping (Option) -> String,
+        feedback: ((Option) -> Void)? = nil,
+        feedbackOnReselection: Bool = false,
+        stacksAtAccessibilitySizes: Bool = false,
+        minSegmentHeight: CGFloat = Space.tapMin,
+        @ViewBuilder label: @escaping (Option, Bool) -> Label
+    ) {
+        _selection = selection
+        self.options = options
+        self.accessibilityLabel = accessibilityLabel
+        self.feedback = feedback
+        self.feedbackOnReselection = feedbackOnReselection
+        self.stacksAtAccessibilitySizes = stacksAtAccessibilitySizes
+        self.minSegmentHeight = minSegmentHeight
+        self.label = label
+    }
+
+    init(
+        selection: Binding<Option>,
+        options: [Option],
+        accessibilityLabel: @escaping (Option) -> String,
+        feedback: ((Option) -> Void)? = nil,
+        feedbackOnReselection: Bool = false,
+        stacksAtAccessibilitySizes: Bool = false,
+        minSegmentHeight: CGFloat = Space.tapMin,
+        @ViewBuilder label: @escaping (Option, Bool) -> Label
+    ) {
+        self.init(
+            selection: Binding<Option?>(
+                get: { selection.wrappedValue },
+                set: { (newValue: Option?) in
+                    if let newValue {
+                        selection.wrappedValue = newValue
+                    }
+                }
+            ),
+            options: options,
+            accessibilityLabel: accessibilityLabel,
+            feedback: feedback,
+            feedbackOnReselection: feedbackOnReselection,
+            stacksAtAccessibilitySizes: stacksAtAccessibilitySizes,
+            minSegmentHeight: minSegmentHeight,
+            label: label
+        )
+    }
 
     @Namespace private var thumbNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -113,6 +163,29 @@ extension SegmentedPicker where Label == SegmentedPickerText {
     /// by step and unit pickers.
     init(
         selection: Binding<Option>,
+        options: [Option],
+        font: Font = Typography.metricUnit,
+        feedback: ((Option) -> Void)? = nil,
+        feedbackOnReselection: Bool = false,
+        stacksAtAccessibilitySizes: Bool = false,
+        label: @escaping (Option) -> String
+    ) {
+        self.init(
+            selection: selection,
+            options: options,
+            accessibilityLabel: label,
+            feedback: feedback,
+            feedbackOnReselection: feedbackOnReselection,
+            stacksAtAccessibilitySizes: stacksAtAccessibilitySizes,
+            label: { option, isSelected in
+                SegmentedPickerText(text: label(option), font: font, isSelected: isSelected)
+            }
+        )
+    }
+
+    /// Text-only segments with no highlight while `selection` is `nil`.
+    init(
+        selection: Binding<Option?>,
         options: [Option],
         font: Font = Typography.metricUnit,
         feedback: ((Option) -> Void)? = nil,

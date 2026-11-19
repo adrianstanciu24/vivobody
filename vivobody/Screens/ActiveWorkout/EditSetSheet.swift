@@ -118,11 +118,12 @@ struct EditSetSheet: View {
 
     /// Writing RIR here marks it explicitly logged, so effort stats
     /// can tell a real reading apart from the default-2 placeholder.
-    private var rirBinding: Binding<Int> {
+    private var rirBinding: Binding<Int?> {
         Binding(
-            get: { set.repsInReserve },
+            get: { set.rirLogged ? set.repsInReserve : nil },
             set: {
-                set.repsInReserve = $0
+                guard let rir = $0 else { return }
+                set.repsInReserve = rir
                 set.rirLogged = true
                 saveImmediately()
             }

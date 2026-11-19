@@ -9,13 +9,15 @@
 //  pill so it reads like every other "pick one of a small set" control
 //  (weight step, units). A plain-language label names what the pill's
 //  selected number measures without requiring the RIR abbreviation.
+//  A `nil` value means the set is unrated: no segment is highlighted,
+//  so the pill never shows a value that would not be recorded.
 //
 
 import SwiftUI
 import VivoKit
 
 struct RIRSelector: View {
-    @Binding var value: Int
+    @Binding var value: Int?
 
     private let options = Array(0 ... 5)
 
@@ -59,7 +61,9 @@ struct RIRSelector: View {
         // yield instead.
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityRepresentation {
-            Slider(value: accessibilitySliderBinding, in: 0 ... 5, step: 1) {
+            // -1 is the unrated position, so the first increment lands on
+            // 0 instead of skipping past a value the pill never showed.
+            Slider(value: accessibilitySliderBinding, in: -1 ... 5, step: 1) {
                 Text("Reps left in the tank")
             }
             .accessibilityValue(accessibilityValue)
@@ -69,19 +73,21 @@ struct RIRSelector: View {
 
     private var accessibilityValue: String {
         switch value {
+        case nil: "Not rated"
         case 0: "0, to failure"
         case 5: "5 or more reps left in the tank"
-        default: "\(value) reps left in the tank"
+        case let value?: "\(value) reps left in the tank"
         }
     }
 
     private var accessibilitySliderBinding: Binding<Double> {
         Binding(
-            get: { Double(value) },
+            get: { Double(value ?? -1) },
             set: { newValue in
                 guard newValue.isFinite else { return }
-                let next = min(5, max(0, Int(newValue.rounded())))
-                guard next != value else { return }
+                let next = min(5, Int(newValue.rounded()))
+                // A rating cannot be cleared, matching the pill.
+                guard next >= 0, next != value else { return }
                 value = next
                 Self.effortFeedback(for: next)
             }
@@ -90,10 +96,10 @@ struct RIRSelector: View {
 }
 
 #Preview("RIR Selector") {
-    @Previewable @State var rir = 2
+    @Previewable @State var rir: Int?
     return VStack(spacing: Space.xxl) {
         RIRSelector(value: $rir)
-        Text("Current: \(rir) RIR")
+        Text("Current: \(rir.map { "\($0) RIR" } ?? "not rated")")
             .font(.system(.body, design: .monospaced))
             .foregroundStyle(.white.opacity(0.6))
     }
