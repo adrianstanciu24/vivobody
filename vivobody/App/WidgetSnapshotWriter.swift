@@ -606,7 +606,7 @@ enum WidgetSnapshotWriter {
         }
     }
 
-    private static func mirrorPreferences(unit: WeightUnit) {
+    static func mirrorPreferences(unit: WeightUnit) {
         let defaults = UserDefaults(suiteName: WidgetShared.appGroup)
         defaults?.set(unit.rawValue, forKey: WidgetShared.weightUnitKey)
     }

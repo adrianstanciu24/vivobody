@@ -99,12 +99,33 @@ nonisolated enum SettingsDefaults {
     static let defaultRestSeconds = 120
     static let restNotificationsEnabled = false
     static let hasSeenRestNotificationPrimer = false
-    static let weightUnit = WeightUnit.lb.rawValue
+    /// Follows the device region until the user picks a unit; onboarding
+    /// writes the resolved value so a later region change cannot flip it.
+    static var weightUnit: String {
+        let unit: WeightUnit = Locale.current.measurementSystem == .us ? .lb : .kg
+        return unit.rawValue
+    }
+
     static let appearance = AppAppearance.system.rawValue
     static let onboardingCompleted = false
     static let hasScrubbedNumber = false
     static let bodyDriftSpeed = BodyDriftSpeed.low.rawValue
     static let proUnlockedCache = false
+}
+
+/// One-time defaults fixes for installs that predate a default change.
+@MainActor
+enum LegacySettingsMigration {
+    /// Installs that finished onboarding before the weight-unit default
+    /// followed the region never stored a unit and saw pounds. Pin that so
+    /// the region-based default cannot switch them to kilograms.
+    static func pinPreviousWeightUnitDefault(defaults: UserDefaults = .standard) {
+        guard defaults.bool(forKey: SettingsKey.onboardingCompleted),
+              defaults.object(forKey: SettingsKey.weightUnit) == nil
+        else { return }
+        defaults.set(WeightUnit.lb.rawValue, forKey: SettingsKey.weightUnit)
+        WidgetSnapshotWriter.mirrorPreferences(unit: .lb)
+    }
 }
 
 /// How fast the 3D body model idles on its turntable. `low` is the

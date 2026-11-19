@@ -77,15 +77,21 @@ struct VivobodyApp: App {
     }()
 
     init() {
-        registerIntentDependencies()
         #if DEBUG
+            let resetRequest = UITestSupport.route().resetRequest
+            // Reset launches define their own onboarding state; a previous
+            // run's completed flag must not pin a unit into the fixture.
+            if resetRequest == nil {
+                LegacySettingsMigration.pinPreviousWeightUnitDefault()
+            }
             // AppRoot reads this default while it initializes. Store mutation
             // belongs to DebugLaunchRoot's explicit bootstrap phase instead of
             // blocking the application initializer and its first frame.
-            DebugStoreResetter.prepareDefaults(
-                ifRequested: UITestSupport.route().resetRequest
-            )
+            DebugStoreResetter.prepareDefaults(ifRequested: resetRequest)
+        #else
+            LegacySettingsMigration.pinPreviousWeightUnitDefault()
         #endif
+        registerIntentDependencies()
     }
 
     /// Every intent that reads a dependency runs in this process, so each one

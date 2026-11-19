@@ -91,7 +91,6 @@ struct OnboardingScreen: View {
             VStack(spacing: Space.section + Space.xl) {
                 bodyWeightPicker
                 unitPicker
-                    .modifier(OnboardingStateVisibility(isVisible: includesBodyWeight))
             }
             .frame(maxWidth: 360)
 
@@ -114,7 +113,6 @@ struct OnboardingScreen: View {
             VStack(spacing: Space.section) {
                 bodyWeightPicker
                 unitPicker
-                    .modifier(OnboardingStateVisibility(isVisible: includesBodyWeight))
             }
             .frame(maxWidth: 360)
 
@@ -360,9 +358,9 @@ struct OnboardingScreen: View {
     }
 
     private func saveAndStart() {
-        guard !isSaving else { return }
-        guard !includesBodyWeight || (bodyWeight.isFinite && bodyWeight > 0) else { return }
+        guard !isSaving, !includesBodyWeight || (bodyWeight.isFinite && bodyWeight > 0) else { return }
         isSaving = true
+        weightUnitRaw = weightUnit.rawValue
 
         guard includesBodyWeight else {
             onStart()
