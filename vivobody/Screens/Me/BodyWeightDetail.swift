@@ -62,6 +62,15 @@ struct BodyWeightDetail: View {
             case .all: nil
             }
         }
+
+        var periodPhrase: String {
+            switch self {
+            case .oneMonth: "the last month"
+            case .threeMonths: "the last 3 months"
+            case .sixMonths: "the last 6 months"
+            case .all: "your history"
+            }
+        }
     }
 
     var body: some View {
@@ -83,7 +92,13 @@ struct BodyWeightDetail: View {
                     if visiblePoints.count >= 2 {
                         chart(points: visiblePoints)
                         rangeStrip
-                    } else if !rangeEntries.isEmpty {
+                    } else if recentEntries.count >= 2 {
+                        // Enough history overall, but the selected range is
+                        // too sparse to draw. Keep the chips so the user can
+                        // widen the range again.
+                        sparseRangeMessage(entryCount: rangeEntries.count)
+                        rangeStrip
+                    } else if !recentEntries.isEmpty {
                         // Single-entry case — a quiet caption instead of
                         // an empty Charts frame (which renders a blank
                         // rectangle) or a boxy placeholder card.
@@ -279,6 +294,19 @@ struct BodyWeightDetail: View {
             .font(Typography.caption)
             .foregroundStyle(Ink.tertiary)
             .frame(maxWidth: .infinity)
+    }
+
+    /// Matches the chart's height so the range chips stay put when
+    /// switching between drawable and sparse ranges.
+    private func sparseRangeMessage(entryCount: Int) -> some View {
+        let message = entryCount == 0
+            ? "No entries in \(range.periodPhrase)"
+            : "Only one entry in \(range.periodPhrase). Choose a longer range to see your trend."
+        return Text(message)
+            .font(Typography.caption)
+            .foregroundStyle(Ink.tertiary)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 220)
     }
 
     // MARK: - Range strip
