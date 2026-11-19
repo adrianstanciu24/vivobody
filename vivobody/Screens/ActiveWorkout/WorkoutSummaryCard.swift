@@ -20,11 +20,12 @@
 //      the cached archive average, separated from the receipt metrics.
 //    • The exercise list as type rows divided by hairlines, each with
 //      its honest work metric and the same gold/dim set pips used on the pages.
-//    • Words for verbs: "Add exercise" and a gold "Done" verb
-//      button (finishing the session is a completion).
+//    • Words for verbs: "Add exercise" and a gold "Finish workout"
+//      verb button (finishing the session is a completion).
 //
-//  Two modes share the layout: in-progress (swiped here mid-workout)
-//  and complete (every set logged → Done appears, success haptic).
+//  Two modes share the layout: in-progress (swiped here mid-workout;
+//  "Finish early" opens the end-workout confirmation) and complete
+//  (every set logged → "Finish workout" appears, success haptic).
 //
 //  On a wide window the receipt (status through the load comparison)
 //  leads and the exercise list with its actions trails; each lane scrolls
@@ -47,11 +48,16 @@ struct WorkoutSummaryCard: View {
     }
 
     /// Optional dismiss callback from the parent shell. When provided
-    /// and the workout is complete, the gold Done verb appears.
+    /// and the workout is complete, the gold finish verb appears.
     var onDone: (() -> Void)? = nil
 
+    /// Opens the parent's end-workout confirmation. When provided and the
+    /// workout is incomplete, a neutral "Finish early" button appears so
+    /// the receipt never dead-ends.
+    var onFinishEarly: (() -> Void)? = nil
+
     /// Optional add-exercise callback. When provided (and not
-    /// historical), an "Add exercise" word-button renders above Done.
+    /// historical), an "Add exercise" word-button renders above the finish button.
     var onAddExercise: (() -> Void)? = nil
 
     /// When true, renders the real final totals without the count-up
@@ -391,6 +397,8 @@ struct WorkoutSummaryCard: View {
             }
             if isComplete, let onDone {
                 doneButton(onDone: onDone)
+            } else if !isHistorical, let onFinishEarly {
+                finishEarlyButton(onFinishEarly: onFinishEarly)
             }
         }
     }
@@ -425,7 +433,7 @@ struct WorkoutSummaryCard: View {
             onDone()
         } label: {
             HStack(alignment: .center, spacing: 0) {
-                Text("Done")
+                Text("Finish workout")
                     .font(Typography.title)
                     .tracking(0.4)
                     .foregroundStyle(Tint.onAccent)
@@ -443,6 +451,40 @@ struct WorkoutSummaryCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Finish workout and return to home")
+    }
+
+    /// The exit for an unfinished session. Neutral rather than gold: it
+    /// is not a completion, and it only opens the end-workout confirmation.
+    private func finishEarlyButton(onFinishEarly: @escaping () -> Void) -> some View {
+        let title = session.totalSets > 0 ? "Finish early" : "Discard workout"
+        let detail = session.totalSets > 0
+            ? "\(session.totalSets) of \(session.totalPlannedSets) sets"
+            : "No sets logged"
+        return Button {
+            Haptics.caution()
+            onFinishEarly()
+        } label: {
+            VStack(spacing: 2) {
+                Text(title)
+                    .font(Typography.title)
+                    .foregroundStyle(Ink.primary)
+                Text(detail)
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.secondary)
+                    .monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, minHeight: Space.tapMin)
+            .padding(.vertical, Space.md)
+            .glassTinted(interactive: true, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                    .stroke(Surface.edgeBright, lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(detail)
     }
 
     // MARK: - Derived strings
@@ -531,7 +573,7 @@ private struct SummaryDurationStatStrip: View, Animatable {
         }
     }
     session.activeExerciseIndex = session.orderedExercises.count
-    return WorkoutSummaryCard(session: session, onAddExercise: {})
+    return WorkoutSummaryCard(session: session, onFinishEarly: {}, onAddExercise: {})
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)

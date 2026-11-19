@@ -27,7 +27,7 @@ struct ActiveWorkoutScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.appDisplayLayout) var displayLayout
 
-    /// Optional archive callback. Wired to the Summary card's DONE
+    /// Optional archive callback. Wired to the Summary card's finish
     /// button — that's the canonical "workout is over, save it"
     /// path. Reachable by swiping past the last exercise.
     /// Minimizing the screen (so the user can browse other tabs
@@ -413,20 +413,18 @@ struct ActiveWorkoutScreen: View {
         .accessibilityIdentifier("endWorkoutButton")
         .confirmationDialog(endWorkoutAlertTitle, isPresented: $showDiscardConfirm, titleVisibility: .visible) {
             if session.totalSets > 0 {
-                Button(session.isAllComplete ? "Finish Workout" : "Finish Early") {
+                Button("Finish workout") {
                     Haptics.soft()
                     finishScrubbing(then: onDismiss)
                 }
             }
-            Button("Discard", role: .destructive) {
+            Button(discardButtonTitle, role: .destructive) {
                 Haptics.soft()
                 finishScrubbing(then: onDiscard)
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(session.totalSets > 0
-                ? "Save \(session.totalSets) set\(session.totalSets == 1 ? "" : "s") to History. You can't resume it."
-                : "This workout will be removed.")
+            Text(endWorkoutAlertMessage)
         }
     }
 
@@ -470,6 +468,7 @@ struct ActiveWorkoutScreen: View {
                 )
             }
         }
+                    onFinishEarly: onDiscard == nil ? nil : { showDiscardConfirm = true },
         .frame(maxHeight: .infinity)
     }
 
@@ -509,8 +508,21 @@ struct ActiveWorkoutScreen: View {
     }
 
     private var endWorkoutAlertTitle: String {
-        if session.totalSets == 0 { return "Discard this workout?" }
-        return session.isAllComplete ? "Finish workout?" : "Finish early?"
+        session.totalSets == 0 ? "Discard workout?" : "End workout?"
+    }
+
+    private var endWorkoutAlertMessage: String {
+        let count = session.totalSets
+        if count == 0 { return "No sets are logged. Discard removes this workout." }
+        return "Finish saves \(loggedSetsPhrase) to History. Discard deletes \(count == 1 ? "it" : "them")."
+    }
+
+    private var discardButtonTitle: String {
+        session.totalSets == 0 ? "Discard workout" : "Discard \(loggedSetsPhrase)"
+    }
+
+    private var loggedSetsPhrase: String {
+        session.totalSets == 1 ? "1 set" : "\(session.totalSets) sets"
     }
 
     /// Empty drafts can only come from legacy restoration or an

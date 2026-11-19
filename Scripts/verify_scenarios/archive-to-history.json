@@ -25,7 +25,7 @@
     },
     {
       "tap": {
-        "label": "Finish Early",
+        "label": "Finish workout",
         "role": "AXButton"
       }
     },
