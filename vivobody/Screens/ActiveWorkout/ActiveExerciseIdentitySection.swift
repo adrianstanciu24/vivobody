@@ -83,6 +83,12 @@ struct ActiveSetStatusSection: View {
         return "\(completed) of \(input.sets.count) complete"
     }
 
+    /// Only the newest completed pip carries the edit cue, so the row
+    /// stays quiet while still hinting that logged sets can be corrected.
+    private var newestCompletedSetID: UUID? {
+        input.sets.last(where: { $0.status == .completed })?.id
+    }
+
     private var timeline: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.xs) {
@@ -97,11 +103,18 @@ struct ActiveSetStatusSection: View {
 
     @ViewBuilder
     private func indicator(_ set: ActiveSetIndicatorInput) -> some View {
-        let pipView = LEDLamp(
-            state: lampState(for: set.status),
-            shape: .segment,
-            reading: set.visibleReading
-        )
+        let pipView = HStack(spacing: Space.xs) {
+            LEDLamp(
+                state: lampState(for: set.status),
+                shape: .segment,
+                reading: set.visibleReading
+            )
+            if set.id == newestCompletedSetID {
+                Image(systemName: "pencil")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Ink.tertiary)
+            }
+        }
         .frame(minWidth: 44, minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)

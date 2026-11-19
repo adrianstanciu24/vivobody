@@ -79,8 +79,8 @@ struct ActiveExerciseCard: View {
     @State private var localScrubCancellationID: Int = 0
     @State var hasPendingScrubChanges: Bool = false
     /// When non-nil, presents the EditSetSheet for that completed
-    /// set. Driven by tapping a completed set pip (its long-press
-    /// menu adds delete).
+    /// set. Driven by tapping a completed set pip; the sheet and the
+    /// pip's long-press menu both delete through `deleteSet`.
     @State var editingSet: WorkoutSet? = nil
 
     /// When non-nil, the destructive-confirmation alert is shown for
@@ -125,7 +125,11 @@ struct ActiveExerciseCard: View {
             EditSetSheet(
                 set: set,
                 onImmediateUpdate: onImmediateUpdate,
-                onScrubEnded: onScrubEnded
+                onScrubEnded: onScrubEnded,
+                onDelete: {
+                    editingSet = nil
+                    deleteSet(set)
+                }
             )
         }
         .alert(

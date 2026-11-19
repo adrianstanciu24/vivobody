@@ -6,7 +6,9 @@
 //  user mis-logged its weight or reps. Changes apply immediately to
 //  the in-memory WorkoutSet. Persistence happens once when the scrub
 //  settles, or when the scene deactivates or sheet dismisses. RIR remains
-//  an immediate semantic save.
+//  an immediate semantic save. Cancel restores the values from when the
+//  sheet opened; while they differ, swipe-to-dismiss is disabled so the
+//  user chooses Done or Cancel explicitly.
 //
 //  Visually it speaks the active card's instrument language: bare
 //  scrubbable numerals (no chip, no card chrome) with silkscreen
@@ -24,12 +26,52 @@ struct EditSetSheet: View {
     @Bindable var set: WorkoutSet
     var onImmediateUpdate: (() -> Void)? = nil
     var onScrubEnded: (() -> Void)? = nil
+    /// Deletes the set through the presenter's existing delete path and
+    /// closes the sheet. Without it the sheet offers no delete.
+    var onDelete: (() -> Void)? = nil
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var saveError: SaveErrorBox? = nil
     @State private var hasPendingChanges: Bool = false
+    @State private var original: EditableValues? = nil
+    @State private var isConfirmingDelete: Bool = false
+    @State private var isDeleting: Bool = false
+
+    @AppStorage(SettingsKey.weightUnit)
+    private var unitRaw: String = SettingsDefaults.weightUnit
+
+    /// Every field the sheet can write, captured on open so Cancel can
+    /// put the set back exactly as it was.
+    private struct EditableValues: Equatable {
+        var weight: Double
+        var reps: Int
+        var duration: TimeInterval
+        var repsInReserve: Int
+        var rirLogged: Bool
+
+        init(_ set: WorkoutSet) {
+            weight = set.weight
+            reps = set.reps
+            duration = set.duration
+            repsInReserve = set.repsInReserve
+            rirLogged = set.rirLogged
+        }
+
+        func apply(to set: WorkoutSet) {
+            set.weight = weight
+            set.reps = reps
+            set.duration = duration
+            set.repsInReserve = repsInReserve
+            set.rirLogged = rirLogged
+        }
+    }
+
+    private var hasChanges: Bool {
+        guard let original else { return false }
+        return EditableValues(set) != original
+    }
 
     /// Measured height of the instrument cluster. The sheet hugs its
     /// content instead of claiming the medium detent — mode, load
@@ -234,6 +276,10 @@ struct EditSetSheet: View {
                         }
                     }
                 }
+
+                if onDelete != nil {
+                    deleteButton
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, Space.xxl)
@@ -257,6 +303,13 @@ struct EditSetSheet: View {
             .navigationTitle("Edit Set")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        cancelEdits()
+                    }
+                    .accessibilityIdentifier("editSetCancelButton")
+                    .accessibilityHint("Restores the values from when you opened this set")
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         Haptics.soft()
@@ -264,23 +317,79 @@ struct EditSetSheet: View {
                         dismiss()
                     }
                     .fontWeight(.semibold)
+                    .accessibilityIdentifier("editSetDoneButton")
                 }
             }
         }
         .presentationDetents([.height(contentHeight + Self.navigationBarAllowance)])
         .presentationDragIndicator(.visible)
+        .interactiveDismissDisabled(hasChanges)
         .onChange(of: scenePhase) { oldPhase, phase in
             if oldPhase == .active, phase != .active {
                 saveSettledScrub()
             }
         }
         .onDisappear { saveSettledScrub() }
-        .onAppear { normalizeUntrackedResistance() }
+        .onAppear {
+            normalizeUntrackedResistance()
+            if original == nil {
+                original = EditableValues(set)
+            }
+        }
+        .alert("Delete this set?", isPresented: $isConfirmingDelete) {
+            Button("Delete", role: .destructive) {
+                deleteSet()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(deleteMessage)
+        }
         .saveErrorAlert($saveError)
     }
 
+    private var deleteButton: some View {
+        Button(role: .destructive) {
+            isConfirmingDelete = true
+        } label: {
+            Label("Delete set", systemImage: "trash")
+                .font(Typography.sectionLabel)
+                .frame(maxWidth: .infinity, minHeight: Space.tapMin)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // The app's global tint would otherwise override the
+        // destructive role's color.
+        .foregroundStyle(.red)
+        .accessibilityIdentifier("editSetDeleteButton")
+    }
+
+    /// Mirrors the long-press menu's confirmation copy.
+    private var deleteMessage: String {
+        let unit = WeightUnit(rawValue: unitRaw) ?? .lb
+        guard let exercise = set.exercise else { return "This can't be undone." }
+        return "\(exercise.setLabel(set, unit: unit)). This can't be undone."
+    }
+
+    private func cancelEdits() {
+        if let original, hasChanges {
+            original.apply(to: set)
+            saveImmediately()
+        } else {
+            hasPendingChanges = false
+        }
+        dismiss()
+    }
+
+    private func deleteSet() {
+        // The presenter removes the set; nothing in the sheet may save
+        // it again on the way out.
+        isDeleting = true
+        hasPendingChanges = false
+        onDelete?()
+    }
+
     private func saveSettledScrub() {
-        guard hasPendingChanges else { return }
+        guard hasPendingChanges, !isDeleting else { return }
         if let onScrubEnded {
             onScrubEnded()
             hasPendingChanges = false
