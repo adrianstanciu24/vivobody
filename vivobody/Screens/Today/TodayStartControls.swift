@@ -105,6 +105,23 @@ extension TodayScreen {
         .padding(.horizontal, Space.gutter)
         .padding(.top, Space.lg)
         .padding(.bottom, Space.sm)
+        // The soft scroll edge alone let content smear visibly beneath the
+        // button and beside the collapsed tab pill. The bar fades in over
+        // its top padding, then stays opaque down to the screen edge.
+        .background {
+            VStack(spacing: 0) {
+                LinearGradient(
+                    colors: [Surface.background.opacity(0), Surface.background],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: Space.lg)
+                Surface.background
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     /// The template due today, if Up Next resolved one. Keeping this adapter
