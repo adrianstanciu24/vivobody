@@ -20,7 +20,7 @@ struct MeInsightsPortal: View {
                     HStack(spacing: Space.sm) {
                         Text(presentation.eyebrow)
                             .font(Typography.metricMicro)
-                            .foregroundStyle(Tint.primary)
+                            .foregroundStyle(Tint.primaryText)
                             .tracking(1.2)
                         Capsule()
                             .fill(Tint.primary)

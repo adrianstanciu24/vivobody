@@ -385,7 +385,7 @@ struct ActiveWorkoutScreen: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(Typography.sectionHeading)
-                    .foregroundStyle(linked ? Tint.inProgress : Ink.secondary)
+                    .foregroundStyle(linked ? Tint.primaryText : Ink.secondary)
                     .frame(width: 48, height: 32)
                     .coloredGlassControl(cornerRadius: Radius.pill)
                     .frame(minHeight: Space.tapMin)

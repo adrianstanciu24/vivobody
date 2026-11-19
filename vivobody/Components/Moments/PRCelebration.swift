@@ -165,7 +165,7 @@ struct PRCelebration: View {
         VStack(spacing: Space.md) {
             Text(title)
                 .panelLegendType()
-                .foregroundStyle(Tint.complete)
+                .foregroundStyle(Tint.primaryText)
                 .opacity(titleVisible ? 1 : 0)
                 .offset(y: titleVisible ? 0 : -6)
 
@@ -173,14 +173,14 @@ struct PRCelebration: View {
                 ZStack(alignment: .leading) {
                     Text(SegmentDisplay.ghost(for: value))
                         .font(Typography.bigMetric)
-                        .foregroundStyle(Tint.complete.opacity(0.08))
+                        .foregroundStyle(Tint.primaryText.opacity(0.08))
                         .monospacedDigit()
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
                         .accessibilityHidden(true)
                     Text(value)
                         .font(Typography.bigMetric)
-                        .foregroundStyle(Tint.complete)
+                        .foregroundStyle(Tint.primaryText)
                         .monospacedDigit()
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
@@ -189,7 +189,7 @@ struct PRCelebration: View {
                 if let unit {
                     Text(unit)
                         .font(Typography.statValue)
-                        .foregroundStyle(Tint.complete.opacity(Opacity.emphasis))
+                        .foregroundStyle(Tint.primaryText.opacity(Opacity.emphasis))
                         .padding(.bottom, 12)
                 }
             }
@@ -400,19 +400,19 @@ struct PRCelebrationFrozen: View {
             VStack(spacing: Space.md) {
                 Text(title)
                     .panelLegendType()
-                    .foregroundStyle(Tint.complete)
+                    .foregroundStyle(Tint.primaryText)
 
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     ZStack(alignment: .leading) {
                         Text(SegmentDisplay.ghost(for: value))
                             .font(Typography.bigMetric)
-                            .foregroundStyle(Tint.complete.opacity(0.08))
+                            .foregroundStyle(Tint.primaryText.opacity(0.08))
                             .monospacedDigit()
                             .minimumScaleFactor(0.5)
                             .lineLimit(1)
                         Text(value)
                             .font(Typography.bigMetric)
-                            .foregroundStyle(Tint.complete)
+                            .foregroundStyle(Tint.primaryText)
                             .monospacedDigit()
                             .minimumScaleFactor(0.5)
                             .lineLimit(1)
@@ -421,7 +421,7 @@ struct PRCelebrationFrozen: View {
                     if let unit {
                         Text(unit)
                             .font(Typography.statValue)
-                            .foregroundStyle(Tint.complete.opacity(Opacity.emphasis))
+                            .foregroundStyle(Tint.primaryText.opacity(Opacity.emphasis))
                             .padding(.bottom, 12)
                     }
                 }

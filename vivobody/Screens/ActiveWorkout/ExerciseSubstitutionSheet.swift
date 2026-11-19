@@ -509,7 +509,7 @@ private struct RecommendationLabel: View {
 
     private var selectionIcon: some View {
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-            .foregroundStyle(isSelected ? Tint.inProgress : Ink.quaternary)
+            .foregroundStyle(isSelected ? Tint.primaryText : Ink.quaternary)
             .accessibilityHidden(true)
     }
 

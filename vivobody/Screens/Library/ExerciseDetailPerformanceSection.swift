@@ -75,7 +75,7 @@ struct ExerciseDetailPerformanceSection: View {
                 } else {
                     Text("Add")
                         .font(Typography.sectionHeading)
-                        .foregroundStyle(Tint.complete)
+                        .foregroundStyle(Tint.primaryText)
                 }
 
                 Image(systemName: "chevron.right")

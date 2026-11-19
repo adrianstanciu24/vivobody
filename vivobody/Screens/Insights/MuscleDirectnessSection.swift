@@ -117,6 +117,7 @@ private struct MuscleDirectnessDetail: View {
                         sources: row.targetedSources,
                         total: row.direct,
                         tint: Tint.primary,
+                        textTint: Tint.primaryText,
                         roleLabel: "targeted work"
                     )
                 }
@@ -127,6 +128,7 @@ private struct MuscleDirectnessDetail: View {
                         sources: row.supportingSources,
                         total: row.indirect,
                         tint: Ink.secondary,
+                        textTint: Ink.secondary,
                         roleLabel: "supporting work"
                     )
                 }
@@ -173,6 +175,7 @@ private struct ExerciseSourceBreakdown: View {
     let sources: [MuscleDirectness.Source]
     let total: Double
     let tint: Color
+    let textTint: Color
     let roleLabel: String
 
     var body: some View {
@@ -184,7 +187,7 @@ private struct ExerciseSourceBreakdown: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(sources) { source in
                     ExerciseSourceShareRow(
-                        source: source, total: total, tint: tint, roleLabel: roleLabel
+                        source: source, total: total, tint: tint, textTint: textTint, roleLabel: roleLabel
                     )
                     if source.id != sources.last?.id {
                         SectionDivider().padding(.vertical, Space.lg)
@@ -200,6 +203,7 @@ private struct ExerciseSourceShareRow: View {
     let source: MuscleDirectness.Source
     let total: Double
     let tint: Color
+    let textTint: Color
     let roleLabel: String
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -222,7 +226,7 @@ private struct ExerciseSourceShareRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 Text("\(percentage)%")
-                    .font(Typography.statValueCompact).foregroundStyle(tint)
+                    .font(Typography.statValueCompact).foregroundStyle(textTint)
                     .monospacedDigit().fixedSize()
             }
             FractionBar(value: share, track: Surface.edge, fill: tint.gradient, height: InstrumentBarHeight.micro)
@@ -256,14 +260,14 @@ private struct MuscleRoleBeam: View {
                 if row.direct == 0 || row.indirect == 0 {
                     Text(roleSummary(row))
                         .font(Typography.headline)
-                        .foregroundStyle(row.direct == 0 ? Ink.secondary : Tint.primary)
+                        .foregroundStyle(row.direct == 0 ? Ink.secondary : Tint.primaryText)
                 } else {
                     let supporting = Int((row.indirectShare * 100).rounded())
                     let layout = dynamicTypeSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.sm))
                     layout {
-                        Text("\(100 - supporting)% targeted").foregroundStyle(Tint.primary)
+                        Text("\(100 - supporting)% targeted").foregroundStyle(Tint.primaryText)
                         if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                         Text("\(supporting)% supporting").foregroundStyle(Ink.secondary)
                     }

@@ -126,7 +126,7 @@ struct SymmetrySection: View {
             if let leadingBuildingPair {
                 Text("Closest signal · \(leadingBuildingPair.leftLabel) / \(leadingBuildingPair.rightLabel)")
                     .panelLegendType()
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -348,7 +348,7 @@ private struct BalanceShareRow: View {
     private func percentText(_ percent: Int, isLeft: Bool) -> some View {
         Text("\(percent)%")
             .font(Typography.statValueCompact)
-            .foregroundStyle(isLeft ? Tint.primary : Ink.secondary)
+            .foregroundStyle(isLeft ? Tint.primaryText : Ink.secondary)
             .monospacedDigit()
             .lineLimit(1)
     }

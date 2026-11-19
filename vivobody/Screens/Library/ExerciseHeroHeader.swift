@@ -22,7 +22,7 @@ struct ExerciseHeroHeader: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Text(modality.displayName.uppercased())
                 .font(Typography.metricUnit)
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
                 .tracking(1.4)
 
             Text(name)
@@ -60,7 +60,7 @@ struct ExerciseHeroHeader: View {
     private func pill(text: String, accent: Bool) -> some View {
         Text(text)
             .font(Typography.metricUnit)
-            .foregroundStyle(accent ? Tint.complete : Ink.tertiary)
+            .foregroundStyle(accent ? Tint.primaryText : Ink.tertiary)
             .padding(.horizontal, Space.md)
             .padding(.vertical, Space.xs)
             .background(Capsule().fill(Surface.cardTint))

@@ -308,7 +308,7 @@ struct StatStrip: View {
 
     private func valueColor(for stat: Stat) -> Color {
         if stat.value == nil { return Ink.quaternary }
-        return stat.accent ? Tint.primary : Ink.primary
+        return stat.accent ? Tint.primaryText : Ink.primary
     }
 
     private func accessibilityLabel(for stat: Stat) -> String {
@@ -409,7 +409,7 @@ struct AdherenceBadge: View {
         if let text = label {
             Text(text)
                 .font(Typography.metricMicro)
-                .foregroundStyle(adherence.beatPlan ? Tint.complete : Ink.tertiary)
+                .foregroundStyle(adherence.beatPlan ? Tint.primaryText : Ink.tertiary)
                 .monospacedDigit()
         }
     }
@@ -441,7 +441,7 @@ struct MetricView: View {
     var unit: String? = nil
     var valueFont: Font = Typography.metricHero
     var accent: Bool = false
-    var accentColor: Color = Tint.primary
+    var accentColor: Color = Tint.primaryText
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {

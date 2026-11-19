@@ -189,7 +189,7 @@ struct LibraryScreen: View {
                     Button(action: handlePlus) {
                         Image(systemName: "plus")
                             .font(Typography.headline)
-                            .foregroundStyle(Tint.primary)
+                            .foregroundStyle(Tint.primaryText)
                     }
                     .accessibilityLabel(plusAccessibilityLabel)
                 }

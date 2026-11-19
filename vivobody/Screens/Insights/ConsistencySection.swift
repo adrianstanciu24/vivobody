@@ -87,7 +87,7 @@ struct ConsistencySection: View {
                     value: InsightsFormat.perWeekLabel(report.sessionsPerWeek),
                     valueFont: Typography.metricLg,
                     accent: true,
-                    accentColor: Tint.primary
+                    accentColor: Tint.primaryText
                 )
                 .accessibilityLabel("\(InsightsFormat.perWeekLabel(report.sessionsPerWeek)) workouts per week, last 4 weeks")
                 .accessibilityIdentifier("insightsRecentCadence")

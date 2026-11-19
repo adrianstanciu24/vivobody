@@ -81,7 +81,7 @@ struct MeJourneySection: View {
             }
             var value = AttributedString(metric.value)
             value.font = Typography.sectionHeading
-            value.foregroundColor = metric.accent ? Tint.primary : Ink.primary
+            value.foregroundColor = metric.accent ? Tint.primaryText : Ink.primary
             result += value
 
             var label = AttributedString(" " + metric.label)

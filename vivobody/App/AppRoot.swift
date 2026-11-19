@@ -127,7 +127,7 @@ struct AppRoot: View {
             }
         }
         .preferredColorScheme(appearance.colorScheme)
-        .tint(Tint.primary)
+        .tint(Tint.primaryText)
         .environment(\.sessionAnalytics, appState.analytics)
         .environment(appState.pro)
         .task(id: catalogPreparationAttempt) {

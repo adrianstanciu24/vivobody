@@ -189,7 +189,7 @@ struct BreathingTimer: View {
                 .accessibilityHidden(true)
             Text(hasFinished ? "Go" : "Rest")
                 .panelLegendType()
-                .foregroundStyle(Tint.inProgress)
+                .foregroundStyle(Tint.primaryText)
         }
     }
 
@@ -211,7 +211,7 @@ struct BreathingTimer: View {
         }
         .font(Typography.bigMetric)
         .monospacedDigit()
-        .foregroundStyle(urgent ? Tint.inProgress : Ink.primary)
+        .foregroundStyle(urgent ? Tint.primaryText : Ink.primary)
         .shadow(color: urgent ? Tint.inProgress.opacity(0.35) : .clear, radius: 14)
         .phaseAnimator(reduceMotion || hasFinished ? [false] : [false, true]) { content, expanded in
             content.scaleEffect(!reduceMotion && !hasFinished && expanded ? (urgent ? 1.03 : 1.02) : 1, anchor: .leading)
@@ -273,7 +273,7 @@ struct BreathingTimer: View {
                 VStack(alignment: .leading, spacing: Space.sm) {
                     Text("Next")
                         .panelLegendType()
-                        .foregroundStyle(Tint.inProgress)
+                        .foregroundStyle(Tint.primaryText)
                     Text(nextSetLabel)
                         .font(Typography.metricUnit)
                         .foregroundStyle(Ink.secondary)
@@ -285,7 +285,7 @@ struct BreathingTimer: View {
                 HStack(spacing: Space.md) {
                     Text("Next")
                         .panelLegendType()
-                        .foregroundStyle(Tint.inProgress)
+                        .foregroundStyle(Tint.primaryText)
                     Rectangle()
                         .fill(Surface.edge)
                         .frame(width: 1, height: 12)
@@ -519,7 +519,7 @@ private struct RestControlChrome: ViewModifier {
     func body(content: Content) -> some View {
         let committed = visibility >= 1
         return content
-            .foregroundStyle(committed ? Tint.inProgress : (visibility > 0 ? Ink.primary : Ink.secondary))
+            .foregroundStyle(committed ? Tint.primaryText : (visibility > 0 ? Ink.primary : Ink.secondary))
             .contentShape(Rectangle())
             .scaleEffect(reduceMotion ? 1.0 : 0.96 + 0.06 * visibility)
     }

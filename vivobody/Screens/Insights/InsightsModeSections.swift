@@ -173,7 +173,7 @@ private struct InsightsDrilloutRow: View {
             Spacer(minLength: Space.sm)
             Text(value)
                 .font(Typography.statValueCompact)
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
                 .monospacedDigit()
             Image(systemName: "chevron.right")
                 .font(Typography.sectionHeading)
@@ -231,7 +231,7 @@ private func mixSummary(name: String, share: Double, stacked: Bool) -> some View
         if !stacked { Spacer(minLength: Space.sm) }
         Text(percent(share))
             .font(Typography.statValue)
-            .foregroundStyle(Tint.primary)
+            .foregroundStyle(Tint.primaryText)
             .monospacedDigit()
             .fixedSize()
     }

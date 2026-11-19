@@ -18,7 +18,7 @@ struct CatalogPreparationView: View {
             if hasFailed {
                 Image(systemName: "exclamationmark.arrow.trianglehead.2.clockwise.rotate.90")
                     .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
                     .accessibilityHidden(true)
             } else {
                 ProgressView()

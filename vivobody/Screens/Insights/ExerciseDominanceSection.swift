@@ -101,7 +101,7 @@ struct ExerciseDominanceSection: View {
 
                     Text("\(Int((row.share * 100).rounded()))%")
                         .font(Typography.metricInline)
-                        .foregroundStyle(index == 0 ? Tint.primary : Ink.secondary)
+                        .foregroundStyle(index == 0 ? Tint.primaryText : Ink.secondary)
                         .monospacedDigit()
                 }
                 .frame(minHeight: 34)

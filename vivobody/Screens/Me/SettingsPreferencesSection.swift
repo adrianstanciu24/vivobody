@@ -234,7 +234,7 @@ struct SettingsPreferencesSection: View {
                     restNotificationsEnabled = true
                 }
                 .font(Typography.sectionLabel)
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
                 .frame(minHeight: Space.tapMin)
                 .accessibilityHint("Opens iOS Settings to allow notifications")
             }

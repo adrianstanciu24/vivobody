@@ -41,7 +41,7 @@ struct ExerciseStrengthTrendCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: Space.md) {
                     Text("Trend building")
                         .panelLegendType()
-                        .foregroundStyle(Tint.primary)
+                        .foregroundStyle(Tint.primaryText)
                     Spacer(minLength: Space.sm)
                     Text(state.progressLabel)
                         .font(Typography.metricMicro)
@@ -52,7 +52,7 @@ struct ExerciseStrengthTrendCard: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text("Trend building")
                         .panelLegendType()
-                        .foregroundStyle(Tint.primary)
+                        .foregroundStyle(Tint.primaryText)
                     Text(state.progressLabel)
                         .font(Typography.metricMicro)
                         .foregroundStyle(Ink.secondary)
@@ -102,13 +102,14 @@ struct ExerciseStrengthTrendCard: View {
         let points = visiblePoints
         let delta = chartDelta(points)
         let color = trendColor(stat.trend)
+        let textColor = trendTextColor(stat.trend)
 
         return VStack(alignment: .leading, spacing: Space.lg) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.md) {
                     Text("Estimated 1-rep max · \(confidenceTitle(stat.confidence))")
                         .panelLegendType()
-                        .foregroundStyle(color)
+                        .foregroundStyle(textColor)
                     Spacer(minLength: Space.sm)
                     Text("LAST \(stat.sampleCount) WORKOUTS · \(stat.spanDays) DAYS")
                         .font(Typography.metricMicro)
@@ -119,7 +120,7 @@ struct ExerciseStrengthTrendCard: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text("Estimated 1-rep max · \(confidenceTitle(stat.confidence))")
                         .panelLegendType()
-                        .foregroundStyle(color)
+                        .foregroundStyle(textColor)
                     Text("LAST \(stat.sampleCount) WORKOUTS · \(stat.spanDays) DAYS")
                         .font(Typography.metricMicro)
                         .foregroundStyle(Ink.secondary)
@@ -184,7 +185,7 @@ struct ExerciseStrengthTrendCard: View {
                 .font(Typography.metricInline)
                 .foregroundStyle(
                     delta > 0
-                        ? Tint.primary
+                        ? Tint.primaryText
                         : (delta < 0 ? Tint.danger : Ink.secondary)
                 )
                 .monospacedDigit()
@@ -198,7 +199,7 @@ struct ExerciseStrengthTrendCard: View {
             HStack(alignment: .top, spacing: Space.md) {
                 Image(systemName: trendSymbol(stat.trend))
                     .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(color)
+                    .foregroundStyle(trendTextColor(stat.trend))
                     .frame(width: 28, height: 28)
                     .accessibilityHidden(true)
 
@@ -389,6 +390,10 @@ struct ExerciseStrengthTrendCard: View {
         case .plateaued: Ink.secondary
         case .slipping: Tint.danger
         }
+    }
+
+    private func trendTextColor(_ trend: PRTrend) -> Color {
+        trend == .climbing ? Tint.primaryText : trendColor(trend)
     }
 
     private func trendDetail(_ stat: StrengthOutlookStat) -> String {

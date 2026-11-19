@@ -53,7 +53,7 @@ struct ExerciseDetailRecentSessionsSection: View {
 
             Text(row.metric.display)
                 .font(Typography.metricUnit)
-                .foregroundStyle(row.isPersonalRecord ? Tint.complete : Ink.primary)
+                .foregroundStyle(row.isPersonalRecord ? Tint.primaryText : Ink.primary)
                 .monospacedDigit()
 
             Spacer()

@@ -19,7 +19,7 @@ struct TrainingLoadVolumeDecoder: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                 Text("02")
                     .font(Typography.metricMicro)
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
                     .monospacedDigit()
                 Text("Weigh the work")
                     .font(Typography.title)

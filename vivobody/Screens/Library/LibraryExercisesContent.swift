@@ -264,7 +264,7 @@ struct LibraryExercisesContent: View {
                     if item.isFavorite {
                         Image(systemName: "star.fill")
                             .font(Typography.caption)
-                            .foregroundStyle(Tint.complete)
+                            .foregroundStyle(Tint.primaryText)
                             .accessibilityLabel("Favorite")
                     }
                 }
@@ -310,7 +310,7 @@ struct LibraryExercisesContent: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(last.metricLabel(unit: unit))
                     .font(prominent ? Typography.statValueCompact : Typography.metricInline)
-                    .foregroundStyle(last.isAllTimeBest ? Tint.complete : Ink.primary)
+                    .foregroundStyle(last.isAllTimeBest ? Tint.primaryText : Ink.primary)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

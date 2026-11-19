@@ -157,7 +157,7 @@ extension ExerciseComparisonScreen {
                 muscleScope = .allInvolvement
             }
             .font(Typography.sectionHeading)
-            .foregroundStyle(Tint.primary)
+            .foregroundStyle(Tint.primaryText)
             .frame(minHeight: Space.tapMin)
         }
         .padding(Space.lg)

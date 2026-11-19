@@ -133,7 +133,7 @@ struct TrainingLoadDetailsSheet: View {
             HStack(alignment: .lastTextBaseline, spacing: 4) {
                 Text(value)
                     .font(Typography.metricLg)
-                    .foregroundStyle(accent ? Tint.primary : Ink.primary)
+                    .foregroundStyle(accent ? Tint.primaryText : Ink.primary)
                     .monospacedDigit()
                     .lineLimit(1)
                 if let unit {
@@ -272,7 +272,7 @@ struct TrainingLoadDetailsSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 VStack(spacing: 0) {
-                    creditRow("Hard working set", value: "≈ 1.0", tint: Tint.primary)
+                    creditRow("Hard working set", value: "≈ 1.0", tint: Tint.primaryText)
                     rowDivider
                     creditRow("Short, light, or easy", value: "< 1.0", tint: Ink.secondary)
                 }
@@ -444,7 +444,7 @@ struct TrainingLoadDetailsSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                 Text(number)
                     .font(Typography.metricMicro)
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
                     .monospacedDigit()
                 Text(title)
                     .font(Typography.title)

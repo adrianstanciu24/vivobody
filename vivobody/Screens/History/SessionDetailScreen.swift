@@ -141,7 +141,7 @@ struct SessionDetailScreen: View {
             HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
                 Text(presentation.receiptMetric.value + (presentation.receiptMetric.qualifier ?? ""))
                     .font(Typography.metricHero)
-                    .foregroundStyle(sessionHasPR ? Tint.complete : Ink.primary)
+                    .foregroundStyle(sessionHasPR ? Tint.primaryText : Ink.primary)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -156,7 +156,7 @@ struct SessionDetailScreen: View {
                 sessionHasPR: sessionHasPR
             ))
             .panelLegendType()
-            .foregroundStyle(sessionHasPR ? Tint.complete : Ink.tertiary)
+            .foregroundStyle(sessionHasPR ? Tint.primaryText : Ink.tertiary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(presentation.receiptMetric.accessibilityLabel)
@@ -192,7 +192,7 @@ struct SessionDetailScreen: View {
             Spacer(minLength: Space.lg)
             Text(value)
                 .font(Typography.metricInline)
-                .foregroundStyle(sessionHasPR ? Tint.complete : Ink.secondary)
+                .foregroundStyle(sessionHasPR ? Tint.primaryText : Ink.secondary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -353,7 +353,7 @@ private struct ExerciseDetailRow: View {
 
     private func setRow(index: Int, set: WorkoutSet) -> some View {
         let isTopSet = set.id == presentation.topSetID
-        let textColor: Color = isTopSet ? Tint.complete : (set.isCompleted ? Ink.primary : Ink.quaternary)
+        let textColor: Color = isTopSet ? Tint.primaryText : (set.isCompleted ? Ink.primary : Ink.quaternary)
 
         return HStack(spacing: 0) {
             HStack(spacing: Space.md) {

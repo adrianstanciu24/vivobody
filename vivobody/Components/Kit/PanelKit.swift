@@ -147,7 +147,7 @@ struct LEDLamp: View {
                     if activeReading == nil {
                         Image(systemName: "checkmark")
                             .font(.system(size: max(7, size * 0.48), weight: .black))
-                            .foregroundStyle(Color.black)
+                            .foregroundStyle(Tint.onAccent)
                     }
                 case (.segment, .armed):
                     // Filled vs outline already separates lit from the
@@ -194,7 +194,7 @@ struct LEDLamp: View {
             .font(Typography.metricUnit)
             .monospacedDigit()
             .lineLimit(1)
-            .foregroundStyle(Color.black)
+            .foregroundStyle(Tint.onAccent)
             .padding(.horizontal, activeReading == nil ? 0 : 10)
             .frame(
                 width: activeReading == nil ? litDotSize.width : nil,

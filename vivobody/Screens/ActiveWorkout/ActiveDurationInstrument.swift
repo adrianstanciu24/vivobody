@@ -167,7 +167,7 @@ struct ActiveDurationInstrument: View {
                 .foregroundStyle(Ink.secondary)
             Text(completed.timeText)
                 .font(.system(size: density.heroFontSize(104), weight: .bold))
-                .foregroundStyle(Tint.complete)
+                .foregroundStyle(Tint.primaryText)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -175,7 +175,7 @@ struct ActiveDurationInstrument: View {
                 HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
                     Text(loadText)
                         .font(Typography.metricLg)
-                        .foregroundStyle(Tint.complete.opacity(Opacity.strong))
+                        .foregroundStyle(Tint.primaryText.opacity(Opacity.strong))
                         .monospacedDigit()
                 }
             }

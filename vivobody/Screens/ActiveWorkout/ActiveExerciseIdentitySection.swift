@@ -35,7 +35,7 @@ struct ActiveExerciseNameSection<MenuContent: View>: View {
             if let tag = input.supersetTag {
                 Text("Superset · \(tag)")
                     .panelLegendType()
-                    .foregroundStyle(Tint.inProgress)
+                    .foregroundStyle(Tint.primaryText)
                     .accessibilityLabel("Superset, position \(tag)")
             }
             Text(input.name)

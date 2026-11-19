@@ -93,7 +93,7 @@ struct ExerciseInstructionsScreen: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Text(title)
                 .font(Typography.title)
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
             Text(body)
@@ -116,7 +116,7 @@ struct ExerciseInstructionsScreen: View {
                 Text("Compensations")
             }
             .font(Typography.title)
-            .foregroundStyle(Tint.primary)
+            .foregroundStyle(Tint.primaryText)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Warning: Compensations")
             .accessibilityAddTraits(.isHeader)
@@ -163,7 +163,7 @@ struct ExerciseInstructionSummary: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text("Compensations")
                 .font(Typography.sectionHeading)
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
             ForEach(execution.disqualifyingCompensations, id: \.self) { compensation in
                 Text(compensation)
                     .font(Typography.body)
@@ -180,7 +180,7 @@ struct ExerciseInstructionSummary: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(title)
                 .font(Typography.sectionHeading)
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
             Text(text)
                 .font(Typography.body)
                 .foregroundStyle(Ink.secondary)

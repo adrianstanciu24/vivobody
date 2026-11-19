@@ -84,7 +84,7 @@ struct WeeklyHero: View {
             if let progress = lastWeekProgress {
                 Text(progress.label)
                     .font(Typography.sectionLabel)
-                    .foregroundStyle(progress.reachedLastWeek ? Tint.inProgress : Ink.secondary)
+                    .foregroundStyle(progress.reachedLastWeek ? Tint.primaryText : Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, Space.xs)
             }
@@ -204,7 +204,7 @@ struct PRTag: View {
     var body: some View {
         Text("PR")
             .font(Typography.micro)
-            .foregroundStyle(Tint.primary)
+            .foregroundStyle(Tint.primaryText)
             .padding(.horizontal, Space.sm)
             .padding(.vertical, 1)
             .overlay(Capsule().stroke(Tint.primaryDim, lineWidth: 1))
@@ -228,7 +228,7 @@ struct SupersetTag: View {
                 .monospacedDigit()
         }
         .font(Typography.micro)
-        .foregroundStyle(Tint.primary)
+        .foregroundStyle(Tint.primaryText)
         .padding(.horizontal, Space.sm)
         .padding(.vertical, 1)
         .overlay(Capsule().stroke(Tint.primaryDim, lineWidth: 1))

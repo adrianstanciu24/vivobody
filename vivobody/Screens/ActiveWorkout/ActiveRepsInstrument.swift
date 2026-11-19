@@ -204,7 +204,7 @@ struct ActiveRepsInstrument: View {
                 HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
                     Text(completed.repsText)
                         .font(.system(size: density.heroFontSize(104), weight: .bold))
-                        .foregroundStyle(Tint.complete)
+                        .foregroundStyle(Tint.primaryText)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.35)
@@ -219,7 +219,7 @@ struct ActiveRepsInstrument: View {
             VStack(alignment: .leading, spacing: Space.sm) {
                 Text(completed.weightText)
                     .font(.system(size: density.heroFontSize(104), weight: .bold))
-                    .foregroundStyle(Tint.complete)
+                    .foregroundStyle(Tint.primaryText)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
@@ -230,7 +230,7 @@ struct ActiveRepsInstrument: View {
                         .accessibilityHidden(true)
                     Text(completed.repsText)
                         .font(Typography.metricLg)
-                        .foregroundStyle(Tint.complete.opacity(Opacity.strong))
+                        .foregroundStyle(Tint.primaryText.opacity(Opacity.strong))
                         .monospacedDigit()
                     Text("reps")
                         .font(Typography.metricUnit)

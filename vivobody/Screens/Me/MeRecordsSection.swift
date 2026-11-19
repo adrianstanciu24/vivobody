@@ -38,12 +38,12 @@ private struct MeRecordRow: View {
                 if presentation.isRecent {
                     Image(systemName: "sparkles")
                         .font(Typography.caption)
-                        .foregroundStyle(Tint.primary)
+                        .foregroundStyle(Tint.primaryText)
                 }
                 Text(presentation.headlineValue)
                     .font(Typography.statValue)
                     .foregroundStyle(
-                        presentation.isRecent ? Tint.primary : Ink.primary
+                        presentation.isRecent ? Tint.primaryText : Ink.primary
                     )
                     .monospacedDigit()
                 if let qualifier = presentation.qualifierValue {

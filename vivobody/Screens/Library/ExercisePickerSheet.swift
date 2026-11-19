@@ -263,7 +263,7 @@ struct ExercisePickerSheet: View {
     ) -> some View {
         let isProminent = accessory != .disclosure
         let accessoryColor: Color = switch accessory {
-        case .add: Tint.inProgress
+        case .add: Tint.primaryText
         case .compare, .swap: Ink.secondary
         case .disclosure: Ink.quaternary
         }
@@ -278,7 +278,7 @@ struct ExercisePickerSheet: View {
                     if item.isFavorite {
                         Image(systemName: "star.fill")
                             .font(Typography.caption)
-                            .foregroundStyle(Tint.complete)
+                            .foregroundStyle(Tint.primaryText)
                             .accessibilityLabel("Favorite")
                     }
                 }
@@ -320,7 +320,7 @@ struct ExercisePickerSheet: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(last.metricLabel(unit: unit))
                     .font(Typography.metricInline)
-                    .foregroundStyle(last.isAllTimeBest ? Tint.complete : Ink.primary)
+                    .foregroundStyle(last.isAllTimeBest ? Tint.primaryText : Ink.primary)
                     .monospacedDigit()
                 Text(RelativeDate.short(last.sessionDate))
                     .font(Typography.caption)

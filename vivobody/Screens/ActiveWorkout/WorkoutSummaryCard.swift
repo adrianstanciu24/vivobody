@@ -199,7 +199,7 @@ struct WorkoutSummaryCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(isComplete ? "Complete" : "In progress")
                 .panelLegendType()
-                .foregroundStyle(isComplete ? Tint.complete : Tint.inProgress)
+                .foregroundStyle(Tint.primaryText)
             if isHistorical {
                 Text(dateString)
                     .font(Typography.caption)
@@ -322,12 +322,12 @@ struct WorkoutSummaryCard: View {
                     if let tag = session.supersetTag(for: exercise) {
                         Image(systemName: "link")
                             .font(Typography.caption)
-                            .foregroundStyle(Tint.inProgress)
+                            .foregroundStyle(Tint.primaryText)
                             .accessibilityHidden(true)
                         Text(tag)
                             .font(Typography.caption)
                             .monospacedDigit()
-                            .foregroundStyle(Tint.inProgress)
+                            .foregroundStyle(Tint.primaryText)
                             .accessibilityLabel("Superset position \(tag)")
                     }
                     Text(exercise.name)

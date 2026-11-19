@@ -55,7 +55,7 @@ struct ActiveWorkoutLiveActivity: Widget {
                             if context.state.isExerciseComplete {
                                 Label("Done", systemImage: "checkmark")
                                     .font(Typography.caption)
-                                    .foregroundStyle(Tint.complete)
+                                    .foregroundStyle(Tint.primaryText)
                             } else {
                                 Button(intent: CompleteActiveSetIntent()) {
                                     Text("Complete")
@@ -159,7 +159,7 @@ private struct RestTransitionArrow: View {
     var body: some View {
         Image(systemName: "arrow.right")
             .font(Typography.caption)
-            .foregroundStyle(Tint.primary)
+            .foregroundStyle(Tint.primaryText)
             .accessibilityHidden(true)
     }
 }
@@ -177,17 +177,18 @@ struct ActiveWorkoutActivityView: View {
         }
     }
 
+    /// The activity background tint ignores the environment's color
+    /// scheme override, so the surface token is resolved explicitly.
     private var background: Color {
-        effectiveColorScheme == .dark
-            ? .black
-            : .white
+        let traits = UITraitCollection(userInterfaceStyle: effectiveColorScheme == .dark ? .dark : .light)
+        return Color(uiColor: UIColor(Surface.background).resolvedColor(with: traits))
     }
 
     var body: some View {
         content
             .environment(\.colorScheme, effectiveColorScheme)
             .activityBackgroundTint(background)
-            .activitySystemActionForegroundColor(Tint.primary)
+            .activitySystemActionForegroundColor(Tint.primaryText)
     }
 
     private var content: some View {
@@ -234,7 +235,7 @@ struct ActiveWorkoutActivityView: View {
                     if state.isExerciseComplete {
                         Label("Done", systemImage: "checkmark")
                             .font(Typography.headline)
-                            .foregroundStyle(Tint.complete)
+                            .foregroundStyle(Tint.primaryText)
                             .frame(minHeight: 36)
                     } else {
                         Button(intent: CompleteActiveSetIntent()) {

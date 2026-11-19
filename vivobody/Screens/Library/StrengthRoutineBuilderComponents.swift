@@ -112,7 +112,7 @@ struct StrengthRoutineSummaryCard: View {
                 Text("WEEK")
                     .font(Typography.micro)
                     .tracking(1.2)
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
                 Spacer(minLength: Space.md)
                 Text(status)
                     .panelLegend()
@@ -219,7 +219,7 @@ struct StrengthRoutineExerciseRow: View {
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "scope")
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
         }
         .font(Typography.caption)
         .foregroundStyle(Ink.tertiary)
@@ -230,7 +230,7 @@ struct StrengthRoutineExerciseRow: View {
         Button(action: onToggleLock) {
             Image(systemName: exercise.isLocked ? "lock.fill" : "lock.open")
                 .font(Typography.headline)
-                .foregroundStyle(exercise.isLocked ? Tint.primary : Ink.tertiary)
+                .foregroundStyle(exercise.isLocked ? Tint.primaryText : Ink.tertiary)
                 .frame(width: Space.tapMin, height: Space.tapMin)
                 .contentShape(Rectangle())
         }
@@ -273,7 +273,7 @@ struct StrengthRoutineGapStatus: View {
         } label: {
             Label(summary, systemImage: messages.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                 .font(Typography.sectionHeading)
-                .foregroundStyle(messages.isEmpty ? Tint.complete : Tint.inProgress)
+                .foregroundStyle(Tint.primaryText)
                 .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
         }
         .tint(Ink.tertiary)

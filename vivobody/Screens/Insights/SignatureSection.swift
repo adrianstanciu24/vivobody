@@ -41,7 +41,7 @@ struct SignatureSection: View {
             } else {
                 Text(focusLabel)
                     .font(Typography.display)
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
 

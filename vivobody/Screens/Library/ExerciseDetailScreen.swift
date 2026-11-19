@@ -277,7 +277,7 @@ struct ExerciseDetailScreen: View {
                 } label: {
                     Image(systemName: item.isFavorite ? "star.fill" : "star")
                         .font(Typography.headline)
-                        .foregroundStyle(item.isFavorite ? Tint.complete : Ink.secondary)
+                        .foregroundStyle(item.isFavorite ? Tint.primaryText : Ink.secondary)
                 }
                 .accessibilityLabel(item.isFavorite ? "Remove from favorites" : "Add to favorites")
             }

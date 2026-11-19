@@ -381,7 +381,7 @@ struct BodyWeightDetail: View {
                     recentEntryLimit += Self.recentEntryPageSize
                 }
                 .font(Typography.headline)
-                .foregroundStyle(Tint.primary)
+                .foregroundStyle(Tint.primaryText)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .buttonStyle(.plain)
                 .accessibilityHint("Shows older body weight entries")

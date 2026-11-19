@@ -296,7 +296,7 @@ struct TemplateCard: View {
                 Text("TODAY")
                     .font(Typography.micro)
                     .tracking(1.2)
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
                     .padding(.bottom, 1)
             }
             Text(template.name)

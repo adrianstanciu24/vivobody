@@ -77,11 +77,11 @@ struct PRRow: View {
                 if isRecent {
                     Image(systemName: "sparkles")
                         .font(Typography.caption)
-                        .foregroundStyle(Tint.primary)
+                        .foregroundStyle(Tint.primaryText)
                 }
                 Text(headlineValue)
                     .font(Typography.statValue)
-                    .foregroundStyle(isRecent ? Tint.primary : Ink.primary)
+                    .foregroundStyle(isRecent ? Tint.primaryText : Ink.primary)
                     .monospacedDigit()
                 if let qualifier = qualifierValue {
                     Text(qualifier)

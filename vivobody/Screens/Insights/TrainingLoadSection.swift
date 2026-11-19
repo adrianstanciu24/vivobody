@@ -112,7 +112,7 @@ struct TrainingLoadSection: View {
             unit: currentMetricUnit,
             valueFont: Typography.metricLg,
             accent: true,
-            accentColor: Tint.primary
+            accentColor: Tint.primaryText
         )
     }
 
@@ -358,7 +358,7 @@ struct TrainingLoadSection: View {
 
     private var verdictTextColor: Color {
         switch report.verdict {
-        case .productive: Tint.primary
+        case .productive: Tint.primaryText
         case .high: Ink.primary
         case .low: Ink.secondary
         case .insufficient: Ink.primary

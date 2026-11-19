@@ -266,7 +266,7 @@ struct TemplateEditorForm: View {
         } label: {
             Text(WeekdayLabels.veryShort(weekday))
                 .font(Typography.sectionHeading)
-                .foregroundStyle(isOn ? Color.black : Ink.secondary)
+                .foregroundStyle(isOn ? Tint.onAccent : Ink.secondary)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: Space.tapMin)
                 .background(
@@ -331,7 +331,7 @@ struct TemplateEditorForm: View {
         } label: {
             Text(isEditing ? "Done" : "Edit")
                 .font(Typography.sectionHeading)
-                .foregroundStyle(Tint.inProgress)
+                .foregroundStyle(Tint.primaryText)
                 .frame(minWidth: Space.tapMin, minHeight: Space.tapMin)
                 .contentShape(Rectangle())
         }
@@ -391,7 +391,7 @@ struct TemplateEditorForm: View {
                 Text(tag)
                     .font(Typography.caption)
                     .monospacedDigit()
-                    .foregroundStyle(Tint.inProgress)
+                    .foregroundStyle(Tint.primaryText)
                     .accessibilityLabel("Superset position \(tag)")
             }
             Text(exercise.name)
@@ -454,14 +454,14 @@ struct TemplateEditorForm: View {
                 seamLine(linked: linked)
                 Image(systemName: "link")
                     .font(Typography.sectionHeading)
-                    .foregroundStyle(linked ? Tint.inProgress : Ink.quaternary)
+                    .foregroundStyle(linked ? Tint.primaryText : Ink.quaternary)
                 if linked, let letter {
                     // The group letter makes boundaries legible: two
                     // seams reading "Superset A" are one group; "A" then
                     // "B" means two separate supersets.
                     Text("Superset \(letter)")
                         .panelLegendType()
-                        .foregroundStyle(Tint.inProgress)
+                        .foregroundStyle(Tint.primaryText)
                 }
                 seamLine(linked: linked)
             }
@@ -522,7 +522,7 @@ struct TemplateEditorForm: View {
                             Text(tag)
                                 .font(Typography.caption)
                                 .monospacedDigit()
-                                .foregroundStyle(Tint.inProgress)
+                                .foregroundStyle(Tint.primaryText)
                                 .accessibilityLabel("Superset position \(tag)")
                         }
                         Text(exercise.name)
@@ -579,7 +579,7 @@ struct TemplateEditorForm: View {
             HStack(spacing: Space.sm) {
                 Image(systemName: "plus")
                     .font(Typography.sectionHeading)
-                    .foregroundStyle(Tint.inProgress)
+                    .foregroundStyle(Tint.primaryText)
                 Text("Add exercise")
                     .font(Typography.sectionHeading)
                     .foregroundStyle(Ink.primary)

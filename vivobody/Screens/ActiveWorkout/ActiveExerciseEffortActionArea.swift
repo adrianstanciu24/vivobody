@@ -47,7 +47,7 @@ struct ActiveExerciseActionArea: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("Exercise complete")
                     .font(Typography.title)
-                    .foregroundStyle(Tint.complete)
+                    .foregroundStyle(Tint.primaryText)
                 Spacer()
                 Text("Swipe for next  →")
                     .font(Typography.sectionLabel)

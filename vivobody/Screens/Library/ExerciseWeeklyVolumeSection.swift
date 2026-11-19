@@ -80,7 +80,7 @@ private struct WeeklyVolumeRow: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md))
                 : AnyLayout(HStackLayout(alignment: .top, spacing: Space.md))
             layout {
-                metric(row.contributionText, label: "From this exercise", tint: Tint.primary)
+                metric(row.contributionText, label: "From this exercise", tint: Tint.primaryText)
                 metric(row.totalText, label: "All exercises", tint: Ink.secondary)
             }
 

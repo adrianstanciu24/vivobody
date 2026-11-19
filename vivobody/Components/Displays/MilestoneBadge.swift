@@ -32,18 +32,18 @@ struct MilestoneBadge: View {
                 Text(featured ? "Next · \(milestone.legend)" : milestone.legend)
                     .panelLegendType()
                     .foregroundStyle(
-                        milestone.achieved || featured ? Tint.primary : Ink.tertiary
+                        milestone.achieved || featured ? Tint.primaryText : Ink.tertiary
                     )
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: Space.sm)
                 Image(systemName: milestone.icon)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(milestone.achieved ? Tint.primary : Ink.tertiary)
+                    .foregroundStyle(milestone.achieved ? Tint.primaryText : Ink.tertiary)
                 if milestone.achieved {
                     Image(systemName: "checkmark.seal.fill")
                         .font(Typography.caption)
-                        .foregroundStyle(Tint.primary)
+                        .foregroundStyle(Tint.primaryText)
                         .shadow(color: Tint.primary.opacity(0.55), radius: 5)
                 }
             }
@@ -51,7 +51,7 @@ struct MilestoneBadge: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                 Text(milestone.valueLabel)
                     .font(Typography.statValue)
-                    .foregroundStyle(nearDone ? Tint.primary : Ink.primary)
+                    .foregroundStyle(nearDone ? Tint.primaryText : Ink.primary)
                 if let target = milestone.targetLabel {
                     Text("/ \(target)")
                         .font(Typography.metricUnit)

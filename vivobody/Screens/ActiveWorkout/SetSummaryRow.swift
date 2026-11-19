@@ -43,7 +43,7 @@ struct SetSummaryRow: View {
             if isActive {
                 Text("Lifting now")
                     .font(Typography.metricUnit)
-                    .foregroundStyle(Tint.primary)
+                    .foregroundStyle(Tint.primaryText)
             } else {
                 HStack(spacing: 4) {
                     Text(WeightFormatter.string(weight, unit: unit, includeUnit: false))
