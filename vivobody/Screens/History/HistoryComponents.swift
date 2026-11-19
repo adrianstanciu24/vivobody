@@ -18,11 +18,12 @@ import VivoKit
 
 /// The week as one physical object: the only surface on the screen,
 /// so the log below reads as entries under it. Inside the card the
-/// hierarchy is strict — a "This week" kicker with a colored trend
-/// delta, then the week's tonnage as the huge lead numeral (the one
-/// figure that must read from three feet), then the seven-dot
-/// cadence strip (which days you showed up), then Avg RIR and the
-/// workout count demoted to a compact secondary strip.
+/// hierarchy is strict — a "This week" kicker, then the week's
+/// tonnage as the huge lead numeral (the one figure that must read
+/// from three feet) with progress toward last week's volume beneath
+/// it, then the seven-dot cadence strip (which days you showed up),
+/// then average reps in reserve and the workout count demoted to a
+/// compact secondary strip.
 struct WeeklyHero: View {
     let comparison: WeeklyComparison
     let averageRIR: Double?
@@ -41,7 +42,7 @@ struct WeeklyHero: View {
 
             StatStrip(
                 stats: [
-                    Stat(value: rirLabel, label: "Avg RIR", accent: isRIROnTarget),
+                    Stat(value: rirLabel, label: "Avg reps in reserve", accent: isRIROnTarget),
                     Stat(value: "\(comparison.thisWeek.workouts)", label: "Workouts"),
                 ],
                 valueFont: Typography.statValueCompact,
@@ -53,18 +54,11 @@ struct WeeklyHero: View {
         .contentCard()
     }
 
-    /// "This week" with the volume trend pinned to the right — the
-    /// week's one editorial signal, kept as a colored numeral rather
-    /// than a chart.
     var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("This week")
-                .font(Typography.title)
-                .foregroundStyle(Ink.primary.opacity(Opacity.strong))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: Space.sm)
-            trendDelta
-        }
+        Text("This week")
+            .font(Typography.title)
+            .foregroundStyle(Ink.primary.opacity(Opacity.strong))
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// The week's lead numeral: total tonnage, set at display size so
@@ -87,29 +81,35 @@ struct WeeklyHero: View {
             }
             Text(weeklyVolumeLabel)
                 .panelLegend()
+            if let progress = lastWeekProgress {
+                Text(progress.label)
+                    .font(Typography.sectionLabel)
+                    .foregroundStyle(progress.reachedLastWeek ? Tint.inProgress : Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Space.xs)
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(weeklyVolumeValue)\(weeklyVolumeUnit.map { " \($0)" } ?? ""), \(weeklyVolumeLabel)")
+        .accessibilityLabel(volumeAccessibilityLabel)
     }
 
-    /// Direction-of-change against last week, as a colored numeral
-    /// rather than a chart: orange when up, dim when flat/down.
-    /// Hidden when there's no prior week to compare against.
-    @ViewBuilder
-    var trendDelta: some View {
-        if comparison.thisWeek.volumeAvailability == .complete,
-           comparison.lastWeek.volumeAvailability == .complete,
-           comparison.lastWeek.volume > 0
-        {
-            let pct = Int((comparison.volumeDelta / comparison.lastWeek.volume * 100).rounded())
-            HStack(spacing: 3) {
-                Image(systemName: pct >= 0 ? "arrow.up.right" : "arrow.down.right")
-                    .accessibilityHidden(true)
-                Text("\(abs(pct))% vs last week")
-            }
-            .font(Typography.sectionLabel)
-            .foregroundStyle(pct >= 0 ? Tint.inProgress : Ink.tertiary)
+    /// The current week is never finished, so it is read as progress
+    /// toward last week's volume rather than as a change against it.
+    /// Hidden until this week has a workout and last week has volume.
+    private var lastWeekProgress: (label: String, reachedLastWeek: Bool)? {
+        guard comparison.thisWeek.workouts > 0,
+              let share = comparison.volumeShareOfLastWeek
+        else { return nil }
+        let percent = Int((share * 100).rounded())
+        return ("\(percent)% of last week's volume so far", percent >= 100)
+    }
+
+    private var volumeAccessibilityLabel: String {
+        var label = "\(weeklyVolumeValue)\(weeklyVolumeUnit.map { " \($0)" } ?? ""), \(weeklyVolumeLabel)"
+        if let progress = lastWeekProgress {
+            label += ", \(progress.label)"
         }
+        return label
     }
 
     var rirLabel: String {

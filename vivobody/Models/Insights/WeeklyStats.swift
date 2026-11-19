@@ -60,6 +60,18 @@ struct WeeklyComparison: Hashable {
         thisWeek.volume - lastWeek.volume
     }
 
+    /// This week's volume as a fraction of last week's. The current
+    /// week is still in progress, so present this as progress toward
+    /// last week ("62% so far"), never as a week-over-week change.
+    /// Nil when either week's volume is incomplete or last week is empty.
+    var volumeShareOfLastWeek: Double? {
+        guard thisWeek.volumeAvailability == .complete,
+              lastWeek.volumeAvailability == .complete,
+              lastWeek.volume > 0
+        else { return nil }
+        return thisWeek.volume / lastWeek.volume
+    }
+
     /// Convenience: was anything logged at all in either window?
     /// Empty state on the Me-tab card defers to this so a brand-new
     /// user doesn't see a "0 vs 0" row with confusing arrows.
