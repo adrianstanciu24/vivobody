@@ -5,8 +5,8 @@
 //  Today's navigable scheduled or repeat-workout preview in the Insights
 //  instrument language: a readout heading, hairline-separated exercise rows
 //  with monospaced set structure, and a stat strip for the last matching
-//  workout. The root supplies the navigation destination. A static
-//  placeholder card fills the slot when no saved template qualifies.
+//  workout. The root supplies the navigation destination. A placeholder
+//  card that opens Library fills the slot when no saved template qualifies.
 //
 
 import SwiftUI
@@ -133,28 +133,42 @@ struct TodayUpNextSection<Destination: View>: View {
 }
 
 /// Holds the Up next slot open when no saved template qualifies for a preview.
-/// It has no action; the pinned bar stays the only way to start.
+/// It only opens Library, where templates are scheduled; the pinned bar stays
+/// the only way to start.
 struct TodayUpNextPlaceholder: View {
     private static let caption = "Schedule a template in Library to see it here."
+
+    let onOpenLibrary: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             SectionHeader(title: "Up next", trailing: "No plan")
-            VStack(alignment: .leading, spacing: Space.sm) {
-                Text("No workout planned")
-                    .font(Typography.title)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(Self.caption)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+            Button(action: onOpenLibrary) {
+                HStack(alignment: .center, spacing: Space.md) {
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        Text("No workout planned")
+                            .font(Typography.title)
+                            .foregroundStyle(Ink.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(Self.caption)
+                            .font(Typography.caption)
+                            .foregroundStyle(Ink.tertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: Space.sm)
+                    Image(systemName: "chevron.right")
+                        .font(Typography.headline)
+                        .foregroundStyle(Ink.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+                .padding(Space.xl)
+                .contentCard()
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Space.xl)
-            .contentCard()
-            .accessibilityElement(children: .ignore)
+            .buttonStyle(.plain)
             .accessibilityLabel("Up next. No workout planned. \(Self.caption)")
+            .accessibilityHint("Opens Library")
             .accessibilityIdentifier("todayUpNextPlaceholder")
         }
     }

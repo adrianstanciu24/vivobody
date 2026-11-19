@@ -13,7 +13,7 @@
 //  Permissions (Health, notifications) remain contextual.
 //
 //  The user explicitly opts into body-weight entry before the scrubber is
-//  activated. Tapping Start persists it only in that state, then calls AppRoot,
+//  activated. Tapping Continue persists it only in that state, then calls AppRoot,
 //  which sets the @AppStorage completion flag and switches to the main app. The
 //  unit choice writes straight to SettingsKey.weightUnit; canonical storage
 //  remains pounds at the scrubber boundary.
@@ -24,7 +24,7 @@ import SwiftUI
 import VivoKit
 
 struct OnboardingScreen: View {
-    /// Raised when the user taps Start. AppRoot owns the
+    /// Raised when the user taps Continue. AppRoot owns the
     /// onboarding-completed flag and transition to the main app.
     let onStart: () -> Void
 
@@ -137,18 +137,30 @@ struct OnboardingScreen: View {
 
     // MARK: - Wordmark
 
+    private static let descriptor = "A simple workout log that keeps your training on this phone."
+
     private var brand: some View {
         VStack(spacing: Space.md) {
             logo
 
-            Text("vivobody")
-                .font(Typography.display)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .foregroundStyle(Ink.primary)
+            VStack(spacing: Space.sm) {
+                Text("vivobody")
+                    .font(Typography.display)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .foregroundStyle(Ink.primary)
+
+                Text(Self.descriptor)
+                    .font(Typography.body)
+                    .foregroundStyle(Ink.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 300)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("vivobody")
+        .accessibilityLabel("vivobody. \(Self.descriptor)")
+        .accessibilityIdentifier("onboardingBrand")
     }
 
     // MARK: - Body weight
@@ -187,7 +199,7 @@ struct OnboardingScreen: View {
 
     private var bodyWeightEmptyState: some View {
         VStack(spacing: Space.sm) {
-            Text("Not set")
+            Text("Not added")
                 .font(Typography.metricLg)
                 .foregroundStyle(Ink.primary)
 
@@ -295,7 +307,7 @@ struct OnboardingScreen: View {
                 includesBodyWeight = false
                 Haptics.selection()
             } label: {
-                Text("Not now")
+                Text("Remove body weight")
                     .font(Typography.headline)
                     .foregroundStyle(Ink.secondary)
                     .frame(maxWidth: .infinity, minHeight: Space.tapMin)
@@ -304,7 +316,7 @@ struct OnboardingScreen: View {
             .buttonStyle(.plain)
             .coloredGlassControl(cornerRadius: Radius.chip)
             .accessibilityIdentifier("onboardingNotNowButton")
-            .accessibilityHint("Continues setup without recording body weight")
+            .accessibilityHint("Hides body weight so it is not recorded")
             .modifier(OnboardingStateVisibility(isVisible: includesBodyWeight))
 
             startButton
@@ -316,9 +328,9 @@ struct OnboardingScreen: View {
         // own depth, and this static screen has no scrolling content
         // the CTA needs to lift off of.
         PrimaryActionButton(
-            title: "Start",
+            title: "Continue",
             icon: "arrow.right",
-            inputLabels: ["Start", "Begin", "Get Started"],
+            inputLabels: ["Continue", "Start", "Get Started"],
             sound: .finale
         ) {
             saveAndStart()

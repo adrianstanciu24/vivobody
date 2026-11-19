@@ -22,6 +22,9 @@
             "identifier": "todayStartWorkoutButton",
             "label": "Start Fresh Workout",
             "role": "AXButton"
+          },
+          {
+            "identifier": "todayWelcomeLine"
           }
         ],
         "forbidden": [
@@ -52,7 +55,7 @@
           {
             "identifier": "todayUpNextPlaceholder",
             "label": "Up next. No workout planned. Schedule a template in Library to see it here.",
-            "role": "AXGenericElement"
+            "role": "AXButton"
           },
           {
             "identifier": "todayStartWorkoutButton",
@@ -65,6 +68,45 @@
             "identifier": "todayUpNextPreview"
           }
         ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "label": "Consistency",
+          "role": "AXHeading"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayUpNextPlaceholder",
+        "label": "Up next. No workout planned. Schedule a template in Library to see it here.",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "Library",
+        "role": "AXGroup"
+      }
+    },
+    {
+      "relaunch": {
+        "reset": true,
+        "tab": "today",
+        "arguments": [
+          "--static-body"
+        ]
+      }
+    },
+    {
+      "wait": {
+        "identifier": "todayStartWorkoutButton",
+        "label": "Start Fresh Workout",
+        "role": "AXButton"
       }
     },
     {
@@ -158,6 +200,13 @@
           },
           {
             "identifier": "todayLastWorkoutPlaceholder",
+            "visible": false
+          },
+          {
+            "identifier": "todayWelcomeLine"
+          },
+          {
+            "identifier": "todayWelcomeLine",
             "visible": false
           }
         ]

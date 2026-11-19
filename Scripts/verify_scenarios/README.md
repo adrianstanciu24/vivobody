@@ -22,7 +22,7 @@ arguments, including fixture, appearance, and text-size flags.
 
 | Feature | Starting flows | Additional states to consider |
 |---|---|---|
-| First run | [Onboarding to first workout](onboarding-first-workout.json) | [Early relaunch Start](onboarding-immediate-start.json), [Light](onboarding-first-workout-light.json), and [Accessibility Large](onboarding-first-workout-accessibility.json); the flow must reach the active workout without an automatic permission interruption |
+| First run | [Onboarding to first workout](onboarding-first-workout.json) | [Early relaunch Continue](onboarding-immediate-start.json), [Light](onboarding-first-workout-light.json), and [Accessibility Large](onboarding-first-workout-accessibility.json); the flow must reach the active workout without an automatic permission interruption |
 | Today and start/resume | [today-actions](today-actions.json), [today-up-next](today-up-next.json) | Empty, scheduled, active, and restored states in `today-actions`; [journal semantic grouping](today-journal-accessibility.json) |
 | Active sets and rest | [start-complete-rest](start-complete-rest.json), [superset completion](active-superset-completion.json), [add superset partner](active-superset-add-partner.json) | [Restoration](active-completion-restoration.json), [zero-set recovery](active-zero-set-recovery.json), `active-*` tracking variants in the directory |
 | Active exercise replacement | [replacement](replace-active-exercise.json), [substitution sheet](exercise-substitution-sheet.json), [removal](active-remove-exercise.json) | [Blocked replacement](replace-active-exercise-blocked.json) |
@@ -148,8 +148,10 @@ and proves the scheduled start through set completion.
 
 - Empty, unscheduled Today exposes one `Start Fresh Workout` action that opens
   the exercise picker directly, with no redundant chooser or scheduled or
-  active action. Up next and Last workout still render as non-interactive
-  placeholders, and Consistency shows an empty two-week strip.
+  active action. A one-line welcome leads the screen until the first archived
+  workout. The Up next placeholder is a single button that opens the Library
+  tab and never starts a workout; Last workout stays a non-interactive
+  placeholder, and Consistency shows an empty two-week strip.
 - History without templates restores `Start Workout`; its chooser offers both
   `Repeat Last Workout` and `Start Fresh`.
 - A due template keeps the same single `Start Workout` action. Its chooser

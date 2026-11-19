@@ -16,7 +16,7 @@
       "relaunchTap": {
         "selector": {
           "identifier": "onboardingStartButton",
-          "label": "Start",
+          "label": "Continue",
           "role": "AXButton"
         },
         "delaySeconds": 0.5

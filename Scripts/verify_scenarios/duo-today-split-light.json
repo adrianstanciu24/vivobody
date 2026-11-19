@@ -33,7 +33,7 @@
           {
             "identifier": "todayUpNextPlaceholder",
             "label": "Up next. No workout planned. Schedule a template in Library to see it here.",
-            "role": "AXGenericElement"
+            "role": "AXButton"
           },
           {
             "label": "Consistency",

@@ -5,11 +5,25 @@
 //  Focused completed-workout journal leaves for Today's consistency and last
 //  workout sections. The root supplies archive-derived values and navigation.
 //  Before the first archived workout both sections keep their layout, with
-//  empty days and placeholder values.
+//  empty days and placeholder values, and a one-line welcome orients the user.
 //
 
 import SwiftUI
 import VivoKit
+
+/// Shown above Today's sections until the first workout is archived.
+struct TodayWelcomeLine: View {
+    private static let text = "Welcome to vivobody. Log your first workout and the body model fills in with the muscles you train."
+
+    var body: some View {
+        Text(Self.text)
+            .font(Typography.body)
+            .foregroundStyle(Ink.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("todayWelcomeLine")
+    }
+}
 
 struct TodayConsistencySection<Destination: View>: View {
     let workoutDates: Set<Date>
@@ -126,7 +140,8 @@ struct TodayLastWorkoutSection: View {
     NavigationStack {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                TodayUpNextPlaceholder()
+                TodayWelcomeLine()
+                TodayUpNextPlaceholder {}
                 SectionDivider()
                 TodayConsistencySection(workoutDates: [], prDates: [], streakText: nil) {
                     Text("Consistency")

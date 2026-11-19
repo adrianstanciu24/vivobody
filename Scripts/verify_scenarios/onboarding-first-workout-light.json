@@ -14,7 +14,7 @@
     {
       "wait": {
         "identifier": "onboardingStartButton",
-        "label": "Start",
+        "label": "Continue",
         "role": "AXButton"
       }
     },
@@ -33,12 +33,14 @@
     {
       "wait": {
         "identifier": "onboardingNotNowButton",
+        "label": "Remove body weight",
         "role": "AXButton"
       }
     },
     {
       "tap": {
         "identifier": "onboardingNotNowButton",
+        "label": "Remove body weight",
         "role": "AXButton"
       }
     },
@@ -51,7 +53,7 @@
     {
       "tap": {
         "identifier": "onboardingStartButton",
-        "label": "Start",
+        "label": "Continue",
         "role": "AXButton"
       }
     },

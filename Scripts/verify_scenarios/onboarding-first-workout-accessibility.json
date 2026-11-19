@@ -33,6 +33,7 @@
       "scrollTo": {
         "selector": {
           "identifier": "onboardingNotNowButton",
+          "label": "Remove body weight",
           "role": "AXButton"
         },
         "direction": "up",
@@ -42,6 +43,7 @@
     {
       "tap": {
         "identifier": "onboardingNotNowButton",
+        "label": "Remove body weight",
         "role": "AXButton"
       }
     },
@@ -49,7 +51,7 @@
       "scrollTo": {
         "selector": {
           "identifier": "onboardingStartButton",
-          "label": "Start",
+          "label": "Continue",
           "role": "AXButton"
         },
         "direction": "up",
@@ -59,7 +61,7 @@
     {
       "tap": {
         "identifier": "onboardingStartButton",
-        "label": "Start",
+        "label": "Continue",
         "role": "AXButton"
       }
     },
