@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 233.
+Scenario files: 235.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -231,6 +231,8 @@ Scenario files: 233.
 | [strength-routine-picker-contract](strength-routine-picker-contract.json) | library | `--ui-test-strength-routine-builder` |
 | [template-editor-reorder](template-editor-reorder.json) | library | `--seed-templates -settings.appearance dark -settings.weightUnit lb` |
 | [template-first-load](template-first-load.json) | library | `--ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb` |
+| [template-start-resume-light](template-start-resume-light.json) | library | `--seed-templates -settings.appearance light -settings.weightUnit lb` |
+| [template-start-resume](template-start-resume.json) | library | `--seed-templates -settings.appearance dark -settings.weightUnit lb` |
 | [template-starting-loads-accessibility](template-starting-loads-accessibility.json) | library | `--ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [template-starting-loads-detail](template-starting-loads-detail.json) | today | `--ui-test-template-starting-loads --ui-test-remembered-template-load --static-body -settings.appearance dark -settings.weightUnit lb` |
 | [template-starting-loads-light](template-starting-loads-light.json) | library | `--ui-test-template-starting-loads -settings.appearance light -settings.weightUnit lb` |

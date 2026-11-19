@@ -15,8 +15,9 @@ import VivoKit
 
 /// Templates segment — list of saved workout plans. Tap a row to
 /// edit it: in the modal builder in compact width, or as the live
-/// detail beside the list in regular width. Swipe-right (or long-press)
-/// to start a workout from it; swipe-left to delete. Empty state offers
+/// detail beside the list in regular width. Every card carries a Start
+/// button (also on swipe-right and long-press), which becomes Resume
+/// while a workout is active; swipe-left to delete. Empty state offers
 /// an inline create button.
 struct LibraryTemplatesContent: View {
     @Bindable var appState: AppState
@@ -76,14 +77,13 @@ struct LibraryTemplatesContent: View {
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: Space.sm, leading: Space.gutter, bottom: Space.lg, trailing: Space.gutter))
 
-            let today = Calendar.current.component(.weekday, from: Date())
             ForEach(rows) { template in
-                let isToday = template.isScheduled(on: today)
                 TemplateCard(
                     template: template,
                     isSelected: navigation.isHighlighted(.template(template.id)),
+                    isWorkoutActive: isWorkoutActive,
                     onOpen: { open(template) },
-                    onStart: isToday ? { startWorkout(from: template) } : nil
+                    onStart: { startWorkout(from: template) }
                 )
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -101,7 +101,7 @@ struct LibraryTemplatesContent: View {
                     Button {
                         startWorkout(from: template)
                     } label: {
-                        Label("Start", systemImage: "play.fill")
+                        Label(isWorkoutActive ? "Resume" : "Start", systemImage: "play.fill")
                     }
                     .tint(Tint.inProgress)
                 }
@@ -119,7 +119,7 @@ struct LibraryTemplatesContent: View {
                     Button {
                         startWorkout(from: template)
                     } label: {
-                        Label("Start workout", systemImage: "play.fill")
+                        Label(isWorkoutActive ? "Resume workout" : "Start workout", systemImage: "play.fill")
                     }
                     Button {
                         open(template)
@@ -203,11 +203,21 @@ struct LibraryTemplatesContent: View {
         deletingTemplate = nil
     }
 
+    private var isWorkoutActive: Bool {
+        appState.workout.activeSession != nil
+    }
+
     /// Start a workout from a template without leaving Library — the
     /// same entry point Today exposes, with the same crescendo so
-    /// starting a session sounds identical from either surface.
+    /// starting a session sounds identical from either surface. With a
+    /// workout already running, the controller reopens that workout
+    /// instead, so the start sound would misreport what happened.
     private func startWorkout(from template: WorkoutTemplate) {
-        Haptics.crescendo(sound: .commit)
+        if isWorkoutActive {
+            Haptics.soft(playsSound: false)
+        } else {
+            Haptics.crescendo(sound: .commit)
+        }
         appState.workout.startWorkoutFromTemplate(template)
     }
 }
@@ -217,9 +227,9 @@ struct LibraryTemplatesContent: View {
 /// A saved plan in the Library list. Every row is a card — the list
 /// is a stack of plan objects, not text on black — with hierarchy in
 /// the surface: a template scheduled for today gets the bright card,
-/// a "TODAY" eyebrow, and an inline Start action; the rest get the
-/// standard card. Every row shares one anatomy: name, an
-/// exercise-name preview line, a workload line (set pips grouped per
+/// a "TODAY" eyebrow, and the bright Start action; the rest get the
+/// standard card and a quieter Start action. Every row shares one
+/// anatomy: name, an exercise-name preview line, a workload line (set pips grouped per
 /// exercise beside the set count as a tabular numeral), and — when
 /// pinned — the schedule as a mini ember week strip (scheduled days
 /// filled, today's day glowing).
@@ -227,8 +237,12 @@ struct TemplateCard: View {
     let template: WorkoutTemplate
     /// True when this template's detail shows beside the list.
     var isSelected = false
+    /// While a workout runs, Start reopens it rather than starting anew.
+    var isWorkoutActive = false
     let onOpen: () -> Void
     var onStart: (() -> Void)? = nil
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var today: Int {
         Calendar.current.component(.weekday, from: Date())
@@ -256,8 +270,13 @@ struct TemplateCard: View {
     /// button inside another button's label gets flattened out of
     /// the accessibility tree and loses its tap target. The open
     /// button stretches to fill everything the Start pill doesn't.
+    /// At accessibility text sizes the pill drops below the info so
+    /// the template name keeps the full card width.
     private var rowContent: some View {
-        HStack(alignment: .center, spacing: Space.md) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.md))
+        return layout {
             Button(action: onOpen) {
                 info
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -265,7 +284,7 @@ struct TemplateCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
-            if isToday, onStart != nil {
+            if onStart != nil {
                 startButton
             }
         }
@@ -333,19 +352,29 @@ struct TemplateCard: View {
         }
     }
 
+    /// The today card keeps the bright accent pill; every other card
+    /// gets the neutral glass pill so the scheduled plan still leads.
     private var startButton: some View {
         Button {
             onStart?()
         } label: {
-            Text("Start")
+            Text(isWorkoutActive ? "Resume workout" : "Start workout")
                 .font(Typography.sectionLabel.weight(.semibold))
-                .foregroundStyle(Tint.onAccent)
+                .foregroundStyle(isToday ? Tint.onAccent : Ink.primary)
+                .lineLimit(1)
+                .fixedSize()
                 .padding(.horizontal, Space.lg)
                 .frame(minHeight: Space.tapMin)
         }
         .buttonStyle(.borderless)
-        .coloredGlassControl(cornerRadius: Radius.pill, fill: Tint.primary)
-        .accessibilityLabel("Start \(template.name)")
+        .coloredGlassControl(cornerRadius: Radius.pill, fill: isToday ? Tint.primary : nil)
+        // Every card has this button, so the identifier carries the
+        // template name to keep automation targets unique.
+        .accessibilityIdentifier("templateStart.\(template.name)")
+        // Resume leaves out the template name: it reopens the running
+        // workout, whichever template that came from.
+        .accessibilityLabel(isWorkoutActive ? "Resume workout" : "Start \(template.name)")
+        .accessibilityHint(isWorkoutActive ? "Returns to the workout in progress." : "")
     }
 }
 

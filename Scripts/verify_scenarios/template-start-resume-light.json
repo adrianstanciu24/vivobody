@@ -1,0 +1,156 @@
+{
+  "name": "template-start-resume-light",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--seed-templates",
+      "-settings.appearance",
+      "light",
+      "-settings.weightUnit",
+      "lb"
+    ]
+  },
+  "steps": [
+    {
+      "tap": {
+        "label": "Templates",
+        "value": "Not selected"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "templateStart.Core A",
+        "label": "Start Core A",
+        "role": "AXButton"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "templateStart.Lower Day B",
+            "label": "Start Lower Day B",
+            "role": "AXButton"
+          },
+          {
+            "identifier": "templateStart.Upper Day A",
+            "label": "Start Upper Day A",
+            "role": "AXButton"
+          },
+          {
+            "identifier": "templateStart.Core A",
+            "label": "Start Core A",
+            "role": "AXButton"
+          }
+        ],
+        "forbidden": [
+          {
+            "label": "Resume workout"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Start Upper Day A",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "completeSetButton"
+      }
+    },
+    {
+      "relaunch": {
+        "reset": false,
+        "tab": "library",
+        "arguments": [
+          "--seed-templates",
+          "-settings.appearance",
+          "light",
+          "-settings.weightUnit",
+          "lb"
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Templates",
+        "value": "Not selected"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "templateStart.Core A",
+        "label": "Resume workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "templateStart.Core A",
+        "label": "Resume workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "completeSetButton"
+      }
+    },
+    {
+      "relaunch": {
+        "reset": false,
+        "tab": "library",
+        "arguments": [
+          "--seed-templates",
+          "-settings.appearance",
+          "light",
+          "-settings.weightUnit",
+          "lb"
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Templates",
+        "value": "Not selected"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "templateStart.Core A",
+        "label": "Resume workout",
+        "role": "AXButton"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "templateStart.Lower Day B",
+      "label": "Resume workout",
+      "role": "AXButton"
+    },
+    {
+      "identifier": "templateStart.Upper Day A",
+      "label": "Resume workout",
+      "role": "AXButton"
+    },
+    {
+      "identifier": "templateStart.Core A",
+      "label": "Resume workout",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "role": "AXButton",
+      "labelRegex": "^Start (Lower Day B|Upper Day A|Core A)$"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}
