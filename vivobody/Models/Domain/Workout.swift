@@ -152,6 +152,11 @@ final class Exercise: Identifiable {
         set { muscleGroupRaw = newValue.rawValue }
     }
 
+    /// Whether sets of this exercise carry a reps-in-reserve rating.
+    var tracksRIR: Bool {
+        trackingMode == .reps && modality == .dynamicStrength
+    }
+
     /// Computed accessor for the tracking-mode enum.
     var trackingMode: TrackingMode {
         get { TrackingMode(rawValue: trackingModeRaw) ?? .reps }

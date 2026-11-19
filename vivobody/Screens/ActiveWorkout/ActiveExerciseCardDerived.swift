@@ -122,14 +122,10 @@ extension ActiveExerciseCard {
         cardInput.effortAction.showsRIRControl
     }
 
-    /// `nil` until the lifter rates the active set, so the selector shows
-    /// exactly what completion will record.
+    /// Shows the active set's rating or the default completion will save.
     var rirBinding: Binding<Int?> {
         Binding(
-            get: {
-                guard let set = session.activeSet(for: exercise), set.rirLogged else { return nil }
-                return set.repsInReserve
-            },
+            get: { session.displayedRIR(for: exercise) },
             set: {
                 guard let rir = $0 else { return }
                 session.updateActiveRIR(for: exercise, rir: rir)

@@ -178,6 +178,10 @@ final class WorkoutSession: Identifiable {
         let ordered = exercise.orderedSets
         guard let index = ordered.firstIndex(where: { !$0.isCompleted }) else { return .none }
         let completed = ordered[index]
+        if exercise.tracksRIR, !completed.rirLogged {
+            completed.repsInReserve = defaultRIR(for: exercise)
+            completed.rirLogged = true
+        }
         completed.isCompleted = true
 
         // Carry the just-logged values onto the remaining pending
@@ -250,6 +254,19 @@ final class WorkoutSession: Identifiable {
         let ordered = exercise.orderedSets
         guard let index = ordered.firstIndex(where: { !$0.isCompleted }) else { return }
         ordered[index].duration = duration
+    }
+
+    /// The reps-in-reserve the selector offers before the lifter rates the
+    /// active set: the latest rating in this exercise, else 2. Completion
+    /// saves it, so the highlighted value is always the recorded one.
+    func defaultRIR(for exercise: Exercise) -> Int {
+        exercise.orderedSets.last(where: { $0.isCompleted && $0.rirLogged })?.repsInReserve ?? 2
+    }
+
+    /// The active set's rating, or the default it will be saved with.
+    func displayedRIR(for exercise: Exercise) -> Int? {
+        guard let set = activeSet(for: exercise) else { return nil }
+        return set.rirLogged ? set.repsInReserve : defaultRIR(for: exercise)
     }
 
     /// Set the active set's reps-in-reserve (0…5) — how hard the set

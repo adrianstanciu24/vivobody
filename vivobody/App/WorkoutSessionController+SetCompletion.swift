@@ -131,6 +131,8 @@ private struct ActiveSetCompletionRollbackSnapshot {
         let duration: TimeInterval
         let isCompleted: Bool
         let plannedWeight: Double
+        let repsInReserve: Int
+        let rirLogged: Bool
     }
 
     private let session: WorkoutSession
@@ -163,7 +165,9 @@ private struct ActiveSetCompletionRollbackSnapshot {
                 repetitions: $0.reps,
                 duration: $0.duration,
                 isCompleted: $0.isCompleted,
-                plannedWeight: $0.plannedWeight
+                plannedWeight: $0.plannedWeight,
+                repsInReserve: $0.repsInReserve,
+                rirLogged: $0.rirLogged
             )
         }
     }
@@ -185,6 +189,8 @@ private struct ActiveSetCompletionRollbackSnapshot {
             state.set.duration = state.duration
             state.set.isCompleted = state.isCompleted
             state.set.plannedWeight = state.plannedWeight
+            state.set.repsInReserve = state.repsInReserve
+            state.set.rirLogged = state.rirLogged
         }
     }
 }
