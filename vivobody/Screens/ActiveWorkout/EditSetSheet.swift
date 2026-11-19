@@ -198,6 +198,7 @@ struct EditSetSheet: View {
                                 pointsPerStep: 8,
                                 valueFontSize: 96,
                                 presentation: .bare,
+                                allowsTypedEntry: true,
                                 onScrubEnded: saveSettledScrub
                             )
                         }
@@ -211,7 +212,7 @@ struct EditSetSheet: View {
                             }
                             BareScrubber(
                                 value: repsBinding,
-                                range: 1 ... 30,
+                                range: RepCount.range,
                                 step: 1,
                                 pointsPerStep: 16,
                                 fontSize: 46,
@@ -223,6 +224,7 @@ struct EditSetSheet: View {
                                 hitSlop: 18,
                                 showsRail: true,
                                 railClearance: 26,
+                                typedEntry: .integer,
                                 onScrubEnded: saveSettledScrub
                             )
                             Spacer(minLength: 0)
@@ -249,6 +251,7 @@ struct EditSetSheet: View {
                             fitsWidth: true,
                             hitSlop: 12,
                             showsRail: true,
+                            typedEntry: .duration,
                             onScrubEnded: saveSettledScrub
                         )
 
@@ -270,6 +273,7 @@ struct EditSetSheet: View {
                                     pointsPerStep: 8,
                                     valueFontSize: 40,
                                     presentation: .bare,
+                                    allowsTypedEntry: true,
                                     onScrubEnded: saveSettledScrub
                                 )
                             }

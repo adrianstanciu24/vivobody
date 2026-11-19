@@ -50,12 +50,23 @@ struct BareScrubber: View {
     var presentation: Presentation = .bare
     var cardLabel: String? = nil
     var cardVerticalPadding: CGFloat = 28
+    /// Opts in to tap-to-type exact entry; drag stays the primary gesture.
+    var typedEntry: TypedEntry? = nil
     /// Flushes coalesced state after a drag or its coast fully settles.
     var onScrubEnded: () -> Void = {}
 
     enum Presentation {
         case bare
         case card
+    }
+
+    enum TypedEntry: Equatable {
+        /// Weight, with a decimal pad.
+        case decimal
+        /// Whole counts such as reps, with a number pad.
+        case integer
+        /// Seconds, entered as minutes and seconds on number pads.
+        case duration
     }
 
     @Environment(\.isEnabled) private var isEnabled
@@ -79,6 +90,9 @@ struct BareScrubber: View {
     @State private var nudgeOffset: CGFloat = 0
     @State private var hasNudged = false
     @State private var nudgeTask: Task<Void, Never>?
+    @State private var isEnteringValue = false
+    @State private var entryText = ""
+    @State private var entrySecondsText = ""
 
     /// Animate settled values only. Live drags and coasts must track detents
     /// without lag; Reduce Motion skips the decorative spring.
@@ -135,6 +149,7 @@ struct BareScrubber: View {
             .onChange(of: cancellationID) { _, _ in
                 // The owner already saves or discards during this transition.
                 cancelActiveInteraction(notifyEnd: false)
+                isEnteringValue = false
             }
             .onChange(of: scenePhase) { oldPhase, phase in
                 guard oldPhase == .active, phase != .active else { return }
@@ -152,8 +167,21 @@ struct BareScrubber: View {
                 }
                 .accessibilityValue("\(formattedValue)\(unit.isEmpty ? "" : " \(unit)")")
                 .accessibilityHint("Swipe up or down to change")
+                .accessibilityActions {
+                    if typedEntry != nil {
+                        Button("Enter exact value") { beginTypedEntry() }
+                    }
+                }
             }
             .accessibilityRespondsToUserInteraction(true)
+            .alert(entryTitle, isPresented: $isEnteringValue) {
+                typedEntryFields
+                Button("Cancel", role: .cancel) {}
+                Button("Done") { commitTypedEntry() }
+                    .accessibilityIdentifier("typedEntryDoneButton")
+            } message: {
+                Text(entryRangeMessage)
+            }
     }
 
     private var movingReadout: some View {
@@ -401,9 +429,18 @@ struct BareScrubber: View {
                     dragState.axisClaim = .undecided
                     return
                 }
-                let ownedDrag = dragState.axisClaim.isVertical
+                let claim = dragState.axisClaim
                 dragState.axisClaim = .undecided
-                guard ownedDrag else { return }
+                guard claim.isVertical else {
+                    // A touch that never claimed an axis and barely moved is a tap.
+                    if claim == .undecided,
+                       hypot(drag.translation.width, drag.translation.height)
+                       < ScrubMotionPolicy.axisClaimDistance
+                    {
+                        beginTypedEntry()
+                    }
+                    return
+                }
                 let momentum = drag.predictedEndTranslation.height - drag.translation.height
                 let touchDuration = drag.time.timeIntervalSince(dragClaimTime)
                 finishDrag()
@@ -447,6 +484,88 @@ struct BareScrubber: View {
         if !hasScrubbed, value != dragState.startValue {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) { hasScrubbed = true }
         }
+    }
+
+    // MARK: - Typed entry
+
+    @ViewBuilder
+    private var typedEntryFields: some View {
+        switch typedEntry {
+        case .duration:
+            let current = max(0, Int(value.rounded()))
+            TextField("Minutes (\(current / 60))", text: $entryText)
+                .keyboardType(.numberPad)
+                .accessibilityLabel("Minutes")
+                .accessibilityIdentifier("typedEntryMinutesField")
+            TextField("Seconds (\(current % 60))", text: $entrySecondsText)
+                .keyboardType(.numberPad)
+                .accessibilityLabel("Seconds")
+                .accessibilityIdentifier("typedEntrySecondsField")
+        case .decimal, .integer:
+            TextField(plainFormat(value), text: $entryText)
+                .keyboardType(typedEntry == .decimal ? .decimalPad : .numberPad)
+                .accessibilityLabel(entryTitle)
+                .accessibilityIdentifier("typedEntryField")
+        case nil:
+            EmptyView()
+        }
+    }
+
+    private var entryTitle: String {
+        accessibilityLabel ?? cardLabel ?? "Value"
+    }
+
+    private var entryRangeMessage: String {
+        if typedEntry == .duration {
+            let lower = DurationFormatter.string(range.lowerBound)
+            let upper = DurationFormatter.string(range.upperBound)
+            return "Enter \(lower) to \(upper)."
+        }
+        let suffix = unit.isEmpty ? "" : " \(unit)"
+        return "Enter \(plainFormat(range.lowerBound)) to \(plainFormat(range.upperBound))\(suffix)."
+    }
+
+    private func beginTypedEntry() {
+        guard typedEntry != nil, isEnabled, !isEnteringValue else { return }
+        entryText = ""
+        entrySecondsText = ""
+        Haptics.soft()
+        isEnteringValue = true
+    }
+
+    private func commitTypedEntry() {
+        guard let typedEntry, let parsed = parsedEntry(typedEntry) else { return }
+        let clamped = motionConfiguration.clamped(parsed)
+        if clamped != value {
+            value = clamped
+            Haptics.scrubTick(tone: tickTone)
+        }
+        onScrubEnded()
+    }
+
+    private func parsedEntry(_ kind: TypedEntry) -> Double? {
+        switch kind {
+        case .decimal:
+            return Self.parseNumber(entryText).map { ($0 * 100).rounded() / 100 }
+        case .integer:
+            return Self.parseNumber(entryText).map { $0.rounded() }
+        case .duration:
+            let minutes = Self.parseNumber(entryText)
+            let seconds = Self.parseNumber(entrySecondsText)
+            guard minutes != nil || seconds != nil else { return nil }
+            return ((minutes ?? 0) * 60 + (seconds ?? 0)).rounded()
+        }
+    }
+
+    /// Accepts the locale's decimal separator and a plain period, since
+    /// hardware keyboards and paste can bypass the decimal pad.
+    private static func parseNumber(_ text: String) -> Double? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let parsed = (try? Double(trimmed, format: .number))
+            ?? Double(trimmed.replacingOccurrences(of: ",", with: "."))
+        guard let parsed, parsed.isFinite, parsed >= 0 else { return nil }
+        return parsed
     }
 
     // MARK: - Flywheel coast
@@ -580,6 +699,13 @@ struct BareScrubber: View {
     private func displayFractionDigits(for v: Double) -> Int {
         let d = WeightUnit.fractionDigits(forStep: step, value: v)
         return presentation == .bare && d > 0 && abs(v - v.rounded()) < 0.001 ? 0 : d
+    }
+
+    /// Number-only form for entry placeholders, which must never show a
+    /// custom formatter's words such as "Not set".
+    private func plainFormat(_ v: Double) -> String {
+        let d = displayFractionDigits(for: v)
+        return d == 0 ? "\(Int(v))" : v.formatted(.number.precision(.fractionLength(d)).grouping(.never))
     }
 
     /// Reserve fractional width even when the range's upper bound is whole.

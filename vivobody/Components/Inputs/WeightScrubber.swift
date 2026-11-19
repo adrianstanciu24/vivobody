@@ -55,6 +55,8 @@ struct WeightScrubber: View {
     /// Keeps the shared scrubber's established leading alignment unless a
     /// quiet calibration surface explicitly asks to center the value.
     var centersValue: Bool = false
+    /// Opts in to tap-to-type exact entry on the decimal pad.
+    var allowsTypedEntry: Bool = false
     /// Forwarded to the concrete scrubber so callers can flush coalesced
     /// persistence after the interaction settles.
     var onScrubEnded: () -> Void = {}
@@ -90,6 +92,7 @@ struct WeightScrubber: View {
                 presentation: .card,
                 cardLabel: label,
                 cardVerticalPadding: verticalPadding,
+                typedEntry: allowsTypedEntry ? .decimal : nil,
                 onScrubEnded: onScrubEnded
             )
         case .bare:
@@ -110,6 +113,7 @@ struct WeightScrubber: View {
                 hitSlop: 16,
                 showsRail: true,
                 keepsRailVisible: keepsRailVisible,
+                typedEntry: allowsTypedEntry ? .decimal : nil,
                 onScrubEnded: onScrubEnded
             )
         }

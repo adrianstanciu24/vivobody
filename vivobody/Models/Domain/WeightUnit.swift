@@ -96,14 +96,14 @@ nonisolated enum WeightUnit: String, Hashable, CaseIterable, Identifiable {
         return preferred
     }
 
-    /// Strength scrubber range in the unit's native scale.
-    /// 600 lb (≈272 kg) covers any human; 270 kg matches the rough
-    /// upper bound of the world's strongest squatters. Lower bound
-    /// is 0 so unloaded bodyweight assistance exercises work too.
+    /// Strength scrubber and typed-entry range in the unit's native
+    /// scale. 1000 lb (≈454 kg) leaves room for loaded leg presses and
+    /// sleds, not just barbell lifts. Lower bound is 0 so unloaded
+    /// bodyweight assistance exercises work too.
     var strengthRange: ClosedRange<Double> {
         switch self {
-        case .lb: 0 ... 600
-        case .kg: 0 ... 275
+        case .lb: 0 ... 1000
+        case .kg: 0 ... 450
         }
     }
 

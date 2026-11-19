@@ -71,6 +71,7 @@ struct ActiveRepsInstrument: View {
                     keepsRailVisible: true,
                     railEdge: .leading,
                     cancellationID: input.instrument.scrubCancellationID,
+                    typedEntry: .decimal,
                     onScrubEnded: onScrubEnded
                 )
             }
@@ -125,6 +126,7 @@ struct ActiveRepsInstrument: View {
                     keepsRailVisible: true,
                     railEdge: .leading,
                     cancellationID: input.instrument.scrubCancellationID,
+                    typedEntry: .decimal,
                     onScrubEnded: onScrubEnded
                 )
             }
@@ -141,7 +143,7 @@ struct ActiveRepsInstrument: View {
                 .accessibilityHidden(true)
             BareScrubber(
                 value: $reps,
-                range: 1 ... 30,
+                range: RepCount.range,
                 step: 1,
                 pointsPerStep: 16,
                 fontSize: density.heroFontSize(104),
@@ -158,6 +160,7 @@ struct ActiveRepsInstrument: View {
                 keepsRailVisible: true,
                 railEdge: .leading,
                 cancellationID: input.instrument.scrubCancellationID,
+                typedEntry: .integer,
                 onScrubEnded: onScrubEnded
             )
         }
@@ -167,7 +170,7 @@ struct ActiveRepsInstrument: View {
         HStack(alignment: .center, spacing: Space.sm) {
             BareScrubber(
                 value: $reps,
-                range: 1 ... 30,
+                range: RepCount.range,
                 step: 1,
                 pointsPerStep: 16,
                 fontSize: 46,
@@ -183,6 +186,7 @@ struct ActiveRepsInstrument: View {
                 keepsRailVisible: true,
                 railEdge: .leading,
                 cancellationID: input.instrument.scrubCancellationID,
+                typedEntry: .integer,
                 onScrubEnded: onScrubEnded
             )
             Spacer(minLength: 0)

@@ -48,6 +48,7 @@ struct ActiveDurationInstrument: View {
                 showsRail: true,
                 keepsRailVisible: true,
                 cancellationID: input.instrument.scrubCancellationID,
+                typedEntry: .duration,
                 onScrubEnded: onScrubEnded
             )
 
@@ -107,6 +108,7 @@ struct ActiveDurationInstrument: View {
                     keepsRailVisible: true,
                     railEdge: .leading,
                     cancellationID: input.instrument.scrubCancellationID,
+                    typedEntry: .decimal,
                     onScrubEnded: onScrubEnded
                 )
             }
@@ -149,6 +151,7 @@ struct ActiveDurationInstrument: View {
                         keepsRailVisible: true,
                         railEdge: .leading,
                         cancellationID: input.instrument.scrubCancellationID,
+                        typedEntry: .decimal,
                         onScrubEnded: onScrubEnded
                     )
                 }

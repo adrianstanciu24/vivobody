@@ -44,15 +44,16 @@ nonisolated enum DurationFormatter {
     // MARK: - Scrubber metadata
 
     /// Range for the duration scrubber, in seconds. 5s covers the
-    /// briefest hold; 600s (10 min) covers long timed carries and
-    /// extended planks. Lower bound is 5 (a 0-second hold is
-    /// meaningless — weight, not time, is what's optional here).
-    static let scrubRange: ClosedRange<Double> = 5 ... 600
+    /// briefest hold; 3600s (60 min) covers long timed carries,
+    /// extended planks, and steady efforts. Lower bound is 5 (a
+    /// 0-second hold is meaningless — weight, not time, is what's
+    /// optional here).
+    static let scrubRange: ClosedRange<Double> = 5 ... 3600
 
     /// Range for logged sets (active workout and Edit Set). A finished
     /// effort can be any whole second, so the floor is 1s rather than
     /// the 5s template floor.
-    static let loggedScrubRange: ClosedRange<Double> = 1 ... 600
+    static let loggedScrubRange: ClosedRange<Double> = 1 ... 3600
 
     /// Scrubber step, in seconds. 5s is the natural increment for
     /// holds — fine enough to dial in a plank, coarse enough that a

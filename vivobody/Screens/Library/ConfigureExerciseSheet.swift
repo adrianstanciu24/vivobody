@@ -206,7 +206,7 @@ struct ConfigureExerciseSheet: View {
                         valueRow(label: "Target reps") {
                             BareScrubber(
                                 value: repsBinding,
-                                range: 1 ... 50,
+                                range: RepCount.range,
                                 step: 1,
                                 pointsPerStep: 16,
                                 fontSize: 56,
