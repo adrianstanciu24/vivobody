@@ -343,7 +343,7 @@ struct ExerciseSubstitutionSheet: View {
             handleBlock(reason)
         case .saveFailed:
             saveError = commit.saveError
-                ?? SaveErrorBox(ExerciseSubstitutionSaveFailure())
+                ?? SaveErrorBox(ExerciseSubstitutionSaveFailure(), situation: .workout)
         }
     }
 
@@ -555,7 +555,7 @@ private struct ReplacementIssue: Identifiable {
     let dismissesSheet: Bool
 }
 
-private struct ExerciseSubstitutionSaveFailure: LocalizedError {
+private struct ExerciseSubstitutionSaveFailure: UserFacingSaveError {
     var errorDescription: String? {
         "The original exercise was restored. Try replacing it again."
     }

@@ -100,7 +100,7 @@ private struct ResolvedStrengthRoutineExercise {
     let catalogItem: ExerciseCatalogItem
 }
 
-enum StrengthRoutineSaveFailure: LocalizedError {
+enum StrengthRoutineSaveFailure: UserFacingSaveError {
     case catalogChanged
     case storeUnavailable
 

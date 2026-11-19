@@ -260,7 +260,7 @@ struct BodyWeightLogSheet: View {
             dismiss()
         } catch {
             context.rollback()
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .bodyWeight)
             isSaving = false
         }
     }

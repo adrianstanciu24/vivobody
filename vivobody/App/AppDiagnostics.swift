@@ -60,6 +60,13 @@ nonisolated enum AppDiagnostics {
         )
     }
 
+    static func saveFailed(situation: String, error: any Error) {
+        let error = error as NSError
+        storage.error(
+            "event=storage.save situation=\(situation, privacy: .public) outcome=failure error_domain=\(error.domain, privacy: .private) error_code=\(error.code, privacy: .public)"
+        )
+    }
+
     static func incomingActionReceived(kind: String) {
         incomingAction.notice(
             "event=incoming_action.received kind=\(kind, privacy: .public)"

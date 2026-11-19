@@ -418,7 +418,7 @@ struct EditSetSheet: View {
             hasPendingChanges = false
         } catch {
             hasPendingChanges = false
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .workout)
         }
     }
 

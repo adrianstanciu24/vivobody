@@ -392,7 +392,7 @@ struct OnboardingScreen: View {
             WidgetSnapshotWriter.writeAll(in: context)
             onStart()
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .setup)
             isSaving = false
         }
     }

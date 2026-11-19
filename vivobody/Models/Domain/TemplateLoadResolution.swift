@@ -74,7 +74,7 @@ extension TemplateExercise {
     }
 }
 
-struct TemplateStartingLoadRequired: LocalizedError {
+struct TemplateStartingLoadRequired: UserFacingSaveError {
     let exerciseName: String
 
     var errorDescription: String? {

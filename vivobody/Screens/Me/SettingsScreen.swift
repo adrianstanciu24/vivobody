@@ -139,7 +139,7 @@ struct SettingsScreen: View {
                     do {
                         try CatalogMutationBoundary(context: modelContext).resetToDefaults()
                     } catch {
-                        catalogSaveError = SaveErrorBox(error)
+                        catalogSaveError = SaveErrorBox(error, situation: .catalogReset)
                         return
                     }
                     Haptics.thunk()

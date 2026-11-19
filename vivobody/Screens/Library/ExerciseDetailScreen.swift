@@ -372,7 +372,7 @@ struct ExerciseDetailScreen: View {
                     do {
                         try modelContext.saveOrRollback()
                     } catch {
-                        saveError = SaveErrorBox(error)
+                        saveError = SaveErrorBox(error, situation: .exercise)
                     }
                 }
             )
@@ -426,7 +426,7 @@ struct ExerciseDetailScreen: View {
         do {
             try modelContext.saveOrRollback()
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .exercise)
             return
         }
         Haptics.tick()
@@ -440,7 +440,7 @@ struct ExerciseDetailScreen: View {
         do {
             try CatalogMutationBoundary(context: modelContext).delete(item)
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .deletion)
             return
         }
         Haptics.thunk()

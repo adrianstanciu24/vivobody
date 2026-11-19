@@ -103,7 +103,7 @@ final class WorkoutSessionController {
             SessionSideEffects.handle(event, session: session, in: context)
             return true
         } catch {
-            lastSaveError = SaveErrorBox(error)
+            lastSaveError = SaveErrorBox(error, situation: .workout)
             return false
         }
     }
@@ -384,7 +384,11 @@ final class WorkoutSessionController {
         if let missing = template.orderedExercises.first(where: {
             $0.tracksResistance && $0.resolveLoad(history: history?[$0.historyKey]).weights == nil
         }) {
-            lastSaveError = SaveErrorBox(TemplateStartingLoadRequired(exerciseName: missing.name), title: "Set starting load")
+            lastSaveError = SaveErrorBox(
+                TemplateStartingLoadRequired(exerciseName: missing.name),
+                situation: .workoutStart,
+                title: "Set starting load"
+            )
             return
         }
         let plan = template.orderedExercises.map { templateExercise in
@@ -457,7 +461,7 @@ final class WorkoutSessionController {
             SessionSideEffects.handle(.started, session: session, in: context)
             AppDiagnostics.sessionTransition(kind: "start", outcome: "success")
         } catch {
-            lastSaveError = SaveErrorBox(error)
+            lastSaveError = SaveErrorBox(error, situation: .workoutStart)
             AppDiagnostics.sessionTransitionFailed(kind: "start", error: error)
         }
     }
@@ -507,7 +511,7 @@ final class WorkoutSessionController {
                 SessionSideEffects.handle(.discarded, session: session, in: context)
             } catch {
                 pendingDiscardSession = nil
-                lastSaveError = SaveErrorBox(error)
+                lastSaveError = SaveErrorBox(error, situation: .workoutDiscard)
                 AppDiagnostics.sessionTransitionFailed(kind: "discard", error: error)
                 return
             }
@@ -531,7 +535,7 @@ final class WorkoutSessionController {
                     try context.saveOrRollback()
                     SessionSideEffects.handle(.discarded, session: session, in: context)
                 } catch {
-                    lastSaveError = SaveErrorBox(error)
+                    lastSaveError = SaveErrorBox(error, situation: .workoutDiscard)
                     AppDiagnostics.sessionTransitionFailed(kind: "discard", error: error)
                     return
                 }
@@ -564,7 +568,7 @@ final class WorkoutSessionController {
         } catch {
             session.completedAt = completedAtBeforeArchive
             context.rollback()
-            lastSaveError = SaveErrorBox(error)
+            lastSaveError = SaveErrorBox(error, situation: .workoutFinish)
             AppDiagnostics.sessionTransitionFailed(kind: "archive", error: error)
         }
     }

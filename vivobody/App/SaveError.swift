@@ -37,25 +37,93 @@ extension ModelContext {
     }
 }
 
+/// App-authored errors whose description is already written for the
+/// person using the app (a missing starting load, a catalog change
+/// mid-edit). Their copy is shown as-is; every other error is a
+/// storage failure and gets the situation's fixed copy instead.
+nonisolated protocol UserFacingSaveError: LocalizedError {}
+
+/// Where a save failed, so the alert can say what happened to the
+/// user's work in plain language instead of echoing the raw SwiftData
+/// or Cocoa error.
+nonisolated enum SaveSituation: String {
+    /// A change made during an active workout (a set, the rest timer).
+    case workout
+    case workoutStart
+    case workoutFinish
+    case workoutDiscard
+    case template
+    case exercise
+    case bodyWeight
+    /// Deleting a template, an exercise, or a body weight entry.
+    case deletion
+    case catalogReset
+    case setup
+    /// Any other single edit.
+    case change
+
+    private static let retryAdvice = "Try again; if it keeps failing, free up storage and restart Vivobody."
+
+    var title: String {
+        switch self {
+        case .workout: "Couldn’t save workout"
+        case .workoutStart: "Couldn’t start workout"
+        case .workoutFinish: "Couldn’t finish workout"
+        case .workoutDiscard: "Couldn’t discard workout"
+        case .template: "Couldn’t save template"
+        case .exercise: "Couldn’t save exercise"
+        case .bodyWeight: "Couldn’t save body weight"
+        case .deletion: "Couldn’t delete"
+        case .catalogReset: "Couldn’t reset exercises"
+        case .setup: "Couldn’t finish setup"
+        case .change: "Couldn’t save"
+        }
+    }
+
+    var message: String {
+        let outcome = switch self {
+        case .workout, .workoutDiscard: "Your workout is still open."
+        case .workoutStart: "No workout was started."
+        case .workoutFinish: "Your workout is still open, and every logged set is kept."
+        case .template: "Your last template change wasn’t saved."
+        case .exercise: "Your last exercise change wasn’t saved."
+        case .bodyWeight: "Your body weight entry wasn’t saved."
+        case .deletion: "Nothing was deleted."
+        case .catalogReset: "Your exercises weren’t changed."
+        case .setup: "Your choices are still here."
+        case .change: "Your last change wasn’t saved."
+        }
+        return "\(outcome) \(Self.retryAdvice)"
+    }
+}
+
 /// Identifiable error wrapper for `.alert(item:)` / `.saveErrorAlert`.
-/// Carries a single human-readable message derived from the error.
+/// Carries fixed plain-language copy for the situation; the technical
+/// error detail goes to `AppDiagnostics` only.
 struct SaveErrorBox: Identifiable {
     let id = UUID()
     let message: String
     let title: String
 
-    init(_ error: Error, title: String = "Couldn’t save") {
-        self.title = title
-        message = (error as? LocalizedError)?.errorDescription
-            ?? (error as NSError).localizedDescription
+    init(_ error: Error, situation: SaveSituation = .change, title: String? = nil) {
+        AppDiagnostics.saveFailed(situation: situation.rawValue, error: error)
+        if let authored = error as? any UserFacingSaveError,
+           let description = authored.errorDescription
+        {
+            message = description
+        } else {
+            message = situation.message
+        }
+        self.title = title ?? situation.title
     }
 }
 
 extension View {
     /// Standard save-failure alert. Binds to an optional
     /// `SaveErrorBox?`; when non-nil it presents a dismiss-only alert
-    /// whose body is the error's message, then clears the binding on
-    /// dismissal so the editor stays open for a retry.
+    /// whose body is the situation's plain-language message, then
+    /// clears the binding on dismissal so the editor stays open for a
+    /// retry.
     func saveErrorAlert(_ box: Binding<SaveErrorBox?>) -> some View {
         alert(
             box.wrappedValue?.title ?? "Couldn’t save",

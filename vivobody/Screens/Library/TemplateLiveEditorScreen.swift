@@ -64,7 +64,7 @@ struct TemplateLiveEditorScreen: View {
             SpotlightIndexer.index(template)
             savedDraft = updated
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .template)
             let restored = TemplateDraft(editing: template)
             savedDraft = restored
             draft = restored

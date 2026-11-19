@@ -181,7 +181,7 @@ struct TemplateExerciseEditorScreen: View {
             try modelContext.saveOrRollback()
             WidgetSnapshotWriter.writeAll(in: modelContext)
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .template)
         }
     }
 

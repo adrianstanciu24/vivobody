@@ -164,7 +164,7 @@ struct RestTimerOverlay: View {
             try modelContext.saveOrRollback()
             SessionSideEffects.handle(.updated, session: session, in: modelContext)
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .workout)
         }
     }
 }

@@ -108,7 +108,7 @@ struct TemplateEditorScreen: View {
             WidgetSnapshotWriter.writeAll(in: modelContext)
             SpotlightIndexer.index(template)
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .template)
             return
         }
         Haptics.soft()

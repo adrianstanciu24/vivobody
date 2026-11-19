@@ -196,7 +196,7 @@ struct LibraryTemplatesContent: View {
             WidgetSnapshotWriter.writeAll(in: modelContext)
             SpotlightIndexer.removeTemplate(id: id)
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .deletion)
             return
         }
         Haptics.soft()

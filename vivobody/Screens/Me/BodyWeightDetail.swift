@@ -122,7 +122,7 @@ struct BodyWeightDetail: View {
                     pendingDelete = nil
                     Haptics.rigid()
                 } catch {
-                    saveError = SaveErrorBox(error)
+                    saveError = SaveErrorBox(error, situation: .deletion)
                     pendingDelete = nil
                 }
             }

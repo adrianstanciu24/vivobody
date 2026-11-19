@@ -17,7 +17,7 @@ extension StrengthRoutineBuilderScreen {
         do {
             existingCount = try modelContext.fetchCount(FetchDescriptor<WorkoutTemplate>())
         } catch {
-            saveError = SaveErrorBox(StrengthRoutineSaveFailure.storeUnavailable)
+            saveError = SaveErrorBox(StrengthRoutineSaveFailure.storeUnavailable, situation: .template)
             return
         }
 
@@ -30,7 +30,7 @@ extension StrengthRoutineBuilderScreen {
                 startingSortOrder: existingCount
             )
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .template)
             return
         }
 
@@ -50,7 +50,7 @@ extension StrengthRoutineBuilderScreen {
                 in: modelContext
             )
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .template)
             return
         }
 

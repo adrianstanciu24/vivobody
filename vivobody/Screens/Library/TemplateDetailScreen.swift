@@ -82,7 +82,7 @@ struct TemplateDetailScreen: View {
                 try modelContext.saveOrRollback()
                 WidgetSnapshotWriter.writeAll(in: modelContext)
             } catch {
-                saveError = SaveErrorBox(error)
+                saveError = SaveErrorBox(error, situation: .template)
             }
         }
         .toolbar {
@@ -265,7 +265,7 @@ struct TemplateDetailScreen: View {
             try modelContext.saveOrRollback()
             WidgetSnapshotWriter.writeAll(in: modelContext)
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .template)
             return
         }
         Haptics.soft()
@@ -285,7 +285,7 @@ struct TemplateDetailScreen: View {
             try modelContext.saveOrRollback()
             WidgetSnapshotWriter.writeAll(in: modelContext)
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .template)
             return
         }
         Haptics.soft()

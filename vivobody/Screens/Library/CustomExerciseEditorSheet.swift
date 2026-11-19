@@ -319,7 +319,7 @@ struct CustomExerciseEditorSheet: View {
                 )
             }
         } catch {
-            saveError = SaveErrorBox(error)
+            saveError = SaveErrorBox(error, situation: .exercise)
             return
         }
         Haptics.thunk()
