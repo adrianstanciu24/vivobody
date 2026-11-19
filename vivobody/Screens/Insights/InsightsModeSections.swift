@@ -70,6 +70,10 @@ struct ExerciseMixLink: View {
                         stacked: dynamicTypeSize.isAccessibilitySize
                     )
                     mixShareBar(leadingShare: top.share)
+                    Text("Your most-trained exercise's share of your working sets.")
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("No recent strength sets")
                         .font(Typography.body)
@@ -124,6 +128,10 @@ struct RepMixLink: View {
                         stacked: dynamicTypeSize.isAccessibilitySize
                     )
                     mixShareBar(leadingShare: mix.share(dominant))
+                    Text("Your most common rep range's share of your sets.")
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("No recent rep-tracked sets")
                         .font(Typography.body)

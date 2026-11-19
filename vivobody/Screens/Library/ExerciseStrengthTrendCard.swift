@@ -106,7 +106,7 @@ struct ExerciseStrengthTrendCard: View {
         return VStack(alignment: .leading, spacing: Space.lg) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                    Text("Recent e1RM · \(confidenceTitle(stat.confidence))")
+                    Text("Estimated 1-rep max · \(confidenceTitle(stat.confidence))")
                         .panelLegendType()
                         .foregroundStyle(color)
                     Spacer(minLength: Space.sm)
@@ -117,7 +117,7 @@ struct ExerciseStrengthTrendCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Recent e1RM · \(confidenceTitle(stat.confidence))")
+                    Text("Estimated 1-rep max · \(confidenceTitle(stat.confidence))")
                         .panelLegendType()
                         .foregroundStyle(color)
                     Text("LAST \(stat.sampleCount) WORKOUTS · \(stat.spanDays) DAYS")
@@ -234,11 +234,11 @@ struct ExerciseStrengthTrendCard: View {
 
         return Chart {
             if showsBestRule {
-                RuleMark(y: .value("e1RM high", best))
+                RuleMark(y: .value("Best estimate", best))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .foregroundStyle(Ink.tertiary.opacity(Opacity.medium))
                     .annotation(position: .top, alignment: .trailing) {
-                        Text("e1RM HIGH · \(WeightFormatter.string(stat.bestE1RM, unit: unit))")
+                        Text("Best estimate · \(WeightFormatter.string(stat.bestE1RM, unit: unit))")
                             .font(Typography.metricMicro)
                             .foregroundStyle(Ink.tertiary)
                     }
@@ -395,9 +395,9 @@ struct ExerciseStrengthTrendCard: View {
         let base = if stat.isRecentE1RMHigh {
             "Your latest 1–12 rep set produced a new estimated-strength high."
         } else if stat.isLatestE1RMHigh {
-            "Your latest strength estimate remains your all-time e1RM high."
+            "Your latest strength estimate is still your best ever."
         } else if let days = stat.daysToE1RMHigh {
-            "The established line meets your e1RM high in about \(days) \(days == 1 ? "day" : "days")."
+            "At this pace, you'll match your best estimate in about \(days) \(days == 1 ? "day" : "days")."
         } else {
             switch stat.trend {
             case .climbing:
@@ -447,7 +447,7 @@ struct ExerciseStrengthTrendCard: View {
         guard let first = points.first, let last = points.last else {
             return "No points in this range"
         }
-        return "\(points.count) workouts, from \(WeightFormatter.string(first.estimated1RM, unit: unit)) to \(WeightFormatter.string(last.estimated1RM, unit: unit)); all-time e1RM high \(WeightFormatter.string(stat.bestE1RM, unit: unit))."
+        return "\(points.count) workouts, from \(WeightFormatter.string(first.estimated1RM, unit: unit)) to \(WeightFormatter.string(last.estimated1RM, unit: unit)); best estimate ever \(WeightFormatter.string(stat.bestE1RM, unit: unit))."
     }
 }
 

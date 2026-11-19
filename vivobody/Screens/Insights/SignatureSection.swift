@@ -34,7 +34,7 @@ struct SignatureSection: View {
             }
 
             if !signature.hasSignature {
-                Text("waiting for the first muscle-mapped set")
+                Text("waiting for your first logged set")
                     .panelLegend()
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, Space.sm)
@@ -44,6 +44,13 @@ struct SignatureSection: View {
                     .foregroundStyle(Tint.primary)
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
+
+                Text("How your sets split across six body regions. Evenness shows how equally they share the work.")
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 StatStrip(
                     stats: [

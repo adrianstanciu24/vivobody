@@ -126,7 +126,7 @@ struct SettingsPreferencesSection: View {
     }
 
     private var bodyDriftSpeedRow: some View {
-        choiceRow(title: "Model Rotation", subtitle: "How fast the body model turns on its own") {
+        choiceRow(title: "Body Model Rotation", subtitle: "How fast the body on Today turns on its own") {
             SegmentedPicker(
                 selection: $bodyDriftSpeed,
                 options: BodyDriftSpeed.allCases,
@@ -140,7 +140,7 @@ struct SettingsPreferencesSection: View {
     }
 
     private var weightUnitRow: some View {
-        choiceRow(title: "Weight Unit", subtitle: "Displayed across the app — storage stays canonical") {
+        choiceRow(title: "Weight Unit", subtitle: "Used everywhere in the app. Switching never changes your logged weights.") {
             SegmentedPicker(
                 selection: $weightUnit,
                 options: WeightUnit.allCases,

@@ -36,19 +36,32 @@ struct TrainingLoadSection: View {
             )
 
             if report.points.isEmpty {
-                DormantSlotsCanvas(
-                    slotCount: TrainingLoadReport.requiredActiveBaselineWeeks,
-                    filledSlots: report.activeBaselineWeeks,
-                    legend: baselineLegend,
-                    spanFraction: baselineDayFraction,
-                    accessibilityLabel: baselineAccessibilityLabel
-                )
-                .frame(height: InsightChartCanvas.hero)
+                VStack(alignment: .leading, spacing: Space.lg) {
+                    DormantSlotsCanvas(
+                        slotCount: TrainingLoadReport.requiredActiveBaselineWeeks,
+                        filledSlots: report.activeBaselineWeeks,
+                        legend: baselineLegend,
+                        spanFraction: baselineDayFraction,
+                        accessibilityLabel: baselineAccessibilityLabel
+                    )
+                    .frame(height: InsightChartCanvas.hero)
+
+                    Text(baselineCaption)
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
+                }
                 .padding(Space.xl)
                 .contentCard()
             } else {
                 VStack(alignment: .leading, spacing: Space.lg) {
                     loadReadout
+
+                    Text("Your last 7 days of lifting compared with your personal range from recent weeks.")
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     InsightChartLegend(items: legendItems)
 
@@ -159,7 +172,11 @@ struct TrainingLoadSection: View {
     private var baselineAccessibilityLabel: String {
         let days = min(report.observedBaselineDays, TrainingLoadReport.baselineMinimumDays)
         let weeks = min(report.activeBaselineWeeks, TrainingLoadReport.requiredActiveBaselineWeeks)
-        return "Training load signal building. \(days) of \(TrainingLoadReport.baselineMinimumDays) days and \(weeks) of \(TrainingLoadReport.requiredActiveBaselineWeeks) active weeks collected. Complete working sets to begin the rolling seven-day line."
+        return "Training load building. \(days) of \(TrainingLoadReport.baselineMinimumDays) days and \(weeks) of \(TrainingLoadReport.requiredActiveBaselineWeeks) active weeks collected. \(baselineCaption)"
+    }
+
+    private var baselineCaption: String {
+        "Complete working sets to start your 7-day load line. Your personal range forms after \(TrainingLoadReport.baselineMinimumDays) days and \(TrainingLoadReport.requiredActiveBaselineWeeks) active weeks."
     }
 
     // MARK: - Trend chart

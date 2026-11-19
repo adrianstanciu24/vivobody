@@ -262,7 +262,7 @@ struct CustomExerciseEditorSheet: View {
             if let execution = draft.execution {
                 ExerciseInstructionSummary(execution: execution)
             }
-            Text("Canonical mechanics, modality, load semantics, and muscle roles are locked so this exercise keeps one stable history identity.")
+            Text("Built-in exercises keep their movement, logging style, load type, and muscles fixed so all your history for this exercise stays together.")
                 .font(Typography.caption)
                 .foregroundStyle(Ink.quaternary)
         }

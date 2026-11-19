@@ -27,9 +27,9 @@ struct StaminaSection: View {
                 .foregroundStyle(Ink.primary)
                 Text("Set to set · all time").panelLegend()
                 if report.patterns.isEmpty {
-                    Text(report.heldBackCount > 0 ? "Held-back series only" : "Building your first series")
+                    Text(report.heldBackCount > 0 ? "Only held-back series so far" : "Building your first series")
                         .font(Typography.headline).foregroundStyle(Ink.primary)
-                    Text("Three completed sets at the same weight reveal how reps hold up.")
+                    Text(emptyCaption)
                         .font(Typography.body).foregroundStyle(Ink.secondary)
                 } else {
                     Text("How your reps change from one set to the next.")
@@ -51,9 +51,18 @@ struct StaminaSection: View {
         .accessibilityHint("Opens all movement patterns and typical reps per set")
     }
 
+    private var emptyCaption: String {
+        let requirement = "Three completed sets at the same weight reveal how reps hold up."
+        guard report.heldBackCount > 0 else { return requirement }
+        return "Series where a later set had more reps in reserve are left out. \(requirement)"
+    }
+
     private var accessibilityLabel: String {
         let reads = report.patterns.prefix(3).map(StaminaStepsRow.accessibilityRead).joined(separator: ". ")
-        return "Set-series stamina. All time. \(reads.isEmpty ? "Building: three completed sets at the same weight needed." : reads). \(report.heldBackCount) held-back series excluded."
+        let summary = reads.isEmpty
+            ? "Building: three completed sets at the same weight needed."
+            : "How your reps change from one set to the next. \(reads)"
+        return "Set-series stamina. All time. \(summary). \(report.heldBackCount) held-back series excluded."
     }
 }
 

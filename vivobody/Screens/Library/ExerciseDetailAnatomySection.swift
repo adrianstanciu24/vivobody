@@ -32,7 +32,7 @@ struct ExerciseDetailAnatomySection: View {
                     )
                     .frame(height: 240)
                     .accessibilityElement()
-                    .accessibilityLabel("Muscles used by \(exerciseName). Primary muscles are most vivid, secondary muscles are medium, and stabilizers are faint. Anatomy colors show roles; training credit uses separate role and effort weights.")
+                    .accessibilityLabel("Muscles used by \(exerciseName). Primary muscles are brightest, secondary muscles are medium, and stabilizers are faint.")
                 }
 
                 VStack(alignment: .leading, spacing: Space.sm) {
@@ -56,9 +56,9 @@ struct ExerciseDetailAnatomySection: View {
 
                     if !unvisualizedMuscles.isEmpty {
                         Text(
-                            "3D view unavailable for "
+                            "Not shown on the body model: "
                                 + unvisualizedMuscles.map(\.displayName).joined(separator: " · ")
-                                + ". Authored roles and eligible training credit remain included."
+                                + ". These muscles still count toward your training."
                         )
                         .font(Typography.caption)
                         .foregroundStyle(Ink.quaternary)

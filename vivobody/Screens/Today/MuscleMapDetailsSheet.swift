@@ -55,7 +55,7 @@ struct MuscleMapDetailsSheet: View {
             }
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .screenBackground()
-            .navigationTitle("Current development")
+            .navigationTitle("Training development")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -182,7 +182,7 @@ struct MuscleMapDetailsSheet: View {
                     .font(Typography.metricInline)
                     .foregroundStyle(entry.band == .noData ? Ink.quaternary : Ink.primary)
                     .monospacedDigit()
-                Text("sets · 14d")
+                Text("sets in 14 days")
                     .panelLegend()
             }
             .fixedSize()
@@ -213,13 +213,21 @@ struct MuscleMapDetailsSheet: View {
         if entry.band == .noData {
             parts.append("No working-set history")
         } else {
-            parts.append(entry.daysSinceLastTrained.map { "Trained \($0)d ago" } ?? "Last training unknown")
+            parts.append(entry.daysSinceLastTrained.map(lastTrainedLabel) ?? "Last training unknown")
             parts.append(confidenceLabel(entry))
         }
         if !entry.muscle.isVisualized {
-            parts.append("Not on 3D model")
+            parts.append("Not shown on the body model")
         }
         return parts.joined(separator: " · ")
+    }
+
+    private func lastTrainedLabel(_ days: Int) -> String {
+        switch days {
+        case ..<1: "Trained today"
+        case 1: "Trained yesterday"
+        default: "Trained \(days) days ago"
+        }
     }
 
     private func confidenceLabel(_ entry: MuscleMapEntry) -> String {

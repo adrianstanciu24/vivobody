@@ -62,6 +62,12 @@ struct SymmetrySection: View {
 
     private var focusCard: some View {
         VStack(spacing: Space.section) {
+            Text("How your sets split between opposing movements. There's no single right ratio.")
+                .font(Typography.caption)
+                .foregroundStyle(Ink.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+
             ForEach(meaningfulPairs) { pair in
                 BalanceShareRow(pair: pair)
             }

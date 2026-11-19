@@ -27,6 +27,9 @@ struct MuscleDirectnessSection: View {
                 }
                 .foregroundStyle(Ink.primary)
                 Text("All time").font(Typography.caption).foregroundStyle(Ink.secondary)
+                Text(muscleDirectnessCaption)
+                    .font(Typography.caption).foregroundStyle(Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 let rows = Array(report.ranked.prefix(dynamicTypeSize.isAccessibilitySize ? 1 : 3))
                 if !rows.isEmpty {
                     VStack(alignment: .leading, spacing: Space.section) {
@@ -53,7 +56,7 @@ struct MuscleDirectnessSection: View {
         let rows = report.ranked.prefix(dynamicTypeSize.isAccessibilitySize ? 1 : 3).map { row in
             "\(row.muscle.displayName): \(roleSummary(row))."
         }.joined(separator: " ")
-        return "How muscles are trained. All time. \(rows.isEmpty ? "No muscle work recorded." : rows)"
+        return "How muscles are trained. All time. \(muscleDirectnessCaption) \(rows.isEmpty ? "No muscle work recorded." : rows)"
     }
 }
 
@@ -229,6 +232,8 @@ private struct ExerciseSourceShareRow: View {
         .accessibilityLabel("\(source.name), \(percentage) percent of \(roleLabel)")
     }
 }
+
+private let muscleDirectnessCaption = "Targeted work comes from exercises aimed at a muscle. Supporting work comes from exercises where it helps."
 
 private func roleSummary(_ row: MuscleDirectness.Row) -> String {
     guard row.total > 0 else { return "No recorded work" }

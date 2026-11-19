@@ -6,7 +6,7 @@
 //  Weekly cadence is the large readout; the contribution heatmap is the
 //  dominant instrument with month and weekday anchors, and the weekly-sets
 //  sparkline draws the six-month volume direction beneath it. Days trained
-//  and average RIR remain compact supporting reads. Before any workout exists, a
+//  and average reps in reserve remain compact supporting reads. Before any workout exists, a
 //  dormant canvas holds the same geometry while the first four recent
 //  workouts collect.
 //
@@ -32,13 +32,21 @@ struct ConsistencySection: View {
             )
 
             if !report.hasActivity {
-                DormantSlotsCanvas(
-                    slotCount: settledRhythmWorkouts,
-                    filledSlots: report.recentSessions,
-                    legend: "\(report.recentSessions)/\(settledRhythmWorkouts) recent workouts",
-                    accessibilityLabel: "Consistency signal building. \(report.recentSessions) of \(settledRhythmWorkouts) recent workouts completed. Complete a workout to start the training calendar."
-                )
-                .frame(height: InsightChartCanvas.hero)
+                VStack(alignment: .leading, spacing: Space.lg) {
+                    DormantSlotsCanvas(
+                        slotCount: settledRhythmWorkouts,
+                        filledSlots: report.recentSessions,
+                        legend: "\(report.recentSessions)/\(settledRhythmWorkouts) recent workouts",
+                        accessibilityLabel: "Training rhythm building. \(report.recentSessions) of \(settledRhythmWorkouts) recent workouts completed. Complete a workout to start your training calendar."
+                    )
+                    .frame(height: InsightChartCanvas.hero)
+
+                    Text("Complete a workout to start your training calendar.")
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)
+                }
                 .padding(Space.xl)
                 .contentCard()
             } else {
@@ -102,6 +110,11 @@ struct ConsistencySection: View {
             heatmapLegend
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
+            Text("Each square is one day in the last 6 months. Darker squares mean more sets.")
+                .font(Typography.caption)
+                .foregroundStyle(Ink.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
             Rectangle()
                 .fill(Surface.edge)
                 .frame(height: 0.5)
@@ -121,7 +134,7 @@ struct ConsistencySection: View {
                     ),
                     Stat(
                         value: report.averageRIR.map(formatRIR) ?? "—",
-                        label: "Avg RIR"
+                        label: "Avg reps in reserve"
                     ),
                 ],
                 edgeAligned: true
@@ -192,9 +205,9 @@ struct ConsistencySection: View {
     }
 
     private var rirCoverageToken: String {
-        guard report.rirEligibleSets > 0 else { return "RIR coverage —" }
+        guard report.rirEligibleSets > 0 else { return "Effort not logged" }
         let percent = Int((report.rirCoverage * 100).rounded())
-        return "RIR coverage \(percent)%"
+        return "Effort logged on \(percent)% of sets"
     }
 
     private func weeklySparkAccessibilityValue(

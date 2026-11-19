@@ -281,7 +281,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "3D view unavailable for Lumbar Extensors"
+          "labelContains": "Not shown on the body model: Lumbar Extensors"
         },
         "direction": "up"
       }
@@ -290,7 +290,7 @@
       "assert": {
         "required": [
           {
-            "labelContains": "3D view unavailable for Lumbar Extensors"
+            "labelContains": "Not shown on the body model: Lumbar Extensors"
           }
         ]
       }
@@ -507,7 +507,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "3D view unavailable for Lumbar Extensors"
+          "labelContains": "Not shown on the body model: Lumbar Extensors"
         },
         "direction": "up"
       }
@@ -516,7 +516,7 @@
       "assert": {
         "required": [
           {
-            "labelContains": "3D view unavailable for Lumbar Extensors"
+            "labelContains": "Not shown on the body model: Lumbar Extensors"
           }
         ]
       }

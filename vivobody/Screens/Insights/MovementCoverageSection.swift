@@ -19,6 +19,9 @@ struct MovementCoverageSection: View {
                 .foregroundStyle(Ink.primary)
                 .accessibilityAddTraits(.isHeader)
             Text("All time · hard-set share").panelLegend()
+            Text(Self.caption)
+                .font(Typography.caption).foregroundStyle(Ink.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             if report.hasData {
                 ForEach(MovementPlane.allCases, id: \.self) { plane in
                     planeRow(plane)
@@ -39,12 +42,14 @@ struct MovementCoverageSection: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
+    private static let caption = "Which directions your hard sets (working sets close to failure) move in."
+
     private var accessibilityLabel: String {
         let shares = MovementPlane.allCases.map {
             "\($0.displayName), \(direction($0)), \(report.percentage($0)) percent"
         }.joined(separator: ". ")
         let summary = report.hasData ? "Classified hard-set share. \(shares)" : "No classified hard sets yet"
-        return "Movement coverage. All time. \(summary). \(InsightsFormat.setsLabel(report.unclassifiedSets)) hard sets unclassified."
+        return "Movement coverage. All time. \(Self.caption) \(summary). \(InsightsFormat.setsLabel(report.unclassifiedSets)) hard sets unclassified."
     }
 
     private func planeRow(_ plane: MovementPlane) -> some View {

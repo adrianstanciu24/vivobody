@@ -115,7 +115,7 @@ struct InsightsScreen: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: Space.sm) {
-                Text(hasArchivedWorkout ? "Nothing to read yet" : "No training logged yet")
+                Text(hasArchivedWorkout ? "Not enough data yet" : "No training logged yet")
                     .font(Typography.title)
                     .foregroundStyle(Ink.primary)
                     .multilineTextAlignment(.center)
@@ -123,7 +123,7 @@ struct InsightsScreen: View {
 
                 Text(
                     hasArchivedWorkout
-                        ? "Complete working sets in a new workout. Recent history with enough comparable work will bring the first signals into view."
+                        ? "Complete working sets in your next workout. Insights appear once your recent workouts include enough sets to compare."
                         : "Complete a workout and Insights will read back your load, rhythm, and training shape."
                 )
                 .font(Typography.body)
@@ -142,7 +142,7 @@ struct InsightsScreen: View {
             InsightsEmptyMark(isLoading: true)
                 .frame(width: 150, height: 118)
                 .accessibilityHidden(true)
-            ProgressView("Building your training signals")
+            ProgressView("Analyzing your workouts")
                 .controlSize(.large)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
