@@ -33,6 +33,10 @@ extension ActiveExerciseCard {
                 edit: { id in
                     editingSet = workoutSet(id: id)
                 },
+                markNotDone: { id in
+                    guard let set = workoutSet(id: id) else { return }
+                    markSetNotDone(set)
+                },
                 delete: { id in
                     deletingSet = workoutSet(id: id)
                 },

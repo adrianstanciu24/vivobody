@@ -402,6 +402,13 @@ struct AppRoot: View {
                     sessionID: session.id,
                     exerciseID: exerciseID
                 )
+            },
+            onMarkSetNotDone: { exerciseID, setID in
+                workout.markSetNotDone(
+                    sessionID: session.id,
+                    exerciseID: exerciseID,
+                    setID: setID
+                )
             }
         )
     }

@@ -186,6 +186,38 @@ final class WorkoutSessionController {
         return persistActiveSessionChanges(for: sessionID, event: .updated)
     }
 
+    /// Un-complete one logged set without deleting it. Its values and the
+    /// exercise's planned set count stay as they are.
+    @discardableResult
+    func markSetNotDone(sessionID: UUID, exerciseID: UUID, setID: UUID) -> Bool {
+        guard pendingDiscardSession == nil,
+              let session = activeSession,
+              session.id == sessionID,
+              session.completedAt == nil,
+              let context = modelContext,
+              let exercise = session.exercises.first(where: { $0.id == exerciseID }),
+              let set = exercise.sets.first(where: { $0.id == setID }),
+              set.isCompleted
+        else { return false }
+
+        let wasResting = session.isResting
+        let restStartedAt = session.restStartedAt
+        let restEndsAt = session.restEndsAt
+        session.markSetNotDone(set)
+
+        guard persistActiveSessionChanges(for: sessionID, event: .updated) else {
+            // Loaded instances can keep mutated values after a failed save,
+            // so restore them before clearing the restoration writes.
+            set.isCompleted = true
+            session.isResting = wasResting
+            session.restStartedAt = restStartedAt
+            session.restEndsAt = restEndsAt
+            context.rollback()
+            return false
+        }
+        return true
+    }
+
     // MARK: - Rest expiry
 
     /// End a rest interval whose deadline has passed. The shell drives

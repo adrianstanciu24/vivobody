@@ -70,12 +70,19 @@ final class ActiveSetCompletionCoordinator {
     }
 
     /// Closes the input gate before `prepare` invalidates coast, flushes the
-    /// visible detent, and captures immutable tap-time values.
+    /// visible detent, and captures immutable tap-time values. A second tap on
+    /// the same set inside the acknowledgement window is the undo the button
+    /// advertises: it cancels before the commit, so nothing is logged and no
+    /// rest starts.
     func start(
         setID: UUID,
         prepare: () -> ActiveSetCompletionIntent,
         actions: ActiveSetCompletionActions
     ) {
+        if pendingSetID == setID {
+            cancel()
+            return
+        }
         cancel()
         acceptsInput = false
         pendingSetID = setID

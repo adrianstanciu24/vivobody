@@ -58,6 +58,9 @@ struct ActiveWorkoutScreen: View {
     /// Commits an exercise removal through the session controller;
     /// returns false when nothing changed. Nil hides the menu action.
     let onRemoveExercise: ((UUID) -> Bool)?
+    /// Un-completes a logged set through the session controller;
+    /// arguments are the exercise and set IDs.
+    private let onMarkSetNotDone: ((UUID, UUID) -> Bool)?
 
     /// Drives the end-workout confirmation.
     @State private var showDiscardConfirm: Bool = false
@@ -110,7 +113,8 @@ struct ActiveWorkoutScreen: View {
         ((ActiveSetCompletionRequest, ActiveSetCompletionMutation) -> ActiveSetCompletionResult)? = nil,
         onReplaceExercise:
         ((UUID, ExerciseCatalogItem) -> ExerciseSubstitutionCommit)? = nil,
-        onRemoveExercise: ((UUID) -> Bool)? = nil
+        onRemoveExercise: ((UUID) -> Bool)? = nil,
+        onMarkSetNotDone: ((UUID, UUID) -> Bool)? = nil
     ) {
         _session = State(wrappedValue: session)
         _showAddExercisePicker = State(
@@ -124,6 +128,7 @@ struct ActiveWorkoutScreen: View {
         self.onCompleteSet = onCompleteSet
         self.onReplaceExercise = onReplaceExercise
         self.onRemoveExercise = onRemoveExercise
+        self.onMarkSetNotDone = onMarkSetNotDone
     }
 
     var body: some View {
@@ -445,6 +450,7 @@ struct ActiveWorkoutScreen: View {
                     onImmediateUpdate: onSessionUpdate,
                     onScrubEnded: onScrubEnded,
                     completionActions: activeSetCompletionActions,
+                    onMarkSetNotDone: onMarkSetNotDone,
                     onReplaceRequested: onReplaceExercise == nil
                         ? nil
                         : { beginReplacement(of: exercises[i]) },
@@ -462,13 +468,13 @@ struct ActiveWorkoutScreen: View {
                 WorkoutSummaryCard(
                     session: session,
                     onDone: { finishScrubbing(then: onDismiss) },
+                    onFinishEarly: onDiscard == nil ? nil : { showDiscardConfirm = true },
                     onAddExercise: { showAddExercisePicker = true },
                     loadComparison: summaryLoadComparison,
                     lanes: lanes
                 )
             }
         }
-                    onFinishEarly: onDiscard == nil ? nil : { showDiscardConfirm = true },
         .frame(maxHeight: .infinity)
     }
 

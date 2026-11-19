@@ -262,6 +262,18 @@ final class WorkoutSession: Identifiable {
         ordered[index].rirLogged = true
     }
 
+    /// Return a completed set to the queue with its logged values kept. The
+    /// first incomplete set is the current one, so un-completing an earlier
+    /// set makes it current ahead of later completed sets. A running rest
+    /// ends because the user is about to redo the set.
+    @discardableResult
+    func markSetNotDone(_ set: WorkoutSet) -> Bool {
+        guard set.isCompleted else { return false }
+        set.isCompleted = false
+        skipRest()
+        return true
+    }
+
     func skipRest() {
         isResting = false
         restStartedAt = nil

@@ -48,6 +48,10 @@ struct ActiveExerciseCard: View {
     var onImmediateUpdate: (() -> Void)? = nil
     var onScrubEnded: (() -> Void)? = nil
     var completionActions: ActiveSetCompletionActions? = nil
+    /// Un-completes a logged set through the session controller, given the
+    /// exercise and set IDs. Without it the card mutates the draft and saves
+    /// through `onImmediateUpdate`.
+    var onMarkSetNotDone: ((_ exerciseID: UUID, _ setID: UUID) -> Bool)? = nil
     var onReplaceRequested: (() -> Void)? = nil
     var onAddSupersetPartnerRequested: (() -> Void)? = nil
     var onRemoveRequested: (() -> Void)? = nil
@@ -294,6 +298,29 @@ struct ActiveExerciseCard: View {
         saveActiveSessionChanges()
         Haptics.soft()
         deletingSet = nil
+    }
+
+    /// Return a completed set to the queue, keeping its values and the
+    /// planned set count. Unlike delete, the set becomes current again.
+    func markSetNotDone(_ set: WorkoutSet) {
+        guard set.isCompleted else { return }
+        completionCoordinator.cancel()
+        let marked: Bool = withAnimation(
+            reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85)
+        ) {
+            if let onMarkSetNotDone {
+                return onMarkSetNotDone(exercise.id, set.id)
+            }
+            return session.markSetNotDone(set)
+        }
+        guard marked else { return }
+        if onMarkSetNotDone == nil {
+            saveActiveSessionChanges()
+        } else {
+            localScrubCancellationID &+= 1
+            hasPendingScrubChanges = false
+        }
+        Haptics.soft()
     }
 
     // MARK: - Completion pipeline

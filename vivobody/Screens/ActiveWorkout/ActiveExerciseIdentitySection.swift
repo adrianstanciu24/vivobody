@@ -13,6 +13,7 @@ import VivoKit
 struct ActiveSetIndicatorActions {
     let tapCompleted: (UUID) -> Void
     let edit: (UUID) -> Void
+    let markNotDone: (UUID) -> Void
     let delete: (UUID) -> Void
     let remove: (UUID) -> Void
 }
@@ -118,6 +119,11 @@ struct ActiveSetStatusSection: View {
                     } label: {
                         Label("Edit set", systemImage: "pencil")
                     }
+                    Button {
+                        actions.markNotDone(set.id)
+                    } label: {
+                        Label("Mark not done", systemImage: "arrow.uturn.backward")
+                    }
                     Button(role: .destructive) {
                         actions.delete(set.id)
                     } label: {
@@ -126,6 +132,7 @@ struct ActiveSetStatusSection: View {
                 }
                 .accessibilityAction { actions.edit(set.id) }
                 .accessibilityAction(named: "Edit set") { actions.edit(set.id) }
+                .accessibilityAction(named: "Mark not done") { actions.markNotDone(set.id) }
                 .accessibilityAction(named: "Delete set") { actions.delete(set.id) }
                 .accessibilityHint("Double tap to edit this set")
         case .current, .pending:
