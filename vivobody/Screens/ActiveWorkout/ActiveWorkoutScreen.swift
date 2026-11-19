@@ -416,7 +416,7 @@ struct ActiveWorkoutScreen: View {
         .accessibilityLabel(session.totalSets > 0 ? "End workout" : "Cancel workout")
         .accessibilityInputLabels([Text("End workout"), Text("End"), Text("Finish"), Text("Cancel workout"), Text("Cancel")])
         .accessibilityIdentifier("endWorkoutButton")
-        .confirmationDialog(endWorkoutAlertTitle, isPresented: $showDiscardConfirm, titleVisibility: .visible) {
+        .alert(endWorkoutAlertTitle, isPresented: $showDiscardConfirm) {
             if session.totalSets > 0 {
                 Button("Finish workout") {
                     Haptics.soft()
