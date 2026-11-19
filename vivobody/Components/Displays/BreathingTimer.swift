@@ -510,9 +510,8 @@ struct BreathingTimer: View {
     }
 }
 
-/// Shared look for the rest controls: secondary ink with a hairline
-/// outline at rest, primary ink while a pull is under way, Volt once the
-/// pull would commit.
+/// Shared look for the rest controls: secondary ink at rest, primary ink
+/// while a pull is under way, Volt once the pull would commit.
 private struct RestControlChrome: ViewModifier {
     let visibility: Double
     let reduceMotion: Bool
@@ -521,11 +520,7 @@ private struct RestControlChrome: ViewModifier {
         let committed = visibility >= 1
         return content
             .foregroundStyle(committed ? Tint.inProgress : (visibility > 0 ? Ink.primary : Ink.secondary))
-            .background {
-                RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
-                    .strokeBorder(committed ? Tint.inProgress : Surface.edgeBright, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+            .contentShape(Rectangle())
             .scaleEffect(reduceMotion ? 1.0 : 0.96 + 0.06 * visibility)
     }
 }
