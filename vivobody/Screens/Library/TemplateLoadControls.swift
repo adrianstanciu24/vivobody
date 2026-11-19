@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  Shared template input for remembered versus deliberately fixed loads.
-//  Missing initial loads require an explicit entry, including intentional zero.
+//  Missing initial loads require an explicit entry (any scrub), including intentional zero.
 //
 
 import SwiftUI
@@ -17,6 +17,9 @@ struct TemplateLoadControls: View {
     let unit: WeightUnit
     let lastWeights: [Double]
     let lastDate: Date?
+    var showsScrubHint: Bool = false
+    /// Off where the caller states the requirement beside its own button.
+    var showsMissingLoadNote: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
@@ -57,58 +60,41 @@ struct TemplateLoadControls: View {
                     .foregroundStyle(Ink.secondary)
                     .accessibilityIdentifier("templateLastUsedLoad")
             } else {
-                if hasStartingLoad {
-                    Text(manualLoadLabel)
-                        .sectionLabelStyle(Opacity.medium)
-                    BareScrubber(
-                        value: Binding(
-                            get: { WeightFormatter.toDisplay(weight, unit: unit) },
-                            set: { weight = WeightFormatter.toCanonical($0, unit: unit) }
-                        ),
-                        range: unit.strengthRange,
-                        step: unit.strengthStep,
-                        pointsPerStep: 8,
-                        fontSize: 56,
-                        unit: unit.symbol,
-                        unitFontSize: 16,
-                        numberColor: Ink.primary,
-                        unitColor: Ink.tertiary,
-                        accessibilityLabel: loadMode.inputLabel,
-                        tickTone: .deep
-                    )
-                } else {
-                    if policy == .lastWorkout {
-                        Text("No previous \(loadMode.inputLabel.lowercased()) found")
-                            .font(Typography.body)
-                            .foregroundStyle(Ink.secondary)
-                    }
+                if policy == .lastWorkout {
+                    Text("No previous \(loadMode.inputLabel.lowercased()) found")
+                        .font(Typography.body)
+                        .foregroundStyle(Ink.secondary)
+                }
 
-                    Button {
-                        hasStartingLoad = true
-                    } label: {
-                        HStack(spacing: Space.md) {
-                            VStack(alignment: .leading, spacing: Space.xs) {
-                                Text(setLoadTitle)
-                                    .font(Typography.sectionHeading)
-                                    .foregroundStyle(Ink.primary)
-                                Text("Required to continue")
-                                    .font(Typography.caption)
-                                    .foregroundStyle(Ink.secondary)
-                            }
-                            Spacer(minLength: Space.md)
-                            Image(systemName: "arrow.right")
-                                .font(Typography.sectionHeading)
-                                .foregroundStyle(Tint.primary)
+                Text(manualLoadLabel)
+                    .sectionLabelStyle(Opacity.medium)
+                // Any scrub counts as an explicit entry, so a missing load
+                // is set without a separate confirmation step.
+                BareScrubber(
+                    value: Binding(
+                        get: { WeightFormatter.toDisplay(weight, unit: unit) },
+                        set: {
+                            weight = WeightFormatter.toCanonical($0, unit: unit)
+                            hasStartingLoad = true
                         }
-                        .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-                        .padding(Space.md)
-                        .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .glassChip(cornerRadius: Radius.card, interactive: true)
-                    .accessibilityLabel(setLoadTitle)
-                    .accessibilityHint("Required to continue")
-                    .accessibilityIdentifier("templateSetStartingLoad")
+                    ),
+                    range: unit.strengthRange,
+                    step: unit.strengthStep,
+                    pointsPerStep: 8,
+                    fontSize: 56,
+                    unit: unit.symbol,
+                    unitFontSize: 16,
+                    numberColor: hasStartingLoad ? Ink.primary : Ink.tertiary,
+                    unitColor: Ink.tertiary,
+                    accessibilityLabel: loadMode.inputLabel,
+                    showsScrubHint: showsScrubHint,
+                    tickTone: .deep
+                )
+
+                if !hasStartingLoad, showsMissingLoadNote {
+                    Text(missingLoadNote)
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
                 }
             }
         }
@@ -118,10 +104,10 @@ struct TemplateLoadControls: View {
         policy == .fixed ? loadMode.inputLabel : "First workout \(loadMode.inputLabel.lowercased())"
     }
 
-    private var setLoadTitle: String {
+    private var missingLoadNote: String {
         policy == .fixed
-            ? "Set \(loadMode.inputLabel.lowercased())"
-            : "Set first workout \(loadMode.inputLabel.lowercased())"
+            ? "Scrub to set the \(loadMode.inputLabel.lowercased())"
+            : "Scrub to set the first workout \(loadMode.inputLabel.lowercased())"
     }
 }
 

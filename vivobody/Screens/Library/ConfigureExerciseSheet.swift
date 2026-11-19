@@ -33,7 +33,7 @@ private struct ConfigureValues: Equatable {
 /// What the configure sheet is operating on. Driven as an
 /// Identifiable so the builder can present it via `.sheet(item:)`.
 enum ConfigureExerciseTarget: Identifiable {
-    /// A fresh catalog pick — targets from the catalog, load from history or explicit entry.
+    /// A fresh catalog pick — targets from the catalog, load from history or the catalog default.
     case adding(ExerciseCatalogItem)
     /// An existing draft row being revised — fields prefilled.
     case editing(ExerciseDraft)
@@ -119,12 +119,14 @@ struct ConfigureExerciseSheet: View {
             modality = item.modality
             loadMode = item.loadMode
             bodyweightFraction = item.bodyweightFraction
+            // The catalog default counts as the starting load, matching how a
+            // mid-workout add seeds the same exercise.
             initial = ConfigureValues(
                 sets: 3,
                 reps: item.defaultReps,
-                weight: lastWeights.first ?? 0,
+                weight: lastWeights.first ?? item.defaultWeightSeed,
                 loadPolicy: .lastWorkout,
-                hasStartingLoad: !lastWeights.isEmpty,
+                hasStartingLoad: true,
                 duration: item.defaultDuration > 0 ? item.defaultDuration : 45
             )
             isEditing = false
@@ -192,7 +194,8 @@ struct ConfigureExerciseSheet: View {
                             pointsPerStep: 18,
                             fontSize: 56,
                             numberColor: Ink.primary,
-                            accessibilityLabel: "Sets"
+                            accessibilityLabel: "Sets",
+                            showsScrubHint: true
                         )
                     }
 
@@ -208,7 +211,8 @@ struct ConfigureExerciseSheet: View {
                                 pointsPerStep: 16,
                                 fontSize: 56,
                                 numberColor: Ink.primary,
-                                accessibilityLabel: "Target reps"
+                                accessibilityLabel: "Target reps",
+                                showsScrubHint: true
                             )
                         }
                     case .duration:
@@ -221,7 +225,8 @@ struct ConfigureExerciseSheet: View {
                                 fontSize: 56,
                                 numberColor: Ink.primary,
                                 formatter: { DurationFormatter.string($0) },
-                                accessibilityLabel: modality.durationLabel
+                                accessibilityLabel: modality.durationLabel,
+                                showsScrubHint: true
                             )
                         }
                     }
@@ -229,7 +234,8 @@ struct ConfigureExerciseSheet: View {
                     if tracksResistance {
                         SectionDivider()
                         TemplateLoadControls(policy: $loadPolicy, weight: $weight, hasStartingLoad: $hasStartingLoad,
-                                             loadMode: loadMode, unit: unit, lastWeights: lastWeights, lastDate: lastDate)
+                                             loadMode: loadMode, unit: unit, lastWeights: lastWeights, lastDate: lastDate,
+                                             showsScrubHint: true, showsMissingLoadNote: false)
                     }
                 }
                 .padding(.top, Space.lg)
@@ -284,6 +290,22 @@ struct ConfigureExerciseSheet: View {
     // MARK: - Commit bar
 
     private var commitBar: some View {
+        VStack(spacing: Space.sm) {
+            commitButton
+            if !canCommit {
+                Text(commitRequirement)
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, Space.gutter)
+        .padding(.top, Space.md)
+        .padding(.bottom, Space.sm)
+    }
+
+    private var commitButton: some View {
         PrimaryActionButton(
             title: isEditing ? "Save Changes" : "Add to Template",
             subtitle: Text(previewLine),
@@ -296,9 +318,13 @@ struct ConfigureExerciseSheet: View {
         }
         .disabled(!canCommit)
         .opacity(canCommit ? 1 : Opacity.soft)
-        .padding(.horizontal, Space.gutter)
-        .padding(.top, Space.md)
-        .padding(.bottom, Space.sm)
+        .accessibilityHint(canCommit ? "" : commitRequirement)
+    }
+
+    private var commitRequirement: String {
+        loadPolicy == .fixed
+            ? "Set the \(loadMode.inputLabel.lowercased()) to continue"
+            : "Set the first workout \(loadMode.inputLabel.lowercased()) to continue"
     }
 
     private var canCommit: Bool {

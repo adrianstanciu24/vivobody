@@ -48,7 +48,17 @@
     },
     {
       "wait": {
-        "identifier": "templateSetStartingLoad"
+        "label": "Add to Template",
+        "enabled": true
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "label": "Weight",
+          "valueContains": "10"
+        },
+        "direction": "up"
       }
     },
     {
@@ -62,39 +72,28 @@
             "label": "No previous weight found"
           },
           {
-            "identifier": "templateSetStartingLoad",
-            "label": "Set first workout weight"
+            "label": "First workout weight"
+          },
+          {
+            "label": "Weight",
+            "valueContains": "10"
           },
           {
             "label": "Add to Template",
-            "enabled": false
+            "enabled": true
           }
         ],
         "forbidden": [
           {
             "identifier": "templateLastUsedLoad"
+          },
+          {
+            "identifier": "templateSetStartingLoad"
+          },
+          {
+            "labelContains": "Required to continue"
           }
         ]
-      }
-    },
-    {
-      "tap": {
-        "identifier": "templateSetStartingLoad"
-      }
-    },
-    {
-      "wait": {
-        "label": "Add to Template",
-        "enabled": true
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "label": "Weight",
-          "valueContains": "0"
-        },
-        "direction": "up"
       }
     }
   ],
@@ -105,7 +104,7 @@
     },
     {
       "label": "Weight",
-      "valueContains": "0"
+      "valueContains": "10"
     },
     {
       "label": "Add to Template",
