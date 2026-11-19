@@ -100,6 +100,11 @@ final class ProStore {
     /// `.userCancelled` never sets this.
     var purchaseError: String? = nil
 
+    /// A non-error outcome the paywall shows inline: a pending Ask to
+    /// Buy approval, a restore that found nothing, or an unreachable
+    /// store. Cleared when the next purchase or restore starts.
+    var purchaseNotice: String? = nil
+
     var isUnlocked: Bool {
         status == .pro
     }
@@ -208,6 +213,7 @@ final class ProStore {
     // MARK: - Purchase / restore
 
     func purchase() async {
+        purchaseNotice = nil
         #if DEBUG
             if storeKitDisabled {
                 purchaseError = "In-app purchases are disabled for local testing (--no-iap)."
@@ -233,10 +239,14 @@ final class ProStore {
             case .pending:
                 // Ask to Buy: the entitlement arrives later through
                 // Transaction.updates once approved.
-                break
+                purchaseNotice = "Waiting for approval. Pro unlocks automatically once approved."
             @unknown default:
                 break
             }
+        } catch StoreKitError.userCancelled {
+            // Cancelling is a choice, not a failure.
+        } catch StoreKitError.networkError {
+            purchaseError = Self.storeUnreachableMessage
         } catch {
             purchaseError = error.localizedDescription
         }
@@ -244,18 +254,33 @@ final class ProStore {
 
     /// App Review requires restore to be reachable from the paywall.
     func restore() async {
+        purchaseNotice = nil
         #if DEBUG
             if storeKitDisabled {
                 purchaseError = "In-app purchases are disabled for local testing (--no-iap)."
                 return
             }
         #endif
+        var syncFailed = false
         do {
             try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            // A cancelled sign-in stays silent; the local receipt below
+            // can still restore.
+            await refreshEntitlements()
+            return
         } catch {
-            // A failed sync (offline, cancelled sign-in) is not fatal;
-            // resolve from the local receipt instead.
+            // A failed sync is not fatal; resolve from the local receipt
+            // first and only explain if that finds nothing either.
+            syncFailed = true
         }
         await refreshEntitlements()
+        guard status != .pro else { return }
+        purchaseNotice = syncFailed
+            ? Self.storeUnreachableMessage
+            : "No previous purchase found for this Apple Account."
     }
+
+    private static let storeUnreachableMessage =
+        "Couldn't reach the App Store. Check your connection and try again."
 }

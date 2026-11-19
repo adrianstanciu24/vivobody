@@ -44,6 +44,12 @@ struct PaywallSheet: View {
                 dismiss()
             }
         }
+        .onChange(of: pro.purchaseNotice) { _, notice in
+            if let notice {
+                AccessibilityNotification.Announcement(notice).post()
+            }
+        }
+        .onDisappear { pro.purchaseNotice = nil }
         .alert(
             "Purchase didn't go through",
             isPresented: errorBinding
@@ -200,6 +206,15 @@ struct PaywallSheet: View {
             }
             .buttonStyle(.plain)
             .disabled(isRestoring)
+
+            if let notice = pro.purchaseNotice {
+                Text(notice)
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.primary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("paywallPurchaseNotice")
+            }
 
             Text("One-time purchase. No subscription. Your data never leaves your device.")
                 .font(Typography.micro)
