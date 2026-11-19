@@ -92,7 +92,7 @@
             "role": "AXHeading"
           },
           {
-            "labelRegex": "^177[.]6, lb, -1[.]2 lb since last entry, Body weight trend$",
+            "labelRegex": "^177[.,]6, lb, -1[.,]2 lb since last entry, Body weight trend$",
             "role": "AXButton"
           }
         ]

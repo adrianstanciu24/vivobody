@@ -14,9 +14,9 @@ import Foundation
 nonisolated enum SetSpecFormatter {
     /// Format one set's working metrics as a compact inline string.
     ///
-    ///   • external reps   → "135 x 8"
-    ///   • bodyweight reps → "BW x 8" or "BW + 25 x 8"
-    ///   • assisted reps   → "40 assist x 8"
+    ///   • external reps   → "135 × 8"
+    ///   • bodyweight reps → "BW × 8" or "BW + 25 × 8"
+    ///   • assisted reps   → "40 assist × 8"
     ///   • duration        → "45s", optionally prefixed by load.
     ///
     /// Weight is rendered in the user's unit without a suffix (callers
@@ -36,7 +36,7 @@ nonisolated enum SetSpecFormatter {
                 unit: unit,
                 includeUnit: false
             ) else { return "\(reps) reps" }
-            return "\(load) x \(reps)"
+            return "\(load) × \(reps)"
         case .duration:
             let time = DurationFormatter.compact(duration)
             guard weight > 0,
@@ -45,7 +45,7 @@ nonisolated enum SetSpecFormatter {
                       unit: unit,
                       includeUnit: false
                   ) else { return time }
-            return "\(load) x \(time)"
+            return "\(load) × \(time)"
         }
     }
 }

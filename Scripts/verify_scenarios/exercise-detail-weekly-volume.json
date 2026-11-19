@@ -57,7 +57,7 @@
   ],
   "required": [
     {
-      "labelContains": "6.0 weighted sets from this exercise in the last 7 days"
+      "labelRegex": "6[.,]0 weighted sets from this exercise in the last 7 days"
     },
     {
       "labelContains": "weighted sets across all exercises"
@@ -66,7 +66,7 @@
       "labelContains": "4 sessions"
     },
     {
-      "labelRegex": "1\\.[67] per week"
+      "labelRegex": "1[.,][67] per week"
     }
   ],
   "forbidden": [

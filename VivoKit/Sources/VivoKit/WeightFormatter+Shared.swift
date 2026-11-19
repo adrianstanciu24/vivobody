@@ -37,7 +37,9 @@ public enum SharedWeightFormatter {
     ) -> String {
         let display = toDisplay(lb, unit: unit)
         let digits = fractionDigits ?? unit.defaultFractionDigits
-        let value = digits == 0 ? "\(Int(display.rounded()))" : String(format: "%.\(digits)f", display)
+        let value = digits == 0
+            ? "\(Int(display.rounded()))"
+            : display.formatted(.number.precision(.fractionLength(digits)).grouping(.never))
         return includeUnit ? "\(value) \(unit.symbol)" : value
     }
 }

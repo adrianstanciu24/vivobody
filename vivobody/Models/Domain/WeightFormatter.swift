@@ -89,15 +89,9 @@ enum WeightFormatter {
     static func volumeString(_ lb: Double, unit: WeightUnit) -> String {
         let display = toDisplay(lb, unit: unit)
         if display >= 10000 {
-            let k = display / 1000
-            let compact = k.truncatingRemainder(dividingBy: 1) == 0
-                ? "\(Int(k))k"
-                : String(format: "%.1fk", k)
-            return "\(compact) \(unit.symbol)"
+            return "\(compactValue(display / 1000))k \(unit.symbol)"
         }
-        let valueString = volumeFormatter.string(from: NSNumber(value: Int(display)))
-            ?? "\(Int(display))"
-        return "\(valueString) \(unit.symbol)"
+        return "\(groupedWholeValue(display)) \(unit.symbol)"
     }
 
     /// Volume value alone (no unit suffix) — for cards that already
@@ -105,27 +99,18 @@ enum WeightFormatter {
     static func volumeValue(_ lb: Double, unit: WeightUnit) -> String {
         let display = toDisplay(lb, unit: unit)
         if display >= 1_000_000 {
-            let millions = display / 1_000_000
-            return millions.truncatingRemainder(dividingBy: 1) == 0
-                ? "\(Int(millions))M"
-                : String(format: "%.1fM", millions)
+            return "\(compactValue(display / 1_000_000))M"
         }
         if display >= 10000 {
-            let k = display / 1000
-            return k.truncatingRemainder(dividingBy: 1) == 0
-                ? "\(Int(k))k"
-                : String(format: "%.1fk", k)
+            return "\(compactValue(display / 1000))k"
         }
-        return volumeFormatter.string(from: NSNumber(value: Int(display)))
-            ?? "\(Int(display))"
+        return groupedWholeValue(display)
     }
 
     /// Whole-number volume without compacting thousands. Reserved for wide
     /// hero readouts where the existing UI promises the full grouped value.
     static func fullVolumeValue(_ lb: Double, unit: WeightUnit) -> String {
-        let display = toDisplay(lb, unit: unit)
-        return volumeFormatter.string(from: NSNumber(value: Int(display)))
-            ?? "\(Int(display))"
+        groupedWholeValue(toDisplay(lb, unit: unit))
     }
 
     // MARK: - Internals
@@ -134,18 +119,18 @@ enum WeightFormatter {
         if digits == 0 {
             return "\(Int(value.rounded()))"
         }
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.usesGroupingSeparator = false
-        formatter.minimumFractionDigits = digits
-        formatter.maximumFractionDigits = digits
-        return formatter.string(from: NSNumber(value: value)) ?? String(format: "%.\(digits)f", value)
+        return value.formatted(.number.precision(.fractionLength(digits)).grouping(.never))
     }
 
-    private static let volumeFormatter: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.groupingSeparator = ","
-        return f
-    }()
+    /// The mantissa of a "k" / "M" compact figure: whole when exact,
+    /// otherwise one fraction digit with the locale's decimal separator.
+    private static func compactValue(_ value: Double) -> String {
+        value.truncatingRemainder(dividingBy: 1) == 0
+            ? "\(Int(value))"
+            : value.formatted(.number.precision(.fractionLength(1)).grouping(.never))
+    }
+
+    private static func groupedWholeValue(_ value: Double) -> String {
+        Int(value).formatted(.number)
+    }
 }

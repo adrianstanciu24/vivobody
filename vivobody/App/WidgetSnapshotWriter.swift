@@ -433,7 +433,7 @@ enum WidgetSnapshotWriter {
             let count = exercise.orderedSets.count
             switch exercise.trackingMode {
             case .reps:
-                let base = "\(count) x \(first.reps)"
+                let base = "\(count) × \(first.reps)"
                 guard let load = exercise.loadMode.summaryLoadLabel(
                     exercise.trackedWeight(first.weight),
                     unit: unit
@@ -443,7 +443,7 @@ enum WidgetSnapshotWriter {
                 return "\(base) @ \(load)"
             case .duration:
                 let duration = DurationFormatter.compact(first.duration)
-                let base = "\(count) x \(duration) \(exercise.modality.durationLabelLowercased)"
+                let base = "\(count) × \(duration) \(exercise.modality.durationLabelLowercased)"
                 guard let load = exercise.loadMode.summaryLoadLabel(
                     exercise.trackedWeight(first.weight),
                     unit: unit
@@ -456,7 +456,7 @@ enum WidgetSnapshotWriter {
 
         switch exercise.trackingMode {
         case .reps:
-            let base = "\(exercise.plannedSets) x \(exercise.plannedReps)"
+            let base = "\(exercise.plannedSets) × \(exercise.plannedReps)"
             guard let load = exercise.loadMode.summaryLoadLabel(
                 exercise.trackedWeight(exercise.plannedWeight),
                 unit: unit
@@ -464,7 +464,7 @@ enum WidgetSnapshotWriter {
             return "\(base) @ \(load)"
         case .duration:
             let duration = DurationFormatter.compact(exercise.plannedDuration)
-            let base = "\(exercise.plannedSets) x \(duration) \(exercise.modality.durationLabelLowercased)"
+            let base = "\(exercise.plannedSets) × \(duration) \(exercise.modality.durationLabelLowercased)"
             guard let load = exercise.loadMode.summaryLoadLabel(
                 exercise.trackedWeight(exercise.plannedWeight),
                 unit: unit

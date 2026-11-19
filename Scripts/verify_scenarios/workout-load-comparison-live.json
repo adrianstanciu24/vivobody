@@ -34,7 +34,7 @@
       "valueContains": "This workout, 3995 pounds of comparable volume"
     },
     {
-      "label": "Chest, Barbell Bench Press, 3,995 lb",
+      "labelRegex": "^Chest, Barbell Bench Press, 3[^0-9]?995 lb$",
       "value": "4 of 4 sets completed"
     }
   ],

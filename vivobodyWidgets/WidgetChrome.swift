@@ -376,20 +376,10 @@ enum WidgetFormat {
                 ? "\(Int(k))k"
                 : "\(k.widgetOneDecimal)k"
         }
-        return NumberFormatter.widgetVolume.string(from: NSNumber(value: Int(display.rounded())))
-            ?? "\(Int(display.rounded()))"
+        return Int(display.rounded()).formatted(.number)
     }
 
     static var volumeUnit: String {
         weightUnit.symbol
     }
-}
-
-private extension NumberFormatter {
-    static let widgetVolume: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.groupingSeparator = ","
-        return formatter
-    }()
 }

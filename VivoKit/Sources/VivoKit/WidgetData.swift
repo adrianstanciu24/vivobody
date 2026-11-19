@@ -168,9 +168,9 @@ public struct UpNextSnapshot: Codable, Hashable, Sendable {
         daysUntil: 0,
         readinessPhrase: "Fresh and in the zone.",
         exercises: [
-            UpNextExerciseSnapshot(name: "Barbell Bench Press", setSpec: "3 x 8 @ 135 lb"),
-            UpNextExerciseSnapshot(name: "Overhead Press", setSpec: "3 x 8 @ 95 lb"),
-            UpNextExerciseSnapshot(name: "Incline Press", setSpec: "3 x 10 @ 105 lb"),
+            UpNextExerciseSnapshot(name: "Barbell Bench Press", setSpec: "3 × 8 @ 135 lb"),
+            UpNextExerciseSnapshot(name: "Overhead Press", setSpec: "3 × 8 @ 95 lb"),
+            UpNextExerciseSnapshot(name: "Incline Press", setSpec: "3 × 10 @ 105 lb"),
         ]
     )
 
@@ -471,7 +471,7 @@ public struct ActiveWorkoutSnapshot: Codable, Hashable, Sendable {
         totalExercises: 4,
         setNumber: 3,
         plannedSets: 5,
-        setSpec: "225 x 5",
+        setSpec: "225 × 5",
         isResting: true,
         restEndsAt: Date().addingTimeInterval(83),
         restDuration: 120,
