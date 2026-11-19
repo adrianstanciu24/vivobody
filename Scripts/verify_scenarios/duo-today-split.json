@@ -18,7 +18,7 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout",
+        "label": "Start workout",
         "role": "AXButton"
       }
     },
@@ -96,7 +96,7 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout"
+        "label": "Start workout"
       }
     },
     {
@@ -124,7 +124,7 @@
           },
           {
             "identifier": "todayStartWorkoutButton",
-            "label": "Start Workout"
+            "label": "Start workout"
           },
           {
             "label": "12 Sets"
@@ -172,25 +172,25 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout"
+        "label": "Start workout"
       }
     },
     {
       "tap": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout"
+        "label": "Start workout"
       }
     },
     {
       "wait": {
         "identifier": "scheduledWorkoutStartButton",
-        "label": "Start today's plan, Scheduled Test",
+        "label": "Start today's workout, Scheduled Test",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "label": "Start Fresh",
+        "label": "Start fresh",
         "role": "AXButton"
       }
     },
@@ -213,14 +213,14 @@
     {
       "wait": {
         "identifier": "activeWorkoutResumeBar",
-        "labelContains": "Resume Workout",
+        "labelContains": "Resume workout",
         "role": "AXButton"
       }
     },
     {
       "tap": {
         "identifier": "activeWorkoutResumeBar",
-        "labelContains": "Resume Workout",
+        "labelContains": "Resume workout",
         "role": "AXButton"
       }
     },
@@ -246,7 +246,7 @@
     {
       "wait": {
         "identifier": "activeWorkoutResumeBar",
-        "labelContains": "Resume Workout",
+        "labelContains": "Resume workout",
         "role": "AXButton"
       }
     }
@@ -254,7 +254,7 @@
   "required": [
     {
       "identifier": "activeWorkoutResumeBar",
-      "labelContains": "Resume Workout",
+      "labelContains": "Resume workout",
       "role": "AXButton"
     },
     {

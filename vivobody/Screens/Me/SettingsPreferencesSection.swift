@@ -259,7 +259,7 @@ struct SettingsPreferencesSection: View {
         Button(role: .destructive, action: onRequestCatalogReset) {
             HStack {
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Reset Exercise Catalog")
+                    Text("Reset exercise catalog")
                         .font(Typography.sectionHeading)
                         .foregroundStyle(Tint.danger)
                     Text("Removes custom exercises and edits; restores \(bundledExerciseCount) bundled exercises")

@@ -74,12 +74,12 @@ struct SetSummaryRow: View {
 
     private var accessibilityValueText: String {
         if isActive {
-            return "Active. \(WeightFormatter.string(weight, unit: unit)) for \(reps) reps."
+            return "Active. \(WeightFormatter.string(weight, unit: unit)) for \(CountLabel.string(reps, "rep"))."
         }
         if isCompleted {
-            return "Completed at \(WeightFormatter.string(weight, unit: unit)) for \(reps) reps"
+            return "Completed at \(WeightFormatter.string(weight, unit: unit)) for \(CountLabel.string(reps, "rep"))"
         }
-        return "Planned at \(WeightFormatter.string(weight, unit: unit)) for \(reps) reps"
+        return "Planned at \(WeightFormatter.string(weight, unit: unit)) for \(CountLabel.string(reps, "rep"))"
     }
 
     @ViewBuilder

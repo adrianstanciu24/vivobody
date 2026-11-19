@@ -78,7 +78,7 @@ struct TodayLastWorkoutSection: View {
             SectionHeader(title: "Last workout", trailing: summary?.metadata ?? "None yet")
             if let summary {
                 strip([
-                    Stat(value: "\(summary.durationMinutes)", unit: "min", label: "Time"),
+                    Stat(value: "\(summary.durationMinutes)", unit: "min", label: "Duration"),
                     summary.receiptStat,
                     Stat(value: "\(summary.totalSets)", label: "Sets"),
                 ])
@@ -102,7 +102,7 @@ struct TodayLastWorkoutSection: View {
     private var placeholder: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             strip([
-                Stat(value: nil, unit: "min", label: "Time"),
+                Stat(value: nil, unit: "min", label: "Duration"),
                 Stat(value: nil, unit: unit.symbol, label: "Volume"),
                 Stat(value: nil, label: "Sets"),
             ])

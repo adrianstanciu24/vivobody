@@ -148,7 +148,7 @@ extension ExerciseLoadMode {
         loggedWeight: Double,
         unit: WeightUnit
     ) -> String {
-        let base = "\(reps) reps"
+        let base = CountLabel.string(reps, "rep")
         guard let load = accessibilityLoadDescription(loggedWeight, unit: unit) else {
             return base
         }

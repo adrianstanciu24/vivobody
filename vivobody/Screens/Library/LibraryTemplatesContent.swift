@@ -61,7 +61,7 @@ struct LibraryTemplatesContent: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { template in
-            Text("\(template.name) · \(template.orderedExercises.count) exercises. This can't be undone.")
+            Text("\(template.name) · \(CountLabel.string(template.orderedExercises.count, "exercise")). This can't be undone.")
         }
         .saveErrorAlert($saveError)
     }
@@ -153,7 +153,7 @@ struct LibraryTemplatesContent: View {
                 Button {
                     onCreateTemplate()
                 } label: {
-                    Text("Create Template")
+                    Text("Create template")
                 }
                 .primaryButtonStyle()
             }

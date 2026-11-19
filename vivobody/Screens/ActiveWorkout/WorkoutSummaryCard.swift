@@ -366,7 +366,7 @@ struct WorkoutSummaryCard: View {
             let reps = exercise.sets
                 .filter(\.isCompleted)
                 .reduce(0) { $0 + $1.reps }
-            return "\(reps) reps"
+            return CountLabel.string(reps, "rep")
         }
         return WeightFormatter.volumeString(volume, unit: unit)
     }
@@ -490,12 +490,7 @@ struct WorkoutSummaryCard: View {
     // MARK: - Derived strings
 
     private var dateString: String {
-        let date = session.completedAt ?? session.startedAt
-        return [
-            date.formatted(.dateTime.weekday(.wide)),
-            date.formatted(.dateTime.month(.abbreviated).day()),
-            date.formatted(.dateTime.hour().minute()),
-        ].joined(separator: "  ·  ")
+        WorkoutDateLine.dayAndTime(session.completedAt ?? session.startedAt)
     }
 
     // MARK: - Entrance animation

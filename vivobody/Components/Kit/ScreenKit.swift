@@ -304,7 +304,7 @@ struct StatStrip: View {
         .accessibilityLabel(accessibilityLabel(for: stat))
     }
 
-    private static let placeholderValue = "–"
+    private static let placeholderValue = "—"
 
     private func valueColor(for stat: Stat) -> Color {
         if stat.value == nil { return Ink.quaternary }
@@ -373,7 +373,7 @@ struct WaterfallRow: View {
     }
 
     private var accessibilityText: String {
-        "\(Int((share * 100).rounded())) percent of session \(isDuration ? "timed work" : "volume")"
+        "\(Int((share * 100).rounded())) percent of workout \(isDuration ? "timed work" : "volume")"
     }
 
     var body: some View {
@@ -536,7 +536,7 @@ extension View {
             VStack(alignment: .leading, spacing: Space.md) {
                 SectionHeader(title: "Last workout", trailing: "9:38 PM")
                 StatStrip(stats: [
-                    Stat(value: "44", unit: "min", label: "Time"),
+                    Stat(value: "44", unit: "min", label: "Duration"),
                     Stat(value: "12.7k", unit: "lb", label: "Volume"),
                     Stat(value: "12", label: "Sets"),
                 ])

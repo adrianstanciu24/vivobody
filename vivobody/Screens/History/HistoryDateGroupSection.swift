@@ -201,12 +201,10 @@ struct SessionRow: View {
     }
 
     var dateLine: String {
-        let date = session.completedAt ?? session.startedAt
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        WorkoutDateLine.day(session.completedAt ?? session.startedAt)
     }
 
     var timeString: String {
-        let date = session.completedAt ?? session.startedAt
-        return date.formatted(.dateTime.hour().minute())
+        WorkoutDateLine.time(session.completedAt ?? session.startedAt)
     }
 }

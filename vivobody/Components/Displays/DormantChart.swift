@@ -351,13 +351,13 @@ struct DormantSlotsCanvas: View {
         ScrollView {
             VStack(spacing: 20) {
                 DormantChartCard(
-                    legend: "Trend unlocks at 2 sessions",
+                    legend: "Trend unlocks at 2 workouts",
                     unitLabel: "lb",
                     plottedValue: nil,
                     showsNextSlot: true
                 )
                 DormantChartCard(
-                    legend: "One more session draws the line",
+                    legend: "One more workout draws the line",
                     unitLabel: "lb",
                     plottedValue: "135 lb",
                     showsNextSlot: true

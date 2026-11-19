@@ -76,7 +76,7 @@ struct ExerciseBestHeroCard: View {
 
             HStack(spacing: 0) {
                 frequencyCell(
-                    label: "SESSIONS",
+                    label: "WORKOUTS",
                     value: frequency.sessionCountText,
                     accessibility: frequency.sessionsAccessibilityLabel
                 )
@@ -140,14 +140,14 @@ struct ExerciseBestHeroCard: View {
             frequency: ExerciseDetailReadModel.Frequency(
                 sessionCount: 12,
                 sessionCountText: "12",
-                sessionsAccessibilityLabel: "12 sessions",
+                sessionsAccessibilityLabel: "12 workouts",
                 perWeek: 1.5,
                 perWeekText: "1.5×",
                 perWeekAccessibilityLabel: "1.5 per week",
                 lastDate: Date(timeIntervalSince1970: 0),
                 lastDateText: "Today",
                 lastDateAccessibilityLabel: "Last today",
-                accessibilityLabel: "12 sessions, 1.5 per week, last today"
+                accessibilityLabel: "12 workouts, 1.5 per week, last today"
             )
         )
         .padding(Space.gutter)

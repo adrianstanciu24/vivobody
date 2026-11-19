@@ -124,7 +124,7 @@ struct InsightsScreen: View {
                 Text(
                     hasArchivedWorkout
                         ? "Complete working sets in your next workout. Insights appear once your recent workouts include enough sets to compare."
-                        : "Complete a workout and Insights will read back your load, rhythm, and training shape."
+                        : "Complete a workout and Insights will read back your load, consistency, and training shape."
                 )
                 .font(Typography.body)
                 .foregroundStyle(Ink.secondary)

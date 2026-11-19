@@ -228,7 +228,7 @@ struct ExercisePickerSheet: View {
 
             case .explore, .addToActiveWorkout:
                 // Row taps navigate to detail instead of immediately
-                // picking; the user commits via the "Add to Workout"
+                // picking; the user commits via the "Add to workout"
                 // CTA on the detail screen.
                 NavigationLink {
                     ExerciseDetailScreen(

@@ -130,7 +130,7 @@ struct StrengthRoutineBuilderScreen: View {
 
     private var durationSection: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: "Session", trailing: "Approximate")
+            SectionHeader(title: "Workout", trailing: "Approximate")
             HStack(spacing: Space.sm) {
                 ForEach(StrengthRoutineSessionDuration.allCases, id: \.self) { duration in
                     StrengthRoutineChoiceChip(
@@ -218,7 +218,7 @@ struct StrengthRoutineBuilderScreen: View {
                     selectedDaySection(in: plan)
 
                     Button(action: regenerateUnlocked) {
-                        Label("Regenerate Unlocked", systemImage: "arrow.clockwise")
+                        Label("Regenerate unlocked", systemImage: "arrow.clockwise")
                             .font(Typography.headline)
                             .foregroundStyle(Ink.secondary)
                             .frame(maxWidth: .infinity, minHeight: Space.rowMin)
@@ -290,14 +290,14 @@ struct StrengthRoutineBuilderScreen: View {
 
             if plan == nil {
                 bottomButton(
-                    title: "Build Routine",
+                    title: "Build routine",
                     enabled: canBuild,
                     identifier: "strengthRoutineBuild",
                     action: buildRoutine
                 )
             } else {
                 bottomButton(
-                    title: "Save Routine",
+                    title: "Save routine",
                     enabled: canSavePlan,
                     identifier: "strengthRoutineSave",
                     action: savePlan

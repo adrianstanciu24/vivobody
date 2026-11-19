@@ -172,7 +172,7 @@ extension ExerciseDetailReadModel {
             WeightFormatter.string($0, unit: unit)
         } ?? "—"
         let formula = effectiveLoadFormula(source: source, unit: unit)
-        let explanation = formula ?? "Body weight unavailable for this session"
+        let explanation = formula ?? "Body weight unavailable for this workout"
         return EffectiveLoad(
             value: source.effectiveLoad,
             valueText: valueText,
@@ -234,7 +234,7 @@ extension ExerciseDetailReadModel {
                 unit: unit
             )
             display = load.map { "\($0) × \(source.reps)" }
-                ?? "\(source.reps) reps"
+                ?? CountLabel.string(source.reps, "rep")
         case .duration:
             let duration = DurationFormatter.string(source.duration)
             let load = source.loadMode.summaryLoadLabel(

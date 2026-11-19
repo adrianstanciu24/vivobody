@@ -142,7 +142,7 @@
         "forbidden": [
           {
             "role": "AXButton",
-            "labelContains": "Start Workout"
+            "labelContains": "Start workout"
           },
           {
             "identifier": "exercise-how-to-perform"
@@ -182,7 +182,7 @@
     },
     {
       "tap": {
-        "label": "Save Changes",
+        "label": "Save changes",
         "role": "AXButton"
       }
     },

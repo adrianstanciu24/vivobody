@@ -48,7 +48,7 @@
 //    • Effort  — average RIR + progression verdict (dynamic strength
 //                only, gated on having ≥3 logged RIR readings)
 //    • Recents — Last 5 sessions, top set + date + PR flag
-//    • CTA     — "+ Add to Workout" pinned to the bottom safe area
+//    • CTA     — "+ Add to workout" pinned to the bottom safe area
 //
 //  Empty-state behavior: when the user has never logged this
 //  exercise, the stats row shows em-dashes while an eligible strength

@@ -185,9 +185,9 @@ extension MePresentation {
             insights: Insights(
                 eyebrow: "INSIGHTS",
                 title: "Read your training",
-                detail: "Load, strength, rhythm, and balance — one layer deeper.",
+                detail: "Load, strength, consistency, and balance — one layer deeper.",
                 accessibilityLabel: "Insights",
-                accessibilityHint: "Opens analysis of your training load, strength, rhythm, and balance"
+                accessibilityHint: "Opens analysis of your training load, strength, consistency, and balance"
             ),
             milestones: makeMilestones(
                 overview: overview,
@@ -347,7 +347,7 @@ extension MePresentation {
                 includeUnit: true
             )
             valueAccessibilityLabel = load.map { "\($0) × \(point.topReps)" }
-                ?? "\(point.topReps) reps"
+                ?? CountLabel.string(point.topReps, "rep")
         case .duration:
             let loadWithoutUnit = point.performanceSemanticKind.comparesLoad
                 ? point.loadMode.loggedLoadLabel(

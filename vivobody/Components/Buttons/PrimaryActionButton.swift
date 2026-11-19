@@ -35,7 +35,7 @@ struct PrimaryActionButton: View {
     var accent: Color = Tint.primary
     /// Voice Control synonyms — short, speakable labels ordered by
     /// importance (first = primary). Lets a user say "Start" instead
-    /// of the full "Start Workout" to activate this button.
+    /// of the full "Start workout" to activate this button.
     var inputLabels: [String]? = nil
     var sound: Sounds.Effect = .crescendo
     let action: () -> Void
@@ -110,17 +110,17 @@ extension View {
 #Preview {
     VStack(spacing: 20) {
         PrimaryActionButton(
-            title: "Start Workout",
+            title: "Start workout",
             subtitle: Text("Push Day · 4 exercises")
         ) {}
 
         PrimaryActionButton(
-            title: "Save Session",
+            title: "Save workout",
             icon: "checkmark"
         ) {}
 
         PrimaryActionButton(
-            title: "Custom Accent",
+            title: "Custom accent",
             subtitle: Text("blue variant"),
             accent: Color(red: 0.46, green: 0.74, blue: 0.96)
         ) {}

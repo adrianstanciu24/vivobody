@@ -56,7 +56,7 @@ struct LibraryScreen: View {
 
     /// Every template in manual order. It feeds the Templates rows and also
     /// decides whether the toolbar "+" is redundant: on the empty Templates
-    /// screen the centered "Create Template" CTA is the single create path.
+    /// screen the centered "Create template" CTA is the single create path.
     @Query(sort: [SortDescriptor(\WorkoutTemplate.sortOrder)])
     private var templates: [WorkoutTemplate]
 

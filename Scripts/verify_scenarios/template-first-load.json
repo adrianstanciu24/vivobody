@@ -48,7 +48,7 @@
     },
     {
       "wait": {
-        "label": "Add to Template",
+        "label": "Add to template",
         "enabled": true
       }
     },
@@ -79,7 +79,7 @@
             "valueContains": "10"
           },
           {
-            "label": "Add to Template",
+            "label": "Add to template",
             "enabled": true
           }
         ],
@@ -107,7 +107,7 @@
       "valueContains": "10"
     },
     {
-      "label": "Add to Template",
+      "label": "Add to template",
       "enabled": true
     }
   ],

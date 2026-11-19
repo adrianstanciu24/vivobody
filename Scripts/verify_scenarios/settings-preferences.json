@@ -244,7 +244,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Reset Exercise Catalog",
+          "labelContains": "Reset exercise catalog",
           "role": "AXButton"
         },
         "direction": "up",
@@ -259,7 +259,7 @@
     },
     {
       "tap": {
-        "labelContains": "Reset Exercise Catalog",
+        "labelContains": "Reset exercise catalog",
         "role": "AXButton"
       }
     },
@@ -392,7 +392,7 @@
       "labelContains": "Vivobody Pro, Unlocked"
     },
     {
-      "label": "Restore Purchases"
+      "label": "Restore purchases"
     },
     {
       "labelContains": "Apple Health"

@@ -251,7 +251,7 @@ extension StrengthRoutineBuilderScreen {
         if let seconds = prescription.targetDurationSeconds {
             return "\(prescription.sets) × \(seconds) sec"
         }
-        return "\(prescription.sets) sets"
+        return CountLabel.string(prescription.sets, "set")
     }
 
     private func slotIdentifier(_ slotID: StrengthRoutineSlotID) -> String {

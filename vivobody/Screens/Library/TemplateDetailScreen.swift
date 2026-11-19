@@ -238,9 +238,9 @@ struct TemplateDetailScreen: View {
 
     private var startBar: some View {
         PrimaryActionButton(
-            title: "Start Workout",
+            title: "Start workout",
             subtitle: nil,
-            inputLabels: ["Start Workout", "Start", "Begin"],
+            inputLabels: ["Start workout", "Start", "Begin"],
             sound: .commit
         ) {
             appState.workout.startWorkoutFromTemplate(template)

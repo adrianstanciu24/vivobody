@@ -76,7 +76,7 @@ struct RIRSelector: View {
         case nil: "Not rated"
         case 0: "0, to failure"
         case 5: "5 or more reps left in the tank"
-        case let value?: "\(value) reps left in the tank"
+        case let value?: "\(CountLabel.string(value, "rep")) left in the tank"
         }
     }
 

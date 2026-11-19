@@ -34,7 +34,7 @@ arguments, including fixture, appearance, and text-size flags.
 | Insights | [showcase](insights-showcase.json), [load drivers](insights-load-rep-drivers.json), [Shape details](insights-shape-drillouts.json) | [Empty](insights-empty.json), [hard-set fallback](insights-hard-sets.json), [large text](insights-accessibility.json), [free version](insights-locked.json) |
 | Insights training dimensions | [Movement coverage](insights-movement-coverage.json), [muscle roles](insights-muscle-directness.json), [stamina](insights-stamina.json) | Matching `-light` and `-accessibility` variants; [primary examples](insights-muscle-primary.json), [movement details](insights-stamina-series.json), [held back](insights-stamina-held-back.json), [building](insights-dimensions-building.json); [Exercise Detail](exercise-detail-stamina.json) and its variants, [individual series](exercise-detail-stamina-series.json) |
 | Template starting loads | [edit, persist and start](template-starting-loads.json) | [Light](template-starting-loads-light.json), [large text](template-starting-loads-accessibility.json); [First load](template-first-load.json), [Today](template-starting-loads-today.json), [detail editor](template-starting-loads-detail.json); [Start and Resume on every card](template-start-resume.json) ([light](template-start-resume-light.json)) |
-| Template exercise order and removal | [Edit mode](template-editor-reorder.json) (delete and reorder) | Drag, the long-press Move Up and Move Down actions, VoiceOver actions, and Edit mode on Today's template screen are device checks |
+| Template exercise order and removal | [Edit mode](template-editor-reorder.json) (delete and reorder) | Drag, the long-press Move up and Move down actions, VoiceOver actions, and Edit mode on Today's template screen are device checks |
 | Routine builder (DEBUG only) | [build](strength-routine-builder.json), [review](strength-routine-builder-review.json) | [Public entry hidden](strength-routine-builder-hidden.json), [insufficient catalog](strength-routine-builder-insufficient-catalog.json), [unlimited templates](strength-routine-builder-unlimited-templates.json), [picker contract](strength-routine-picker-contract.json) |
 | Me and settings | [Me showcase](me-showcase.json), [preferences](settings-preferences.json) | Device-only feedback, permissions and system handoffs remain separate checks |
 | Wide and foldable displays | [Today panes](duo-today-split.json), [History list and receipt](duo-history-split.json) ([empty](duo-history-empty.json)), [Library list and detail](duo-library-split.json) ([empty templates](duo-library-templates-empty.json)), [Insights lanes](duo-insights-columns.json) ([empty](duo-insights-empty.json), [stamina details](duo-insights-stamina-series.json)), [Me pairs](duo-me-pairs.json), [Settings pairs](duo-settings-pairs.json), [active workout lanes](duo-active-split.json) on the iPhone Duo simulator | Matching `-light` and `-accessibility` variants (Me and Settings have `-light` only; the active workout's `-light` variant covers a scheduled start, a PR, and the rest timer, and its `-accessibility` variant covers a timed exercise); the compact flows for the same tab (`today-actions`, `archive-to-history`, `library-first-visit-dark`, `insights-showcase`, `me-showcase`, and `active-assistance`, `active-duration`, `active-superset-completion` for the workout) prove the phone layout is unchanged; folding, the tall open pose, an active fold, a fold during a workout or rest, scrub feel, the cover's swipe-down, and VoiceOver order are device checks |
@@ -146,18 +146,18 @@ assertions: an accidental second matching action makes the scenario fail before
 interaction. The existing `start-complete-rest` flow chooses the featured plan
 and proves the scheduled start through set completion.
 
-- Empty, unscheduled Today exposes one `Start Fresh Workout` action that opens
+- Empty, unscheduled Today exposes one `Start fresh workout` action that opens
   the exercise picker directly, with no redundant chooser or scheduled or
   active action. The Up next placeholder is a single button that opens the Library
   tab and never starts a workout; Last workout stays a non-interactive
   placeholder, and Consistency shows an empty two-week strip.
-- History without templates restores `Start Workout`; its chooser offers both
-  `Repeat Last Workout` and `Start Fresh`.
-- A due template keeps the same single `Start Workout` action. Its chooser
-  features `Start Today's Plan` first, then Fresh, Repeat, and other saved
+- History without templates restores `Start workout`; its chooser offers both
+  `Repeat last workout` and `Start fresh`.
+- A due template keeps the same single `Start workout` action. Its chooser
+  features `Start today's workout` first, then Fresh, Repeat, and other saved
   templates without duplicating the featured plan.
 - An active workout wins over a simultaneously due template and exposes one
-  `Resume Workout` action, with no start action present;
+  `Resume workout` action, with no start action present;
   the final relaunch also proves that restored state keeps the same hierarchy.
 
 `today-journal-accessibility` scrolls a fixed history seed to the compact
@@ -166,4 +166,4 @@ drill-out. It forbids the former per-day `Rest` / `Trained` values so the
 fourteen visual dots cannot silently return as fourteen VoiceOver stops.
 
 `insights-load-rep-drivers` scrolls the showcase history to Training load and
-requires the centered seven-day Sessions, 1–5 reps, and 6–12 reps driver cells.
+requires the centered seven-day Workouts, 1–5 reps, and 6–12 reps driver cells.

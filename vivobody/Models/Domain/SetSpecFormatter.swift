@@ -35,7 +35,7 @@ nonisolated enum SetSpecFormatter {
                 weight,
                 unit: unit,
                 includeUnit: false
-            ) else { return "\(reps) reps" }
+            ) else { return CountLabel.string(reps, "rep") }
             return "\(load) × \(reps)"
         case .duration:
             let time = DurationFormatter.compact(duration)

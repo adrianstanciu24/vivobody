@@ -61,7 +61,7 @@
     },
     {
       "tap": {
-        "label": "Save Changes",
+        "label": "Save changes",
         "role": "AXButton"
       }
     },

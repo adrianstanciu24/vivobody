@@ -15,7 +15,7 @@ struct ExerciseDetailRecentSessionsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text("Recent sessions")
+            Text("Recent workouts")
                 .sectionLabelStyle(Opacity.medium)
 
             VStack(alignment: .leading, spacing: 0) {

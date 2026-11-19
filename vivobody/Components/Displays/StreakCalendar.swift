@@ -117,7 +117,7 @@ struct StreakCalendar: View {
                 font: Typography.sectionLabel,
                 color: Ink.secondary
             )
-            Text(monthWorkoutCount == 1 ? "session" : "sessions")
+            Text(monthWorkoutCount == 1 ? "workout" : "workouts")
                 .font(Typography.sectionLabel)
                 .foregroundStyle(Ink.secondary)
         }

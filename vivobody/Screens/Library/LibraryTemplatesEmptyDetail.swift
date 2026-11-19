@@ -101,9 +101,9 @@ struct LibraryTemplatesEmptyDetail: View {
 
     private var createBar: some View {
         PrimaryActionButton(
-            title: "Create Template",
+            title: "Create template",
             icon: "plus",
-            inputLabels: ["Create Template", "New Template", "Create"],
+            inputLabels: ["Create template", "New template", "Create"],
             sound: .click
         ) {
             onCreate()

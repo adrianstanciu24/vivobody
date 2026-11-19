@@ -53,13 +53,13 @@
     },
     {
       "wait": {
-        "label": "Add to Workout",
+        "label": "Add to workout",
         "role": "AXButton"
       }
     },
     {
       "tap": {
-        "label": "Add to Workout",
+        "label": "Add to workout",
         "role": "AXButton"
       }
     },

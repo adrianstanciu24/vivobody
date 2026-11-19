@@ -34,7 +34,7 @@ struct ExerciseDetailBottomBar: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 0) {
-                Text("Add to Workout")
+                Text("Add to workout")
                     .font(Typography.title)
                     .tracking(0.4)
                 Spacer(minLength: 8)

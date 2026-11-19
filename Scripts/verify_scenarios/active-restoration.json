@@ -23,7 +23,7 @@
     {
       "identifier": "activeWorkoutResumeBar",
       "role": "AXButton",
-      "labelContains": "Resume Workout"
+      "labelContains": "Resume workout"
     }
   ],
   "forbidden": [

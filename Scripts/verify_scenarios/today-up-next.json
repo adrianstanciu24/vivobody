@@ -34,7 +34,7 @@
           },
           {
             "identifier": "todayStartWorkoutButton",
-            "label": "Start Workout"
+            "label": "Start workout"
           }
         ],
         "forbidden": [
@@ -96,7 +96,7 @@
     },
     {
       "identifier": "todayStartWorkoutButton",
-      "label": "Start Workout"
+      "label": "Start workout"
     }
   ],
   "forbidden": [

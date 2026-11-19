@@ -229,7 +229,7 @@ final class ProStore {
             switch try await product.purchase() {
             case let .success(verification):
                 guard case let .verified(transaction) = verification else {
-                    purchaseError = "Your purchase couldn't be verified. Try Restore Purchases."
+                    purchaseError = "Your purchase couldn't be verified. Try restoring purchases."
                     return
                 }
                 await transaction.finish()

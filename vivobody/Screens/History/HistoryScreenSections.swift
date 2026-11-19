@@ -19,7 +19,7 @@ extension HistoryContent {
         ContentUnavailableView(
             "No workouts yet",
             systemImage: "figure.strengthtraining.traditional",
-            description: Text("Finish your first session and it lands here.")
+            description: Text("Finish your first workout and it lands here.")
         )
     }
 

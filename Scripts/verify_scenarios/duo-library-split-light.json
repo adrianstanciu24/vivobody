@@ -93,7 +93,7 @@
     },
     {
       "tap": {
-        "label": "Hide from Library"
+        "label": "Hide from library"
       }
     },
     {
@@ -151,7 +151,7 @@
     },
     {
       "role": "AXButton",
-      "labelContains": "Start Workout"
+      "labelContains": "Start workout"
     }
   ],
   "forbiddenLogs": [

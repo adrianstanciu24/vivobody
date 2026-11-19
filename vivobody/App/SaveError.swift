@@ -66,17 +66,17 @@ nonisolated enum SaveSituation: String {
 
     var title: String {
         switch self {
-        case .workout: "Couldn’t save workout"
-        case .workoutStart: "Couldn’t start workout"
-        case .workoutFinish: "Couldn’t finish workout"
-        case .workoutDiscard: "Couldn’t discard workout"
-        case .template: "Couldn’t save template"
-        case .exercise: "Couldn’t save exercise"
-        case .bodyWeight: "Couldn’t save body weight"
-        case .deletion: "Couldn’t delete"
-        case .catalogReset: "Couldn’t reset exercises"
-        case .setup: "Couldn’t finish setup"
-        case .change: "Couldn’t save"
+        case .workout: "Couldn't save workout"
+        case .workoutStart: "Couldn't start workout"
+        case .workoutFinish: "Couldn't finish workout"
+        case .workoutDiscard: "Couldn't discard workout"
+        case .template: "Couldn't save template"
+        case .exercise: "Couldn't save exercise"
+        case .bodyWeight: "Couldn't save body weight"
+        case .deletion: "Couldn't delete"
+        case .catalogReset: "Couldn't reset exercises"
+        case .setup: "Couldn't finish setup"
+        case .change: "Couldn't save"
         }
     }
 
@@ -85,13 +85,13 @@ nonisolated enum SaveSituation: String {
         case .workout, .workoutDiscard: "Your workout is still open."
         case .workoutStart: "No workout was started."
         case .workoutFinish: "Your workout is still open, and every logged set is kept."
-        case .template: "Your last template change wasn’t saved."
-        case .exercise: "Your last exercise change wasn’t saved."
-        case .bodyWeight: "Your body weight entry wasn’t saved."
+        case .template: "Your last template change wasn't saved."
+        case .exercise: "Your last exercise change wasn't saved."
+        case .bodyWeight: "Your body weight entry wasn't saved."
         case .deletion: "Nothing was deleted."
-        case .catalogReset: "Your exercises weren’t changed."
+        case .catalogReset: "Your exercises weren't changed."
         case .setup: "Your choices are still here."
-        case .change: "Your last change wasn’t saved."
+        case .change: "Your last change wasn't saved."
         }
         return "\(outcome) \(Self.retryAdvice)"
     }
@@ -126,7 +126,7 @@ extension View {
     /// retry.
     func saveErrorAlert(_ box: Binding<SaveErrorBox?>) -> some View {
         alert(
-            box.wrappedValue?.title ?? "Couldn’t save",
+            box.wrappedValue?.title ?? "Couldn't save",
             isPresented: Binding(
                 get: { box.wrappedValue != nil },
                 set: { if !$0 { box.wrappedValue = nil } }

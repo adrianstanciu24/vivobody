@@ -80,7 +80,7 @@ struct StartWorkoutSheet: View {
                 .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
                 .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             }
-            .navigationTitle("Start Workout")
+            .navigationTitle("Start workout")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -101,15 +101,15 @@ struct StartWorkoutSheet: View {
     /// user's concept; the authored template name remains visible underneath.
     private func scheduledSection(_ template: WorkoutTemplate) -> some View {
         PrimaryActionButton(
-            title: "Start Today's Plan",
+            title: "Start today's workout",
             subtitle: Text(template.name),
             icon: nil,
-            inputLabels: ["Start Today's Plan", "Start Plan", "Start Workout"],
+            inputLabels: ["Start today's workout", "Start scheduled workout", "Start workout"],
             sound: .commit
         ) {
             select(.template(template))
         }
-        .accessibilityLabel("Start today's plan, \(template.name)")
+        .accessibilityLabel("Start today's workout, \(template.name)")
         .accessibilityHint("Starts the workout scheduled for today")
         .accessibilityIdentifier("scheduledWorkoutStartButton")
     }
@@ -119,13 +119,13 @@ struct StartWorkoutSheet: View {
     /// meaning on its own.
     private var repeatSection: some View {
         PrimaryActionButton(
-            title: "Repeat Last Workout",
-            inputLabels: ["Repeat Last Workout", "Repeat", "Repeat Last"],
+            title: "Repeat last workout",
+            inputLabels: ["Repeat last workout", "Repeat", "Repeat last"],
             sound: .commit
         ) {
             select(.repeatLast)
         }
-        .accessibilityHint("Starts a workout matching your last session")
+        .accessibilityHint("Starts a workout matching your last workout")
     }
 
     /// Every remaining way to start, as one family of tiles. Without a
@@ -139,20 +139,20 @@ struct StartWorkoutSheet: View {
                 VStack(spacing: Space.md) {
                     if scheduledTemplate != nil, lastSession != nil {
                         startTile(
-                            title: "Repeat Last Workout",
+                            title: "Repeat last workout",
                             icon: "arrow.counterclockwise",
                             accessibility: "Repeat last workout"
                         ) {
                             select(.repeatLast)
                         }
-                        .accessibilityHint("Starts a workout matching your last session")
+                        .accessibilityHint("Starts a workout matching your last workout")
                     }
 
                     if lastSession == nil, scheduledTemplate == nil {
                         PrimaryActionButton(
-                            title: "Start Fresh",
+                            title: "Start fresh",
                             icon: "plus",
-                            inputLabels: ["Start Fresh", "Fresh", "New Workout"],
+                            inputLabels: ["Start fresh", "Fresh", "New workout"],
                             sound: .commit
                         ) {
                             select(.fresh)
@@ -160,14 +160,14 @@ struct StartWorkoutSheet: View {
                         .accessibilityHint("Opens the exercise picker for a fresh workout")
                     } else {
                         startTile(
-                            title: "Start Fresh",
+                            title: "Start fresh",
                             icon: "plus",
-                            accessibility: "Start Fresh"
+                            accessibility: "Start fresh"
                         ) {
                             select(.fresh)
                         }
                         .accessibilityHint("Opens the exercise picker for a fresh workout")
-                        .accessibilityInputLabels([Text("Start Fresh"), Text("Fresh"), Text("New Workout")])
+                        .accessibilityInputLabels([Text("Start fresh"), Text("Fresh"), Text("New workout")])
                     }
 
                     ForEach(alternateTemplates, id: \.id) { template in
@@ -262,7 +262,7 @@ struct StartWorkoutSheet: View {
 
     private func templateSubtitle(_ template: WorkoutTemplate) -> String {
         let count = template.orderedExercises.count
-        let base = "\(count) ex · \(template.totalPlannedSets) sets"
+        let base = "\(CountLabel.string(count, "exercise")) · \(CountLabel.string(template.totalPlannedSets, "set"))"
         let groups = template.muscleGroups.prefix(3).map(\.displayName).joined(separator: " · ")
         return groups.isEmpty ? base : "\(base) · \(groups)"
     }

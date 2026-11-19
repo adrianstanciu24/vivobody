@@ -99,7 +99,7 @@ struct ExerciseStaminaInstrument: View {
                 VStack(alignment: .leading, spacing: Space.lg) {
                     Text(series.date, format: .dateTime.month(.abbreviated).day().year())
                         .font(Typography.title)
-                    Text("\(loadLabel(series)) · \(series.reps.count) sets")
+                    Text("\(loadLabel(series)) · \(CountLabel.string(series.reps.count, "set"))")
                         .font(Typography.headline)
                     Text(series.isHeldBack ? "Held back" : "\(Int((series.retention * 100).rounded()))% reps retained")
                         .font(Typography.headline).foregroundStyle(Tint.primaryText)
@@ -117,7 +117,7 @@ struct ExerciseStaminaInstrument: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     Text(series.date, format: .dateTime.month(.abbreviated).day().year())
                         .font(Typography.headline).foregroundStyle(Ink.primary)
-                    Text("\(loadLabel(series)) · \(series.reps.count) sets · \(series.isHeldBack ? "Held back" : "\(Int((series.retention * 100).rounded()))% retained")")
+                    Text("\(loadLabel(series)) · \(CountLabel.string(series.reps.count, "set")) · \(series.isHeldBack ? "Held back" : "\(Int((series.retention * 100).rounded()))% retained")")
                         .font(Typography.caption).foregroundStyle(Ink.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -51,7 +51,7 @@ struct ExerciseHeroHeader: View {
     @ViewBuilder
     private var statusPill: some View {
         if !supportsEstimatedOneRepMax, let plateau = plateauStatus {
-            pill(text: "Stalled · \(plateau.sessions) sessions", accent: false)
+            pill(text: "Stalled · \(CountLabel.string(plateau.sessions, "workout"))", accent: false)
         } else if let readinessAction {
             pill(text: "Ready to \(readinessAction)", accent: true)
         }

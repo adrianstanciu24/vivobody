@@ -220,11 +220,11 @@ struct ExerciseCatalogBrowserActions {
 /// user can rewrite or permanently delete the app's canonical exercise.
 enum ExerciseCatalogActionCopy {
     static func editTitle(for item: ExerciseCatalogItem) -> String {
-        item.isUserCreated ? "Edit" : "Exercise Defaults"
+        item.isUserCreated ? "Edit" : "Exercise defaults"
     }
 
     static func removalTitle(for item: ExerciseCatalogItem) -> String {
-        item.isUserCreated ? "Delete" : "Hide from Library"
+        item.isUserCreated ? "Delete" : "Hide from library"
     }
 
     static func removalConfirmationTitle(for item: ExerciseCatalogItem) -> String {

@@ -55,7 +55,7 @@
     {
       "wait": {
         "identifier": "activeWorkoutResumeBar",
-        "label": "Resume Workout",
+        "label": "Resume workout",
         "role": "AXButton"
       }
     },
@@ -87,7 +87,7 @@
     {
       "wait": {
         "identifier": "activeWorkoutResumeBar",
-        "label": "Resume Workout",
+        "label": "Resume workout",
         "role": "AXButton"
       }
     },

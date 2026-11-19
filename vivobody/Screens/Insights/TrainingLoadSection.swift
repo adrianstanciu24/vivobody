@@ -306,7 +306,7 @@ struct TrainingLoadSection: View {
     private var driverStrip: some View {
         let sessions = Stat(
             value: "\(Int(report.drivers.sessions.current.rounded()))",
-            label: "Sessions"
+            label: "Workouts"
         )
         let heavySets = Stat(
             value: "\(Int(report.drivers.heavySets.current.rounded()))",

@@ -108,20 +108,20 @@ struct HistoryEmptyDetail: View {
         Group {
             if activeSession != nil {
                 PrimaryActionButton(
-                    title: "Resume Workout",
+                    title: "Resume workout",
                     icon: "chevron.up",
-                    inputLabels: ["Resume Workout", "Resume", "Workout"]
+                    inputLabels: ["Resume workout", "Resume", "Workout"]
                 ) {
                     appState.workout.expandWorkout()
                 }
                 .accessibilityHint("Opens the workout you have in progress")
             } else {
                 PrimaryActionButton(
-                    title: startsFreshDirectly ? "Start Fresh Workout" : "Start Workout",
+                    title: startsFreshDirectly ? "Start fresh workout" : "Start workout",
                     icon: startsFreshDirectly ? "plus" : "chevron.up",
                     inputLabels: startsFreshDirectly
-                        ? ["Start Fresh Workout", "Start Fresh", "New Workout"]
-                        : ["Start Workout", "Start", "Begin"],
+                        ? ["Start fresh workout", "Start fresh", "New workout"]
+                        : ["Start workout", "Start", "Begin"],
                     sound: .commit
                 ) {
                     onStart()

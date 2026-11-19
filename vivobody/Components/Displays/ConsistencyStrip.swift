@@ -156,7 +156,7 @@ struct ConsistencyStrip: View {
                 font: Typography.sectionLabel,
                 color: Ink.secondary
             )
-            Text("\(sessionCount == 1 ? "session" : "sessions")  ·  last \(days) days")
+            Text("\(sessionCount == 1 ? "workout" : "workouts")  ·  last \(days) days")
                 .font(Typography.sectionLabel)
                 .foregroundStyle(Ink.secondary)
         }
@@ -174,7 +174,7 @@ struct ConsistencyStrip: View {
     }
 
     private var accessibilitySummary: String {
-        let count = "\(sessionCount) \(sessionCount == 1 ? "session" : "sessions") in the last \(days) days"
+        let count = "\(CountLabel.string(sessionCount, "workout")) in the last \(days) days"
         guard !trainingDays.isEmpty else { return count }
 
         let dates = trainingDays.map { day in

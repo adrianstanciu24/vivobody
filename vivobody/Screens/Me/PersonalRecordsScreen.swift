@@ -30,7 +30,7 @@ struct PersonalRecordsScreen: View {
                 ContentUnavailableView(
                     "No records yet",
                     systemImage: "trophy",
-                    description: Text("Log an exercise across two or more sessions and your best set lands here.")
+                    description: Text("Log an exercise across two or more workouts and your best set lands here.")
                 )
                 .padding(.top, Space.section)
             } else {
@@ -156,7 +156,7 @@ struct PRRow: View {
                 unit: unit,
                 includeUnit: true
             )
-            return load.map { "\($0) × \(point.topReps)" } ?? "\(point.topReps) reps"
+            return load.map { "\($0) × \(point.topReps)" } ?? CountLabel.string(point.topReps, "rep")
         case .duration:
             let time = DurationFormatter.string(point.topDuration)
             guard point.performanceSemanticKind.comparesLoad,

@@ -157,8 +157,8 @@ nonisolated struct TodayUpNextPresentation: Equatable {
         )
         loadGuidance = source.shouldEaseOff
             ? LoadGuidance(
-                text: "High load, keep this session lighter",
-                accessibilityLabel: "High training load, keep this session lighter"
+                text: "High load, keep this workout lighter",
+                accessibilityLabel: "High training load, keep this workout lighter"
             )
             : nil
     }
@@ -245,7 +245,7 @@ nonisolated struct TodayUpNextPresentation: Equatable {
         }
         let reps = exercise.sets.map(\.reps)
         guard let lower = reps.min(), let upper = reps.max() else {
-            return "\(exercise.sets.count) sets"
+            return CountLabel.string(exercise.sets.count, "set")
         }
         return lower == upper
             ? "\(exercise.sets.count) × \(lower)"
@@ -262,7 +262,7 @@ nonisolated struct TodayUpNextPresentation: Equatable {
             count = exercise.sets.count
             let durations = exercise.sets.map(\.duration)
             guard let lower = durations.min(), let upper = durations.max() else {
-                return "\(count) sets"
+                return CountLabel.string(count, "set")
             }
             duration = lower == upper
                 ? DurationFormatter.string(lower)

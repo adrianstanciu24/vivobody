@@ -56,7 +56,7 @@
       "assert": {
         "required": [
           {
-            "label": "Session",
+            "label": "Workout",
             "role": "AXHeading"
           }
         ]

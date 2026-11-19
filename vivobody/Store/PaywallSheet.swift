@@ -110,7 +110,7 @@ struct PaywallSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             featureRow(
                 title: "Insights",
-                detail: "Training signature, load, rhythm, stamina, and balance from your own history"
+                detail: "Training shape, load, consistency, stamina, and balance from your own history"
             )
             rowDivider
             featureRow(
@@ -130,7 +130,7 @@ struct PaywallSheet: View {
             rowDivider
             featureRow(
                 title: "Home Screen widgets",
-                detail: "Training Signature, Consistency, and Training Load at a glance"
+                detail: "Training shape, consistency, and training load at a glance"
             )
         }
         .contentCard()
@@ -174,7 +174,7 @@ struct PaywallSheet: View {
                 }
             } label: {
                 HStack(spacing: 0) {
-                    Text("Unlock Forever")
+                    Text("Unlock forever")
                     Spacer(minLength: Space.sm)
                     if isPurchasing {
                         ProgressView()
@@ -199,7 +199,7 @@ struct PaywallSheet: View {
                     isRestoring = false
                 }
             } label: {
-                Text(isRestoring ? "Restoring…" : "Restore Purchases")
+                Text(isRestoring ? "Restoring…" : "Restore purchases")
                     .font(Typography.sectionLabel)
                     .foregroundStyle(Ink.secondary)
                     .frame(minHeight: Space.tapMin)

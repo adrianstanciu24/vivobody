@@ -363,7 +363,7 @@ nonisolated struct LastExerciseInstance: Hashable {
                 unit: unit,
                 includeUnit: false
             )
-            return load.map { "\($0) × \(topReps)" } ?? "\(topReps) reps"
+            return load.map { "\($0) × \(topReps)" } ?? CountLabel.string(topReps, "rep")
         case .duration:
             let time = DurationFormatter.string(topDuration)
             guard let load = loadMode.loggedLoadLabel(

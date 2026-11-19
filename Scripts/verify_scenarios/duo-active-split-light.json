@@ -17,21 +17,21 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout",
+        "label": "Start workout",
         "role": "AXButton"
       }
     },
     {
       "tap": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout",
+        "label": "Start workout",
         "role": "AXButton"
       }
     },
     {
       "wait": {
         "identifier": "scheduledWorkoutStartButton",
-        "label": "Start today's plan, Scheduled Test",
+        "label": "Start today's workout, Scheduled Test",
         "role": "AXButton"
       }
     },

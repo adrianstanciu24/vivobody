@@ -24,7 +24,7 @@ struct SignatureWidget: Widget {
         ) { entry in
             SignatureWidgetView(snapshot: entry.snapshot)
         }
-        .configurationDisplayName("Training Signature")
+        .configurationDisplayName("Training Shape")
         .description("Your all-time training distribution as a six-petal mark.")
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
@@ -36,7 +36,7 @@ struct SignatureWidgetView: View {
 
     var body: some View {
         small
-            .widgetProLocked("Training Signature")
+            .widgetProLocked("Training Shape")
             .widgetURL(WidgetEntitlement.url("vivobody://insights"))
             .widgetAppearanceBackground()
     }
@@ -350,7 +350,7 @@ struct SignatureEmblem: View {
         let shares = snapshot.petals.map { petal in
             "\(petal.group) \(Int((petal.volumeShare * 100).rounded())) percent"
         }.joined(separator: ", ")
-        return "Training signature. All-time distribution: \(shares). \(snapshot.verdictLine)"
+        return "Training shape. All-time distribution: \(shares). \(snapshot.verdictLine)"
     }
 
     private func petalColor(opacity: Double) -> Color {

@@ -63,7 +63,7 @@ struct SessionDetailScreen: View {
         .scrollBounceBehavior(.basedOnSize, axes: .vertical)
         .scrollEdgeEffectStyle(.soft, for: .bottom)
         .screenBackground()
-        .navigationTitle("Session")
+        .navigationTitle("Workout")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -307,7 +307,7 @@ private struct ExerciseDetailRow: View {
             if !exercise.supportsReceiptTonnage {
                 let reps = presentation.completedReps
                 if reps > 0 {
-                    Text("\(reps) reps")
+                    Text(CountLabel.string(reps, "rep"))
                         .font(Typography.metricInline)
                         .foregroundStyle(Ink.secondary)
                         .monospacedDigit()
@@ -402,7 +402,7 @@ private struct ExerciseDetailRow: View {
                     .minimumScaleFactor(0.6)
                     .frame(width: 40, alignment: .trailing)
             } else {
-                Text("\(set.reps) reps")
+                Text(CountLabel.string(set.reps, "rep"))
                     .font(Typography.metricInline)
                     .foregroundStyle(textColor)
                     .monospacedDigit()

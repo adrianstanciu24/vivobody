@@ -28,7 +28,7 @@ struct TodayBodySection: View {
             .padding(.horizontal, -Space.gutter)
             .accessibilityElement()
             .accessibilityLabel("Current training development body model")
-            .accessibilityValue("Muscle colour reflects your recent training development")
+            .accessibilityValue("Muscle color reflects your recent training development")
             .accessibilityHint("Opens a text summary for each muscle group")
             .accessibilityAction {
                 onShowDetails()

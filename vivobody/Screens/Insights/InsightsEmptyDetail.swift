@@ -31,7 +31,7 @@ struct InsightsEmptyDetail: View {
                 .font(Typography.title)
                 .foregroundStyle(Ink.primary)
                 .accessibilityAddTraits(.isHeader)
-            Text("Each logged workout adds to your training shape, load, rhythm, and balance here.")
+            Text("Each logged workout adds to your training shape, load, consistency, and balance here.")
                 .font(Typography.body)
                 .foregroundStyle(Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -42,7 +42,7 @@ struct InsightsEmptyDetail: View {
     /// only size the placeholder bars; none of them is shown.
     private var sampleReadout: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            sampleCard(legend: "Last 4 weeks", title: "Training signature") {
+            sampleCard(legend: "Last 4 weeks", title: "Training shape") {
                 HStack(alignment: .bottom, spacing: Space.sm) {
                     ForEach(Array([0.55, 0.9, 0.4, 0.7, 0.3, 0.6].enumerated()), id: \.offset) { _, fraction in
                         RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
@@ -59,7 +59,7 @@ struct InsightsEmptyDetail: View {
                         .font(Typography.metricLg)
                     StatStrip(
                         stats: [
-                            Stat(value: "3", label: "Sessions"),
+                            Stat(value: "3", label: "Workouts"),
                             Stat(value: "12", label: "1–5 reps"),
                             Stat(value: "24", label: "6–12 reps"),
                         ],
@@ -68,7 +68,7 @@ struct InsightsEmptyDetail: View {
                 }
             }
 
-            sampleCard(legend: "Last 2 weeks", title: "Rhythm") {
+            sampleCard(legend: "Last 2 weeks", title: "Consistency") {
                 HStack(spacing: Space.xs) {
                     ForEach(0 ..< 14, id: \.self) { _ in
                         Circle()

@@ -330,7 +330,7 @@ struct OnboardingScreen: View {
         PrimaryActionButton(
             title: "Continue",
             icon: "arrow.right",
-            inputLabels: ["Continue", "Start", "Get Started"],
+            inputLabels: ["Continue", "Start", "Get started"],
             sound: .finale
         ) {
             saveAndStart()

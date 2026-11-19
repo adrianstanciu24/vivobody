@@ -86,7 +86,7 @@
   "forbidden": [
     {
       "role": "AXButton",
-      "labelContains": "Start Workout"
+      "labelContains": "Start workout"
     },
     {
       "identifier": "BackButton"

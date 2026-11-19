@@ -346,7 +346,7 @@ struct HistoryDateGroup: Identifiable {
 
     static func subtitle(for sessions: [WorkoutSession]) -> String {
         let count = sessions.count
-        return count == 1 ? "1 session" : "\(count) sessions"
+        return CountLabel.string(count, "workout")
     }
 }
 

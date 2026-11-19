@@ -34,9 +34,7 @@ struct SessionDetailPresentation {
     let topSetValue: String
 
     var exercisesSubtitle: String {
-        exerciseRows.count == 1
-            ? "1 exercise"
-            : "\(exerciseRows.count) exercises"
+        CountLabel.string(exerciseRows.count, "exercise")
     }
 
     init(session: WorkoutSession, unit: WeightUnit) {
@@ -105,11 +103,7 @@ struct SessionDetailPresentation {
         default: "Full body"
         }
         let date = session.completedAt ?? session.startedAt
-        dateLine = [
-            date.formatted(.dateTime.weekday(.wide)),
-            date.formatted(.dateTime.month(.abbreviated).day()),
-            date.formatted(.dateTime.hour().minute()),
-        ].joined(separator: "  ·  ")
+        dateLine = WorkoutDateLine.dayAndTime(date)
         durationMinutes = max(0, Int(session.duration / 60))
         totalSets = setCount
         totalReps = repCount

@@ -26,7 +26,7 @@
       "identifier": "todayConsistencyOverview",
       "label": "Training consistency",
       "role": "AXGenericElement",
-      "valueRegex": "^8 sessions in the last 14 days\\. Training days: .+"
+      "valueRegex": "^8 workouts in the last 14 days\\. Training days: .+"
     },
     {
       "label": "View detail",

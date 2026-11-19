@@ -25,7 +25,7 @@ struct ConsistencySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             SectionHeader(
-                title: "Training rhythm",
+                title: "Consistency",
                 trailing: trailingStatus,
                 trailingIsInProgress: isBuilding,
                 accessibilityIdentifier: "insightsRhythmInstrument"
@@ -37,7 +37,7 @@ struct ConsistencySection: View {
                         slotCount: settledRhythmWorkouts,
                         filledSlots: report.recentSessions,
                         legend: "\(report.recentSessions)/\(settledRhythmWorkouts) recent workouts",
-                        accessibilityLabel: "Training rhythm building. \(report.recentSessions) of \(settledRhythmWorkouts) recent workouts completed. Complete a workout to start your training calendar."
+                        accessibilityLabel: "Consistency building. \(report.recentSessions) of \(settledRhythmWorkouts) recent workouts completed. Complete a workout to start your training calendar."
                     )
                     .frame(height: InsightChartCanvas.hero)
 

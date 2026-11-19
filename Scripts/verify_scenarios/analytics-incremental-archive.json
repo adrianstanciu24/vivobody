@@ -58,7 +58,7 @@
       "scrollTo": {
         "selector": {
           "identifier": "todayConsistencyOverview",
-          "valueContains": "9 sessions in the last 14 days"
+          "valueContains": "9 workouts in the last 14 days"
         },
         "direction": "up",
         "maxSwipes": 30
@@ -67,14 +67,14 @@
     {
       "wait": {
         "identifier": "todayConsistencyOverview",
-        "valueContains": "9 sessions in the last 14 days"
+        "valueContains": "9 workouts in the last 14 days"
       }
     }
   ],
   "required": [
     {
       "identifier": "todayConsistencyOverview",
-      "valueContains": "9 sessions in the last 14 days"
+      "valueContains": "9 workouts in the last 14 days"
     }
   ],
   "forbidden": [],

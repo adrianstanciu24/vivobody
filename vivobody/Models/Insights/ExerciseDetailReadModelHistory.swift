@@ -26,7 +26,7 @@ extension ExerciseDetailReadModel {
             now: now,
             calendar: calendar
         )
-        let sessionsAccessibility = "\(count) \(count == 1 ? "session" : "sessions")"
+        let sessionsAccessibility = CountLabel.string(count, "workout")
         let rateAccessibility = rateText.map { "\($0) per week" }
             ?? "Weekly frequency not yet available"
         let lastAccessibility = "Last \(lastText)"

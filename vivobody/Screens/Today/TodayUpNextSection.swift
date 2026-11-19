@@ -142,7 +142,7 @@ struct TodayUpNextPlaceholder: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            SectionHeader(title: "Up next", trailing: "No plan")
+            SectionHeader(title: "Up next", trailing: "None scheduled")
             Button(action: onOpenLibrary) {
                 HStack(alignment: .center, spacing: Space.md) {
                     VStack(alignment: .leading, spacing: Space.sm) {

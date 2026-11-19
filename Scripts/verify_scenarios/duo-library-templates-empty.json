@@ -43,7 +43,7 @@
           },
           {
             "identifier": "libraryEmptyCreateTemplateButton",
-            "label": "Create Template",
+            "label": "Create template",
             "role": "AXButton"
           }
         ],
@@ -57,7 +57,7 @@
     },
     {
       "tap": {
-        "label": "Create Template",
+        "label": "Create template",
         "role": "AXButton"
       }
     },

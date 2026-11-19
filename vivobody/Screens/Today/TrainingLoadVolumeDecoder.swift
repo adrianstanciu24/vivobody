@@ -44,7 +44,7 @@ struct TrainingLoadVolumeDecoder: View {
                         ),
                         Stat(
                             value: "\(Int(report.drivers.sessions.current.rounded()))",
-                            label: "Sessions"
+                            label: "Workouts"
                         ),
                     ],
                     valueFont: Typography.metricInline

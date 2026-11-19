@@ -408,10 +408,10 @@ struct TemplateEditorForm: View {
     @ViewBuilder
     private func moveActions(at index: Int) -> some View {
         if index > 0 {
-            Button("Move Up") { moveExercise(from: index, to: index - 1) }
+            Button("Move up") { moveExercise(from: index, to: index - 1) }
         }
         if index < draft.exercises.count - 1 {
-            Button("Move Down") { moveExercise(from: index, to: index + 2) }
+            Button("Move down") { moveExercise(from: index, to: index + 2) }
         }
     }
 
@@ -554,14 +554,14 @@ struct TemplateEditorForm: View {
                 Button {
                     moveExercise(from: index, to: index - 1)
                 } label: {
-                    Label("Move Up", systemImage: "arrow.up")
+                    Label("Move up", systemImage: "arrow.up")
                 }
             }
             if index < draft.exercises.count - 1 {
                 Button {
                     moveExercise(from: index, to: index + 2)
                 } label: {
-                    Label("Move Down", systemImage: "arrow.down")
+                    Label("Move down", systemImage: "arrow.down")
                 }
             }
             Button(role: .destructive) {

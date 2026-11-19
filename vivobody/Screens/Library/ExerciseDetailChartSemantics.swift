@@ -294,7 +294,7 @@ nonisolated struct ExerciseDetailChartPresentation: Hashable {
         }
         let firstDate = first.point.date.formatted(date: .abbreviated, time: .omitted)
         let lastDate = last.point.date.formatted(date: .abbreviated, time: .omitted)
-        return "\(points.count) sessions. From \(first.valueLabel) on \(firstDate) to \(last.valueLabel) on \(lastDate)."
+        return "\(CountLabel.string(points.count, "workout")). From \(first.valueLabel) on \(firstDate) to \(last.valueLabel) on \(lastDate)."
     }
 
     private static func placeholder(
@@ -322,20 +322,20 @@ nonisolated struct ExerciseDetailChartPresentation: Hashable {
         }
         let legend: String = switch readModel.sessionCount {
         case 0:
-            "Trend unlocks at 2 sessions"
+            "Trend unlocks at 2 workouts"
         case 1:
             singleSessionInRange
-                ? "One more session draws the line"
-                : "No sessions in this range"
+                ? "One more workout draws the line"
+                : "No workouts in this range"
         default:
             points.isEmpty
-                ? "No sessions in this range"
-                : "Only one session in this range"
+                ? "No workouts in this range"
+                : "Only one workout in this range"
         }
         let message = readModel.sessionCount == 0
             || (readModel.sessionCount == 1 && singleSessionInRange)
             ? "Complete this exercise in another workout to draw its trend."
-            : "Choose a longer range or log another session."
+            : "Choose a longer range or log another workout."
         let unitLabel: String? = if metric == .reps {
             "reps"
         } else if exercise.trackingMode == .duration,

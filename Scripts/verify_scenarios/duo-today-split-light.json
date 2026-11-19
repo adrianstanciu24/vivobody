@@ -16,7 +16,7 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Fresh Workout",
+        "label": "Start fresh workout",
         "role": "AXButton"
       }
     },
@@ -69,7 +69,7 @@
             "identifier": "todayConsistencyOverview",
             "label": "Training consistency",
             "role": "AXGenericElement",
-            "value": "0 sessions in the last 14 days"
+            "value": "0 workouts in the last 14 days"
           },
           {
             "identifier": "todayLastWorkoutPlaceholder",
@@ -78,7 +78,7 @@
           },
           {
             "identifier": "todayStartWorkoutButton",
-            "label": "Start Fresh Workout",
+            "label": "Start fresh workout",
             "role": "AXButton"
           },
           {
@@ -91,7 +91,7 @@
     {
       "tap": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Fresh Workout",
+        "label": "Start fresh workout",
         "role": "AXButton"
       }
     },
@@ -118,7 +118,7 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout",
+        "label": "Start workout",
         "role": "AXButton"
       }
     },
@@ -147,24 +147,24 @@
     {
       "tap": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Workout",
+        "label": "Start workout",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "label": "Repeat Last Workout",
+        "label": "Repeat last workout",
         "role": "AXButton"
       }
     }
   ],
   "required": [
     {
-      "label": "Repeat Last Workout",
+      "label": "Repeat last workout",
       "role": "AXButton"
     },
     {
-      "label": "Start Fresh",
+      "label": "Start fresh",
       "role": "AXButton"
     }
   ],

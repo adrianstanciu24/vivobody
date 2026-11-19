@@ -68,14 +68,14 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Fresh Workout",
+        "label": "Start fresh workout",
         "role": "AXButton"
       }
     },
     {
       "tap": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Fresh Workout",
+        "label": "Start fresh workout",
         "role": "AXButton"
       }
     },
@@ -93,7 +93,7 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Add to Workout",
+          "label": "Add to workout",
           "role": "AXButton"
         },
         "direction": "up",
@@ -102,7 +102,7 @@
     },
     {
       "tap": {
-        "label": "Add to Workout",
+        "label": "Add to workout",
         "role": "AXButton"
       }
     },

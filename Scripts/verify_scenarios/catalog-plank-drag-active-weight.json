@@ -15,14 +15,14 @@
     {
       "wait": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Fresh Workout",
+        "label": "Start fresh workout",
         "role": "AXButton"
       }
     },
     {
       "tap": {
         "identifier": "todayStartWorkoutButton",
-        "label": "Start Fresh Workout",
+        "label": "Start fresh workout",
         "role": "AXButton"
       }
     },
@@ -65,13 +65,13 @@
     },
     {
       "wait": {
-        "label": "Add to Workout",
+        "label": "Add to workout",
         "role": "AXButton"
       }
     },
     {
       "tap": {
-        "label": "Add to Workout",
+        "label": "Add to workout",
         "role": "AXButton"
       }
     },

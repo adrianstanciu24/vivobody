@@ -20,7 +20,7 @@
       "assert": {
         "required": [
           {
-            "labelContains": "Sessions",
+            "labelContains": "Workouts",
             "role": "AXGenericElement"
           },
           {

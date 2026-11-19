@@ -41,7 +41,7 @@ extension ExerciseDetailReadModel {
             lastSessionText: last,
             lifetimeLoggedSetCount: summary.loggedSetCount,
             verdict: summary.verdict,
-            accessibilityLabel: "Effort. Average RIR \(oneDecimal(summary.avgRIR)) across \(summary.lastSessionSetCount) \(setNoun) in the last rated session. Based on \(summary.loggedSetCount) logged RIR readings."
+            accessibilityLabel: "Effort. Average RIR \(oneDecimal(summary.avgRIR)) across \(summary.lastSessionSetCount) \(setNoun) in the last rated workout. Based on \(summary.loggedSetCount) logged RIR readings."
         )
     }
 

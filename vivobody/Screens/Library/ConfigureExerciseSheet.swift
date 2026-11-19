@@ -307,11 +307,11 @@ struct ConfigureExerciseSheet: View {
 
     private var commitButton: some View {
         PrimaryActionButton(
-            title: isEditing ? "Save Changes" : "Add to Template",
+            title: isEditing ? "Save changes" : "Add to template",
             subtitle: Text(previewLine),
             inputLabels: isEditing
-                ? ["Save Changes", "Save", "Done"]
-                : ["Add to Template", "Add", "Save"]
+                ? ["Save changes", "Save", "Done"]
+                : ["Add to template", "Add", "Save"]
         ) {
             onCommit(buildDraft())
             dismiss()
@@ -332,8 +332,8 @@ struct ConfigureExerciseSheet: View {
     }
 
     private var previewLine: String {
-        mode == .reps ? "\(sets) sets · \(reps) reps"
-            : "\(sets) sets · \(DurationFormatter.string(duration)) \(modality.durationLabelLowercased)"
+        mode == .reps ? "\(CountLabel.string(sets, "set")) · \(CountLabel.string(reps, "rep"))"
+            : "\(CountLabel.string(sets, "set")) · \(DurationFormatter.string(duration)) \(modality.durationLabelLowercased)"
     }
 
     // MARK: - Bindings

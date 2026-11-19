@@ -31,7 +31,7 @@ nonisolated struct TemplateLoadResolution: Equatable {
         let values = Set(labels).count == 1
             ? labels[0]
             : labels.prefix(5).enumerated().map { "Set \($0.offset + 1): \($0.element)" }.joined(separator: " · ")
-            + (labels.count > 5 ? " · +\(labels.count - 5) sets" : "")
+            + (labels.count > 5 ? " · +\(CountLabel.string(labels.count - 5, "set"))" : "")
         let stamp = date.map { " · \($0.formatted(.dateTime.month(.abbreviated).day().year()))" } ?? ""
         return "\(source): \(values)\(stamp)"
     }

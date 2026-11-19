@@ -15,7 +15,7 @@
       "assert": {
         "required": [
           {
-            "label": "Create Template",
+            "label": "Create template",
             "role": "AXButton"
           }
         ],
@@ -24,7 +24,7 @@
             "identifier": "buildRoutineEntry"
           },
           {
-            "label": "Build Routine"
+            "label": "Build routine"
           }
         ]
       }
@@ -52,7 +52,7 @@
       "identifier": "buildRoutineEntry"
     },
     {
-      "label": "Build Routine"
+      "label": "Build routine"
     }
   ],
   "forbiddenLogs": [

@@ -16,11 +16,11 @@ extension TodayScreen {
     /// owns scheduled, Repeat, Fresh, and saved-template decisions.
     var startCTA: some View {
         PrimaryActionButton(
-            title: startsFreshDirectly ? "Start Fresh Workout" : "Start Workout",
+            title: startsFreshDirectly ? "Start fresh workout" : "Start workout",
             icon: startsFreshDirectly ? "plus" : "chevron.up",
             inputLabels: startsFreshDirectly
-                ? ["Start Fresh Workout", "Start Fresh", "New Workout"]
-                : ["Start Workout", "Start", "Begin"],
+                ? ["Start fresh workout", "Start fresh", "New workout"]
+                : ["Start workout", "Start", "Begin"],
             sound: .commit
         ) {
             isStartRequested = true
@@ -42,12 +42,12 @@ extension TodayScreen {
     /// timer text, so they tick without re-rendering the Today screen.
     func activeWorkoutCTA(_ session: WorkoutSession) -> some View {
         PrimaryActionButton(
-            title: session.isAllComplete ? "Finish Workout" : "Resume Workout",
+            title: session.isAllComplete ? "Finish workout" : "Resume workout",
             subtitle: activeWorkoutStatus(session),
             icon: "chevron.up",
             inputLabels: session.isAllComplete
-                ? ["Finish Workout", "Finish", "Workout"]
-                : ["Resume Workout", "Resume", "Workout"]
+                ? ["Finish workout", "Finish", "Workout"]
+                : ["Resume workout", "Resume", "Workout"]
         ) {
             appState.workout.expandWorkout()
         }

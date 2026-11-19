@@ -27,7 +27,7 @@
             "role": "AXHeading"
           },
           {
-            "label": "Session",
+            "label": "Workout",
             "role": "AXHeading"
           },
           {
@@ -75,7 +75,7 @@
         "direction": "up",
         "count": 1,
         "lane": {
-          "label": "Session",
+          "label": "Workout",
           "role": "AXHeading"
         }
       }

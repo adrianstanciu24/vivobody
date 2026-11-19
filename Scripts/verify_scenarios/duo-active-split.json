@@ -17,14 +17,14 @@
     {
       "wait": {
         "identifier": "activeWorkoutResumeBar",
-        "labelContains": "Resume Workout",
+        "labelContains": "Resume workout",
         "role": "AXButton"
       }
     },
     {
       "tap": {
         "identifier": "activeWorkoutResumeBar",
-        "labelContains": "Resume Workout",
+        "labelContains": "Resume workout",
         "role": "AXButton"
       }
     },
@@ -107,7 +107,7 @@
     {
       "wait": {
         "identifier": "activeWorkoutResumeBar",
-        "labelContains": "Resume Workout",
+        "labelContains": "Resume workout",
         "role": "AXButton"
       }
     },
@@ -129,7 +129,7 @@
     {
       "tap": {
         "identifier": "activeWorkoutResumeBar",
-        "labelContains": "Resume Workout",
+        "labelContains": "Resume workout",
         "role": "AXButton"
       }
     },

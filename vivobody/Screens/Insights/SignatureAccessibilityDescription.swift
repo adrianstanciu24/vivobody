@@ -41,12 +41,12 @@ enum SignatureAccessibilityDescription {
 
     static func text(for input: SignatureAccessibilityInput) -> String {
         let volume = if !input.hasSignature {
-            "No signature data yet. Complete a strength set on an exercise with muscle targets to begin."
+            "No training shape yet. Complete a strength set on an exercise with muscle targets to begin."
         } else if input.hasVolume {
             "All-time volume split: \(input.volumeSplit). Balance \(input.balancePercent) percent, with \(input.trainedGroupCount) of 6 regions represented."
         } else {
             "No completed muscle-targeted strength work yet."
         }
-        return "Training signature. \(volume) \(input.identityLine). Dashed outlines show an even six-way split."
+        return "Training shape. \(volume) \(input.identityLine). Dashed outlines show an even six-way split."
     }
 }
