@@ -52,6 +52,16 @@
       "identifier": "restTimerOverlay",
       "role": "AXGenericElement",
       "valueRegex": "^[0-9]+ seconds remaining of"
+    },
+    {
+      "identifier": "restSkipButton",
+      "label": "Skip rest",
+      "role": "AXButton"
+    },
+    {
+      "identifier": "restExtendButton",
+      "label": "Add 30 seconds",
+      "role": "AXButton"
     }
   ],
   "forbidden": []

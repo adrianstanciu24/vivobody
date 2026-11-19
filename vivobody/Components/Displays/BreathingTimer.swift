@@ -18,9 +18,11 @@
 //      doubles in the final 10s.
 //    • At T-3, T-2, T-1 escalating haptics fire (light → medium → heavy);
 //      at T-0 a success haptic lands, the breath freezes, "Go" appears.
-//    • Pull DOWN past threshold → skip. Pull UP past threshold → +30s.
-//      Below threshold the screen rubber-bands back; crossing the commit
-//      point fires Haptics.selection() so you feel it without looking.
+//    • Skip and +30s are buttons. Pulling DOWN past threshold is a skip
+//      shortcut and pulling UP is a +30s shortcut. Below threshold the
+//      screen rubber-bands back; crossing the commit point fires
+//      Haptics.selection() so you feel it without looking.
+//    • A skip ends rest in one step, the same as natural expiry.
 //
 
 import SwiftUI
@@ -33,14 +35,18 @@ struct BreathingTimer: View {
     var onComplete: () -> Void = {}
     var onSkip: () -> Void = {}
     var onExtend: (TimeInterval) -> Void = { _ in }
-    var onZero: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    @AccessibilityFocusState private var readoutFocused: Bool
+
     @State private var endTime: Date
     @State private var totalDuration: TimeInterval
     @State private var hasFinished: Bool = false
+    /// Set once the user skips, so a second tap, a late pull, or the
+    /// deadline firing during the dismissal can't end rest twice.
+    @State private var hasEnded: Bool = false
     @State private var hasFiredWarning: Bool = false
     @State private var lastTickSecond: Int = -1
 
@@ -57,15 +63,13 @@ struct BreathingTimer: View {
         nextSetLabel: String? = nil,
         onComplete: @escaping () -> Void = {},
         onSkip: @escaping () -> Void = {},
-        onExtend: @escaping (TimeInterval) -> Void = { _ in },
-        onZero: @escaping () -> Void = {}
+        onExtend: @escaping (TimeInterval) -> Void = { _ in }
     ) {
         self.duration = duration
         self.nextSetLabel = nextSetLabel
         self.onComplete = onComplete
         self.onSkip = onSkip
         self.onExtend = onExtend
-        self.onZero = onZero
         let now = Date()
         let end = now.addingTimeInterval(duration)
         let total = max(duration, totalDuration ?? duration)
@@ -89,6 +93,11 @@ struct BreathingTimer: View {
             }
         }
         .onAppear { Haptics.prepare() }
+        .task {
+            await Task.yield()
+            readoutFocused = true
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
+        }
         .task(id: endTime) {
             let deadline = endTime
             do {
@@ -96,7 +105,7 @@ struct BreathingTimer: View {
             } catch {
                 return
             }
-            guard !Task.isCancelled, endTime == deadline, !hasFinished else { return }
+            guard !Task.isCancelled, endTime == deadline, !hasFinished, !hasEnded else { return }
             hasFinished = true
             Haptics.success(sound: .timerExpired)
             UIAccessibility.post(notification: .announcement, argument: "Rest complete. Go.")
@@ -113,22 +122,21 @@ struct BreathingTimer: View {
             VStack(alignment: .leading, spacing: 0) {
                 kicker
                     .padding(.top, Space.xs)
+                    .accessibilityHidden(true)
 
                 Spacer()
 
-                timeHero(remaining: remaining)
-                ofTotalLine
-                    .padding(.top, Space.sm)
-                progressBar(progress: progress)
-                    .padding(.top, Space.lg)
+                readout(progress: progress, remaining: remaining)
                 if dynamicTypeSize.isAccessibilitySize {
-                    accessibilityGestureHints
+                    inlineControls
                         .padding(.top, Space.md)
                 }
 
                 Spacer()
 
+                // The readout's accessibility value already names the next set.
                 nextLine
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, Space.gutter)
             .padding(.top, Space.lg)
@@ -136,21 +144,37 @@ struct BreathingTimer: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
             if !dynamicTypeSize.isAccessibilitySize {
-                swipeAffordances
+                edgeControls
             }
         }
         .offset(y: dragOffset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Surface.background.ignoresSafeArea())
         .contentShape(Rectangle())
+        // `.gesture` rather than `.simultaneousGesture`: a pull that starts on
+        // a control button must not also fire that button's tap.
         .gesture(skipOrExtendGesture)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// One accessibility element for the countdown, so VoiceOver reads the
+    /// time and next set together and keeps the named actions on it.
+    private func readout(progress: Double, remaining: TimeInterval) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            timeHero(remaining: remaining)
+            ofTotalLine
+                .padding(.top, Space.sm)
+            progressBar(progress: progress)
+                .padding(.top, Space.lg)
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Rest timer")
         .accessibilityIdentifier("restTimerOverlay")
         .accessibilityValue(accessibilityValue(remaining: Self.wholeSeconds(remaining)))
         .accessibilityAddTraits(.updatesFrequently)
-        .accessibilityAction(named: hasFinished ? "Return to workout" : "Skip rest") { skipNow() }
+        .accessibilityAction(named: skipAccessibilityLabel) { skipNow() }
         .accessibilityAction(named: "Add 30 seconds") { extend(by: 30) }
+        .accessibilityFocused($readoutFocused)
         .focusable()
         .accessibilityRespondsToUserInteraction(true)
     }
@@ -210,19 +234,36 @@ struct BreathingTimer: View {
         SegmentLadder(fraction: 1 - progress, segments: 40, tint: Tint.inProgress)
     }
 
-    /// At accessibility text sizes the edge-positioned gesture prompts would
-    /// collide with the expanded next-set block. Keep the same instructions
-    /// in the normal content flow; VoiceOver receives named actions instead.
-    private var accessibilityGestureHints: some View {
-        HStack {
-            Label(hasFinished ? "Go" : "Skip", systemImage: "chevron.down")
-            Spacer()
-            Label("+30s", systemImage: "chevron.up")
+    /// At accessibility text sizes the edge-positioned controls would
+    /// collide with the expanded next-set block, so the same buttons sit
+    /// in the normal content flow under the gauge.
+    private var inlineControls: some View {
+        HStack(spacing: Space.md) {
+            Button { skipWithFeedback() } label: {
+                inlineControlLabel(skipTitle, symbol: "chevron.down", visibility: hintVisibility(dragOffset, direction: .down))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(skipAccessibilityLabel)
+            .accessibilityIdentifier("restSkipButton")
+
+            Spacer(minLength: 0)
+
+            Button { extendWithFeedback() } label: {
+                inlineControlLabel("+30s", symbol: "chevron.up", visibility: hintVisibility(dragOffset, direction: .up))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add 30 seconds")
+            .accessibilityIdentifier("restExtendButton")
         }
-        .font(Typography.metricMicro)
-        .foregroundStyle(Ink.tertiary)
-        .dynamicTypeSize(.large)
-        .accessibilityHidden(true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private func inlineControlLabel(_ title: String, symbol: String, visibility: Double) -> some View {
+        Label(title, systemImage: symbol)
+            .font(Typography.metricUnit)
+            .padding(.horizontal, Space.lg)
+            .frame(minWidth: Space.tapMin, minHeight: Space.tapMin)
+            .modifier(RestControlChrome(visibility: visibility, reduceMotion: reduceMotion))
     }
 
     @ViewBuilder
@@ -259,58 +300,62 @@ struct BreathingTimer: View {
         }
     }
 
-    /// Two always-visible swipe affordances at the top and bottom
-    /// edges, brightening (and flipping to Volt) as the user crosses
-    /// each commit threshold. Words, not buttons — the chevron sits on
-    /// the gesture side of the word (below Skip/Go, above +30s) and
-    /// drifts gently that way at idle on a slow loop. The pull-down word
-    /// follows the two-beat skip: "Skip" cuts the timer to zero, then
-    /// "Go" (mirroring the kicker) dismisses back to the exercise card.
-    private var swipeAffordances: some View {
+    /// Skip and +30s buttons at the top and bottom edges. Each also
+    /// teaches its pull shortcut: the chevron sits on the gesture side of
+    /// the word (below Skip, above +30s) and drifts gently that way at
+    /// idle, and the button brightens (flipping to Volt) as a pull
+    /// crosses its commit threshold.
+    private var edgeControls: some View {
         VStack {
-            affordanceChip(
-                symbol: "chevron.compact.down",
-                label: hasFinished ? "Go" : "Skip",
-                visibility: hintVisibility(dragOffset, direction: .down),
-                drift: 5,
-                iconFirst: false
-            )
+            Button { skipWithFeedback() } label: {
+                edgeControlLabel(
+                    skipTitle,
+                    symbol: "chevron.compact.down",
+                    drift: 5,
+                    chevronFirst: false,
+                    visibility: hintVisibility(dragOffset, direction: .down)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(skipAccessibilityLabel)
+            .accessibilityIdentifier("restSkipButton")
             .padding(.top, 120)
+
             Spacer()
-            affordanceChip(
-                symbol: "chevron.compact.up",
-                label: "+30s",
-                visibility: hintVisibility(dragOffset, direction: .up),
-                drift: -5,
-                iconFirst: true
-            )
+
+            Button { extendWithFeedback() } label: {
+                edgeControlLabel(
+                    "+30s",
+                    symbol: "chevron.compact.up",
+                    drift: -5,
+                    chevronFirst: true,
+                    visibility: hintVisibility(dragOffset, direction: .up)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add 30 seconds")
+            .accessibilityIdentifier("restExtendButton")
             .padding(.bottom, 130)
         }
-        .allowsHitTesting(false)
-        // These words only teach the physical swipe and are hidden from
-        // assistive technologies, which receive named actions instead. Keep
-        // them compact so accessibility text sizes leave room for the actual
-        // next-set description.
-        .dynamicTypeSize(.large)
-        .accessibilityHidden(true)
+        // The fixed edge insets leave limited room between the controls
+        // and the hero numeral, so larger sizes switch to `inlineControls`.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    private func affordanceChip(symbol: String, label: String, visibility: Double, drift: CGFloat, iconFirst: Bool) -> some View {
-        let restingOpacity = 0.45
-        let activeOpacity = 0.95
-        let opacity = restingOpacity + (activeOpacity - restingOpacity) * visibility
-        let committed = visibility >= 1
-        return VStack(spacing: 4) {
-            if iconFirst {
+    private func edgeControlLabel(_ title: String, symbol: String, drift: CGFloat, chevronFirst: Bool, visibility: Double) -> some View {
+        VStack(spacing: Space.xs) {
+            if chevronFirst {
                 affordanceChevron(symbol: symbol, drift: drift)
-                affordanceLabel(label)
+                affordanceLabel(title)
             } else {
-                affordanceLabel(label)
+                affordanceLabel(title)
                 affordanceChevron(symbol: symbol, drift: drift)
             }
         }
-        .foregroundStyle(committed ? Tint.inProgress : Ink.primary.opacity(opacity))
-        .scaleEffect(reduceMotion ? 1.0 : 0.96 + 0.06 * visibility)
+        .padding(.horizontal, Space.xl)
+        .padding(.vertical, Space.xs)
+        .frame(minWidth: Space.tapMin * 2, minHeight: Space.tapMin)
+        .modifier(RestControlChrome(visibility: visibility, reduceMotion: reduceMotion))
     }
 
     private func affordanceChevron(symbol: String, drift: CGFloat) -> some View {
@@ -321,12 +366,33 @@ struct BreathingTimer: View {
             } animation: { _ in
                 reduceMotion ? nil : .easeInOut(duration: 1.2)
             }
+            .accessibilityHidden(true)
     }
 
     private func affordanceLabel(_ label: String) -> some View {
         Text(label)
             .font(Typography.metricUnit)
             .tracking(0.5)
+    }
+
+    private var skipTitle: String {
+        hasFinished ? "Go" : "Skip"
+    }
+
+    private var skipAccessibilityLabel: String {
+        hasFinished ? "Return to workout" : "Skip rest"
+    }
+
+    private func skipWithFeedback() {
+        guard !hasEnded else { return }
+        Haptics.thunk()
+        skipNow()
+    }
+
+    private func extendWithFeedback() {
+        guard !hasEnded else { return }
+        Haptics.tick()
+        extend(by: 30)
     }
 
     // MARK: - Gesture
@@ -353,11 +419,9 @@ struct BreathingTimer: View {
             .onEnded { v in
                 let raw = v.translation.height
                 if raw > threshold {
-                    Haptics.thunk()
-                    skipNow()
+                    skipWithFeedback()
                 } else if raw < -threshold {
-                    Haptics.tick()
-                    extend(by: 30)
+                    extendWithFeedback()
                 }
                 if reduceMotion {
                     dragOffset = 0
@@ -406,23 +470,13 @@ struct BreathingTimer: View {
     }
 
     private func skipNow() {
-        if !hasFinished {
-            // First swipe on a still-counting timer: snap to 0 / Go
-            // state, but stay on the overlay. The user commits with a
-            // second swipe to actually return to the exercise card —
-            // a confirmation beat in the "I'm ready" state. onZero
-            // lets the owner move the shared rest deadline too, so
-            // external surfaces (Live Activity, MiniBar) don't keep
-            // counting the old rest.
-            endTime = Date()
-            hasFinished = true
-            onZero()
-        } else {
-            onSkip()
-        }
+        guard !hasEnded else { return }
+        hasEnded = true
+        onSkip()
     }
 
     private func extend(by seconds: TimeInterval) {
+        guard !hasEnded else { return }
         // Clamp to now so extending from the Go state grants the full
         // 30s instead of counting from the moment the timer hit zero —
         // mirrors WorkoutSession.didExtendRest.
@@ -453,5 +507,25 @@ struct BreathingTimer: View {
     private func formatted(_ seconds: TimeInterval) -> String {
         Duration.seconds(Int(seconds.rounded(.up)))
             .formatted(.time(pattern: .minuteSecond).locale(Locale(identifier: "en_US_POSIX")))
+    }
+}
+
+/// Shared look for the rest controls: secondary ink with a hairline
+/// outline at rest, primary ink while a pull is under way, Volt once the
+/// pull would commit.
+private struct RestControlChrome: ViewModifier {
+    let visibility: Double
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        let committed = visibility >= 1
+        return content
+            .foregroundStyle(committed ? Tint.inProgress : (visibility > 0 ? Ink.primary : Ink.secondary))
+            .background {
+                RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
+                    .strokeBorder(committed ? Tint.inProgress : Surface.edgeBright, lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
+            .scaleEffect(reduceMotion ? 1.0 : 0.96 + 0.06 * visibility)
     }
 }

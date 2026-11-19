@@ -5,7 +5,9 @@
 //
     //  Interactive preview for BreathingTimer.
     //  Starts at 30s so you can feel the warning + finish quickly.
-    //  Pull down to skip, pull up to add 30s, tap reset to start over.
+    //  Tap Skip or pull down to skip (the timer restarts, standing in for
+    //  the overlay dismissing). Tap +30s or pull up to add 30s.
+    //  Tap Restart to start over.
 //
 
     import SwiftUI
@@ -21,7 +23,10 @@
                     duration: duration,
                     nextSetLabel: "Set 2 of 5  ·  8 × 145 lb",
                     onComplete: { print("complete") },
-                    onSkip: { print("skip") },
+                    onSkip: {
+                        print("skip")
+                        resetCount &+= 1
+                    },
                     onExtend: { sec in print("extend +\(Int(sec))s") }
                 )
                 .id(resetCount)

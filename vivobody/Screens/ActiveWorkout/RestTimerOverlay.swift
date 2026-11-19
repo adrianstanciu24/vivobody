@@ -29,7 +29,6 @@ struct RestTimerOverlay: View {
 
     @State private var saveError: SaveErrorBox? = nil
     @State private var notificationAuthorization: RestNotificationAuthorization?
-    @AccessibilityFocusState private var timerFocused: Bool
 
     @AppStorage(SettingsKey.restNotificationsEnabled)
     private var restNotificationsEnabled: Bool = SettingsDefaults.restNotificationsEnabled
@@ -65,14 +64,9 @@ struct RestTimerOverlay: View {
                 onExtend: { seconds in
                     session.didExtendRest(by: seconds)
                     saveRestState()
-                },
-                onZero: {
-                    session.zeroRestDeadline()
-                    saveRestState()
                 }
             )
             .id(instanceID)
-            .accessibilityFocused($timerFocused)
             .safeAreaInset(edge: .bottom, spacing: Space.sm) {
                 if shouldShowNotificationPrimer {
                     RestNotificationPrimerCard(
@@ -93,11 +87,6 @@ struct RestTimerOverlay: View {
         .onChange(of: session.restStartedAt, initial: true) { _, new in
             if new != nil {
                 instanceID += 1
-                Task { @MainActor in
-                    await Task.yield()
-                    timerFocused = true
-                    UIAccessibility.post(notification: .screenChanged, argument: nil)
-                }
             }
         }
         .task(id: instanceID) {
