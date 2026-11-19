@@ -7,8 +7,8 @@
 //  wears the accent across every week so orange keeps one meaning; the
 //  other zones step down through gray, and the current partial week is
 //  dimmed so a week in progress never reads as a drop in volume. The
-//  set-weighted migration verdict ("lower-rep shift") lives in the
-//  section header's trailing status instead of a text panel.
+//  set-weighted migration verdict ("lower-rep shift") sits at the end of
+//  the chart legend instead of a text panel.
 //
 //  An earlier text-led layout removed this chart for duplicating the
 //  surrounding reads. It returns slimmer now that the prose it
@@ -30,10 +30,12 @@ struct IntensityMixSection: View {
         weeks.contains { $0.total > 0 }
     }
 
-    /// Recent data leads when available; otherwise the range carrying
-    /// the most sets across the 12-week trend window owns the accent.
+    /// The mix's dominant range leads when available; otherwise the range
+    /// carrying the most sets across the 12-week trend window owns the accent.
     private var accentZone: IntensityZone? {
-        if let recent = mix.dominant { return recent }
+        if let recent = mix.dominant {
+            return recent
+        }
         let totals = Dictionary(
             uniqueKeysWithValues: IntensityZone.allCases.map { zone in
                 (zone, weeks.reduce(0) { $0 + $1.count(zone) })
@@ -58,7 +60,7 @@ struct IntensityMixSection: View {
                 DormantSlotsCanvas(
                     slotCount: IntensityMix.minimumClearSampleSets,
                     filledSlots: 0,
-                    legend: "0/\(IntensityMix.minimumClearSampleSets) rep-tracked sets",
+                    legend: "0 of \(IntensityMix.minimumClearSampleSets) rep-tracked sets",
                     accessibilityLabel: "Rep-range signal building. 0 of \(IntensityMix.minimumClearSampleSets) rep-tracked strength sets collected. Log completed strength sets with reps to draw the weekly mix."
                 )
                 .frame(height: InsightChartCanvas.hero)
@@ -74,7 +76,7 @@ struct IntensityMixSection: View {
                                 swatch: .fill
                             )
                         },
-                        trailing: "last 12 weeks"
+                        trailing: migrationStatus
                     )
 
                     chart
@@ -89,8 +91,13 @@ struct IntensityMixSection: View {
     // MARK: - Header status
 
     private var trailingStatus: String {
-        if !hasWeeklyData { return "waiting for rep sets" }
-        if !migration.hasTrend { return "trend building" }
+        hasWeeklyData ? "last 12 weeks" : "waiting for rep sets"
+    }
+
+    private var migrationStatus: String {
+        if !migration.hasTrend {
+            return "trend building"
+        }
         return switch migration.verdict {
         case .towardStrength: "lower-rep shift"
         case .towardEndurance: "higher-rep shift"
@@ -99,7 +106,7 @@ struct IntensityMixSection: View {
     }
 
     private var isBuilding: Bool {
-        !hasWeeklyData || !migration.hasTrend
+        !hasWeeklyData
     }
 
     // MARK: - Weekly chart
@@ -149,7 +156,9 @@ struct IntensityMixSection: View {
     // MARK: - Colors
 
     private func color(_ zone: IntensityZone) -> Color {
-        if zone == accentZone { return Tint.primary }
+        if zone == accentZone {
+            return Tint.primary
+        }
         switch zone {
         case .strength: return Ink.secondary
         case .hypertrophy: return Ink.tertiary

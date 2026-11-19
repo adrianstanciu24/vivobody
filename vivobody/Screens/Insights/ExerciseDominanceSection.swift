@@ -25,7 +25,7 @@ struct ExerciseDominanceSection: View {
             SectionHeader(
                 title: "Strength composition",
                 trailing: compositionIsBuilding
-                    ? "\(compositionSetCount)/\(clearSampleSets) sets"
+                    ? "\(compositionSetCount) of \(clearSampleSets) sets"
                     : "last 4 weeks",
                 trailingIsInProgress: compositionIsBuilding,
                 accessibilityIdentifier: "insightsExerciseMixInstrument"
@@ -35,7 +35,7 @@ struct ExerciseDominanceSection: View {
                 DormantSlotsCanvas(
                     slotCount: clearSampleSets,
                     filledSlots: 0,
-                    legend: "0/\(clearSampleSets) strength sets",
+                    legend: "0 of \(clearSampleSets) strength sets",
                     accessibilityLabel: "Strength composition signal building. 0 of \(clearSampleSets) strength sets completed. Complete strength sets to reveal your exercise allocation and type mix."
                 )
                 .frame(height: InsightChartCanvas.hero)
@@ -135,7 +135,9 @@ struct ExerciseDominanceSection: View {
     }
 
     private var classificationToken: String {
-        if split.isEarlyRead { return "early read" }
+        if split.isEarlyRead {
+            return "early read"
+        }
         return "\(Int((split.classificationCoverage * 100).rounded()))% classified"
     }
 

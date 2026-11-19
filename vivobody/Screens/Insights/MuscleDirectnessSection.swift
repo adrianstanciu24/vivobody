@@ -20,29 +20,10 @@ struct MuscleDirectnessSection: View {
             MuscleDirectnessList(report: report)
         } label: {
             VStack(alignment: .leading, spacing: Space.lg) {
-                HStack {
-                    Text("How muscles are trained").font(Typography.title)
-                    Spacer(minLength: Space.sm)
-                    Image(systemName: "chevron.right").font(Typography.caption)
-                }
-                .foregroundStyle(Ink.primary)
-                Text("All time").font(Typography.caption).foregroundStyle(Ink.secondary)
-                Text(muscleDirectnessCaption)
-                    .font(Typography.caption).foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                let rows = Array(report.ranked.prefix(dynamicTypeSize.isAccessibilitySize ? 1 : 3))
-                if !rows.isEmpty {
-                    VStack(alignment: .leading, spacing: Space.section) {
-                        ForEach(rows) { row in
-                            MuscleRoleBeam(row: row)
-                        }
-                    }
-                } else {
-                    Text("No muscle work recorded")
-                        .font(Typography.body).foregroundStyle(Ink.secondary)
-                }
+                SectionHeader(title: "How muscles are trained", trailing: "all time", showsDisclosure: true)
+                card
             }
-            .padding(Space.xl).contentCard()
+            .multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -50,6 +31,28 @@ struct MuscleDirectnessSection: View {
         .accessibilityIdentifier("insightsMuscleDirectnessLink")
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHint("Opens every muscle, contributing exercises, and targeted exercise examples")
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: Space.lg) {
+            Text(muscleDirectnessCaption)
+                .font(Typography.caption).foregroundStyle(Ink.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            let rows = Array(report.ranked.prefix(dynamicTypeSize.isAccessibilitySize ? 1 : 3))
+            if !rows.isEmpty {
+                VStack(alignment: .leading, spacing: Space.section) {
+                    ForEach(rows) { row in
+                        MuscleRoleBeam(row: row)
+                    }
+                }
+            } else {
+                Text("No muscle work recorded")
+                    .font(Typography.body).foregroundStyle(Ink.secondary)
+            }
+        }
+        .padding(Space.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentCard()
     }
 
     private var accessibilityLabel: String {
@@ -224,7 +227,9 @@ private struct ExerciseSourceShareRow: View {
                 Text(source.name)
                     .font(Typography.headline).foregroundStyle(Ink.primary)
                     .fixedSize(horizontal: false, vertical: true)
-                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 0)
+                }
                 Text("\(percentage)%")
                     .font(Typography.statValueCompact).foregroundStyle(textTint)
                     .monospacedDigit().fixedSize()
@@ -241,8 +246,12 @@ private let muscleDirectnessCaption = "Targeted work comes from exercises aimed 
 
 private func roleSummary(_ row: MuscleDirectness.Row) -> String {
     guard row.total > 0 else { return "No recorded work" }
-    if row.direct == 0 { return "Supporting work only" }
-    if row.indirect == 0 { return "Targeted work only" }
+    if row.direct == 0 {
+        return "Supporting work only"
+    }
+    if row.indirect == 0 {
+        return "Targeted work only"
+    }
     let supporting = Int((row.indirectShare * 100).rounded())
     return "\(100 - supporting)% targeted · \(supporting)% supporting"
 }
@@ -268,7 +277,9 @@ private struct MuscleRoleBeam: View {
                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.sm))
                     layout {
                         Text("\(100 - supporting)% targeted").foregroundStyle(Tint.primaryText)
-                        if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                        if !dynamicTypeSize.isAccessibilitySize {
+                            Spacer(minLength: 0)
+                        }
                         Text("\(supporting)% supporting").foregroundStyle(Ink.secondary)
                     }
                     .font(Typography.headline).monospacedDigit()
@@ -284,7 +295,7 @@ private struct MuscleRoleBeam: View {
                                 .frame(width: width * share)
                         }
                         if share < 1 {
-                            Capsule().fill(Ink.secondary.opacity(0.6))
+                            Capsule().fill(Ink.tertiary.opacity(Opacity.soft))
                                 .frame(width: width * (1 - share))
                         }
                     }

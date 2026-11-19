@@ -30,7 +30,7 @@ struct TrainingLoadSection: View {
         VStack(alignment: .leading, spacing: Space.lg) {
             SectionHeader(
                 title: "Training load",
-                trailing: report.points.isEmpty ? "waiting for sets" : "12-week view",
+                trailing: report.points.isEmpty ? "waiting for sets" : "last 12 weeks",
                 trailingIsInProgress: report.points.isEmpty,
                 accessibilityIdentifier: "insightsLoadInstrument"
             )
@@ -166,7 +166,7 @@ struct TrainingLoadSection: View {
     private var baselineLegend: String {
         let days = min(report.observedBaselineDays, TrainingLoadReport.baselineMinimumDays)
         let weeks = min(report.activeBaselineWeeks, TrainingLoadReport.requiredActiveBaselineWeeks)
-        return "\(days)/\(TrainingLoadReport.baselineMinimumDays) days · \(weeks)/\(TrainingLoadReport.requiredActiveBaselineWeeks) weeks"
+        return "\(days) of \(TrainingLoadReport.baselineMinimumDays) days logged · \(weeks) of \(TrainingLoadReport.requiredActiveBaselineWeeks) active weeks"
     }
 
     private var baselineAccessibilityLabel: String {

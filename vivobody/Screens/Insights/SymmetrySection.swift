@@ -179,11 +179,11 @@ struct SymmetrySection: View {
 
     private var buildingProgressLabel: String {
         guard let pair = leadingBuildingPair else {
-            return "0/\(Int(AntagonistBoard.minSets)) SETS · 0/\(AntagonistBoard.minimumSessions) WORKOUTS"
+            return "0 of \(Int(AntagonistBoard.minSets)) sets · 0 of \(AntagonistBoard.minimumSessions) workouts"
         }
         let sets = min(pair.total, AntagonistBoard.minSets)
         let sessions = min(pair.sampleSessions, AntagonistBoard.minimumSessions)
-        return "\(InsightsFormat.setsLabel(sets))/\(Int(AntagonistBoard.minSets)) SETS · \(sessions)/\(AntagonistBoard.minimumSessions) WORKOUTS"
+        return "\(InsightsFormat.setsLabel(sets)) of \(Int(AntagonistBoard.minSets)) sets · \(sessions) of \(AntagonistBoard.minimumSessions) workouts"
     }
 
     private func buildingProgress(for pair: AntagonistPair) -> Double {
@@ -316,7 +316,7 @@ private struct BalanceShareRow: View {
                             .frame(width: width * pair.leftShare)
                     }
                     if pair.leftShare < 1 {
-                        Capsule().fill(Ink.secondary.opacity(0.6))
+                        Capsule().fill(Ink.tertiary.opacity(Opacity.soft))
                             .frame(width: width * (1 - pair.leftShare))
                     }
                 }

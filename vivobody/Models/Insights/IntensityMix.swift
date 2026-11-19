@@ -66,6 +66,22 @@ nonisolated struct IntensityMix: Hashable {
         strengthSets + hypertrophySets + enduranceSets
     }
 
+    init(strengthSets: Int, hypertrophySets: Int, enduranceSets: Int) {
+        self.strengthSets = strengthSets
+        self.hypertrophySets = hypertrophySets
+        self.enduranceSets = enduranceSets
+    }
+
+    /// The mix across a run of weekly buckets, so a summary can cover
+    /// exactly the weeks a chart draws.
+    init(weeks: [IntensityWeek]) {
+        self.init(
+            strengthSets: weeks.reduce(0) { $0 + $1.strengthSets },
+            hypertrophySets: weeks.reduce(0) { $0 + $1.hypertrophySets },
+            enduranceSets: weeks.reduce(0) { $0 + $1.enduranceSets }
+        )
+    }
+
     var hasData: Bool {
         total > 0
     }
@@ -252,10 +268,10 @@ nonisolated extension AnalyticsAccumulator {
         }
         for sample in samples {
             guard let weekStart = calendar.dateInterval(
-                of: .weekOfYear,
-                for: sample.date
-            )?.start,
-                validWeekStarts.contains(weekStart) else { continue }
+                      of: .weekOfYear,
+                      for: sample.date
+                  )?.start,
+                  validWeekStarts.contains(weekStart) else { continue }
             var bucket = byWeek[weekStart] ?? IntensityCounts()
             bucket.add(reps: sample.reps)
             byWeek[weekStart] = bucket

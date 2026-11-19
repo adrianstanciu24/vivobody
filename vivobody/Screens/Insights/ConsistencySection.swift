@@ -5,8 +5,8 @@
 //  Training rhythm as one card led by cadence and the calendar, not prose.
 //  Weekly cadence is the large readout; the contribution heatmap is the
 //  dominant instrument with month and weekday anchors, and the weekly-sets
-//  sparkline draws the six-month volume direction beneath it. Days trained
-//  and average reps in reserve remain compact supporting reads. Before any workout exists, a
+//  sparkline draws the six-month volume direction beneath it. Week streak,
+//  days trained, and average reps in reserve remain compact supporting reads. Before any workout exists, a
 //  dormant canvas holds the same geometry while the first four recent
 //  workouts collect.
 //
@@ -36,7 +36,7 @@ struct ConsistencySection: View {
                     DormantSlotsCanvas(
                         slotCount: settledRhythmWorkouts,
                         filledSlots: report.recentSessions,
-                        legend: "\(report.recentSessions)/\(settledRhythmWorkouts) recent workouts",
+                        legend: "\(report.recentSessions) of \(settledRhythmWorkouts) recent workouts",
                         accessibilityLabel: "Consistency building. \(report.recentSessions) of \(settledRhythmWorkouts) recent workouts completed. Complete a workout to start your training calendar."
                     )
                     .frame(height: InsightChartCanvas.hero)
@@ -59,12 +59,11 @@ struct ConsistencySection: View {
     // MARK: - Header status
 
     private var trailingStatus: String {
-        if !report.hasActivity { return "waiting for first workout" }
-        if report.recentSessions < settledRhythmWorkouts {
-            return "\(report.recentSessions)/\(settledRhythmWorkouts) workouts"
+        if !report.hasActivity {
+            return "waiting for first workout"
         }
-        if report.weekStreak > 0 {
-            return "\(report.weekStreak)-week streak"
+        if report.recentSessions < settledRhythmWorkouts {
+            return "\(report.recentSessions) of \(settledRhythmWorkouts) workouts"
         }
         return "last 6 months"
     }
@@ -128,6 +127,10 @@ struct ConsistencySection: View {
 
             StatStrip(
                 stats: [
+                    Stat(
+                        value: "\(report.weekStreak)",
+                        label: "Week streak"
+                    ),
                     Stat(
                         value: "\(report.daysTrainedInWindow)",
                         label: "Days trained"

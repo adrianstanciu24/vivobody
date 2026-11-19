@@ -48,9 +48,7 @@ enum InsightsCardID: String, CaseIterable, Identifiable {
         switch self {
         case .signature: .none
         case .exerciseMix, .load, .consistency, .balance: .groupSeparator
-        case .repMix: .gap(Space.sm)
-        case .movementCoverage: .gap(Space.lg)
-        case .stamina, .muscleDirectness: .gap(Space.xl)
+        case .repMix, .movementCoverage, .stamina, .muscleDirectness: .gap(Space.xl)
         }
     }
 }
@@ -73,7 +71,7 @@ struct InsightsCard: View {
         case .exerciseMix:
             ExerciseMixLink(board: deep.dominance, split: deep.composition)
         case .repMix:
-            RepMixLink(mix: deep.intensity, weeks: deep.intensityWeeks, migration: deep.migration)
+            RepMixLink(mix: IntensityMix(weeks: deep.intensityWeeks), weeks: deep.intensityWeeks, migration: deep.migration)
         case .movementCoverage:
             MovementCoverageSection(report: deep.movementCoverage)
         case .load:

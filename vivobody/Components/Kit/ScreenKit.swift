@@ -35,24 +35,45 @@ struct SectionHeader: View {
     var trailing: String? = nil
     var trailingIsInProgress: Bool = false
     var accessibilityIdentifier: String? = nil
+    /// Adds a trailing chevron for a header that opens a drill-in.
+    var showsDisclosure: Bool = false
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline) {
                 titleView
-                if trailing != nil {
+                if trailing != nil || showsDisclosure {
                     Spacer(minLength: Space.sm)
+                }
+                if trailing != nil {
                     trailingView
                         .fixedSize(horizontal: true, vertical: false)
                 }
+                disclosureView
             }
 
             VStack(alignment: .leading, spacing: Space.xs) {
-                titleView
+                HStack(alignment: .firstTextBaseline) {
+                    titleView
+                    if showsDisclosure {
+                        Spacer(minLength: Space.sm)
+                        disclosureView
+                    }
+                }
                 trailingView
             }
         }
         .padding(.top, Space.sm)
+    }
+
+    @ViewBuilder
+    private var disclosureView: some View {
+        if showsDisclosure {
+            Image(systemName: "chevron.right")
+                .font(Typography.caption)
+                .foregroundStyle(Ink.tertiary)
+                .accessibilityHidden(true)
+        }
     }
 
     @ViewBuilder
@@ -254,8 +275,12 @@ struct StatStrip: View {
 
     private func alignment(for index: Int) -> HorizontalAlignment {
         guard edgeAligned else { return .center }
-        if index == 0 { return .leading }
-        if index == stats.count - 1 { return .trailing }
+        if index == 0 {
+            return .leading
+        }
+        if index == stats.count - 1 {
+            return .trailing
+        }
         return .center
     }
 
@@ -307,12 +332,16 @@ struct StatStrip: View {
     private static let placeholderValue = "—"
 
     private func valueColor(for stat: Stat) -> Color {
-        if stat.value == nil { return Ink.quaternary }
+        if stat.value == nil {
+            return Ink.quaternary
+        }
         return stat.accent ? Tint.primaryText : Ink.primary
     }
 
     private func accessibilityLabel(for stat: Stat) -> String {
-        if let label = stat.accessibilityLabel { return label }
+        if let label = stat.accessibilityLabel {
+            return label
+        }
         guard let value = stat.value else { return "\(stat.label), none yet" }
         return "\(value)\(stat.unit.map { " \($0)" } ?? "") \(stat.label)"
     }

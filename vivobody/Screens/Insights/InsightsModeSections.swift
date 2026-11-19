@@ -28,7 +28,7 @@ struct BalanceInsightsSection: View {
                 } label: {
                     InsightsDrilloutRow(
                         title: "All comparisons",
-                        value: "\(qualifiedCount)",
+                        value: CountLabel.string(qualifiedCount, "pair"),
                         accessibilityIdentifier: "insightsBalanceAllLink"
                     )
                 }
@@ -56,34 +56,11 @@ struct ExerciseMixLink: View {
                 ExerciseDominanceSection(board: board, split: split)
             }
         } label: {
-            VStack(alignment: .leading, spacing: Space.sm) {
-                drilloutHeader(
-                    title: "Exercise mix",
-                    scope: "last 4 weeks",
-                    stacked: dynamicTypeSize.isAccessibilitySize
-                )
-
-                if let top = board.top {
-                    mixSummary(
-                        name: top.name,
-                        share: top.share,
-                        stacked: dynamicTypeSize.isAccessibilitySize
-                    )
-                    mixShareBar(leadingShare: top.share)
-                    Text("Your most-trained exercise's share of your working sets.")
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("No recent strength sets")
-                        .font(Typography.body)
-                        .foregroundStyle(Ink.secondary)
-                }
+            VStack(alignment: .leading, spacing: Space.lg) {
+                SectionHeader(title: "Exercise mix", trailing: "last 4 weeks", showsDisclosure: true)
+                exerciseCard
             }
-            .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
-            .padding(Space.lg)
-            .contentCard()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -91,6 +68,31 @@ struct ExerciseMixLink: View {
         .accessibilityIdentifier("insightsExerciseMixLink")
         .accessibilityLabel(exerciseAccessibilityLabel)
         .accessibilityHint("Opens the full recent exercise and exercise-type mix")
+    }
+
+    private var exerciseCard: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            if let top = board.top {
+                mixSummary(
+                    name: top.name,
+                    share: top.share,
+                    stacked: dynamicTypeSize.isAccessibilitySize
+                )
+                mixShareBar(leadingShare: top.share)
+                Text("Your most-trained exercise's share of your working sets.")
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("No recent strength sets")
+                    .font(Typography.body)
+                    .foregroundStyle(Ink.secondary)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(Space.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentCard()
     }
 
     private var exerciseAccessibilityLabel: String {
@@ -114,49 +116,51 @@ struct RepMixLink: View {
                 IntensityMixSection(mix: mix, weeks: weeks, migration: migration)
             }
         } label: {
-            VStack(alignment: .leading, spacing: Space.sm) {
-                drilloutHeader(
-                    title: "Rep mix",
-                    scope: "last 4 weeks",
-                    stacked: dynamicTypeSize.isAccessibilitySize
-                )
-
-                if let dominant = mix.dominant {
-                    mixSummary(
-                        name: dominant.label,
-                        share: mix.share(dominant),
-                        stacked: dynamicTypeSize.isAccessibilitySize
-                    )
-                    mixShareBar(leadingShare: mix.share(dominant))
-                    Text("Your most common rep range's share of your sets.")
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("No recent rep-tracked sets")
-                        .font(Typography.body)
-                        .foregroundStyle(Ink.secondary)
-                }
+            VStack(alignment: .leading, spacing: Space.lg) {
+                SectionHeader(title: "Rep mix", trailing: "last 12 weeks", showsDisclosure: true)
+                repCard
             }
-            .fixedSize(horizontal: false, vertical: true)
             .multilineTextAlignment(.leading)
-            .padding(Space.lg)
-            .contentCard()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("insightsRepMixLink")
         .accessibilityLabel(repAccessibilityLabel)
-        .accessibilityHint("Opens the twelve-week rep-range history")
+        .accessibilityHint("Opens the weekly rep-range history")
+    }
+
+    private var repCard: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            if let dominant = mix.dominant {
+                mixSummary(
+                    name: dominant.label,
+                    share: mix.share(dominant),
+                    stacked: dynamicTypeSize.isAccessibilitySize
+                )
+                mixShareBar(leadingShare: mix.share(dominant))
+                Text("Your most common rep range's share of your sets.")
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("No recent rep-tracked sets")
+                    .font(Typography.body)
+                    .foregroundStyle(Ink.secondary)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(Space.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentCard()
     }
 
     private var repAccessibilityLabel: String {
         guard let dominant = mix.dominant else {
-            return "Rep mix, no rep-tracked sets in the last four weeks"
+            return "Rep mix, no rep-tracked sets in the last twelve weeks"
         }
         let leadingShare = mix.share(dominant)
-        return "Rep mix, last four weeks. Top rep range, \(dominant.label), \(percent(leadingShare)). Other rep ranges, \(percent(1 - leadingShare)). Low reps, \(percent(mix.share(.strength))); moderate reps, \(percent(mix.share(.hypertrophy))); high reps, \(percent(mix.share(.endurance)))."
+        return "Rep mix, last twelve weeks. Top rep range, \(dominant.label), \(percent(leadingShare)). Other rep ranges, \(percent(1 - leadingShare)). Low reps, \(percent(mix.share(.strength))); moderate reps, \(percent(mix.share(.hypertrophy))); high reps, \(percent(mix.share(.endurance)))."
     }
 }
 
@@ -190,34 +194,6 @@ private struct InsightsDrilloutRow: View {
     }
 }
 
-private func drilloutHeader(title: String, scope: String, stacked: Bool) -> some View {
-    let layout = stacked
-        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
-        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.md))
-
-    return layout {
-        HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-            Text(title)
-                .font(Typography.sectionHeading)
-                .foregroundStyle(Ink.secondary)
-            if stacked {
-                Spacer(minLength: Space.sm)
-                drilloutChevron
-            }
-        }
-        if !stacked { Spacer(minLength: Space.sm) }
-        Text(scope).panelLegend()
-        if !stacked { drilloutChevron }
-    }
-}
-
-private var drilloutChevron: some View {
-    Image(systemName: "chevron.right")
-        .font(Typography.caption)
-        .foregroundStyle(Ink.tertiary)
-        .accessibilityHidden(true)
-}
-
 private func mixSummary(name: String, share: Double, stacked: Bool) -> some View {
     let layout = stacked
         ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
@@ -228,7 +204,9 @@ private func mixSummary(name: String, share: Double, stacked: Bool) -> some View
             .font(Typography.title)
             .foregroundStyle(Ink.primary)
             .fixedSize(horizontal: false, vertical: true)
-        if !stacked { Spacer(minLength: Space.sm) }
+        if !stacked {
+            Spacer(minLength: Space.sm)
+        }
         Text(percent(share))
             .font(Typography.statValue)
             .foregroundStyle(Tint.primaryText)
@@ -250,7 +228,7 @@ private func mixShareBar(leadingShare: Double) -> some View {
 
             if hasRemainder {
                 Capsule()
-                    .fill(Ink.quaternary)
+                    .fill(Surface.edgeBright)
                     .frame(width: availableWidth * (1 - leadingShare))
             }
         }

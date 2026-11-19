@@ -14,11 +14,15 @@ struct MovementCoverageSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            Text("Movement coverage")
-                .font(Typography.title)
-                .foregroundStyle(Ink.primary)
-                .accessibilityAddTraits(.isHeader)
-            Text("All time · hard-set share").panelLegend()
+            SectionHeader(title: "Movement coverage", trailing: "all time")
+            card
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: Space.lg) {
+            Text("Hard-set share").panelLegend()
             Text(Self.caption)
                 .font(Typography.caption).foregroundStyle(Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -36,6 +40,7 @@ struct MovementCoverageSection: View {
             }
         }
         .padding(Space.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentCard()
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("insightsMovementCoverageCard")
@@ -64,16 +69,18 @@ struct MovementCoverageSection: View {
                     Text(plane.displayName)
                         .font(Typography.body).foregroundStyle(Ink.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer(minLength: 0)
+                    }
                     Text("\(report.percentage(plane))%")
                         .font(Typography.statValueCompact).monospacedDigit()
-                        .foregroundStyle(report.share(plane) > 0 ? Tint.primary : Ink.tertiary)
+                        .foregroundStyle(report.share(plane) > 0 ? Tint.primaryText : Ink.tertiary)
                         .fixedSize()
                 }
                 Text(direction(plane))
                     .font(Typography.caption).foregroundStyle(Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                FractionBar(value: report.share(plane), track: Ink.quaternary, fill: Tint.primary, height: InstrumentBarHeight.micro)
+                FractionBar(value: report.share(plane), track: Surface.edge, fill: Tint.primary, height: InstrumentBarHeight.micro)
             }
         }
         .accessibilityElement(children: .ignore)
