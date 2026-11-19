@@ -45,6 +45,10 @@ struct CustomExerciseEditorSheet: View {
     /// Scrub increments are preferences, not catalog data: they stay out of
     /// the draft and are written to UserDefaults only after a committed save.
     @State private var scrubSteps: ExerciseScrubSteps
+    /// Captured after the first appearance's prefill and normalization, so
+    /// those presentation fixes never count as the user's changes.
+    @State private var initialDraft: CatalogDraft? = nil
+    @State private var initialScrubSteps: ExerciseScrubSteps
 
     @State private var saveError: SaveErrorBox? = nil
     @State private var isMuscleEditorPresented = false
@@ -65,24 +69,32 @@ struct CustomExerciseEditorSheet: View {
 
     init(target: CatalogEditorTarget) {
         self.target = target
+        let steps: ExerciseScrubSteps
         switch target {
         case .create:
             _draft = State(initialValue: CatalogDraft.empty)
-            _scrubSteps = State(initialValue: ExerciseScrubSteps())
+            steps = ExerciseScrubSteps()
         case let .edit(item):
             _draft = State(initialValue: CatalogDraft(from: item))
-            _scrubSteps = State(initialValue: Self.storedSteps(for: item))
+            steps = Self.storedSteps(for: item)
         case let .duplicate(item):
             _draft = State(initialValue: CatalogDraft(
                 duplicating: item,
                 defaultWeight: item.defaultWeightSeed
             ))
-            _scrubSteps = State(initialValue: Self.storedSteps(for: item))
+            steps = Self.storedSteps(for: item)
         }
+        _scrubSteps = State(initialValue: steps)
+        _initialScrubSteps = State(initialValue: steps)
     }
 
     private static func storedSteps(for item: ExerciseCatalogItem) -> ExerciseScrubSteps {
         ExerciseScrubStepStore.load(catalogID: item.catalogID, catalogItemID: item.id)
+    }
+
+    private var hasChanges: Bool {
+        guard let initialDraft else { return false }
+        return draft != initialDraft || scrubSteps != initialScrubSteps
     }
 
     private var isEditMode: Bool {
@@ -163,7 +175,7 @@ struct CustomExerciseEditorSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        EditorCancelButton(hasChanges: hasChanges) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save") {
@@ -188,6 +200,9 @@ struct CustomExerciseEditorSheet: View {
                         let taken = Set(catalog.flatMap { [$0.name] + $0.aliases })
                         draft.name = CatalogDraft.duplicateName(base: source.name, taken: taken)
                     }
+                    if initialDraft == nil {
+                        initialDraft = draft
+                    }
                     if !isEditMode {
                         // Focus the name field for create-mode; the
                         // keyboard slides up immediately so the user can
@@ -205,6 +220,7 @@ struct CustomExerciseEditorSheet: View {
             }
         }
         .saveErrorAlert($saveError)
+        .interactiveDismissDisabled(hasChanges)
     }
 
     @ViewBuilder

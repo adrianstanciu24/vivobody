@@ -16,13 +16,19 @@ struct MuscleInvolvementEditorSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var snapshot: [String: Double]
+    private let initialSnapshot: [String: Double]
 
     init(
         initialSnapshot: [String: Double],
         onApply: @escaping ([String: Double]) -> Void
     ) {
         _snapshot = State(initialValue: initialSnapshot)
+        self.initialSnapshot = initialSnapshot
         self.onApply = onApply
+    }
+
+    private var hasChanges: Bool {
+        snapshot != initialSnapshot
     }
 
     private var involvement: Muscle.Involvement {
@@ -67,7 +73,7 @@ struct MuscleInvolvementEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    EditorCancelButton(hasChanges: hasChanges) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
@@ -80,6 +86,7 @@ struct MuscleInvolvementEditorSheet: View {
                 }
             }
         }
+        .interactiveDismissDisabled(hasChanges)
     }
 
     private func muscleGroupSection(_ group: MuscleGroup) -> some View {

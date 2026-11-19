@@ -16,7 +16,7 @@ import Foundation
 /// to the model on Save. This avoids two known SwiftData/TextField
 /// edge cases: typing latency and partial commits if the sheet is
 /// dismissed before Save.
-struct CatalogDraft {
+struct CatalogDraft: Equatable {
     var name: String
     var execution: ExecutionInstructions?
     var group: MuscleGroup

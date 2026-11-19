@@ -19,6 +19,17 @@
 import SwiftUI
 import VivoKit
 
+/// The scrubbed plan fields, compared against their opening values to
+/// tell whether Cancel would discard anything.
+private struct ConfigureValues: Equatable {
+    var sets: Int
+    var reps: Int
+    var weight: Double
+    var loadPolicy: TemplateLoadPolicy
+    var hasStartingLoad: Bool
+    var duration: Double
+}
+
 /// What the configure sheet is operating on. Driven as an
 /// Identifiable so the builder can present it via `.sheet(item:)`.
 enum ConfigureExerciseTarget: Identifiable {
@@ -58,6 +69,7 @@ struct ConfigureExerciseSheet: View {
     private let lastDate: Date?
     /// Hold length (seconds) — used only in `.duration` mode.
     @State private var duration: Double
+    @State private var initialValues: ConfigureValues
 
     private let name: String
     private let catalogItemID: UUID?
@@ -93,6 +105,7 @@ struct ConfigureExerciseSheet: View {
         let last = history?.mostRecentInstance(matching: signature)
         lastWeights = last?.completedSetPrescription.map(\.weight) ?? []
         lastDate = last?.date
+        let initial: ConfigureValues
         switch target {
         case let .adding(item):
             name = item.name
@@ -106,12 +119,14 @@ struct ConfigureExerciseSheet: View {
             modality = item.modality
             loadMode = item.loadMode
             bodyweightFraction = item.bodyweightFraction
-            _sets = State(initialValue: 3)
-            _reps = State(initialValue: item.defaultReps)
-            _weight = State(initialValue: lastWeights.first ?? 0)
-            _loadPolicy = State(initialValue: .lastWorkout)
-            _hasStartingLoad = State(initialValue: !lastWeights.isEmpty)
-            _duration = State(initialValue: item.defaultDuration > 0 ? item.defaultDuration : 45)
+            initial = ConfigureValues(
+                sets: 3,
+                reps: item.defaultReps,
+                weight: lastWeights.first ?? 0,
+                loadPolicy: .lastWorkout,
+                hasStartingLoad: !lastWeights.isEmpty,
+                duration: item.defaultDuration > 0 ? item.defaultDuration : 45
+            )
             isEditing = false
             draftID = UUID()
             originalDraft = nil
@@ -127,16 +142,40 @@ struct ConfigureExerciseSheet: View {
             modality = draft.modality
             loadMode = draft.loadMode
             bodyweightFraction = draft.bodyweightFraction
-            _sets = State(initialValue: draft.plannedSets)
-            _reps = State(initialValue: draft.plannedReps)
-            _weight = State(initialValue: draft.plannedWeight)
-            _loadPolicy = State(initialValue: draft.loadPolicy)
-            _hasStartingLoad = State(initialValue: draft.hasStartingLoad)
-            _duration = State(initialValue: draft.plannedDuration > 0 ? draft.plannedDuration : 45)
+            initial = ConfigureValues(
+                sets: draft.plannedSets,
+                reps: draft.plannedReps,
+                weight: draft.plannedWeight,
+                loadPolicy: draft.loadPolicy,
+                hasStartingLoad: draft.hasStartingLoad,
+                duration: draft.plannedDuration > 0 ? draft.plannedDuration : 45
+            )
             isEditing = true
             draftID = draft.id
             originalDraft = draft
         }
+        _sets = State(initialValue: initial.sets)
+        _reps = State(initialValue: initial.reps)
+        _weight = State(initialValue: initial.weight)
+        _loadPolicy = State(initialValue: initial.loadPolicy)
+        _hasStartingLoad = State(initialValue: initial.hasStartingLoad)
+        _duration = State(initialValue: initial.duration)
+        _initialValues = State(initialValue: initial)
+    }
+
+    private var currentValues: ConfigureValues {
+        ConfigureValues(
+            sets: sets,
+            reps: reps,
+            weight: weight,
+            loadPolicy: loadPolicy,
+            hasStartingLoad: hasStartingLoad,
+            duration: duration
+        )
+    }
+
+    private var hasChanges: Bool {
+        currentValues != initialValues
     }
 
     var body: some View {
@@ -205,12 +244,13 @@ struct ConfigureExerciseSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    EditorCancelButton(hasChanges: hasChanges) { dismiss() }
                 }
             }
         }
         .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
+        .presentationDragIndicator(hasChanges ? .hidden : .visible)
+        .interactiveDismissDisabled(hasChanges)
     }
 
     // MARK: - Header

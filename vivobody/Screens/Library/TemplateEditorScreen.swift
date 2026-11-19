@@ -37,17 +37,20 @@ struct TemplateEditorScreen: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var draft: TemplateDraft
+    /// Hydrating mints new exercise IDs, so this must be the same value
+    /// the draft started from rather than a fresh hydration.
+    @State private var initialDraft: TemplateDraft
     @State private var saveError: SaveErrorBox? = nil
 
     init(target: TemplateEditorTarget, onSaved: ((WorkoutTemplate) -> Void)? = nil) {
         self.target = target
         self.onSaved = onSaved
-        switch target {
-        case .new:
-            _draft = State(wrappedValue: TemplateDraft())
-        case let .edit(existing):
-            _draft = State(wrappedValue: TemplateDraft(editing: existing))
+        let draft = switch target {
+        case .new: TemplateDraft()
+        case let .edit(existing): TemplateDraft(editing: existing)
         }
+        _draft = State(wrappedValue: draft)
+        _initialDraft = State(wrappedValue: draft)
     }
 
     var body: some View {
@@ -57,7 +60,7 @@ struct TemplateEditorScreen: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        EditorCancelButton(hasChanges: hasChanges) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save", action: save)
@@ -67,6 +70,11 @@ struct TemplateEditorScreen: View {
                 }
                 .saveErrorAlert($saveError)
         }
+        .interactiveDismissDisabled(hasChanges)
+    }
+
+    private var hasChanges: Bool {
+        draft != initialDraft
     }
 
     private var isNewMode: Bool {
