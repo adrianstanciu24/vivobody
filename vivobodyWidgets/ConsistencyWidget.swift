@@ -42,7 +42,8 @@ struct ConsistencyWidgetView: View {
 
     private var graph: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            WeeklyVolumeSparkline(values: snapshot.weeklyVolume, height: 28)
+            WidgetCardHeader(title: "Consistency", timeframe: "last 6 months", titleFont: Typography.headline)
+            WeeklyVolumeSparkline(values: snapshot.weeklyVolume, height: 24)
             HStack(spacing: Space.md) {
                 ConsistencyHeatmapGrid(weeks: snapshot.weeks, cellSpacing: 3)
                     .accessibilityLabel("Training heatmap, \(daysTrainedAccessibilityLabel) in the last six months")

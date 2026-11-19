@@ -236,12 +236,12 @@ struct ActiveWorkoutActivityView: View {
                         Label("Done", systemImage: "checkmark")
                             .font(Typography.headline)
                             .foregroundStyle(Tint.primaryText)
-                            .frame(minHeight: 36)
+                            .frame(minHeight: Space.tapMin)
                     } else {
                         Button(intent: CompleteActiveSetIntent()) {
                             Text("Complete")
                                 .font(Typography.headline)
-                                .frame(minHeight: 36)
+                                .frame(minHeight: Space.tapMin)
                         }
                         .buttonStyle(.glassProminent)
                         .tint(Tint.primary)

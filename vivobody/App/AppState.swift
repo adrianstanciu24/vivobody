@@ -32,7 +32,7 @@ enum AppTab: String, CaseIterable, Hashable {
     var icon: String {
         switch self {
         case .today: "calendar"
-        case .history: "clock.arrow.circlepath"
+        case .history: "clock.fill"
         case .library: "books.vertical.fill"
         case .insights: "chart.bar.fill"
         case .me: "person.fill"

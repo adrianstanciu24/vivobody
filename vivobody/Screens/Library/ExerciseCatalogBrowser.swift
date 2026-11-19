@@ -241,7 +241,7 @@ enum ExerciseCatalogActionCopy {
         if item.isUserCreated {
             return "Removes the exercise from your catalog. Templates and history that already reference it stay intact."
         }
-        return "Hides the exercise from your catalog. You can restore bundled exercises in Settings. Templates and history that already reference it stay intact."
+        return "Hides the exercise from your catalog. To bring it back, reset the exercise catalog in Settings, which also removes your custom exercises and edits. Templates and history that already reference it stay intact."
     }
 }
 
@@ -311,7 +311,11 @@ struct ExerciseCatalogBrowserHost<Content: View>: View {
                     ?? "Remove exercise?",
                 isPresented: Binding(
                     get: { pendingDeleteItem != nil },
-                    set: { if !$0 { pendingDeleteItem = nil } }
+                    set: {
+                        if !$0 {
+                            pendingDeleteItem = nil
+                        }
+                    }
                 )
             ) {
                 Button(

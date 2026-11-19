@@ -41,17 +41,21 @@ struct SignatureWidgetView: View {
             .widgetAppearanceBackground()
     }
 
-    @ViewBuilder
     private var small: some View {
-        if snapshot.hasSignature {
-            SignatureEmblem(snapshot: snapshot)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            Text(snapshot.verdictLine)
-                .font(Typography.body)
-                .foregroundStyle(Ink.secondary)
-                .lineLimit(3)
-                .padding()
+        VStack(alignment: .leading, spacing: 0) {
+            WidgetCardHeader(title: "Training shape", timeframe: "all time", titleFont: Typography.caption.weight(.semibold))
+                .padding([.horizontal, .top], Space.md)
+            if snapshot.hasSignature {
+                SignatureEmblem(snapshot: snapshot)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Text(snapshot.verdictLine)
+                    .font(Typography.body)
+                    .foregroundStyle(Ink.secondary)
+                    .lineLimit(3)
+                    .padding(Space.md)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
         }
     }
 }

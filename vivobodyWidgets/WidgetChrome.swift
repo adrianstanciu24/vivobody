@@ -62,6 +62,45 @@ extension View {
     }
 }
 
+/// A widget's name and the timeframe its data covers, stacking when the
+/// tile is too narrow for one row.
+struct WidgetCardHeader: View {
+    let title: String
+    let timeframe: String
+    var titleFont: Font = Typography.title
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                titleText
+                Spacer(minLength: Space.sm)
+                timeframeText
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                titleText
+                timeframeText
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(titleFont)
+            .foregroundStyle(Ink.primary)
+            .lineLimit(1)
+    }
+
+    private var timeframeText: some View {
+        Text(timeframe)
+            .font(Typography.panelLegend)
+            .foregroundStyle(Ink.tertiary)
+            .tracking(Typography.panelLegendTracking)
+            .textCase(.uppercase)
+            .lineLimit(1)
+    }
+}
+
 struct WidgetStat: Identifiable, Hashable {
     var id: String {
         label

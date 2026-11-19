@@ -60,17 +60,10 @@ struct TrainingLoadWidgetView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("Training load")
-                .font(Typography.title)
-                .foregroundStyle(Ink.primary)
-            Spacer()
-            Text(snapshot.points.isEmpty ? "waiting for sets" : "12-week view")
-                .font(Typography.panelLegend)
-                .foregroundStyle(Ink.tertiary)
-                .tracking(Typography.panelLegendTracking)
-                .textCase(.uppercase)
-        }
+        WidgetCardHeader(
+            title: "Training load",
+            timeframe: snapshot.points.isEmpty ? "waiting for sets" : "last 12 weeks"
+        )
     }
 
     private var currentReadout: some View {
@@ -190,7 +183,7 @@ struct TrainingLoadWidgetView: View {
     @ViewBuilder
     private var contextFooter: some View {
         if snapshot.verdict == .insufficient {
-            Text("\(min(snapshot.observedBaselineDays, 28))/28 days · \(min(snapshot.activeBaselineWeeks, 3))/3 active weeks")
+            Text("\(min(snapshot.observedBaselineDays, 28)) of 28 days logged · \(min(snapshot.activeBaselineWeeks, 3)) of 3 active weeks")
                 .font(Typography.caption)
                 .foregroundStyle(Ink.secondary)
                 .monospacedDigit()

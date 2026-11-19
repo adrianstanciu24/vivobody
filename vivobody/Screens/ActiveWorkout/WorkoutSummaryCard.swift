@@ -501,7 +501,9 @@ struct WorkoutSummaryCard: View {
 
         let minChanged = abs(targetMin - fromMin) >= 0.5
 
-        if !minChanged { return }
+        if !minChanged {
+            return
+        }
 
         let isFirstVisit = fromMin == 0
         let minDuration = isFirstVisit ? 0.9 : 0.5
@@ -534,11 +536,12 @@ private struct SummaryDurationStatStrip: View, Animatable {
     }
 
     var body: some View {
+        let isUnderAMinute = finalMinutes == 0
         let duration = Stat(
-            value: "\(reduceMotion ? finalMinutes : Int(minutes.rounded()))",
+            value: isUnderAMinute ? "< 1" : "\(reduceMotion ? finalMinutes : Int(minutes.rounded()))",
             unit: "min",
             label: "Duration",
-            accessibilityLabel: "Duration, \(finalMinutes) min"
+            accessibilityLabel: isUnderAMinute ? "Duration, under 1 min" : "Duration, \(finalMinutes) min"
         )
         StatStrip(stats: [duration] + stats, edgeAligned: true)
             // Interpolated frames replace the text directly, without nested cell transitions.
