@@ -75,6 +75,9 @@ final class AppState {
     /// `pro.status` and call `pro.requestUnlock()` for the shared paywall.
     let pro = ProStore()
 
+    /// iCloud account state and the revision of changes from other devices.
+    let cloudSync = CloudSyncMonitor()
+
     init() {
         workout.appState = self
     }

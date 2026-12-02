@@ -20,7 +20,9 @@ nonisolated enum CatalogDeletionTombstones {
         defaults.set(hiddenIDs.sorted(), forKey: SettingsKey.hiddenBundledCatalogIDs)
     }
 
+    /// Writes an empty list instead of removing the key: iCloud preference
+    /// sync ignores removals, so only an explicit value clears other devices.
     static func clear(in defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: SettingsKey.hiddenBundledCatalogIDs)
+        defaults.set([String](), forKey: SettingsKey.hiddenBundledCatalogIDs)
     }
 }

@@ -82,9 +82,15 @@ final class WorkoutSession: Identifiable {
 
     /// Exercises that make up this session. Cascade-deletes when the
     /// session is removed. Order is determined by `Exercise.sortOrder`
-    /// — use `orderedExercises` for UI iteration.
-    @Relationship(deleteRule: .cascade, inverse: \Exercise.session)
-    var exercises: [Exercise] = []
+    /// — use `orderedExercises` for UI iteration. Stored as optional
+    /// because CloudKit mirroring requires optional relationships.
+    @Relationship(deleteRule: .cascade, originalName: "exercises", inverse: \Exercise.session)
+    var storedExercises: [Exercise]? = []
+
+    var exercises: [Exercise] {
+        get { storedExercises ?? [] }
+        set { storedExercises = newValue }
+    }
 
     // MARK: - Runtime UI state
 

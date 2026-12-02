@@ -63,21 +63,22 @@ nonisolated enum CatalogLaunchReconciler {
         let recordsByID = Dictionary(
             uniqueKeysWithValues: CatalogData.records.map { ($0.catalogID, $0) }
         )
+        let collapsed = try CatalogSyncMerger.collapse(
+            existing,
+            hiddenIDs: hiddenIDs,
+            in: context
+        )
         var retainedIDs: Set<String> = []
-        var removedIDs: [UUID] = []
+        var removedIDs = collapsed.removedItemIDs
         var reconciledCount = 0
 
-        for item in existing {
-            guard
-                let catalogID = item.catalogID,
-                !hiddenIDs.contains(catalogID),
-                let record = recordsByID[catalogID],
-                retainedIDs.insert(catalogID).inserted
-            else {
+        for item in collapsed.survivors {
+            guard let catalogID = item.catalogID, let record = recordsByID[catalogID] else {
                 removedIDs.append(item.id)
                 context.delete(item)
                 continue
             }
+            retainedIDs.insert(catalogID)
             item.applyCanonicalCatalogFields(from: record)
             reconciledCount += 1
         }
@@ -128,6 +129,23 @@ actor CatalogReconciliationStore {
     func reconcile() throws -> CatalogReconciliationResult {
         assert(!Thread.isMainThread, "Catalog reconciliation must run off the main thread.")
         return try CatalogLaunchReconciler.reconcile(in: modelContext)
+    }
+
+    /// Runs after changes arrive from another device. Returns the IDs of
+    /// removed rows so Spotlight can drop them.
+    func collapseSyncedDuplicates() throws -> [UUID] {
+        let items = try modelContext.fetch(FetchDescriptor<ExerciseCatalogItem>(
+            predicate: #Predicate { !$0.isUserCreated }
+        ))
+        let outcome = try CatalogSyncMerger.collapse(
+            items,
+            hiddenIDs: CatalogDeletionTombstones.ids(),
+            in: modelContext
+        )
+        guard !outcome.removedItemIDs.isEmpty else { return [] }
+        try modelContext.saveOrRollback()
+        AppDiagnostics.catalogSyncMerged(removedCount: outcome.removedItemIDs.count)
+        return outcome.removedItemIDs
     }
 }
 

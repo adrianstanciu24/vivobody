@@ -25,7 +25,7 @@ struct VivobodyApp: App {
         let appState: AppState
         let router: AppIntentRouter
 
-        init(container: ModelContainer) {
+        init(container: ModelContainer, mirrorsToICloud: Bool) {
             self.container = container
             analyticsSnapshotStore = AnalyticsSnapshotStore(modelContainer: container)
             catalogReconciliationStore = CatalogReconciliationStore(modelContainer: container)
@@ -33,6 +33,12 @@ struct VivobodyApp: App {
             let appState = AppState()
             self.appState = appState
             router = AppIntentRouter(appState: appState, container: container)
+            appState.cloudSync.start(isMirroring: mirrorsToICloud)
+            if mirrorsToICloud {
+                PreferenceCloudSync.start(onRemoteChange: { [cloudSync = appState.cloudSync] in
+                    cloudSync.noteRemoteChange()
+                })
+            }
         }
     }
 
@@ -40,7 +46,7 @@ struct VivobodyApp: App {
     /// schema declares all @Model classes; cascade-delete
     /// relationships keep exercises and sets bound to their session.
     ///
-    /// SchemaV1 is the first frozen persistence contract. Future model changes
+    /// SchemaV1 and SchemaV2 are frozen persistence contracts. Future model changes
     /// add a version and migration stage instead of replacing stored history.
     ///
     /// Nil only when both the on-disk store and the in-memory fallback
@@ -48,13 +54,26 @@ struct VivobodyApp: App {
     /// crashing.
     private let dependencies: Dependencies? = {
         do {
+            let mirrorsToICloud = VivobodyStore.mirrorsToICloud
             let container = try VivobodyStore.makeContainer(
                 named: "vivobody",
-                isStoredInMemoryOnly: false
+                isStoredInMemoryOnly: false,
+                mirrorsToICloud: mirrorsToICloud
             )
-            return Dependencies(container: container)
+            return Dependencies(container: container, mirrorsToICloud: mirrorsToICloud)
         } catch {
             AppDiagnostics.storageFallbackAttempt(error: error)
+            // A CloudKit setup failure must not hide the user's on-disk
+            // history behind an empty in-memory store.
+            if VivobodyStore.mirrorsToICloud,
+               let container = try? VivobodyStore.makeContainer(
+                   named: "vivobody",
+                   isStoredInMemoryOnly: false
+               )
+            {
+                AppDiagnostics.storageOpenedWithoutICloud()
+                return Dependencies(container: container, mirrorsToICloud: false)
+            }
             // A failed on-disk store open must not crash every launch.
             // Fall back to an in-memory store so the app stays usable;
             // the original store is left untouched on disk for recovery.
@@ -66,7 +85,7 @@ struct VivobodyApp: App {
                     isStoredInMemoryOnly: true
                 )
                 AppDiagnostics.storageFallbackSucceeded()
-                return Dependencies(container: memory)
+                return Dependencies(container: memory, mirrorsToICloud: false)
             } catch {
                 AppDiagnostics.storageUnavailable(error: error)
             }

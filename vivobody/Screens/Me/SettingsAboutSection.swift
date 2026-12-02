@@ -39,7 +39,7 @@ struct SettingsAboutSection: View {
     private var privacyPolicyRow: some View {
         aboutRow(
             title: "Privacy Policy",
-            subtitle: "Everything stays on your device",
+            subtitle: "Your data stays on your device and in your iCloud",
             icon: "arrow.up.right",
             hint: "Opens in this app",
             action: onOpenPrivacyPolicy

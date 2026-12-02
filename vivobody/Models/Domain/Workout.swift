@@ -140,9 +140,15 @@ final class Exercise: Identifiable {
     var session: WorkoutSession?
 
     /// The actual logged sets for this exercise. Cascade-deletes when
-    /// the exercise (or its session) is removed.
-    @Relationship(deleteRule: .cascade, inverse: \WorkoutSet.exercise)
-    var sets: [WorkoutSet] = []
+    /// the exercise (or its session) is removed. Stored as optional
+    /// because CloudKit mirroring requires optional relationships.
+    @Relationship(deleteRule: .cascade, originalName: "sets", inverse: \WorkoutSet.exercise)
+    var storedSets: [WorkoutSet]? = []
+
+    var sets: [WorkoutSet] {
+        get { storedSets ?? [] }
+        set { storedSets = newValue }
+    }
 
     /// Computed accessor for the muscle group enum. Lets the rest of
     /// the app treat `exercise.group` like a normal property while we

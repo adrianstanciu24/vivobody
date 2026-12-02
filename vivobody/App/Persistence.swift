@@ -3,8 +3,8 @@
 //  vivobody
 //
 //  The versioned SwiftData schema, migration plan, production container
-//  factory, and storage-health state. SchemaV1 freezes the first public model
-//  graph; every future model change must add a new version and migration stage.
+//  factory, and storage-health state. SchemaV1 and SchemaV2 freeze earlier model
+//  graphs; every future model change must add a new version and migration stage.
 //
 
 import Foundation
@@ -36,6 +36,27 @@ enum VivobodySchemaV2: VersionedSchema {
 
     static var models: [any PersistentModel.Type] {
         [
+            VivobodySchemaV1.WorkoutSession.self,
+            VivobodySchemaV1.Exercise.self,
+            VivobodySchemaV1.WorkoutSet.self,
+            WorkoutTemplate.self,
+            TemplateExercise.self,
+            TemplateSet.self,
+            VivobodySchemaV1.ExerciseCatalogItem.self,
+            VivobodySchemaV1.BodyWeightEntry.self,
+        ]
+    }
+}
+
+/// The live models. V3 makes every to-many relationship optional in storage,
+/// which CloudKit mirroring requires.
+enum VivobodySchemaV3: VersionedSchema {
+    static var versionIdentifier: Schema.Version {
+        Schema.Version(3, 0, 0)
+    }
+
+    static var models: [any PersistentModel.Type] {
+        [
             WorkoutSession.self,
             Exercise.self,
             WorkoutSet.self,
@@ -50,31 +71,54 @@ enum VivobodySchemaV2: VersionedSchema {
 
 enum VivobodyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [VivobodySchemaV1.self, VivobodySchemaV2.self]
+        [VivobodySchemaV1.self, VivobodySchemaV2.self, VivobodySchemaV3.self]
     }
 
     static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: VivobodySchemaV1.self, toVersion: VivobodySchemaV2.self)]
+        [
+            .lightweight(fromVersion: VivobodySchemaV1.self, toVersion: VivobodySchemaV2.self),
+            .lightweight(fromVersion: VivobodySchemaV2.self, toVersion: VivobodySchemaV3.self),
+        ]
     }
 }
 
 enum VivobodyStore {
     static var schema: Schema {
-        Schema(versionedSchema: VivobodySchemaV2.self)
+        Schema(versionedSchema: VivobodySchemaV3.self)
+    }
+
+    /// Whether the production store mirrors into the user's private iCloud
+    /// database. Deterministic DEBUG launches reset and reseed the store, so
+    /// they stay local instead of pushing those deletions to iCloud.
+    static var mirrorsToICloud: Bool {
+        #if DEBUG
+            let route = UITestSupport.route()
+            return route.resetRequest == nil
+                && route.manualFixture == nil
+                && route.launchSteps.isEmpty
+        #else
+            true
+        #endif
     }
 
     /// Creates the normal named container used by the app, including its
     /// in-memory recovery configuration. Keep container construction here so
     /// tests cannot accidentally validate a different schema or option set.
+    /// The CloudKit database is always explicit: once the app has the iCloud
+    /// entitlement, SwiftData's `.automatic` default would mirror any store.
     static func makeContainer(
         named name: String,
-        isStoredInMemoryOnly: Bool
+        isStoredInMemoryOnly: Bool,
+        mirrorsToICloud: Bool = false
     ) throws -> ModelContainer {
         let schema = schema
         let configuration = ModelConfiguration(
             name,
             schema: schema,
-            isStoredInMemoryOnly: isStoredInMemoryOnly
+            isStoredInMemoryOnly: isStoredInMemoryOnly,
+            cloudKitDatabase: mirrorsToICloud && !isStoredInMemoryOnly
+                ? .private(CloudSyncContainer.identifier)
+                : .none
         )
         return try ModelContainer(
             for: schema,

@@ -19,6 +19,7 @@ struct SettingsScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.appDisplayLayout) private var displayLayout
     @Environment(ProStore.self) private var pro: ProStore?
+    @Environment(CloudSyncMonitor.self) private var cloudSync: CloudSyncMonitor?
 
     @AppStorage(SettingsKey.hapticsEnabled)
     private var hapticsEnabled: Bool = SettingsDefaults.hapticsEnabled
@@ -106,13 +107,17 @@ struct SettingsScreen: View {
                 .padding(.top, Space.section)
                 .settleIn(1)
 
+                SettingsSyncSection(state: cloudSync?.state ?? .localOnly)
+                    .padding(.top, Space.section)
+                    .settleIn(2)
+
                 SettingsAboutSection(
                     lanes: lanes,
                     onOpenPrivacyPolicy: { openURL(PublicLinks.privacyPolicy, prefersInApp: true) },
                     onComposeSupportMail: composeSupportMail
                 )
                 .padding(.top, Space.section)
-                .settleIn(2)
+                .settleIn(3)
             }
             .padding(.top, Space.sm)
             .padding(.bottom, Space.section + Space.md)
@@ -129,10 +134,14 @@ struct SettingsScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .task {
                 await refreshRestNotificationAuthorization()
+                await cloudSync?.refreshAccountStatus()
             }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                Task { await refreshRestNotificationAuthorization() }
+                Task {
+                    await refreshRestNotificationAuthorization()
+                    await cloudSync?.refreshAccountStatus()
+                }
             }
             .alert("Reset Exercise Catalog?", isPresented: $isConfirmingCatalogReset) {
                 Button("Reset", role: .destructive) {

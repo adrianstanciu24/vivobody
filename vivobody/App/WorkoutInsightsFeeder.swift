@@ -71,6 +71,11 @@ struct WorkoutInsightsFeeder: View {
                 // catches saves missed while this view was inactive.
                 saveRevision &+= 1
             }
+            .onChange(of: appState.cloudSync.remoteChangeRevision) { _, _ in
+                // Imports from other devices do not post didSave on this
+                // context; the history token still finds the exact delta.
+                saveRevision &+= 1
+            }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     // Re-evaluate the day-bearing request key whenever

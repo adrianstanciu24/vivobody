@@ -38,8 +38,15 @@ final class WorkoutTemplate: Identifiable {
     /// migration.
     var scheduledWeekdays: [Int] = []
 
-    @Relationship(deleteRule: .cascade, inverse: \TemplateExercise.template)
-    var exercises: [TemplateExercise] = []
+    /// Stored as optional because CloudKit mirroring requires optional
+    /// relationships.
+    @Relationship(deleteRule: .cascade, originalName: "exercises", inverse: \TemplateExercise.template)
+    var storedExercises: [TemplateExercise]? = []
+
+    var exercises: [TemplateExercise] {
+        get { storedExercises ?? [] }
+        set { storedExercises = newValue }
+    }
 
     init(
         id: UUID = UUID(),
@@ -181,8 +188,15 @@ final class TemplateExercise: Identifiable {
     /// Per-set rows for pyramid / wave / variable programming.
     /// When this is non-empty, the uniform `plannedSets/Reps/Weight`
     /// fields are stale — consumers should use `orderedSets` instead.
-    @Relationship(deleteRule: .cascade, inverse: \TemplateSet.exercise)
-    var sets: [TemplateSet] = []
+    /// Stored as optional because CloudKit mirroring requires optional
+    /// relationships.
+    @Relationship(deleteRule: .cascade, originalName: "sets", inverse: \TemplateSet.exercise)
+    var storedSets: [TemplateSet]? = []
+
+    var sets: [TemplateSet] {
+        get { storedSets ?? [] }
+        set { storedSets = newValue }
+    }
 
     var loadPolicy: TemplateLoadPolicy {
         get { TemplateLoadPolicy(rawValue: loadPolicyRaw) ?? .fixed }

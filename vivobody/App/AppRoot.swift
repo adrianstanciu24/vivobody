@@ -91,6 +91,7 @@ struct AppRoot: View {
     @State private var displayLayout: AppDisplayLayout = .compact
     @State private var hasHinge = false
     @State private var workoutPresentation = ActiveWorkoutPresentationLatch()
+    @State private var remoteChangeRefresh: Task<Void, Never>?
     @Namespace private var workoutTransition
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -130,6 +131,7 @@ struct AppRoot: View {
         .tint(Tint.primaryText)
         .environment(\.sessionAnalytics, appState.analytics)
         .environment(appState.pro)
+        .environment(appState.cloudSync)
         .task(id: catalogPreparationAttempt) {
             await prepareCatalogIfNeeded()
         }
@@ -209,6 +211,11 @@ struct AppRoot: View {
                     }
                 #endif
                 workout.restoreActiveWorkoutIfNeeded()
+                // Changes can arrive during onboarding or catalog preparation,
+                // before this view observes the revision.
+                if appState.cloudSync.remoteChangeRevision > 0 {
+                    scheduleRemoteChangeRefresh()
+                }
                 AppearanceSideEffects.sync(appearance)
                 router.attach()
 
@@ -233,6 +240,9 @@ struct AppRoot: View {
                     workout.saveActiveSessionChanges()
                     RestNotificationController.scheduleIfResting(for: workout.activeSession)
                 }
+            }
+            .onChange(of: appState.cloudSync.remoteChangeRevision) { _, _ in
+                scheduleRemoteChangeRefresh()
             }
             .onOpenURL { url in
                 if let action = IncomingActionParser.from(url: url) {
@@ -431,6 +441,37 @@ struct AppRoot: View {
         }
     }
 
+    /// Imports arrive in batches, so the refresh waits for a quiet moment.
+    private func scheduleRemoteChangeRefresh() {
+        remoteChangeRefresh?.cancel()
+        remoteChangeRefresh = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            await refreshAfterRemoteChange()
+        }
+    }
+
+    /// Another device's catalog seed, deletions, templates, and workouts can
+    /// all arrive in one import, so everything derived from the store is
+    /// rebuilt. Insights refreshes through WorkoutInsightsFeeder.
+    private func refreshAfterRemoteChange() async {
+        let store = catalogReconciliationStore
+        var removedItemIDs: [UUID] = []
+        do {
+            removedItemIDs = try await Task.detached(priority: .utility) {
+                try await store.collapseSyncedDuplicates()
+            }.value
+        } catch {
+            AppDiagnostics.catalogSyncMergeFailed(error: error)
+        }
+        guard !Task.isCancelled else { return }
+        WidgetSnapshotWriter.writeAll(in: modelContext)
+        SpotlightIndexer.scheduleFullRefresh(
+            removing: removedItemIDs,
+            store: spotlightIndexStore
+        )
+    }
+
     private func retryCatalogPreparation() {
         catalogPreparationState = .preparing
         catalogPreparationAttempt &+= 1
@@ -587,7 +628,8 @@ private struct StorageFallbackBanner: View {
     #Preview {
         let configuration = ModelConfiguration(
             schema: VivobodyStore.schema,
-            isStoredInMemoryOnly: true
+            isStoredInMemoryOnly: true,
+            cloudKitDatabase: .none
         )
         let container = try! ModelContainer(
             for: VivobodyStore.schema,

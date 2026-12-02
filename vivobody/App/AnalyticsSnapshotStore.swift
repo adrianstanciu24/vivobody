@@ -182,7 +182,7 @@ actor AnalyticsSnapshotStore {
             predicate: #Predicate { $0.completedAt != nil },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)]
         )
-        descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
+        descriptor.relationshipKeyPathsForPrefetching = [\.storedExercises]
         let sessions = try modelContext.fetch(descriptor)
 
         var nextSnapshots: [UUID: AnalyticsSessionSnapshot] = [:]

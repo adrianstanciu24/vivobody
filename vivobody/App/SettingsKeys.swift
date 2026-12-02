@@ -34,18 +34,21 @@ nonisolated enum SettingsKey {
     /// exercises fall back to their installation-local SwiftData UUID.
     static func weightStep(catalogID: String?, catalogItemID: UUID) -> String {
         if let catalogID, !catalogID.isEmpty {
-            return "settings.weightStep.catalog.\(catalogID)"
+            return "\(weightStepPrefix)catalog.\(catalogID)"
         }
-        return "settings.weightStep.custom.\(catalogItemID.uuidString)"
+        return "\(weightStepPrefix)custom.\(catalogItemID.uuidString)"
     }
 
     /// Per-exercise duration scrub step in seconds, keyed like `weightStep`.
     static func durationStep(catalogID: String?, catalogItemID: UUID) -> String {
         if let catalogID, !catalogID.isEmpty {
-            return "settings.durationStep.catalog.\(catalogID)"
+            return "\(durationStepPrefix)catalog.\(catalogID)"
         }
-        return "settings.durationStep.custom.\(catalogItemID.uuidString)"
+        return "\(durationStepPrefix)custom.\(catalogItemID.uuidString)"
     }
+
+    static let weightStepPrefix = "settings.weightStep."
+    static let durationStepPrefix = "settings.durationStep."
 
     /// Stores `AppAppearance.rawValue`. Read via @AppStorage at the
     /// app root to drive `.preferredColorScheme`; "system" defers to

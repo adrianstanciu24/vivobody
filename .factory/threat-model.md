@@ -8,8 +8,10 @@ Updated: 2026-08-08
 Vivobody is a native iOS workout tracker built with SwiftUI, SwiftData, WidgetKit,
 ActivityKit, App Intents, SceneKit, HealthKit, CoreSpotlight, notifications, and
 a local Swift package shared with its widget extension. The app has no backend
-and stores workout history, templates, body weight, exercise metadata, and
-settings on the device. The app is the only SwiftData writer. Widgets consume
+of its own. It stores workout history, templates, body weight, exercise
+metadata, and settings on the device and mirrors them to the user's private
+iCloud database (CloudKit container `iCloud.astanciu.vivobody`) and iCloud
+key-value storage. The app is the only SwiftData writer. Widgets consume
 versioned, reduced snapshots through the App Group
 `group.astanciu.vivobody`; widget intents place bounded handoff flags there and
 open the app for mutations.

@@ -32,7 +32,7 @@ actor SpotlightIndexStore {
         var templateDescriptor = FetchDescriptor<WorkoutTemplate>(
             sortBy: [SortDescriptor(\.sortOrder)]
         )
-        templateDescriptor.relationshipKeyPathsForPrefetching = [\.exercises]
+        templateDescriptor.relationshipKeyPathsForPrefetching = [\.storedExercises]
         let templates = try modelContext.fetch(templateDescriptor)
         let catalogItems = try modelContext.fetch(FetchDescriptor<ExerciseCatalogItem>())
 

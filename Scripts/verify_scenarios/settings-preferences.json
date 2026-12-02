@@ -375,12 +375,25 @@
         "label": "Settings",
         "role": "AXButton"
       }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "settingsICloudSync"
+        },
+        "direction": "up",
+        "maxSwipes": 8
+      }
     }
   ],
   "required": [
     {
-      "label": "Preferences",
+      "label": "iCloud",
       "role": "AXHeading"
+    },
+    {
+      "identifier": "settingsICloudSync",
+      "label": "iCloud Sync"
     }
   ],
   "forbidden": [

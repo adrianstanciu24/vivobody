@@ -57,6 +57,14 @@ APP_FRAMEWORK_BOUNDARIES: dict[str, frozenset[str]] = {
     "ActivityKit": frozenset({
         "vivobody/App/WorkoutLiveActivityController.swift",
     }),
+    # SwiftData owns the mirroring; CloudSync only reads account state and
+    # mirroring events.
+    "CloudKit": frozenset({
+        "vivobody/App/CloudSync.swift",
+    }),
+    "CoreData": frozenset({
+        "vivobody/App/CloudSync.swift",
+    }),
     "CoreSpotlight": frozenset({
         "vivobody/App/AppRoot.swift",
         "vivobody/App/ExerciseEntity.swift",
@@ -96,9 +104,11 @@ PERSISTENCE_VERSIONING_PATTERNS = (
     "enum VivobodySchemaV1: VersionedSchema",
     "enum VivobodyMigrationPlan: SchemaMigrationPlan",
     "enum VivobodySchemaV2: VersionedSchema",
-    "Schema(versionedSchema: VivobodySchemaV2.self)",
-    "[VivobodySchemaV1.self, VivobodySchemaV2.self]",
+    "enum VivobodySchemaV3: VersionedSchema",
+    "Schema(versionedSchema: VivobodySchemaV3.self)",
+    "[VivobodySchemaV1.self, VivobodySchemaV2.self, VivobodySchemaV3.self]",
     ".lightweight(fromVersion: VivobodySchemaV1.self, toVersion: VivobodySchemaV2.self)",
+    ".lightweight(fromVersion: VivobodySchemaV2.self, toVersion: VivobodySchemaV3.self)",
     "migrationPlan: VivobodyMigrationPlan.self",
 )
 
@@ -573,7 +583,7 @@ def check_persistence_versioning(root: Path) -> list[Violation]:
         PERSISTENCE_BOUNDARY,
         1,
         "ARCH013",
-        "Retain SchemaV1, migrate to SchemaV2, and wire the migration plan through every production container.",
+        "Retain SchemaV1 and SchemaV2, migrate to SchemaV3, and wire the migration plan through every production container.",
     )]
 
 

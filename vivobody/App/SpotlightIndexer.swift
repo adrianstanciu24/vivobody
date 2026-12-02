@@ -95,6 +95,16 @@ enum SpotlightIndexer {
         }
     }
 
+    /// Changes from another device can touch any template or exercise, so
+    /// clearing the fingerprint makes the maintenance pass replace the index.
+    static func scheduleFullRefresh(
+        removing identifiers: [UUID],
+        store: SpotlightIndexStore
+    ) {
+        UserDefaults.standard.removeObject(forKey: SettingsKey.spotlightReindexFingerprint)
+        scheduleLaunchMaintenance(removing: identifiers, store: store)
+    }
+
     private static func replaceAll(
         templates: [WorkoutTemplateEntity],
         exercises: [ExerciseEntity]

@@ -20,6 +20,7 @@ nonisolated enum AppDiagnostics {
     private static let audio = Logger(subsystem: subsystem, category: "audio")
     private static let catalog = Logger(subsystem: subsystem, category: "catalog")
     private static let spotlight = Logger(subsystem: subsystem, category: "spotlight")
+    private static let cloudSync = Logger(subsystem: subsystem, category: "cloud-sync")
 
     static func audioFailed(event: String, error: any Error) {
         let error = error as NSError
@@ -47,6 +48,10 @@ nonisolated enum AppDiagnostics {
         storage.error(
             "event=storage.open outcome=fallback_attempt error_domain=\(error.domain, privacy: .private) error_code=\(error.code, privacy: .public)"
         )
+    }
+
+    static func storageOpenedWithoutICloud() {
+        storage.fault("event=storage.open outcome=local_without_icloud")
     }
 
     static func storageFallbackSucceeded() {
@@ -107,6 +112,38 @@ nonisolated enum AppDiagnostics {
         let outcome = didChangeArchive ? "changed" : "unchanged"
         snapshot.notice(
             "event=analytics.snapshot_refresh rebuilt_sessions=\(rebuiltSessionCount, privacy: .public) mode=\(mode, privacy: .public) outcome=\(outcome, privacy: .public)"
+        )
+    }
+
+    static func cloudSyncEvent(kind: String, succeeded: Bool, errorCode: Int?) {
+        if succeeded {
+            cloudSync.notice(
+                "event=cloud_sync.\(kind, privacy: .public) outcome=success"
+            )
+        } else {
+            cloudSync.error(
+                "event=cloud_sync.\(kind, privacy: .public) outcome=failure error_code=\(errorCode ?? 0, privacy: .public)"
+            )
+        }
+    }
+
+    static func cloudSyncAccountStatusFailed(error: any Error) {
+        let error = error as NSError
+        cloudSync.error(
+            "event=cloud_sync.account_status outcome=failure error_domain=\(error.domain, privacy: .private) error_code=\(error.code, privacy: .public)"
+        )
+    }
+
+    static func catalogSyncMergeFailed(error: any Error) {
+        let error = error as NSError
+        catalog.error(
+            "event=catalog.sync_merge outcome=failure error_domain=\(error.domain, privacy: .private) error_code=\(error.code, privacy: .public)"
+        )
+    }
+
+    static func catalogSyncMerged(removedCount: Int) {
+        catalog.notice(
+            "event=catalog.sync_merge removed=\(removedCount, privacy: .public) outcome=success"
         )
     }
 

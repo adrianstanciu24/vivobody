@@ -1,6 +1,6 @@
 # Vivobody
 
-Vivobody is a native SwiftUI and SwiftData workout tracker for iOS. It stores all data on the device and has no third-party runtime libraries.
+Vivobody is a native SwiftUI and SwiftData workout tracker for iOS. It stores data on the device, syncs it through the user's private iCloud database, and has no third-party runtime libraries.
 
 ## Commands
 - Open: `open vivobody.xcodeproj` (schemes: `vivobody`, `vivobodyWidgets`, `VivoKit`)
@@ -23,6 +23,7 @@ Vivobody is a native SwiftUI and SwiftData workout tracker for iOS. It stores al
 - Always: save through `context.saveOrRollback()` and surface errors. Log through `AppDiagnostics`, without workout values.
 - Always: support light and dark appearance. Make controls 44pt or larger.
 - Always: route session lifetime through `WorkoutSessionController`, and external actions through `IncomingActionParser`.
+- Always: keep every SwiftData model CloudKit-compatible: a default value or optional for each property, optional relationship back-pointers, no unique attributes. Store sync is always on, so every store write reaches the user's other devices.
 - Ask first: new dependencies, SwiftData schema changes, a sixth top-level tab.
 - Never: write SwiftData from widgets (they read snapshots).
 - Never: write tests (unit, UI, or snapshot).
