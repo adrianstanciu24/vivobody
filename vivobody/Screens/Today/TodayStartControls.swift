@@ -93,13 +93,21 @@ extension TodayScreen {
     /// An active workout always wins; otherwise one stable action either opens
     /// the sole fresh path or the chooser, where multiple paths get hierarchy.
     var pinnedStartBar: some View {
-        Group {
+        let restore = appState.cloudSync.restore
+        return VStack(spacing: Space.md) {
             if let session = barSession {
                 activeWorkoutCTA(session)
             } else {
+                // History arriving from iCloud sits beside the start action,
+                // so an empty Today reads as filling rather than new.
+                if restore.isVisible {
+                    CloudRestoreStatus(phase: restore)
+                        .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)))
+                }
                 startCTA
             }
         }
+        .animation(.spring(response: 0.45, dampingFraction: 0.88), value: restore.isVisible)
         // Persistent navigation stays compact; accessibility labels remain full.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, Space.gutter)

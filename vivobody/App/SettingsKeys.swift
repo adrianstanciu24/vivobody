@@ -58,6 +58,10 @@ nonisolated enum SettingsKey {
     /// completed. Gates AppRoot between OnboardingScreen and the main
     /// tab hierarchy; flips true the moment the user taps Start.
     static let onboardingCompleted = "settings.onboardingCompleted"
+    /// Bool — whether this device finished its first iCloud import. Until
+    /// then a launch with no workouts shows the restore status. Device-bound,
+    /// so it is never synced.
+    static let cloudRestoreChecked = "settings.cloudRestoreChecked"
     /// Bool — whether the user has ever performed a real vertical
     /// scrub on a number scrubber. Gates the in-context first-use
     /// affordance (nudge animation + faint chevrons) so it appears

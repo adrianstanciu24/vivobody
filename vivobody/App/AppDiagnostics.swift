@@ -127,6 +127,12 @@ nonisolated enum AppDiagnostics {
         }
     }
 
+    static func cloudRestoreFinished(restoredAny: Bool) {
+        cloudSync.notice(
+            "event=cloud_sync.restore outcome=\(restoredAny ? "restored" : "empty", privacy: .public)"
+        )
+    }
+
     static func cloudSyncAccountStatusFailed(error: any Error) {
         let error = error as NSError
         cloudSync.error(

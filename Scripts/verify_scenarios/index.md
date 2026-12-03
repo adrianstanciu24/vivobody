@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 235.
+Scenario files: 239.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -118,6 +118,10 @@ Scenario files: 235.
 | [catalog-upper-body-curls](catalog-upper-body-curls.json) | library | `--static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [catalog-upper-body-flyes](catalog-upper-body-flyes.json) | library | `--static-body -settings.appearance dark` |
 | [catalog-upper-body-triceps](catalog-upper-body-triceps.json) | library | `--static-body -settings.appearance light` |
+| [cloud-restore-history-light](cloud-restore-history-light.json) | history | `--ui-test-cloud-restore searching -settings.appearance light` |
+| [cloud-restore-onboarding-light](cloud-restore-onboarding-light.json) | today | `--ui-test-onboarding --ui-test-cloud-restore restoring -settings.appearance light` |
+| [cloud-restore-onboarding](cloud-restore-onboarding.json) | today | `--ui-test-onboarding --ui-test-cloud-restore restoring -settings.appearance dark` |
+| [cloud-restore-today-restored](cloud-restore-today-restored.json) | today | `--static-body --ui-test-cloud-restore restored -settings.appearance dark` |
 | [custom-exercise-assistance](custom-exercise-assistance.json) | library | `--ui-test-custom-exercise-editor -settings.appearance dark` |
 | [custom-exercise-type](custom-exercise-type.json) | library | `--ui-test-custom-exercise-editor -settings.appearance dark` |
 | [deep-link-insights](deep-link-insights.json) | today | None declared |

@@ -135,6 +135,11 @@ struct AppRoot: View {
         .task(id: catalogPreparationAttempt) {
             await prepareCatalogIfNeeded()
         }
+        .onChange(of: appState.cloudSync.restore) { _, restore in
+            if let announcement = restore.completionAnnouncement {
+                AccessibilityNotification.Announcement(announcement).post()
+            }
+        }
     }
 
     private var mainApp: some View {

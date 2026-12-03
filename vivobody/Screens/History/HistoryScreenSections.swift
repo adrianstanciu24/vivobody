@@ -15,12 +15,24 @@ import VivoKit
 extension HistoryContent {
     // MARK: - Empty state
 
+    @ViewBuilder
     var emptyState: some View {
-        ContentUnavailableView(
-            "No workouts yet",
-            systemImage: "figure.strengthtraining.traditional",
-            description: Text("Finish your first workout and it lands here.")
-        )
+        let restore = appState.cloudSync.restore
+        if restore.isVisible {
+            ContentUnavailableView {
+                Label("Restoring your history", systemImage: "icloud.and.arrow.down")
+            } description: {
+                Text("Workouts from your other devices appear here as they arrive.")
+            } actions: {
+                CloudRestoreStatus(phase: restore)
+            }
+        } else {
+            ContentUnavailableView(
+                "No workouts yet",
+                systemImage: "figure.strengthtraining.traditional",
+                description: Text("Finish your first workout and it lands here.")
+            )
+        }
     }
 
     // MARK: - Content

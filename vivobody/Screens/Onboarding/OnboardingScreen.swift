@@ -58,6 +58,7 @@ struct OnboardingScreen: View {
     @State private var saveError: SaveErrorBox? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(CloudSyncMonitor.self) private var cloudSync: CloudSyncMonitor?
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -86,6 +87,9 @@ struct OnboardingScreen: View {
             brand
                 .padding(.top, Space.section)
 
+            restoreStatus
+                .padding(.top, Space.lg)
+
             Spacer(minLength: Space.md)
 
             VStack(spacing: Space.section + Space.xl) {
@@ -109,6 +113,8 @@ struct OnboardingScreen: View {
     private var accessibilityLayout: some View {
         VStack(spacing: Space.section) {
             brand
+
+            restoreStatus
 
             VStack(spacing: Space.section) {
                 bodyWeightPicker
@@ -161,6 +167,22 @@ struct OnboardingScreen: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("vivobody. \(Self.descriptor)")
         .accessibilityIdentifier("onboardingBrand")
+    }
+
+    // MARK: - iCloud restore
+
+    /// A returning user's history and settings can land while they read this
+    /// screen; the readout says so instead of leaving it looking brand new.
+    @ViewBuilder
+    private var restoreStatus: some View {
+        let restore = cloudSync?.restore ?? .inactive
+        Group {
+            if restore.isVisible {
+                CloudRestoreStatus(phase: restore)
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
+            }
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.88), value: restore.isVisible)
     }
 
     // MARK: - Body weight

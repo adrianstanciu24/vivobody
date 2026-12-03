@@ -33,7 +33,15 @@ struct VivobodyApp: App {
             let appState = AppState()
             self.appState = appState
             router = AppIntentRouter(appState: appState, container: container)
-            appState.cloudSync.start(isMirroring: mirrorsToICloud)
+            appState.cloudSync.start(
+                isMirroring: mirrorsToICloud,
+                archivedWorkoutCount: { [container] in
+                    let archived = FetchDescriptor<WorkoutSession>(
+                        predicate: #Predicate { $0.completedAt != nil }
+                    )
+                    return (try? container.mainContext.fetchCount(archived)) ?? 0
+                }
+            )
             if mirrorsToICloud {
                 PreferenceCloudSync.start(onRemoteChange: { [cloudSync = appState.cloudSync] in
                     cloudSync.noteRemoteChange()

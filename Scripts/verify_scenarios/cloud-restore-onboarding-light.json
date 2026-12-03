@@ -1,0 +1,36 @@
+{
+  "name": "cloud-restore-onboarding-light",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-onboarding",
+      "--ui-test-cloud-restore",
+      "restoring",
+      "-settings.appearance",
+      "light"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "cloudRestoreStatus",
+        "valueContains": "37 workouts so far"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "cloudRestoreStatus",
+      "valueContains": "Restoring, 37 workouts"
+    },
+    {
+      "identifier": "onboardingStartButton",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

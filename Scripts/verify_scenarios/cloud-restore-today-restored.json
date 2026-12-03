@@ -1,0 +1,36 @@
+{
+  "name": "cloud-restore-today-restored",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--static-body",
+      "--ui-test-cloud-restore",
+      "restored",
+      "-settings.appearance",
+      "dark"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "cloudRestoreStatus",
+        "value": "37 workouts restored"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "cloudRestoreStatus",
+      "value": "37 workouts restored"
+    },
+    {
+      "identifier": "todayStartWorkoutButton",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

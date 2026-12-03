@@ -63,6 +63,13 @@ import Foundation
         case appStoreRest
     }
 
+    /// The iCloud restore phase a deterministic launch plays and then holds.
+    enum CloudRestoreSimulation: String {
+        case searching
+        case restoring
+        case restored
+    }
+
     enum DebugManualFixture: Equatable {
         case history
         case showcase
@@ -86,6 +93,15 @@ import Foundation
                 opensStrengthRoutineBuilder: argumentSet.contains("--ui-test-strength-routine-builder"),
                 opensCustomExerciseEditor: argumentSet.contains("--ui-test-custom-exercise-editor")
             )
+        }
+
+        static func cloudRestoreSimulation(
+            arguments: [String] = CommandLine.arguments
+        ) -> CloudRestoreSimulation? {
+            guard let index = arguments.firstIndex(of: "--ui-test-cloud-restore"),
+                  arguments.indices.contains(index + 1)
+            else { return nil }
+            return CloudRestoreSimulation(rawValue: arguments[index + 1])
         }
 
         static func requestedTab(arguments: [String] = CommandLine.arguments) -> AppTab? {
