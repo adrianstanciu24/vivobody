@@ -16,8 +16,9 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "onboardingAddBodyWeightButton",
-          "role": "AXButton"
+          "identifier": "onboardingBodyWeightRow",
+          "role": "AXButton",
+          "value": "Not added"
         },
         "direction": "up",
         "maxSwipes": 6
@@ -25,26 +26,31 @@
     },
     {
       "tap": {
-        "identifier": "onboardingAddBodyWeightButton",
+        "identifier": "onboardingBodyWeightRow",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Cancel",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Cancel",
         "role": "AXButton"
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "identifier": "onboardingNotNowButton",
-          "label": "Remove body weight",
-          "role": "AXButton"
+          "identifier": "onboardingBodyWeightRow",
+          "role": "AXButton",
+          "value": "Not added"
         },
         "direction": "up",
         "maxSwipes": 6
-      }
-    },
-    {
-      "tap": {
-        "identifier": "onboardingNotNowButton",
-        "label": "Remove body weight",
-        "role": "AXButton"
       }
     },
     {

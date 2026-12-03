@@ -20,34 +20,34 @@
     },
     {
       "wait": {
-        "identifier": "onboardingAddBodyWeightButton",
-        "role": "AXButton"
+        "identifier": "onboardingBodyWeightRow",
+        "role": "AXButton",
+        "value": "Not added"
       }
     },
     {
       "tap": {
-        "identifier": "onboardingAddBodyWeightButton",
+        "identifier": "onboardingBodyWeightRow",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "identifier": "onboardingNotNowButton",
-        "label": "Remove body weight",
+        "label": "Cancel",
         "role": "AXButton"
       }
     },
     {
       "tap": {
-        "identifier": "onboardingNotNowButton",
-        "label": "Remove body weight",
+        "label": "Cancel",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "identifier": "onboardingAddBodyWeightButton",
-        "role": "AXButton"
+        "identifier": "onboardingBodyWeightRow",
+        "role": "AXButton",
+        "value": "Not added"
       }
     },
     {

@@ -7,16 +7,15 @@
 //
 //  Deliberately NOT a wizard. workout-app-principles.md cuts
 //  onboarding wizards, tutorial carousels, and motivational hero copy,
-//  so this stays a single calm beat: brand, optional body weight, units,
-//  and one way in. Body weight improves bodyweight-exercise load analytics,
-//  but an untouched suggestion must never become a recorded measurement.
+//  so this stays a single calm beat built from the same parts as the
+//  rest of the app: a left-aligned title, one setup card, and one way in.
 //  Permissions (Health, notifications) remain contextual.
 //
-//  The user explicitly opts into body-weight entry before the scrubber is
-//  activated. Tapping Continue persists it only in that state, then calls AppRoot,
-//  which sets the @AppStorage completion flag and switches to the main app. The
-//  unit choice writes straight to SettingsKey.weightUnit; canonical storage
-//  remains pounds at the scrubber boundary.
+//  The unit row writes straight to SettingsKey.weightUnit. The body-weight
+//  row opens the same BodyWeightLogSheet the Me tab uses, so a value is
+//  recorded only when the user saves it there; an untouched suggestion
+//  never becomes a measurement. Continue only pins the unit and calls
+//  AppRoot, which sets the completion flag and switches to the main app.
 //
 
 import SwiftData
@@ -28,8 +27,8 @@ struct OnboardingScreen: View {
     /// onboarding-completed flag and transition to the main app.
     let onStart: () -> Void
 
-    @Environment(\.modelContext) private var context
-
+    /// The latest entry, so a value saved from the sheet or restored from
+    /// iCloud shows in the row.
     @Query
     private var bodyWeightEntries: [BodyWeightEntry]
 
@@ -49,107 +48,82 @@ struct OnboardingScreen: View {
         WeightUnit(rawValue: weightUnitRaw) ?? .lb
     }
 
-    /// Canonical pounds. The scrubber converts at its UI boundary.
-    @State private var bodyWeight: Double = 180
-    @State private var includesBodyWeight = false
-    /// Display-unit increment, local to this one-time setup surface.
-    @State private var bodyWeightStep: Double = WeightUnit.lb.bodyWeightStep
-    @State private var isSaving = false
-    @State private var saveError: SaveErrorBox? = nil
+    @State private var isLoggingBodyWeight = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(CloudSyncMonitor.self) private var cloudSync: CloudSyncMonitor?
 
     var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            ScrollView {
-                accessibilityLayout
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView {
+                    accessibilityLayout
+                }
+                .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+                .scrollIndicators(.hidden)
+            } else {
+                standardLayout
             }
-            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-            .scrollIndicators(.hidden)
-            .screenBackground()
-            .onAppear(perform: hydrate)
-            .task(prepareFeedback)
-            .saveErrorAlert($saveError)
-        } else {
-            standardLayout
-                .screenBackground()
-                .onAppear(perform: hydrate)
-                .task(prepareFeedback)
-                .saveErrorAlert($saveError)
+        }
+        .screenBackground()
+        .task(prepareFeedback)
+        .sheet(isPresented: $isLoggingBodyWeight) {
+            BodyWeightLogSheet(target: .create)
         }
     }
 
+    /// The brand sits where every tab's large title sits; the setup card
+    /// and Continue stay together at the bottom, within thumb reach.
     private var standardLayout: some View {
-        VStack(spacing: 0) {
-            // Deliberately top-anchored: the brand opens the screen and
-            // leaves the centre to the one piece of personal setup.
+        VStack(alignment: .leading, spacing: 0) {
             brand
                 .padding(.top, Space.section)
 
             restoreStatus
-                .padding(.top, Space.lg)
+                .padding(.top, Space.xl)
 
-            Spacer(minLength: Space.md)
+            Spacer(minLength: Space.section)
 
-            VStack(spacing: Space.section + Space.xl) {
-                bodyWeightPicker
-                unitPicker
-            }
-            .frame(maxWidth: 360)
+            setupSection
 
-            Spacer(minLength: Space.xl)
-
-            onboardingActions
+            startButton
+                .padding(.top, Space.xl)
         }
         .padding(.horizontal, Space.gutter)
         .padding(.bottom, Space.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     /// Accessibility categories trade the fixed, spacer-driven stage
     /// for a single continuous scroll so every label and control can
-    /// grow at its requested size without clipping the Start action.
+    /// grow at its requested size without clipping the Continue action.
     private var accessibilityLayout: some View {
-        VStack(spacing: Space.section) {
+        VStack(alignment: .leading, spacing: Space.section) {
             brand
-
             restoreStatus
-
-            VStack(spacing: Space.section) {
-                bodyWeightPicker
-                unitPicker
-            }
-            .frame(maxWidth: 360)
-
-            onboardingActions
+            setupSection
+            startButton
         }
         .padding(.horizontal, Space.gutter)
         .padding(.vertical, Space.section)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: - Logo
+    // MARK: - Brand
 
-    private var logo: some View {
-        Image("LogoMark")
-            .renderingMode(.template)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 88, height: 88)
-            .foregroundStyle(Tint.primary)
-            .accessibilityHidden(true)
-    }
-
-    // MARK: - Wordmark
-
-    private static let descriptor = "A simple workout log that keeps your training on this phone."
+    private static let descriptor = "Every set, logged. Every muscle, mapped."
 
     private var brand: some View {
-        VStack(spacing: Space.md) {
-            logo
+        VStack(alignment: .leading, spacing: Space.lg) {
+            Image("LogoMark")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 52, height: 52)
+                .foregroundStyle(Tint.primary)
+                .accessibilityHidden(true)
 
-            VStack(spacing: Space.sm) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("vivobody")
                     .font(Typography.display)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -158,14 +132,13 @@ struct OnboardingScreen: View {
                 Text(Self.descriptor)
                     .font(Typography.body)
                     .foregroundStyle(Ink.secondary)
-                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 300)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("vivobody. \(Self.descriptor)")
+        .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("onboardingBrand")
     }
 
@@ -179,171 +152,121 @@ struct OnboardingScreen: View {
         Group {
             if restore.isVisible {
                 CloudRestoreStatus(phase: restore)
-                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
+                    .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .leading)))
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.88), value: restore.isVisible)
     }
 
-    // MARK: - Body weight
+    // MARK: - Setup
 
-    private var bodyWeightPicker: some View {
-        VStack(spacing: Space.md) {
-            Text("Body weight · Optional")
-                .panelLegend()
+    private var setupSection: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            SectionHeader(title: "Setup")
 
-            ZStack {
-                VStack(spacing: Space.md) {
-                    WeightScrubber(
-                        canonicalWeight: $bodyWeight,
-                        purpose: .body,
-                        displayStep: bodyWeightStep,
-                        label: nil,
-                        pointsPerStep: 8,
-                        valueFontSize: 88,
-                        presentation: .bare,
-                        showsScrubHint: includesBodyWeight,
-                        performsScrubNudge: includesBodyWeight,
-                        keepsRailVisible: true,
-                        centersValue: true
-                    )
+            VStack(alignment: .leading, spacing: 0) {
+                unitRow
+                rowDivider
+                bodyWeightRow
+            }
+            .contentCard()
+        }
+    }
 
-                    bodyWeightStepControl
-                }
-                .modifier(OnboardingStateVisibility(isVisible: includesBodyWeight))
+    private var unitRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.md) {
+                rowTitle("Weight Unit", subtitle: "You can change it in Settings")
+                Spacer(minLength: Space.sm)
+                unitPicker
+                    .frame(width: 128)
+            }
 
-                bodyWeightEmptyState
-                    .modifier(OnboardingStateVisibility(isVisible: !includesBodyWeight))
+            VStack(alignment: .leading, spacing: Space.md) {
+                rowTitle("Weight Unit", subtitle: "You can change it in Settings")
+                unitPicker
             }
         }
-        .accessibilityElement(children: .contain)
+        .padding(.horizontal, Space.lg)
+        .padding(.vertical, Space.md)
+        .frame(minHeight: Space.rowMin)
     }
-
-    private var bodyWeightEmptyState: some View {
-        VStack(spacing: Space.sm) {
-            Text("Not added")
-                .font(Typography.metricLg)
-                .foregroundStyle(Ink.primary)
-
-            Text("Helps calculate bodyweight exercise load. You can add it later in the Me screen.")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 280)
-
-            Button {
-                includesBodyWeight = true
-                Haptics.selection()
-            } label: {
-                Label("Add body weight", systemImage: "plus")
-                    .font(Typography.headline)
-                    .foregroundStyle(Ink.primary)
-                    .padding(.horizontal, Space.lg)
-                    .frame(minHeight: Space.tapMin)
-            }
-            .buttonStyle(.plain)
-            .coloredGlassControl(cornerRadius: Radius.pill)
-            .padding(.top, Space.lg)
-            .accessibilityIdentifier("onboardingAddBodyWeightButton")
-            .accessibilityHint("Shows an adjustable body weight")
-        }
-    }
-
-    private var bodyWeightStepControl: some View {
-        bodyWeightStepButton
-            .frame(maxWidth: .infinity, alignment: .center)
-    }
-
-    /// The compact cycling increment control from Active Workout, tuned
-    /// to scale precision instead of plate jumps.
-    private var bodyWeightStepButton: some View {
-        let options = weightUnit.bodyWeightStepOptions
-        let label = WeightUnit.stepLabel(bodyWeightStep, unit: weightUnit.symbol)
-        return Button {
-            let index = options.firstIndex(of: bodyWeightStep) ?? 0
-            let next = options[(index + 1) % options.count]
-            Haptics.selection()
-            bodyWeightStep = next
-            snapBodyWeight(to: next, unit: weightUnit)
-        } label: {
-            Text(label)
-                .font(Typography.metricUnit)
-                .monospacedDigit()
-                .foregroundStyle(Ink.secondary)
-                .padding(.horizontal, Space.lg)
-                .frame(minHeight: Space.tapMin)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .coloredGlassControl(cornerRadius: Radius.pill)
-        .accessibilityLabel("Body weight increment")
-        .accessibilityValue(label)
-    }
-
-    // MARK: - Unit picker
 
     private var unitPicker: some View {
-        VStack(spacing: Space.lg) {
-            Text("Which units do you lift in?")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
-
-            SegmentedPicker(
-                selection: unitSelection,
-                options: WeightUnit.allCases,
-                accessibilityLabel: \.displayName,
-                stacksAtAccessibilitySizes: true,
-                minSegmentHeight: Space.rowMin
-            ) { unit, _ in
-                HStack(spacing: Space.xs) {
-                    Text(unit.symbol)
-                        .font(Typography.metricInline)
-                    Text(unit.displayName)
-                        .font(Typography.micro)
-                        .opacity(Opacity.emphasis)
-                }
-            }
-            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? 360 : 260)
+        SegmentedPicker(
+            selection: unitSelection,
+            options: WeightUnit.allCases,
+            accessibilityLabel: \.displayName,
+            stacksAtAccessibilitySizes: true
+        ) { unit, isSelected in
+            SegmentedPickerText(text: unit.symbol, font: Typography.metricInline, isSelected: isSelected)
         }
     }
 
-    /// Changing units also resets the body-weight increment and snaps the
-    /// value to it, so the scrubber never shows an off-grid number.
     private var unitSelection: Binding<WeightUnit> {
         Binding(
             get: { weightUnit },
-            set: { unit in
-                weightUnitRaw = unit.rawValue
-                bodyWeightStep = unit.bodyWeightStep
-                snapBodyWeight(to: unit.bodyWeightStep, unit: unit)
-            }
+            set: { weightUnitRaw = $0.rawValue }
         )
     }
 
-    // MARK: - Start
-
-    private var onboardingActions: some View {
-        VStack(spacing: Space.md) {
-            Button {
-                includesBodyWeight = false
-                Haptics.selection()
-            } label: {
-                Text("Remove body weight")
-                    .font(Typography.headline)
-                    .foregroundStyle(Ink.secondary)
-                    .frame(maxWidth: .infinity, minHeight: Space.tapMin)
-                    .contentShape(Rectangle())
+    private var bodyWeightRow: some View {
+        let latest = bodyWeightEntries.first
+        let value = latest.map {
+            WeightFormatter.string($0.weight, unit: weightUnit, fractionDigits: 1)
+        }
+        return Button {
+            Haptics.selection()
+            isLoggingBodyWeight = true
+        } label: {
+            HStack(spacing: Space.md) {
+                rowTitle("Body Weight", subtitle: "Optional. Used for bodyweight exercise load")
+                Spacer(minLength: Space.sm)
+                Text(value ?? "Add")
+                    .font(value == nil ? Typography.sectionLabel : Typography.metricInline)
+                    .monospacedDigit()
+                    .foregroundStyle(value == nil ? Tint.primaryText : Ink.primary)
+                    .fixedSize()
+                Image(systemName: "chevron.right")
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.tertiary)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .coloredGlassControl(cornerRadius: Radius.chip)
-            .accessibilityIdentifier("onboardingNotNowButton")
-            .accessibilityHint("Hides body weight so it is not recorded")
-            .modifier(OnboardingStateVisibility(isVisible: includesBodyWeight))
+            .padding(.horizontal, Space.lg)
+            .padding(.vertical, Space.md)
+            .frame(maxWidth: .infinity, minHeight: Space.rowMin, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Body weight")
+        .accessibilityValue(value ?? "Not added")
+        .accessibilityHint("Optional. Opens the body weight log")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("onboardingBodyWeightRow")
+    }
 
-            startButton
+    private func rowTitle(_ title: String, subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(title)
+                .font(Typography.sectionHeading)
+                .foregroundStyle(Ink.primary)
+            Text(subtitle)
+                .font(Typography.caption)
+                .foregroundStyle(Ink.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
+
+    private var rowDivider: some View {
+        Rectangle()
+            .fill(Surface.edge)
+            .frame(height: 0.5)
+            .padding(.horizontal, Space.lg)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: - Start
 
     private var startButton: some View {
         // No extra softElevation: the prominent glass button draws its
@@ -355,83 +278,20 @@ struct OnboardingScreen: View {
             inputLabels: ["Continue", "Start", "Get started"],
             sound: .finale
         ) {
-            saveAndStart()
+            // Pins the region-derived default so a later locale change
+            // cannot silently switch the unit of an existing install.
+            weightUnitRaw = weightUnit.rawValue
+            onStart()
         }
         .accessibilityIdentifier("onboardingStartButton")
-        .disabled(isSaving)
-        .opacity(isSaving ? Opacity.medium : 1)
-        .accessibilityHint(
-            includesBodyWeight
-                ? "Records body weight and opens the app"
-                : "Opens the app without recording body weight"
-        )
-    }
-
-    // MARK: - Setup state
-
-    private func hydrate() {
-        if let latest = bodyWeightEntries.first {
-            bodyWeight = latest.weight
-            includesBodyWeight = true
-        }
-        bodyWeightStep = weightUnit.bodyWeightStep
-        snapBodyWeight(to: bodyWeightStep, unit: weightUnit)
+        .accessibilityHint("Opens the app")
     }
 
     private func prepareFeedback() async {
         // Commit the first frame before warming feedback. Audio buffers decode
-        // on a utility task, so preparation cannot hold up either toggle.
+        // on a utility task, so preparation cannot hold up the first tap.
         await Task.yield()
         Haptics.prepare()
-    }
-
-    private func snapBodyWeight(to step: Double, unit: WeightUnit) {
-        let displayed = WeightFormatter.toDisplay(bodyWeight, unit: unit)
-        let snapped = (displayed / step).rounded() * step
-        bodyWeight = WeightFormatter.toCanonical(snapped, unit: unit)
-    }
-
-    private func saveAndStart() {
-        guard !isSaving, !includesBodyWeight || (bodyWeight.isFinite && bodyWeight > 0) else { return }
-        isSaving = true
-        weightUnitRaw = weightUnit.rawValue
-
-        guard includesBodyWeight else {
-            onStart()
-            return
-        }
-
-        let now = Date()
-        if let existing = bodyWeightEntries.entry(on: now) {
-            existing.date = now
-            existing.weight = bodyWeight
-        } else {
-            context.insert(BodyWeightEntry(date: now, weight: bodyWeight))
-        }
-
-        do {
-            try context.saveOrRollback()
-            WidgetSnapshotWriter.writeAll(in: context)
-            onStart()
-        } catch {
-            saveError = SaveErrorBox(error, situation: .setup)
-            isSaving = false
-        }
-    }
-}
-
-/// Keeps both onboarding states in the render tree from the first frame.
-/// Toggling body-weight entry then changes only presentation and interaction;
-/// it does not synchronously construct and compile a new glass-heavy subtree.
-private struct OnboardingStateVisibility: ViewModifier {
-    let isVisible: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(isVisible ? 1 : 0)
-            .allowsHitTesting(isVisible)
-            .accessibilityHidden(!isVisible)
-            .disabled(!isVisible)
     }
 }
 
