@@ -521,6 +521,29 @@ final class WorkoutSessionController {
         AppDiagnostics.sessionTransition(kind: "discard", outcome: "success")
     }
 
+    // MARK: - Archived workouts
+
+    /// Permanently removes an archived workout from History. The cascade
+    /// takes its exercises and sets with it, and CloudKit mirrors each
+    /// deleted record to the user's other devices. Throws the save error
+    /// after rolling back, so the caller can surface it.
+    func deleteArchivedSession(_ session: WorkoutSession) throws {
+        guard session.completedAt != nil,
+              session.id != activeSession?.id,
+              let context = modelContext ?? session.modelContext
+        else { return }
+        context.delete(session)
+        do {
+            try context.saveOrRollback()
+        } catch {
+            AppDiagnostics.sessionTransitionFailed(kind: "delete_archived", error: error)
+            throw error
+        }
+        SessionSideEffects.handle(.deleted, session: session, in: context)
+        appState?.analytics.invalidate()
+        AppDiagnostics.sessionTransition(kind: "delete_archived", outcome: "success")
+    }
+
     /// Called when the user fully exits the workout — either via the
     /// close button (mid-workout) or the Done button (after the
     /// summary). Sessions with at least one logged set are archived

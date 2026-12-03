@@ -59,7 +59,10 @@ extension HistoryContent {
                         group: group,
                         unit: unit,
                         prSessions: prSet,
-                        navigation: navigation
+                        navigation: navigation,
+                        onDelete: { session in
+                            requestDeletion(of: session, navigation: navigation, fromDetail: false)
+                        }
                     )
                     .settleIn(index + 1)
                 }

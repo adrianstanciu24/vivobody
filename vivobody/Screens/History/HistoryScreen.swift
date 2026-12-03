@@ -30,6 +30,10 @@
 //  receipt pushes over the list; in regular width it shows beside the
 //  list, with the newest session selected until the user picks another.
 //
+//  A workout is deleted from its row's long-press menu or the receipt's
+//  options menu, after a confirmation. CloudKit mirrors the delete to
+//  the user's other devices.
+//
 
 import SwiftData
 import SwiftUI
@@ -57,6 +61,8 @@ struct HistoryContent: View {
     @State private var isLoadingPage = false
     @State private var selectedSessionID: UUID?
     @State private var isStartRequested = false
+    @State private var pendingDeletion: HistoryDeletionRequest?
+    @State private var saveError: SaveErrorBox?
 
     @AppStorage(SettingsKey.weightUnit)
     var unitRaw: String = SettingsDefaults.weightUnit
@@ -111,8 +117,8 @@ struct HistoryContent: View {
             }
             .screenBackground()
             .navigationTitle("History")
-        } detail: { id, _ in
-            sessionDetail(for: id)
+        } detail: { id, navigation in
+            sessionDetail(for: id, navigation: navigation)
         }
         .workoutStartFlow(
             isRequested: $isStartRequested,
@@ -128,12 +134,33 @@ struct HistoryContent: View {
             }
             reconcileSelection()
         }
+        .onChange(of: appState.cloudSync.remoteChangeRevision) { _, _ in
+            // Another device may have deleted a workout on an appended page,
+            // which the live first-page query cannot see.
+            pruneRemovedOlderSessions()
+            reconcileSelection()
+        }
+        .alert(
+            "Delete this workout?",
+            isPresented: deletionAlertBinding,
+            presenting: pendingDeletion
+        ) { request in
+            Button("Delete", role: .destructive) {
+                confirmDeletion(request)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { request in
+            Text("\(request.summary). It will be removed from History and Insights on all your devices. This can't be undone.")
+        }
+        .saveErrorAlert($saveError)
     }
 
     @ViewBuilder
-    private func sessionDetail(for id: UUID?) -> some View {
+    private func sessionDetail(for id: UUID?, navigation: BrowserNavigation<UUID>) -> some View {
         if let id, let session = sessions.first(where: { $0.id == id }) ?? (try? archivedSession(id)) {
-            SessionDetailScreen(session: session)
+            SessionDetailScreen(session: session) {
+                requestDeletion(of: session, navigation: navigation, fromDetail: true)
+            }
         } else if sessions.isEmpty {
             HistoryEmptyDetail(
                 appState: appState,
@@ -189,7 +216,11 @@ struct HistoryContent: View {
         var seen = Set<UUID>()
         var result: [WorkoutSession] = []
         result.reserveCapacity(newestSessions.count + olderSessions.count)
-        for session in newestSessions + olderSessions where seen.insert(session.id).inserted {
+        // A deletion merged from another device can leave a detached model
+        // in the appended pages until the import finishes.
+        for session in newestSessions + olderSessions
+            where session.modelContext != nil && seen.insert(session.id).inserted
+        {
             result.append(session)
         }
         return result
@@ -227,6 +258,99 @@ struct HistoryContent: View {
             reachedArchiveEnd = true
         }
     }
+
+    // MARK: - Deletion
+
+    /// The pushed detail's slide back to the list. The session must stay
+    /// alive until it ends, or the cascade would empty the receipt while
+    /// it is still on screen.
+    private static let detailPopDuration: Duration = .milliseconds(450)
+
+    func requestDeletion(
+        of session: WorkoutSession,
+        navigation: BrowserNavigation<UUID>,
+        fromDetail: Bool
+    ) {
+        let date = WorkoutDateLine.day(session.completedAt ?? session.startedAt)
+        pendingDeletion = HistoryDeletionRequest(
+            id: session.id,
+            summary: "\(date) · \(CountLabel.string(session.exercises.count, "exercise"))",
+            navigation: navigation,
+            leavesPushedDetail: fromDetail && !navigation.showsDetailBeside
+        )
+    }
+
+    private var deletionAlertBinding: Binding<Bool> {
+        Binding(
+            get: { pendingDeletion != nil },
+            set: { if !$0 { pendingDeletion = nil } }
+        )
+    }
+
+    private func confirmDeletion(_ request: HistoryDeletionRequest) {
+        pendingDeletion = nil
+        guard request.leavesPushedDetail else {
+            deleteSession(request.id)
+            return
+        }
+        request.navigation.showList()
+        Task { @MainActor in
+            try? await Task.sleep(for: Self.detailPopDuration)
+            deleteSession(request.id)
+        }
+    }
+
+    /// Moves the selection off the session in the same update as the
+    /// delete, so a detail beside the list switches to the neighboring
+    /// workout instead of rendering a deleted one.
+    private func deleteSession(_ id: UUID) {
+        guard let session = sessions.first(where: { $0.id == id }) ?? (try? archivedSession(id)) else {
+            return
+        }
+        let previousSelection = selectedSessionID
+        if selectedSessionID == id {
+            selectedSessionID = neighbor(of: id)
+        }
+        do {
+            try appState.workout.deleteArchivedSession(session)
+        } catch {
+            selectedSessionID = previousSelection
+            saveError = SaveErrorBox(error, situation: .deletion)
+            return
+        }
+        olderSessions.removeAll { $0.modelContext == nil || $0.id == id }
+        reconcileSelection()
+        Haptics.soft()
+    }
+
+    /// The next older workout, or the newer one when the oldest goes.
+    private func neighbor(of id: UUID) -> UUID? {
+        let loaded = sessions
+        guard let index = loaded.firstIndex(where: { $0.id == id }) else { return nil }
+        if loaded.indices.contains(index + 1) { return loaded[index + 1].id }
+        return index > 0 ? loaded[index - 1].id : nil
+    }
+
+    private func pruneRemovedOlderSessions() {
+        guard !olderSessions.isEmpty else { return }
+        let ids = olderSessions.compactMap { $0.modelContext == nil ? nil : $0.id }
+        let descriptor = FetchDescriptor<WorkoutSession>(
+            predicate: #Predicate { ids.contains($0.id) && $0.completedAt != nil }
+        )
+        guard let surviving = try? modelContext.fetch(descriptor) else { return }
+        let survivingIDs = Set(surviving.map(\.id))
+        olderSessions.removeAll { $0.modelContext == nil || !survivingIDs.contains($0.id) }
+    }
+}
+
+/// A delete waiting for the user's confirmation.
+struct HistoryDeletionRequest {
+    let id: UUID
+    let summary: String
+    let navigation: BrowserNavigation<UUID>
+    /// True when the request came from a receipt pushed over the list,
+    /// which has to leave the screen before its session is deleted.
+    let leavesPushedDetail: Bool
 }
 
 #Preview {

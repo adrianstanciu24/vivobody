@@ -1,0 +1,116 @@
+{
+  "name": "history-delete-workout",
+  "launch": {
+    "reset": true,
+    "tab": "history",
+    "arguments": [
+      "--seed-history",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-settings.appearance",
+      "dark"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifierContains": "historySessionRow",
+        "labelContains": "14880 pounds of volume",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifierContains": "historySessionRow",
+        "labelContains": "14880 pounds of volume",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "14880 pounds of volume"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "sessionDetailOptions"
+      }
+    },
+    {
+      "tap": {
+        "label": "Delete workout"
+      }
+    },
+    {
+      "wait": {
+        "label": "Delete this workout?"
+      }
+    },
+    {
+      "tap": {
+        "label": "Delete",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "History",
+        "role": "AXHeading"
+      }
+    },
+    {
+      "waitAbsent": {
+        "identifierContains": "historySessionRow",
+        "labelContains": "14880 pounds of volume"
+      }
+    },
+    {
+      "relaunch": {
+        "reset": false,
+        "tab": "history",
+        "arguments": [
+          "--static-body",
+          "-settings.weightUnit",
+          "lb",
+          "-settings.appearance",
+          "dark"
+        ]
+      }
+    },
+    {
+      "wait": {
+        "identifierContains": "historySessionRow",
+        "labelContains": "14640 pounds of volume",
+        "role": "AXButton"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "History",
+      "role": "AXHeading"
+    },
+    {
+      "identifierContains": "historySessionRow",
+      "labelContains": "14640 pounds of volume",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifierContains": "historySessionRow",
+      "labelContains": "14880 pounds of volume"
+    },
+    {
+      "label": "Delete this workout?"
+    }
+  ],
+  "requiredLogs": [
+    "event=session.transition kind=delete_archived outcome=success"
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory",
+    "event=storage.save situation=deletion outcome=failure"
+  ]
+}

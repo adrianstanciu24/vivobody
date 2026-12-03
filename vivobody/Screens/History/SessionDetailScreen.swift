@@ -24,12 +24,17 @@
 //    • LOAD COMPARISON — inside the hero below a separator, the selected
 //      workout's cumulative comparable volume against the archive average.
 //
+//  The toolbar's options menu offers Delete when the presenter supplies it.
+//
 
 import SwiftUI
 import VivoKit
 
 struct SessionDetailScreen: View {
     let session: WorkoutSession
+    /// Asks the presenter to confirm and delete this workout. Without
+    /// it the screen offers no delete.
+    var onDelete: (() -> Void)? = nil
 
     @Environment(\.sessionAnalytics) private var sessionAnalytics
 
@@ -65,6 +70,20 @@ struct SessionDetailScreen: View {
         .screenBackground()
         .navigationTitle("Workout")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let onDelete {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button(role: .destructive, action: onDelete) {
+                            Label("Delete workout", systemImage: "trash")
+                        }
+                    } label: {
+                        Label("Workout options", systemImage: "ellipsis")
+                    }
+                    .accessibilityIdentifier("sessionDetailOptions")
+                }
+            }
+        }
     }
 
     // MARK: - Session hero

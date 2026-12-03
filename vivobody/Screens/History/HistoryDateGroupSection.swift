@@ -7,6 +7,7 @@
 //  compact width, a selection beside the list in regular width, where
 //  the row drops its push chevron, stacks its metric under its identity
 //  to fit the narrower column, and shows the selection mark instead.
+//  A long press on a row offers Delete.
 //
 
 import SwiftUI
@@ -23,6 +24,7 @@ struct DateGroupSection: View {
     let unit: WeightUnit
     let prSessions: Set<UUID>
     let navigation: BrowserNavigation<UUID>
+    let onDelete: (WorkoutSession) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
@@ -44,7 +46,17 @@ struct DateGroupSection: View {
                     }
                     .buttonStyle(.plain)
                     .browserRowSelection(navigation.isHighlighted(session.id))
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            onDelete(session)
+                        } label: {
+                            Label("Delete workout", systemImage: "trash")
+                        }
+                    }
                     .accessibilityHint("Opens workout details")
+                    .accessibilityAction(named: "Delete workout") {
+                        onDelete(session)
+                    }
                 }
             }
             .contentCard(bright: group.style == .rich)

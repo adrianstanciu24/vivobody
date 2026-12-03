@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 239.
+Scenario files: 240.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -180,6 +180,7 @@ Scenario files: 239.
 | [exercise-execution-unilateral-reps](exercise-execution-unilateral-reps.json) | library | None declared |
 | [exercise-picker-training-role-filters](exercise-picker-training-role-filters.json) | library | None declared |
 | [exercise-substitution-sheet](exercise-substitution-sheet.json) | today | `--ui-test-active-replaceable` |
+| [history-delete-workout](history-delete-workout.json) | history | `--seed-history --static-body -settings.weightUnit lb -settings.appearance dark` |
 | [insights-accessibility](insights-accessibility.json) | insights | `--ui-test-insights-showcase -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [insights-balance-shares](insights-balance-shares.json) | insights | `--ui-test-insights-showcase --static-body` |
 | [insights-dimensions-building](insights-dimensions-building.json) | insights | `--ui-test-insights-empty-instruments` |

@@ -55,7 +55,7 @@ nonisolated enum SaveSituation: String {
     case template
     case exercise
     case bodyWeight
-    /// Deleting a template, an exercise, or a body weight entry.
+    /// Deleting a template, an exercise, a body weight entry, or a workout.
     case deletion
     case catalogReset
     case setup

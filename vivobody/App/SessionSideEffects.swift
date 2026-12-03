@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  Single fan-out point for workout session lifecycle events.
-//  Every restore / start / update / archive / discard routes through here
+//  Every restore / start / update / archive / discard / delete routes through here
 //  so adding a future subscriber (watch sync, Analytics, etc.) is
 //  one new line in one file, not a scattergun edit across AppState,
 //  AppRoot, and every active-workout screen.
@@ -24,6 +24,9 @@ enum SessionEvent {
     case archived
     /// The session was thrown away without archiving.
     case discarded
+    /// An archived session was deleted from History. The session is
+    /// already deleted, so subscribers must not read it.
+    case deleted
 }
 
 @MainActor
@@ -85,6 +88,9 @@ enum SessionSideEffects {
 
         case .discarded:
             WorkoutLiveActivityController.end(for: session)
+            WidgetSnapshotWriter.writeAll(in: context)
+
+        case .deleted:
             WidgetSnapshotWriter.writeAll(in: context)
         }
     }
