@@ -74,7 +74,8 @@ struct TodayHeroSizing {
 
     /// Zero until the container reports a size. With a measured bar, normal
     /// text sizes fill the height left above the bar and the legend. Without
-    /// one, they leave a fixed room for both. Accessibility sizes keep the
+    /// one, the figure overfills the room above the fixed bar clearance so
+    /// its lower legs and the legend start below the fold. Accessibility sizes keep the
     /// figure to half the container so the text arrives sooner, and never
     /// past the height left above a measured bar.
     func heroHeight(accessibility: Bool) -> CGFloat {
@@ -87,12 +88,7 @@ struct TodayHeroSizing {
         case let (false, aboveBar?):
             aboveBar
         case (false, nil):
-            max(
-                containerHeight * Self.minimumHeroFraction,
-                containerHeight * Self.heroFraction
-                    - Self.pinnedStartBarClearance
-                    - Self.developmentLegendClearance
-            )
+            (containerHeight - Self.pinnedStartBarClearance) / Self.visibleFigureFraction
         }
         return max(0, min(height, containerWidth / StagedBodyModel.stageWidthRatio))
     }
@@ -102,9 +98,11 @@ struct TodayHeroSizing {
         return containerHeight - pinnedBar.height - Self.paneLegendClearance
     }
 
-    private static let heroFraction: CGFloat = 0.98
-    private static let minimumHeroFraction: CGFloat = 0.68
-    private static let developmentLegendClearance: CGFloat = 88
+    /// The share of the render height, from the top, that fits above the
+    /// pinned bar in the single column. The figure's knees sit near 0.70
+    /// (feet at 0.962), so the first screen shows it from just below the
+    /// knee up and the turntable and legend wait below the fold.
+    private static let visibleFigureFraction: CGFloat = 0.76
     private static let pinnedStartBarClearance: CGFloat = 104
     /// The body pane's 4pt top padding, the 32pt section spacing, and the
     /// legend at its tallest, 96pt, where its Dynamic Type limit stops it.
