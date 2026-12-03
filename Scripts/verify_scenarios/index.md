@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 242.
+Scenario files: 248.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -16,6 +16,9 @@ Scenario files: 242.
 | [active-assistance](active-assistance.json) | today | `--ui-test-active-assistance -settings.appearance dark` |
 | [active-completion-restoration](active-completion-restoration.json) | today | `--ui-test-completion-restoration -settings.weightUnit lb` |
 | [active-duration](active-duration.json) | today | `--ui-test-active-bodyweight-duration -settings.appearance dark` |
+| [active-finished-ledger-accessibility](active-finished-ledger-accessibility.json) | today | `--ui-test-active-finished-all --static-body -settings.weightUnit lb -settings.appearance dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
+| [active-finished-ledger-light](active-finished-ledger-light.json) | today | `--ui-test-active-finished-hold --static-body -settings.weightUnit lb -settings.appearance light` |
+| [active-finished-ledger](active-finished-ledger.json) | today | `--ui-test-active-finished --static-body -settings.weightUnit lb -settings.appearance dark` |
 | [active-no-load](active-no-load.json) | today | `--ui-test-active-no-load -settings.appearance dark` |
 | [active-remove-exercise](active-remove-exercise.json) | today | `--ui-test-superset --static-body` |
 | [active-resistance](active-resistance.json) | today | `--ui-test-active-band -settings.appearance dark` |

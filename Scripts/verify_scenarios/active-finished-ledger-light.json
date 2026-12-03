@@ -1,0 +1,110 @@
+{
+  "name": "active-finished-ledger-light",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-active-finished-hold",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-settings.appearance",
+      "light"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "activeWorkoutResumeBar",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "activeWorkoutResumeBar",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "setLedgerSummary"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Weighted Hang Fixture",
+            "role": "AXHeading"
+          },
+          {
+            "identifier": "setLedgerSummary",
+            "labelContains": "Complete · 3 sets · 1:55 total"
+          },
+          {
+            "label": "Set 1",
+            "role": "AXButton",
+            "valueContains": "0:45, at bodyweight plus 25"
+          },
+          {
+            "label": "Set 3",
+            "role": "AXButton",
+            "valueContains": "0:30"
+          },
+          {
+            "identifier": "continueWorkoutButton",
+            "label": "Continue",
+            "value": "Next: Barbell Bent-Over Row",
+            "role": "AXButton"
+          }
+        ],
+        "forbidden": [
+          {
+            "label": "Exercise complete",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "ledgerAddSetButton",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Set 4 of 4"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Weighted Hang Fixture",
+      "role": "AXHeading"
+    },
+    {
+      "label": "Set 1",
+      "role": "AXButton",
+      "valueContains": "45s"
+    },
+    {
+      "label": "Set 4",
+      "value": "Current"
+    },
+    {
+      "identifier": "completeSetButton",
+      "role": "AXButton",
+      "value": "not completed"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "setLedgerSummary",
+      "visible": true
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

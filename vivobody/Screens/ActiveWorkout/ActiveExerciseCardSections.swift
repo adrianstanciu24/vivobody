@@ -3,8 +3,8 @@
 //  vivobody
 //
 //  Composition-only bridge from ActiveExerciseCard's model adapter to its
-//  focused identity, reps, duration, effort, and primary-action leaves, in
-//  the phone column or the wide window's two lanes.
+//  focused identity, reps, duration, effort, set-ledger, and primary-action
+//  leaves, in the phone column or the wide window's two lanes.
 //
 
 import SwiftUI
@@ -46,6 +46,42 @@ extension ActiveExerciseCard {
                 }
             )
         )
+    }
+
+    private var ledgerActions: ActiveSetLedgerActions {
+        ActiveSetLedgerActions(
+            edit: { id in
+                guard let set = workoutSet(id: id) else { return }
+                Haptics.selection()
+                editingSet = set
+            },
+            markNotDone: { id in
+                guard let set = workoutSet(id: id) else { return }
+                markSetNotDone(set)
+            },
+            delete: { id in
+                deletingSet = workoutSet(id: id)
+            },
+            addSet: addSet
+        )
+    }
+
+    /// `scrolls` is false where the page itself already scrolls.
+    func ledgerList(_ ledger: ActiveSetLedgerInput, scrolls: Bool) -> some View {
+        ActiveSetLedgerList(input: ledger, actions: ledgerActions, scrolls: scrolls)
+            .frame(maxWidth: .infinity, maxHeight: scrolls ? .infinity : nil, alignment: .top)
+            .powerOn(2, animated: isActive)
+    }
+
+    /// A finished exercise's page: every logged set in place of the set
+    /// timeline, the configuration, and the working values.
+    func ledgerArea(_ ledger: ActiveSetLedgerInput, scrolls: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            ActiveSetLedgerSummary(input: ledger)
+                .powerOn(1, animated: isActive)
+            ledgerList(ledger, scrolls: scrolls)
+        }
+        .padding(.top, Space.sm)
     }
 
     var configurationSection: some View {
@@ -96,6 +132,9 @@ extension ActiveExerciseCard {
         switch cardInput.metric {
         case .empty:
             ActiveExerciseEmptyInstrument()
+        case .ledger:
+            // A finished exercise shows `ledgerArea` in place of this block.
+            EmptyView()
         case let .reps(input):
             ActiveRepsInstrument(
                 input: input,
@@ -158,18 +197,28 @@ extension ActiveExerciseCard {
             VStack(alignment: .leading, spacing: 0) {
                 nameRow
                     .powerOn(0, animated: isActive)
-                setPips
-                    .padding(.top, Space.sm)
-                    .powerOn(1, animated: isActive)
-                configurationSection
-                    .padding(.top, Space.xl)
-                    .powerOn(2, animated: isActive)
+                if let ledger = cardInput.ledger {
+                    ActiveSetLedgerSummary(input: ledger)
+                        .padding(.top, Space.sm)
+                        .powerOn(1, animated: isActive)
+                } else {
+                    setPips
+                        .padding(.top, Space.sm)
+                        .powerOn(1, animated: isActive)
+                    configurationSection
+                        .padding(.top, Space.xl)
+                        .powerOn(2, animated: isActive)
+                }
             }
             .padding(.vertical, scrolls ? Space.sm : 0)
             .frame(maxHeight: scrolls ? nil : .infinity, alignment: .top)
         } trailing: {
             VStack(alignment: .leading, spacing: 0) {
-                instrumentArea(expandsVertically: !scrolls, includesConfiguration: false)
+                if let ledger = cardInput.ledger {
+                    ledgerList(ledger, scrolls: !scrolls)
+                } else {
+                    instrumentArea(expandsVertically: !scrolls, includesConfiguration: false)
+                }
                 actionArea
                     .padding(.top, Space.md)
                     .powerOn(showsRIRControl ? 4 : 3, animated: isActive)
@@ -184,11 +233,13 @@ extension ActiveExerciseCard {
     var actionArea: some View {
         ActiveExerciseActionArea(
             input: cardInput.effortAction,
-            dynamicTypeSize: dynamicTypeSize,
             addSet: addSet,
             completeSet: { id in
                 guard let set = workoutSet(id: id) else { return }
                 handleSetToggle(set)
+            },
+            continueWorkout: { pageIndex in
+                onContinueRequested?(pageIndex)
             }
         )
     }

@@ -2,7 +2,7 @@
 //  ActiveRepsInstrument.swift
 //  vivobody
 //
-//  Repetition-based active and completed instrument leaves. Resistance
+//  Repetition-based working-set instrument leaves. Resistance
 //  semantics arrive as immutable input; model writes and scrub persistence
 //  remain in bindings and actions supplied by ActiveExerciseCard.
 //
@@ -20,16 +20,6 @@ struct ActiveRepsInstrument: View {
     @Environment(\.activeExerciseCardDensity) private var density
 
     var body: some View {
-        switch input.phase {
-        case .active:
-            activeInstrument
-        case let .completed(completed):
-            completedInstrument(completed)
-        }
-    }
-
-    @ViewBuilder
-    private var activeInstrument: some View {
         switch input.instrument.resistanceStyle {
         case .unloaded:
             unloadedInstrument
@@ -190,54 +180,6 @@ struct ActiveRepsInstrument: View {
                 onScrubEnded: onScrubEnded
             )
             Spacer(minLength: 0)
-        }
-    }
-
-    @ViewBuilder
-    private func completedInstrument(_ completed: ActiveCompletedRepsInput) -> some View {
-        if completed.isUnloaded {
-            VStack(alignment: .leading, spacing: Space.sm) {
-                Text("REPS")
-                    .panelLegendType()
-                    .foregroundStyle(Ink.secondary)
-                    .accessibilityHidden(true)
-                HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
-                    Text(completed.repsText)
-                        .font(.system(size: density.heroFontSize(104), weight: .bold))
-                        .foregroundStyle(Tint.primaryText)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.35)
-                    Text("reps")
-                        .font(Typography.metricUnit)
-                        .foregroundStyle(Ink.secondary)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(completed.repsText) reps")
-        } else {
-            VStack(alignment: .leading, spacing: Space.sm) {
-                Text(completed.weightText)
-                    .font(.system(size: density.heroFontSize(104), weight: .bold))
-                    .foregroundStyle(Tint.primaryText)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.35)
-                HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
-                    Text("×")
-                        .font(Typography.statValue)
-                        .foregroundStyle(Ink.secondary)
-                        .accessibilityHidden(true)
-                    Text(completed.repsText)
-                        .font(Typography.metricLg)
-                        .foregroundStyle(Tint.primaryText.opacity(Opacity.strong))
-                        .monospacedDigit()
-                    Text("reps")
-                        .font(Typography.metricUnit)
-                        .foregroundStyle(Ink.secondary)
-                }
-            }
-            .accessibilityElement(children: .combine)
         }
     }
 

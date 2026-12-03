@@ -8,12 +8,10 @@
 //
 //  First-principles layout (top → bottom):
 //    • Exercise name (the page's identity).
-//    • Set position plus done / active / pending lamps, glanceable at a
-//      flick and never mistakable for the pager's page dots. The
-//      newest completed lamp stretches into a readout capsule
-//      carrying its "60 × 8" (tap any lit lamp to edit, long-press
-//      for delete) — the set timeline and the old "Last …" caption
-//      merged into one strip.
+//    • Set position plus the set timeline, never mistakable for the
+//      pager's page dots. Each logged set is a glass chip carrying its
+//      "60 × 8" (tap to edit, long-press to mark not done or delete);
+//      the current and pending sets are lamps.
 //    • Configuration, the working weight/reps hero, and effort share
 //      one aligned field, separated by quiet hairlines rather than a
 //      container. Soft focus behind the working values gives them depth;
@@ -24,13 +22,20 @@
 //      the fixed identity and thumb-reachable primary action, so an
 //      omitted capability rebalances space instead of leaving a hole.
 //
+//  An exercise with no set left to do shows a ledger instead: a status
+//  line, one full-width button per logged set (tap to edit), an Add set
+//  row, and a Continue button that pages to the next unfinished exercise,
+//  or to the summary when every set in the workout is logged.
+//
 //  On a wide window the column cuts once, between the configuration and
 //  the working values: identity, set progress, and configuration lead;
 //  the working values, effort, and the action trail, so effort stays with
-//  the completion tap.
+//  the completion tap. A finished exercise leads with its identity and
+//  status and trails with its sets and the Continue button.
 //
-//  Progress uses outline versus fill as well as the shared accent, so
-//  pending, current, and completed sets do not depend on hue alone.
+//  Progress uses a filled chip versus outlined lamps as well as the shared
+//  accent, so pending, current, and completed sets do not depend on hue
+//  alone.
 //
 //  The card owns instrument presentation and tap-time scrub flushing. Set
 //  completion crosses a typed coordinator boundary; analytics, persistence,
@@ -55,6 +60,9 @@ struct ActiveExerciseCard: View {
     var onReplaceRequested: (() -> Void)? = nil
     var onAddSupersetPartnerRequested: (() -> Void)? = nil
     var onRemoveRequested: (() -> Void)? = nil
+    /// Pages to the destination a finished exercise's Continue button names.
+    /// The parent screen owns the pager selection.
+    var onContinueRequested: ((_ pageIndex: Int) -> Void)? = nil
     /// Parent-owned cancellation generation for archive/discard/minimize.
     var scrubCancellationID: Int = 0
     /// The page's two lanes on a wide window; nil keeps the phone column.
@@ -82,8 +90,8 @@ struct ActiveExerciseCard: View {
     @State private var localScrubCancellationID: Int = 0
     @State var hasPendingScrubChanges: Bool = false
     /// When non-nil, presents the EditSetSheet for that completed
-    /// set. Driven by tapping a completed set pip; the sheet and the
-    /// pip's long-press menu both delete through `deleteSet`.
+    /// set. Driven by tapping a logged-set chip or ledger row; the sheet
+    /// and the long-press menu both delete through `deleteSet`.
     @State var editingSet: WorkoutSet? = nil
 
     /// When non-nil, the destructive-confirmation alert is shown for
@@ -122,8 +130,6 @@ struct ActiveExerciseCard: View {
             pageHeight = height
         }
         .contentShape(Rectangle())
-        .opacity(isRetired ? 0.45 : 1.0)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: isRetired)
         .sheet(item: $editingSet) { set in
             EditSetSheet(
                 set: set,
@@ -162,11 +168,16 @@ struct ActiveExerciseCard: View {
         VStack(alignment: .leading, spacing: 0) {
             nameRow
                 .powerOn(0, animated: isActive)
-            setPips
-                .padding(.top, Space.sm)
-                .powerOn(1, animated: isActive)
 
-            instrumentArea(expandsVertically: expandsVertically)
+            if let ledger = cardInput.ledger {
+                ledgerArea(ledger, scrolls: expandsVertically)
+            } else {
+                setPips
+                    .padding(.top, Space.sm)
+                    .powerOn(1, animated: isActive)
+
+                instrumentArea(expandsVertically: expandsVertically)
+            }
 
             actionArea
                 .padding(.top, Space.md)
@@ -413,12 +424,6 @@ struct ActiveExerciseCard: View {
 
     var acceptsScrubInput: Bool {
         completionCoordinator.acceptsInput
-    }
-
-    /// A fully logged live workout fades its cards toward the summary. An
-    /// edited workout is usually fully logged, and its cards stay editable.
-    private var isRetired: Bool {
-        session.isAllComplete && !sets.isEmpty && !isEditingArchive
     }
 
     /// A coast that settles after Finish must not write into the archived

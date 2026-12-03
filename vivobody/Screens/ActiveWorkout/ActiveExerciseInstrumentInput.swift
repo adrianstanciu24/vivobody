@@ -15,6 +15,8 @@ nonisolated struct ActiveExerciseSetSnapshot: Equatable {
     let reps: Int
     let duration: TimeInterval
     let isCompleted: Bool
+    /// The logged effort rating; nil when the set carries none.
+    let repsInReserve: Int?
 }
 
 nonisolated enum ActiveSetIndicatorStatus: Equatable {
@@ -28,7 +30,6 @@ nonisolated struct ActiveSetIndicatorInput: Equatable, Identifiable {
     let number: Int
     let status: ActiveSetIndicatorStatus
     let completedValue: String?
-    let visibleReading: String?
     let canRemove: Bool
 
     var accessibilityValue: String {
@@ -156,43 +157,83 @@ nonisolated struct ActiveExerciseInstrumentInput: Equatable {
     }
 }
 
-nonisolated struct ActiveCompletedRepsInput: Equatable {
-    let isUnloaded: Bool
-    let weightText: String
-    let repsText: String
-}
-
 nonisolated struct ActiveRepsInstrumentInput: Equatable {
-    enum Phase: Equatable {
-        case active
-        case completed(ActiveCompletedRepsInput)
-    }
-
     let instrument: ActiveExerciseInstrumentInput
-    let phase: Phase
-}
-
-nonisolated struct ActiveCompletedDurationInput: Equatable {
-    let durationLabel: String
-    let timeText: String
-    let loadText: String?
-    let accessibilityLabel: String
 }
 
 nonisolated struct ActiveDurationInstrumentInput: Equatable {
-    enum Phase: Equatable {
-        case active
-        case completed(ActiveCompletedDurationInput)
-    }
-
     let instrument: ActiveExerciseInstrumentInput
-    let phase: Phase
 }
 
 nonisolated enum ActiveExerciseMetricInput: Equatable {
     case empty
     case reps(ActiveRepsInstrumentInput)
     case duration(ActiveDurationInstrumentInput)
+    case ledger(ActiveSetLedgerInput)
+}
+
+/// One logged set on a finished exercise's page.
+nonisolated struct ActiveSetLedgerRowInput: Equatable, Identifiable {
+    let id: UUID
+    let number: Int
+    /// The set's work: "135 lb × 8", "BW × 8", "12 reps", or "0:45".
+    let value: String
+    /// What qualifies the work: effort for reps, load for a timed set.
+    let detail: String?
+    let accessibilityValue: String
+}
+
+/// Every set of an exercise that has no set left to do.
+nonisolated struct ActiveSetLedgerInput: Equatable {
+    /// "3 sets · 22 reps" or "3 sets · 2:15 total".
+    let summary: String
+    let rows: [ActiveSetLedgerRowInput]
+}
+
+nonisolated struct ActiveExercisePageStatus: Equatable {
+    let name: String
+    let isFinished: Bool
+}
+
+/// Where a finished exercise's page sends the user next.
+nonisolated enum ActiveExerciseContinuation: Equatable {
+    case exercise(pageIndex: Int, name: String)
+    case summary(pageIndex: Int)
+
+    /// The nearest unfinished exercise after this page, then the nearest
+    /// before it. With none left, the summary page that follows the last
+    /// exercise.
+    static func after(
+        pageIndex: Int,
+        pages: [ActiveExercisePageStatus]
+    ) -> ActiveExerciseContinuation {
+        let later = pages.indices.filter { $0 > pageIndex }
+        let earlier = pages.indices.filter { $0 < pageIndex }
+        guard let next = (later + earlier).first(where: { !pages[$0].isFinished }) else {
+            return .summary(pageIndex: pages.count)
+        }
+        return .exercise(pageIndex: next, name: pages[next].name)
+    }
+
+    var pageIndex: Int {
+        switch self {
+        case let .exercise(pageIndex, _), let .summary(pageIndex): pageIndex
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .exercise: "Continue"
+        case .summary: "View summary"
+        }
+    }
+
+    var caption: String {
+        switch self {
+        case let .exercise(_, name): "Next: \(name)"
+        case .summary: "All sets logged"
+        }
+    }
 }
 
 nonisolated struct ActiveSetCompletionButtonInput: Equatable {
@@ -209,7 +250,7 @@ nonisolated struct ActiveSetCompletionButtonInput: Equatable {
 nonisolated enum ActiveExercisePrimaryActionInput: Equatable {
     case addFirstSet
     case complete(ActiveSetCompletionButtonInput)
-    case exerciseComplete
+    case proceed(ActiveExerciseContinuation)
 }
 
 nonisolated struct ActiveExerciseEffortActionInput: Equatable {
@@ -222,6 +263,15 @@ nonisolated struct ActiveExerciseCardInput: Equatable {
     let configuration: ActiveExerciseConfigurationInput
     let metric: ActiveExerciseMetricInput
     let effortAction: ActiveExerciseEffortActionInput
+
+    /// Non-nil when every set is logged, so the page lists them instead of
+    /// showing the working-set instrument.
+    var ledger: ActiveSetLedgerInput? {
+        if case let .ledger(ledger) = metric {
+            return ledger
+        }
+        return nil
+    }
 }
 
 nonisolated struct ActiveExerciseCardSource: Equatable {
@@ -239,23 +289,21 @@ nonisolated struct ActiveExerciseCardSource: Equatable {
     let orderedSets: [ActiveExerciseSetSnapshot]
     let activeSetID: UUID?
     let pendingCompletionSetID: UUID?
+    let continuation: ActiveExerciseContinuation
 
     func makeInput() -> ActiveExerciseCardInput {
         let activeIndex = activeSetID.flatMap { id in
             orderedSets.firstIndex(where: { $0.id == id })
         }
         let activeSet = activeIndex.map { orderedSets[$0] }
-        let newestCompletedID = orderedSets.last(where: \.isCompleted)?.id
         let indicators = orderedSets.enumerated().map { index, set in
-            let completedValue = set.isCompleted ? setLabel(for: set) : nil
-            return ActiveSetIndicatorInput(
+            ActiveSetIndicatorInput(
                 id: set.id,
                 number: index + 1,
                 status: set.isCompleted
                     ? .completed
                     : (set.id == activeSetID ? .current : .pending),
-                completedValue: completedValue,
-                visibleReading: set.id == newestCompletedID ? completedValue : nil,
+                completedValue: set.isCompleted ? setLabel(for: set) : nil,
                 canRemove: !set.isCompleted && orderedSets.count > 1
             )
         }
@@ -319,53 +367,73 @@ nonisolated struct ActiveExerciseCardSource: Equatable {
         activeSet: ActiveExerciseSetSnapshot?
     ) -> ActiveExerciseMetricInput {
         guard !orderedSets.isEmpty else { return .empty }
-        let top = orderedSets.last(where: \.isCompleted) ?? orderedSets.last
+        guard activeSet != nil else { return .ledger(makeLedger()) }
         switch trackingMode {
         case .reps:
-            let phase: ActiveRepsInstrumentInput.Phase
-            if activeSet != nil {
-                phase = .active
-            } else {
-                let repsText = top.map { "\($0.reps)" } ?? "—"
-                let weightText = top.flatMap {
-                    loadMode.summaryLoadLabel($0.weight, unit: unit)
-                } ?? "—"
-                phase = .completed(
-                    ActiveCompletedRepsInput(
-                        isUnloaded: !tracksResistance,
-                        weightText: weightText,
-                        repsText: repsText
-                    )
-                )
-            }
-            return .reps(ActiveRepsInstrumentInput(instrument: instrument, phase: phase))
+            return .reps(ActiveRepsInstrumentInput(instrument: instrument))
         case .duration:
-            let phase: ActiveDurationInstrumentInput.Phase
-            if activeSet != nil {
-                phase = .active
-            } else {
-                let timeText = top.map { DurationFormatter.string($0.duration) } ?? "—"
-                let loadText = top.flatMap {
-                    loadMode.summaryLoadLabel($0.weight, unit: unit)
-                }
-                let accessibilityLoad = top.flatMap {
-                    loadMode.accessibilityLoadDescription($0.weight, unit: unit)
-                }
-                let accessibilityLabel = "\(modality.durationLabel) \(timeText)"
-                    + (accessibilityLoad.map { ", \($0)" } ?? "")
-                phase = .completed(
-                    ActiveCompletedDurationInput(
-                        durationLabel: modality.durationLabel,
-                        timeText: timeText,
-                        loadText: loadText,
-                        accessibilityLabel: accessibilityLabel
-                    )
-                )
-            }
-            return .duration(
-                ActiveDurationInstrumentInput(instrument: instrument, phase: phase)
-            )
+            return .duration(ActiveDurationInstrumentInput(instrument: instrument))
         }
+    }
+
+    private func makeLedger() -> ActiveSetLedgerInput {
+        let count = CountLabel.string(orderedSets.count, "set")
+        let total: String
+        switch trackingMode {
+        case .reps:
+            total = CountLabel.string(orderedSets.reduce(0) { $0 + $1.reps }, "rep")
+        case .duration:
+            let seconds = orderedSets.reduce(0) { $0 + $1.duration }
+            total = "\(DurationFormatter.string(seconds)) total"
+        }
+        return ActiveSetLedgerInput(
+            summary: "\(count) · \(total)",
+            rows: orderedSets.enumerated().map { index, set in
+                switch trackingMode {
+                case .reps: repsLedgerRow(set, number: index + 1)
+                case .duration: durationLedgerRow(set, number: index + 1)
+                }
+            }
+        )
+    }
+
+    private func repsLedgerRow(
+        _ set: ActiveExerciseSetSnapshot,
+        number: Int
+    ) -> ActiveSetLedgerRowInput {
+        let load = loadMode.loggedLoadLabel(set.weight, unit: unit, includeUnit: true)
+        let spokenWork = loadMode.completionAccessibilityLabel(
+            reps: set.reps,
+            loggedWeight: set.weight,
+            unit: unit
+        )
+        let spokenEffort = set.repsInReserve.map {
+            let reps = $0 == 1 ? "rep" : "reps"
+            return ", \(RIRSelector.displayLabel($0)) \(reps) left in the tank"
+        }
+        return ActiveSetLedgerRowInput(
+            id: set.id,
+            number: number,
+            value: load.map { "\($0) × \(set.reps)" } ?? CountLabel.string(set.reps, "rep"),
+            detail: set.repsInReserve.map { "RIR \(RIRSelector.displayLabel($0))" },
+            accessibilityValue: spokenWork + (spokenEffort ?? "")
+        )
+    }
+
+    private func durationLedgerRow(
+        _ set: ActiveExerciseSetSnapshot,
+        number: Int
+    ) -> ActiveSetLedgerRowInput {
+        let time = DurationFormatter.string(set.duration)
+        let spokenLoad = loadMode.accessibilityLoadDescription(set.weight, unit: unit)
+        return ActiveSetLedgerRowInput(
+            id: set.id,
+            number: number,
+            value: time,
+            detail: loadMode.summaryLoadLabel(set.weight, unit: unit),
+            accessibilityValue: "\(modality.durationLabel) \(time)"
+                + (spokenLoad.map { ", \($0)" } ?? "")
+        )
     }
 
     private func makePrimaryAction(
@@ -373,7 +441,7 @@ nonisolated struct ActiveExerciseCardSource: Equatable {
         activeIndex: Int?
     ) -> ActiveExercisePrimaryActionInput {
         guard !orderedSets.isEmpty else { return .addFirstSet }
-        guard let activeSet, let activeIndex else { return .exerciseComplete }
+        guard let activeSet, let activeIndex else { return .proceed(continuation) }
         let isLastSet = activeIndex == orderedSets.count - 1
         let accessibilityLabel: String? = if trackingMode == .duration {
             "\(modality.durationLabel) \(DurationFormatter.string(activeSet.duration))"

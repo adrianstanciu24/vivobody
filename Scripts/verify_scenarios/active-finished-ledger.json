@@ -1,0 +1,178 @@
+{
+  "name": "active-finished-ledger",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-active-finished",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-settings.appearance",
+      "dark"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "activeWorkoutResumeBar",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "activeWorkoutResumeBar",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "setLedgerSummary"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Barbell Bench Press",
+            "role": "AXHeading"
+          },
+          {
+            "identifier": "setLedgerSummary",
+            "labelContains": "Complete · 3 sets · 22 reps"
+          },
+          {
+            "label": "Set 1",
+            "role": "AXButton",
+            "valueContains": "at 135"
+          },
+          {
+            "label": "Set 2",
+            "role": "AXButton",
+            "valueContains": "at 145"
+          },
+          {
+            "label": "Set 3",
+            "role": "AXButton",
+            "valueContains": "0 reps left in the tank"
+          },
+          {
+            "identifier": "ledgerAddSetButton",
+            "role": "AXButton"
+          },
+          {
+            "identifier": "continueWorkoutButton",
+            "label": "Continue",
+            "value": "Next: Barbell Bent-Over Row",
+            "role": "AXButton"
+          }
+        ],
+        "forbidden": [
+          {
+            "label": "Exercise complete",
+            "visible": true
+          },
+          {
+            "identifier": "completeSetButton",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Set 2",
+        "role": "AXButton",
+        "valueContains": "at 145"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "editSetCancelButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "editSetCancelButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "identifier": "editSetCancelButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "continueWorkoutButton",
+        "value": "Next: Barbell Bent-Over Row",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Set 4 of 5"
+      }
+    },
+    {
+      "tap": {
+        "label": "Set 1",
+        "role": "AXButton",
+        "value": "Completed, 115 × 8"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "editSetCancelButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "editSetCancelButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "identifier": "editSetCancelButton"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Barbell Bent-Over Row",
+      "role": "AXHeading"
+    },
+    {
+      "label": "Set 4 of 5"
+    },
+    {
+      "label": "Set 3",
+      "role": "AXButton",
+      "value": "Completed, 115 × 8"
+    },
+    {
+      "label": "Set 4",
+      "value": "Current"
+    },
+    {
+      "label": "Sets",
+      "value": "5"
+    },
+    {
+      "identifier": "completeSetButton",
+      "role": "AXButton",
+      "value": "not completed"
+    },
+    {
+      "label": "Exercise pages",
+      "value": "Page 2 of 4"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "editSetCancelButton"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

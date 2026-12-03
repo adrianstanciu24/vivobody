@@ -23,9 +23,9 @@ struct ActiveExerciseEffortSection: View {
 
 struct ActiveExerciseActionArea: View {
     let input: ActiveExerciseEffortActionInput
-    let dynamicTypeSize: DynamicTypeSize
     let addSet: () -> Void
     let completeSet: (UUID) -> Void
+    let continueWorkout: (_ pageIndex: Int) -> Void
 
     var body: some View {
         switch input.primaryAction {
@@ -43,21 +43,17 @@ struct ActiveExerciseActionArea: View {
                 onToggle: { completeSet(button.setID) }
             )
             .accessibilityIdentifier("completeSetButton")
-        case .exerciseComplete:
-            HStack(alignment: .firstTextBaseline) {
-                Text("Exercise complete")
-                    .font(Typography.title)
-                    .foregroundStyle(Tint.primaryText)
-                Spacer()
-                Text("Swipe for next  →")
-                    .font(Typography.sectionLabel)
-                    .foregroundStyle(Ink.tertiary)
-            }
-            .frame(
-                minHeight: dynamicTypeSize.isAccessibilitySize ? 96 : 72,
-                idealHeight: 96,
-                maxHeight: dynamicTypeSize.isAccessibilitySize ? .infinity : 96
+        case let .proceed(continuation):
+            // Paging is not a logged action, so it keeps a quiet tick
+            // instead of the button's crescendo.
+            PrimaryActionButton(
+                title: continuation.title,
+                subtitle: Text(continuation.caption),
+                inputLabels: [continuation.title, "Next"],
+                feedback: { Haptics.selection() },
+                action: { continueWorkout(continuation.pageIndex) }
             )
+            .accessibilityIdentifier("continueWorkoutButton")
         }
     }
 

@@ -2,7 +2,7 @@
 //  ActiveDurationInstrument.swift
 //  vivobody
 //
-//  Duration-based active and completed instrument leaves. Time remains the
+//  Duration-based working-set instrument leaves. Time remains the
 //  hero while immutable resistance input determines the optional load row.
 //
 
@@ -19,15 +19,6 @@ struct ActiveDurationInstrument: View {
     @Environment(\.activeExerciseCardDensity) private var density
 
     var body: some View {
-        switch input.phase {
-        case .active:
-            activeInstrument
-        case let .completed(completed):
-            completedInstrument(completed)
-        }
-    }
-
-    private var activeInstrument: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Text(input.instrument.modality.durationLabel)
                 .panelLegendType()
@@ -158,30 +149,6 @@ struct ActiveDurationInstrument: View {
             }
             assistanceDirectionHint
         }
-    }
-
-    private func completedInstrument(_ completed: ActiveCompletedDurationInput) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            Text(completed.durationLabel)
-                .panelLegendType()
-                .foregroundStyle(Ink.secondary)
-            Text(completed.timeText)
-                .font(.system(size: density.heroFontSize(104), weight: .bold))
-                .foregroundStyle(Tint.primaryText)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            if let loadText = completed.loadText {
-                HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
-                    Text(loadText)
-                        .font(Typography.metricLg)
-                        .foregroundStyle(Tint.primaryText.opacity(Opacity.strong))
-                        .monospacedDigit()
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(completed.accessibilityLabel)
     }
 
     @ViewBuilder

@@ -34,6 +34,16 @@ import Foundation
         case abWheel
     }
 
+    /// Which exercises a finished-exercise fixture leaves unfinished.
+    enum DebugActiveFinishedFixture: Equatable {
+        /// Bench finished, then a half-done row, then a finished hold.
+        case mixed
+        /// A finished hold first, then the finished bench, then the row.
+        case leadsWithHold
+        /// The mixed order with every set logged.
+        case allLogged
+    }
+
     enum DebugLaunchStep: Equatable {
         case exerciseSubstitution(DebugExerciseSubstitutionRequest)
         case activeAssistance
@@ -41,6 +51,7 @@ import Foundation
         case skipActiveRest
         case activePartial(showsReceiptSummary: Bool)
         case activeCompleteSummary
+        case activeFinished(DebugActiveFinishedFixture)
         case activeBodyweight
         case activeBodyweightDuration
         case activeLoadPresentation(DebugActiveLoadFixture)
@@ -141,6 +152,7 @@ import Foundation
                     by: "--ui-test-active-complete-summary",
                     in: arguments
                 ),
+                activeFinishedStep(in: arguments),
                 requested(.activeBodyweight, by: "--ui-test-active-bodyweight", in: arguments),
                 requested(
                     .activeBodyweightDuration,
@@ -194,6 +206,20 @@ import Foundation
             guard arguments.contains("--ui-test-active-partial") else { return nil }
             return .activePartial(
                 showsReceiptSummary: arguments.contains("--ui-test-receipt-summary")
+            )
+        }
+
+        private static func activeFinishedStep(in arguments: Set<String>) -> DebugLaunchStep? {
+            if arguments.contains("--ui-test-active-finished-hold") {
+                return .activeFinished(.leadsWithHold)
+            }
+            if arguments.contains("--ui-test-active-finished-all") {
+                return .activeFinished(.allLogged)
+            }
+            return requested(
+                .activeFinished(.mixed),
+                by: "--ui-test-active-finished",
+                in: arguments
             )
         }
 

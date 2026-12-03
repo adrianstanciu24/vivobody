@@ -26,7 +26,7 @@ struct RIRSelector: View {
     /// from failure-distance standpoint — 5 and 10 reps in the tank
     /// both just mean "well short of failure." Single source of truth
     /// so the pill and "Last …" echo read alike.
-    static func displayLabel(_ value: Int) -> String {
+    nonisolated static func displayLabel(_ value: Int) -> String {
         value >= 5 ? "5+" : "\(value)"
     }
 

@@ -32,13 +32,32 @@ extension ActiveExerciseCard {
                     weight: exercise.trackedWeight(set.weight),
                     reps: set.reps,
                     duration: set.duration,
-                    isCompleted: set.isCompleted
+                    isCompleted: set.isCompleted,
+                    repsInReserve: exercise.tracksRIR && set.rirLogged
+                        ? set.repsInReserve
+                        : nil
                 )
             },
             activeSetID: session.activeSet(for: exercise)?.id,
-            pendingCompletionSetID: pendingCompletionSetID
+            pendingCompletionSetID: pendingCompletionSetID,
+            continuation: continuation
         )
         .makeInput()
+    }
+
+    /// An exercise with no sets still needs attention, so it counts as
+    /// unfinished, as it does for `WorkoutSession.isAllComplete`.
+    private var continuation: ActiveExerciseContinuation {
+        ActiveExerciseContinuation.after(
+            pageIndex: exerciseIndex,
+            pages: session.orderedExercises.map { exercise in
+                ActiveExercisePageStatus(
+                    name: exercise.name,
+                    isFinished: !exercise.sets.isEmpty
+                        && exercise.sets.allSatisfy(\.isCompleted)
+                )
+            }
+        )
     }
 
     var exerciseIndex: Int {

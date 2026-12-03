@@ -31,6 +31,8 @@ import VivoKit
                 seedPartial(showsReceiptSummary: showsReceiptSummary, in: context)
             case .activeCompleteSummary:
                 seedCompleteSummary(in: context)
+            case let .activeFinished(fixture):
+                seedFinished(fixture, in: context)
             default:
                 return false
             }
@@ -108,6 +110,74 @@ import VivoKit
             let session = WorkoutSession(exercises: [exercise], restDuration: 90)
             session.activeExerciseIndex = 1
             context.insert(session)
+            try? context.saveOrRollback()
+        }
+
+        /// A finished exercise opens first, so the page shows its set ledger
+        /// and a Continue button. The hold variant leads with a timed
+        /// exercise, and its Continue skips the finished lift; the all-logged
+        /// variant leaves nothing unfinished, so Continue offers the summary.
+        private static func seedFinished(
+            _ fixture: DebugActiveFinishedFixture,
+            in context: ModelContext
+        ) {
+            guard !hasActiveSession(in: context) else { return }
+            let leadsWithHold = fixture == .leadsWithHold
+
+            let bench = debugCatalogExercise(
+                named: "Barbell Bench Press",
+                plannedSets: 3,
+                plannedReps: 8,
+                plannedWeight: 135,
+                sortOrder: leadsWithHold ? 1 : 0
+            )
+            let benchSets: [(weight: Double, reps: Int, rir: Int)] = [
+                (135, 8, 2),
+                (145, 8, 1),
+                (155, 6, 0),
+            ]
+            for (set, logged) in zip(bench.orderedSets, benchSets) {
+                set.weight = logged.weight
+                set.reps = logged.reps
+                set.repsInReserve = logged.rir
+                set.rirLogged = true
+                set.isCompleted = true
+            }
+
+            let hold = Exercise(
+                name: "Weighted Hang Fixture",
+                group: .arms,
+                plannedSets: 3,
+                plannedReps: 0,
+                plannedWeight: 25,
+                trackingMode: .duration,
+                modality: .isometricStrength,
+                loadMode: .bodyweightAdded,
+                bodyweightFraction: 1,
+                plannedDuration: 45,
+                sortOrder: leadsWithHold ? 0 : 2
+            )
+            for (set, duration) in zip(hold.orderedSets, [45.0, 40.0, 30.0]) {
+                set.duration = duration
+                set.isCompleted = true
+            }
+
+            let row = debugCatalogExercise(
+                named: "Barbell Bent-Over Row",
+                plannedSets: 5,
+                plannedReps: 8,
+                plannedWeight: 115,
+                sortOrder: leadsWithHold ? 2 : 1
+            )
+            for set in row.orderedSets.prefix(fixture == .allLogged ? 5 : 3) {
+                set.isCompleted = true
+            }
+
+            context.insert(WorkoutSession(
+                exercises: [bench, hold, row],
+                restDuration: 90,
+                bodyweightAtStart: 180
+            ))
             try? context.saveOrRollback()
         }
 

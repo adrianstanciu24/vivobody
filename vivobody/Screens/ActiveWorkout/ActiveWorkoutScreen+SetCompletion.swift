@@ -80,6 +80,11 @@ extension ActiveWorkoutScreen {
         }
     }
 
+    /// Follows a finished exercise's Continue button to the page it names.
+    func continueWorkout(toPage index: Int) {
+        setActiveExerciseIndex(index, animated: true)
+    }
+
     private func setActiveExerciseIndex(_ index: Int, animated: Bool) {
         guard 0 ... session.orderedExercises.count ~= index else { return }
         withAnimation(animated && !reduceMotion

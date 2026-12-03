@@ -2,8 +2,8 @@
 //  ActiveExerciseCardGallery.swift
 //  vivobody
 //
-//  DEBUG gallery for the active exercise instrument's loaded and bodyweight
-//  states. Completion uses the deliberate in-memory preview adapter.
+//  DEBUG gallery for the active exercise instrument's loaded, bodyweight, and
+//  finished states. Completion uses the deliberate in-memory preview adapter.
 //
 
 #if DEBUG
@@ -34,6 +34,18 @@
             exercises: [exercise],
             bodyweightAtStart: 180
         )
+        return ActiveExerciseCard(exercise: exercise, session: session)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black.ignoresSafeArea())
+            .preferredColorScheme(.dark)
+    }
+
+    #Preview("Exercise · finished") {
+        let session = WorkoutSession.sample
+        let exercise = session.orderedExercises[0]
+        for set in exercise.sets {
+            set.isCompleted = true
+        }
         return ActiveExerciseCard(exercise: exercise, session: session)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black.ignoresSafeArea())

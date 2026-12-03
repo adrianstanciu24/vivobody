@@ -1,0 +1,113 @@
+{
+  "name": "active-finished-ledger-accessibility",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-active-finished-all",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-settings.appearance",
+      "dark",
+      "-UIPreferredContentSizeCategoryName",
+      "UICTContentSizeCategoryAccessibilityXXXL"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "activeWorkoutResumeBar",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "activeWorkoutResumeBar",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "setLedgerSummary"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "setLedgerSummary",
+            "labelContains": "Complete · 3 sets · 22 reps"
+          },
+          {
+            "label": "Set 1",
+            "role": "AXButton",
+            "valueContains": "at 135"
+          }
+        ],
+        "forbidden": []
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "continueWorkoutButton",
+          "label": "View summary",
+          "role": "AXButton"
+        },
+        "direction": "up"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 2
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "continueWorkoutButton",
+            "label": "View summary",
+            "value": "All sets logged",
+            "role": "AXButton"
+          },
+          {
+            "identifier": "ledgerAddSetButton",
+            "role": "AXButton"
+          }
+        ],
+        "forbidden": []
+      }
+    },
+    {
+      "tap": {
+        "identifier": "continueWorkoutButton",
+        "label": "View summary",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Exercise pages",
+        "value": "Page 4 of 4"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Exercise pages",
+      "value": "Page 4 of 4"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "setLedgerSummary",
+      "visible": true
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

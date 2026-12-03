@@ -514,6 +514,7 @@ struct ActiveWorkoutScreen: View {
                     onRemoveRequested: canRemoveExercises
                         ? { beginRemoving(exercises[i]) }
                         : nil,
+                    onContinueRequested: continueWorkout(toPage:),
                     scrubCancellationID: scrubCancellationID,
                     lanes: lanes,
                     isEditingArchive: isEditingArchive
