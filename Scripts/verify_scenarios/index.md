@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 240.
+Scenario files: 242.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -230,6 +230,8 @@ Scenario files: 240.
 | [replace-active-exercise-blocked](replace-active-exercise-blocked.json) | today | `--ui-test-active-partial` |
 | [replace-active-exercise](replace-active-exercise.json) | today | `--ui-test-active-replaceable` |
 | [settings-preferences](settings-preferences.json) | me | `--static-body -settings.hapticsEnabled YES -settings.soundsEnabled YES -settings.healthKitEnabled YES` |
+| [settings-restore-purchases-light](settings-restore-purchases-light.json) | me | `--static-body --no-iap -settings.appearance light` (free) |
+| [settings-restore-purchases](settings-restore-purchases.json) | me | `--static-body --no-iap -settings.appearance dark` (free) |
 | [start-complete-rest](start-complete-rest.json) | today | `--ui-test-scheduled-template` |
 | [strength-routine-builder-hidden](strength-routine-builder-hidden.json) | library | None declared |
 | [strength-routine-builder-insufficient-catalog](strength-routine-builder-insufficient-catalog.json) | library | `--ui-test-strength-routine-builder` |

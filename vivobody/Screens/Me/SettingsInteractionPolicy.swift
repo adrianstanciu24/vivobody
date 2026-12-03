@@ -36,6 +36,7 @@ nonisolated enum SettingsInteractionCommand: Equatable {
     case setSoundsEnabled(Bool)
     case showCatalogResetConfirmation
     case requestProUnlock
+    case restorePurchases
 }
 
 nonisolated enum SettingsInteractionPolicy {
@@ -91,6 +92,10 @@ nonisolated enum SettingsInteractionPolicy {
 
     static func requestProUnlock() -> [SettingsInteractionCommand] {
         [.requestProUnlock]
+    }
+
+    static func restorePurchases() -> [SettingsInteractionCommand] {
+        [.playSoftHaptic(playsSound: false), .restorePurchases]
     }
 
     static func requestCatalogReset() -> [SettingsInteractionCommand] {

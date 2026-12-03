@@ -1,0 +1,95 @@
+{
+  "name": "settings-restore-purchases-light",
+  "launch": {
+    "reset": true,
+    "tab": "me",
+    "free": true,
+    "arguments": [
+      "--static-body",
+      "--no-iap",
+      "-settings.appearance",
+      "light"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "label": "Settings",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Settings",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "settingsProUnlock",
+        "role": "AXButton"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "settingsRestorePurchases",
+            "label": "Restore purchases",
+            "role": "AXButton"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "settingsRestorePurchases",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "labelContains": "In-app purchases are disabled"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Restore didn't go through"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "OK",
+        "role": "AXButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "label": "Restore didn't go through"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "settingsProUnlock",
+      "role": "AXButton"
+    },
+    {
+      "identifier": "settingsRestorePurchases",
+      "label": "Restore purchases",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "labelContains": "Vivobody Pro, Unlocked"
+    },
+    {
+      "label": "Restoring…"
+    }
+  ]
+}

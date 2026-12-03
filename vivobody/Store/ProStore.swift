@@ -96,7 +96,7 @@ final class ProStore {
     /// never leaks into the next presentation.
     var paywallContext: PaywallContext = .general
 
-    /// Purchase or restore failure, surfaced by PaywallSheet.
+    /// Purchase or restore failure, surfaced by PaywallSheet or Settings.
     /// `.userCancelled` never sets this.
     var purchaseError: String? = nil
 
@@ -146,6 +146,7 @@ final class ProStore {
     /// The single entry point every locked surface calls.
     func requestUnlock(context: PaywallContext = .general) {
         Haptics.soft()
+        purchaseNotice = nil
         paywallContext = context
         isPaywallPresented = true
     }
@@ -252,7 +253,8 @@ final class ProStore {
         }
     }
 
-    /// App Review requires restore to be reachable from the paywall.
+    /// App Review requires restore to be reachable from the paywall;
+    /// Settings offers it too.
     func restore() async {
         purchaseNotice = nil
         #if DEBUG

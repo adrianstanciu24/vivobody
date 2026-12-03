@@ -49,6 +49,13 @@ struct SettingsScreen: View {
     @State private var catalogSaveError: SaveErrorBox?
     @State private var isComposingSupportMail: Bool = false
     @State private var restNotificationAuthorization: RestNotificationAuthorization?
+    @State private var isRestoringPurchases: Bool = false
+
+    /// The paywall shows its own notice and error alert for the same
+    /// shared ProStore state, so Settings stays quiet while it is up.
+    private var isPaywallShowing: Bool {
+        pro?.isPaywallPresented == true
+    }
 
     private var appearance: AppAppearance {
         AppAppearance(rawValue: appearanceRaw) ?? .system
@@ -86,7 +93,10 @@ struct SettingsScreen: View {
                     presentation: SettingsInteractionPolicy.proPresentation(
                         isUnlocked: pro?.isUnlocked == true
                     ),
-                    onUnlock: { perform(SettingsInteractionPolicy.requestProUnlock()) }
+                    isRestoring: isRestoringPurchases,
+                    restoreNotice: isPaywallShowing ? nil : pro?.purchaseNotice,
+                    onUnlock: { perform(SettingsInteractionPolicy.requestProUnlock()) },
+                    onRestore: { perform(SettingsInteractionPolicy.restorePurchases()) }
                 )
                 .settleIn(0)
 
@@ -158,6 +168,22 @@ struct SettingsScreen: View {
                 Text("Restores the \(CatalogData.records.count) bundled exercises. Any custom exercises and edits will be removed. Templates and workout history are not affected.")
             }
             .saveErrorAlert($catalogSaveError)
+            .alert("Restore didn't go through", isPresented: restoreErrorBinding) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(pro?.purchaseError ?? "")
+            }
+            .onChange(of: pro?.purchaseNotice) { _, notice in
+                if let notice, !isPaywallShowing {
+                    AccessibilityNotification.Announcement(notice).post()
+                }
+            }
+            .onChange(of: pro?.isUnlocked) { _, isUnlocked in
+                if isUnlocked == true, isRestoringPurchases {
+                    Haptics.rigid()
+                }
+            }
+            .onDisappear { pro?.purchaseNotice = nil }
             .sheet(isPresented: $isComposingSupportMail) {
                 MailComposeView(
                     recipient: SupportMail.recipient,
@@ -220,6 +246,17 @@ struct SettingsScreen: View {
                     return
                 }
                 enableRestNotificationsFromSettings()
+            }
+        )
+    }
+
+    private var restoreErrorBinding: Binding<Bool> {
+        Binding(
+            get: { !isPaywallShowing && pro?.purchaseError != nil },
+            set: {
+                if !$0 {
+                    pro?.purchaseError = nil
+                }
             }
         )
     }
@@ -319,8 +356,19 @@ struct SettingsScreen: View {
             isConfirmingCatalogReset = true
         case .requestProUnlock:
             pro?.requestUnlock()
+        case .restorePurchases:
+            restorePurchases()
         default:
             assertionFailure("Unhandled Settings interaction command")
+        }
+    }
+
+    private func restorePurchases() {
+        guard let pro, !isRestoringPurchases else { return }
+        isRestoringPurchases = true
+        Task {
+            await pro.restore()
+            isRestoringPurchases = false
         }
     }
 

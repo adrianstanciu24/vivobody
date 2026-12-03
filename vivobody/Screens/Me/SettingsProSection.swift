@@ -11,7 +11,10 @@ import VivoKit
 
 struct SettingsProSection: View {
     let presentation: SettingsProPresentation
+    let isRestoring: Bool
+    let restoreNotice: String?
     let onUnlock: () -> Void
+    let onRestore: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
@@ -66,6 +69,36 @@ struct SettingsProSection: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("settingsProUnlock")
                 .accessibilityHint("Opens the Vivobody Pro purchase sheet")
+
+                restoreControl
+            }
+        }
+    }
+
+    /// A previous buyer on a new install shouldn't have to open a sales
+    /// sheet to get Pro back.
+    private var restoreControl: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Button(action: onRestore) {
+                Text(isRestoring ? "Restoring…" : "Restore purchases")
+                    .font(Typography.sectionLabel)
+                    .foregroundStyle(Ink.secondary)
+                    .frame(minHeight: Space.tapMin)
+                    .padding(.horizontal, Space.lg)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isRestoring)
+            .accessibilityIdentifier("settingsRestorePurchases")
+            .accessibilityHint("Checks your Apple Account for a previous Vivobody Pro purchase")
+
+            if let restoreNotice {
+                Text(restoreNotice)
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Space.lg)
+                    .accessibilityIdentifier("settingsRestoreNotice")
             }
         }
     }
