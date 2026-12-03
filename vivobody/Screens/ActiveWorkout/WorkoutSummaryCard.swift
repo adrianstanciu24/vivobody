@@ -64,6 +64,10 @@ struct WorkoutSummaryCard: View {
     /// or success haptic. Reserved for non-celebratory review.
     var isHistorical: Bool = false
 
+    /// An archived workout open for changes: the status reads "Editing" and
+    /// Done always closes the editor, whatever is left unlogged.
+    var isEditing: Bool = false
+
     /// Cached archive comparison supplied by the parent. It appears only on
     /// the completed receipt and never owns a store query itself.
     var loadComparison: WorkoutLoadComparison? = nil
@@ -197,7 +201,7 @@ struct WorkoutSummaryCard: View {
 
     private var statusKicker: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(isComplete ? "Complete" : "In progress")
+            Text(isEditing ? "Editing" : (isComplete ? "Complete" : "In progress"))
                 .panelLegendType()
                 .foregroundStyle(Tint.primaryText)
             if isHistorical {
@@ -395,7 +399,9 @@ struct WorkoutSummaryCard: View {
             if !isHistorical, let onAddExercise {
                 addExerciseButton(onAddExercise: onAddExercise)
             }
-            if isComplete, let onDone {
+            if isEditing, let onDone {
+                doneButton(onDone: onDone)
+            } else if isComplete, let onDone {
                 doneButton(onDone: onDone)
             } else if !isHistorical, let onFinishEarly {
                 finishEarlyButton(onFinishEarly: onFinishEarly)
@@ -429,11 +435,15 @@ struct WorkoutSummaryCard: View {
     /// per-set button.
     private func doneButton(onDone: @escaping () -> Void) -> some View {
         Button {
-            Haptics.finale()
+            if isEditing {
+                Haptics.soft()
+            } else {
+                Haptics.finale()
+            }
             onDone()
         } label: {
             HStack(alignment: .center, spacing: 0) {
-                Text("Finish workout")
+                Text(isEditing ? "Done editing" : "Finish workout")
                     .font(Typography.title)
                     .tracking(0.4)
                     .foregroundStyle(Tint.onAccent)
@@ -450,7 +460,7 @@ struct WorkoutSummaryCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Finish workout and return to home")
+        .accessibilityLabel(isEditing ? "Done editing" : "Finish workout and return to home")
     }
 
     /// The exit for an unfinished session. Neutral rather than gold: it
@@ -514,7 +524,7 @@ struct WorkoutSummaryCard: View {
         ) {
             animatedMinutes = targetMin
         } completion: {
-            if isComplete, !didCelebrate {
+            if isComplete, !isEditing, !didCelebrate {
                 Haptics.success()
                 didCelebrate = true
             }

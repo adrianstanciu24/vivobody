@@ -27,6 +27,8 @@ enum SessionEvent {
     /// An archived session was deleted from History. The session is
     /// already deleted, so subscribers must not read it.
     case deleted
+    /// An archived session finished editing in the workout screen.
+    case edited
 }
 
 @MainActor
@@ -90,7 +92,7 @@ enum SessionSideEffects {
             WorkoutLiveActivityController.end(for: session)
             WidgetSnapshotWriter.writeAll(in: context)
 
-        case .deleted:
+        case .deleted, .edited:
             WidgetSnapshotWriter.writeAll(in: context)
         }
     }

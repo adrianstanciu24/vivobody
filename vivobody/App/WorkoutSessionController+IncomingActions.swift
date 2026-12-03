@@ -83,6 +83,7 @@ extension WorkoutSessionController {
     }
 
     private func availableStartContext() -> ModelContext? {
+        guard editingSession == nil else { return nil }
         guard activeSession == nil else {
             isWorkoutExpanded = true
             return nil

@@ -32,7 +32,9 @@ extension ActiveWorkoutScreen {
         _ intent: ActiveSetCompletionIntent
     ) -> ActiveSetCompletionResult {
         guard let onCompleteSet else { return .persistenceUnavailable }
-        let record = LivePersonalRecord.evaluate(
+        // The archive already contains an edited workout, so a record check
+        // would compare its sets with themselves.
+        let record = isEditingArchive ? nil : LivePersonalRecord.evaluate(
             intent.personalRecordCandidate,
             history: sessionAnalytics?.resolvedExerciseHistory(in: modelContext)
         )

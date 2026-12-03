@@ -1,0 +1,92 @@
+{
+  "name": "history-edit-add-exercise",
+  "launch": {
+    "reset": true,
+    "tab": "history",
+    "arguments": [
+      "--seed-history",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-settings.appearance",
+      "dark"
+    ]
+  },
+  "steps": [
+    {
+      "tap": {
+        "identifierContains": "historySessionRow",
+        "labelContains": "14880 pounds of volume",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "sessionDetailOptions"
+      }
+    },
+    {
+      "tap": {
+        "label": "Edit workout"
+      }
+    },
+    {
+      "tap": {
+        "label": "Add an exercise",
+        "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Barbell Bench Press, Barbell · Horizontal Push"
+        },
+        "direction": "up"
+      }
+    },
+    {
+      "tap": {
+        "labelContains": "Barbell Bench Press, Barbell · Horizontal Push"
+      }
+    },
+    {
+      "tap": {
+        "labelContains": "Add to workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "completeSetButton",
+        "role": "AXButton",
+        "value": "not completed"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "wait": {
+        "identifier": "completeSetButton",
+        "role": "AXButton",
+        "value": "not completed"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Editing workout"
+    },
+    {
+      "identifier": "completeSetButton",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

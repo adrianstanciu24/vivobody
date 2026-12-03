@@ -19,6 +19,10 @@ import VivoKit
 struct ActiveWorkoutScreen: View {
     @State var session: WorkoutSession
 
+    /// True when an archived workout is open for changes: no rest timer,
+    /// no records, and Done closes the editor instead of finishing.
+    let isEditingArchive: Bool
+
     /// Used only to prime the shared history summary if its background
     /// build has not finished when the user adds an exercise.
     @Environment(\.modelContext) var modelContext
@@ -65,6 +69,9 @@ struct ActiveWorkoutScreen: View {
     /// Drives the end-workout confirmation.
     @State private var showDiscardConfirm: Bool = false
 
+    /// Shown when the user tries to close an edit that leaves no logged set.
+    @State private var showEmptyEditNotice: Bool = false
+
     /// The record the pending celebration replaced. It is not persisted, so
     /// a restored celebration shows without it.
     @State var prBaseline: PRCelebrationBaseline?
@@ -104,6 +111,7 @@ struct ActiveWorkoutScreen: View {
 
     init(
         session: WorkoutSession = .sample,
+        isEditingArchive: Bool = false,
         onDismiss: (() -> Void)? = nil,
         onDiscard: (() -> Void)? = nil,
         onMinimize: (() -> Void)? = nil,
@@ -117,6 +125,7 @@ struct ActiveWorkoutScreen: View {
         onMarkSetNotDone: ((UUID, UUID) -> Bool)? = nil
     ) {
         _session = State(wrappedValue: session)
+        self.isEditingArchive = isEditingArchive
         _showAddExercisePicker = State(
             initialValue: session.orderedExercises.isEmpty
         )
@@ -142,7 +151,10 @@ struct ActiveWorkoutScreen: View {
         // drag-to-dismiss. Otherwise an accidental downward swipe
         // (muscle memory from skipping the rest timer) collapses the
         // entire workout to the mini-bar mid-ceremony.
-        .interactiveDismissDisabled(session.pendingPRValue != nil || showDiscardConfirm)
+        .interactiveDismissDisabled(
+            session.pendingPRValue != nil || showDiscardConfirm
+                || (isEditingArchive && session.totalSets == 0)
+        )
         .onAppear { Haptics.prepare() }
         .onDisappear { finishScrubbing() }
         .onChange(of: session.activeExerciseIndex) { _, _ in
@@ -177,6 +189,11 @@ struct ActiveWorkoutScreen: View {
             actions: removalAlertActions(for:),
             message: removalAlertMessage(for:)
         )
+        .alert("No sets logged", isPresented: $showEmptyEditNotice) {
+            Button("Keep editing", role: .cancel) {}
+        } message: {
+            Text("Mark at least one set done to keep this workout. To remove it, delete it from History.")
+        }
         .saveErrorAlert($saveError)
     }
 
@@ -246,16 +263,17 @@ struct ActiveWorkoutScreen: View {
         )
         session.exercises.append(newExercise)
 
-        if wasEmpty || fromSummary {
+        if wasEmpty || fromSummary || isEditingArchive {
             // Adding from the empty state or the Summary card: jump
             // straight to the freshly added exercise (now the last
             // card) so the user can start logging it without swiping
             // back.
             session.activeExerciseIndex = session.orderedExercises.count - 1
         }
-        // Otherwise the add came from the top-bar chip mid-exercise:
-        // leave the pager where it is — earlier indices are
-        // unaffected by an append.
+        // An edit adds exercises to fill them in, so it opens the new
+        // card too. Otherwise the add came from the top-bar chip
+        // mid-exercise: leave the pager where it is — earlier indices
+        // are unaffected by an append.
         saveActiveSessionChanges()
         Haptics.soft()
     }
@@ -312,7 +330,11 @@ struct ActiveWorkoutScreen: View {
                             Spacer(minLength: Space.sm)
                             addButton
                             exerciseOptionsButton
-                            if onDiscard != nil { discardButton }
+                            if isEditingArchive {
+                                editDoneButton
+                            } else if onDiscard != nil {
+                                discardButton
+                            }
                         }
                     }
                 }
@@ -323,7 +345,11 @@ struct ActiveWorkoutScreen: View {
                     Spacer(minLength: Space.sm)
                     if !isEmpty { addButton }
                     exerciseOptionsButton
-                    if onDiscard != nil { discardButton }
+                    if isEditingArchive {
+                        editDoneButton
+                    } else if onDiscard != nil {
+                        discardButton
+                    }
                 }
             }
         }
@@ -335,7 +361,7 @@ struct ActiveWorkoutScreen: View {
     }
 
     private var workoutTitle: some View {
-        Text("Active workout")
+        Text(isEditingArchive ? "Editing workout" : "Active workout")
             .sectionLabelStyle(Opacity.medium)
             .accessibilityAddTraits(.isHeader)
     }
@@ -378,9 +404,9 @@ struct ActiveWorkoutScreen: View {
                     onLinkWithNext: { linkWithNextExercise(exercise) },
                     onAddSupersetPartner: { beginAddingSupersetPartner(to: exercise) },
                     onUnlink: { unlinkFromSuperset(exercise) },
-                    onRemove: onRemoveExercise == nil
-                        ? nil
-                        : { beginRemoving(exercise) }
+                    onRemove: canRemoveExercises
+                        ? { beginRemoving(exercise) }
+                        : nil
                 )
             } label: {
                 Image(systemName: "ellipsis")
@@ -394,6 +420,34 @@ struct ActiveWorkoutScreen: View {
             .accessibilityLabel("Exercise options")
             .accessibilityIdentifier("activeExerciseOptionsButton")
         }
+    }
+
+    private var editDoneButton: some View {
+        Button {
+            Haptics.soft()
+            finishEditing()
+        } label: {
+            Text("Done")
+                .font(Typography.caption.weight(.semibold))
+                .foregroundStyle(Ink.primary)
+                .padding(.horizontal, Space.md)
+                .frame(height: 32)
+                .coloredGlassControl(cornerRadius: Radius.pill)
+                .frame(minHeight: Space.tapMin)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Done editing")
+        .accessibilityIdentifier("editWorkoutDoneButton")
+    }
+
+    /// Edits are already saved; closing only needs a workout worth keeping.
+    private func finishEditing() {
+        guard session.totalSets > 0 else {
+            showEmptyEditNotice = true
+            return
+        }
+        finishScrubbing(then: onDismiss)
     }
 
     private var discardButton: some View {
@@ -457,19 +511,21 @@ struct ActiveWorkoutScreen: View {
                     onAddSupersetPartnerRequested: {
                         beginAddingSupersetPartner(to: exercises[i])
                     },
-                    onRemoveRequested: onRemoveExercise == nil
-                        ? nil
-                        : { beginRemoving(exercises[i]) },
+                    onRemoveRequested: canRemoveExercises
+                        ? { beginRemoving(exercises[i]) }
+                        : nil,
                     scrubCancellationID: scrubCancellationID,
-                    lanes: lanes
+                    lanes: lanes,
+                    isEditingArchive: isEditingArchive
                 )
                 .id(exercises[i].id)
             } else {
                 WorkoutSummaryCard(
                     session: session,
-                    onDone: { finishScrubbing(then: onDismiss) },
+                    onDone: isEditingArchive ? finishEditing : { finishScrubbing(then: onDismiss) },
                     onFinishEarly: onDiscard == nil ? nil : { showDiscardConfirm = true },
                     onAddExercise: { showAddExercisePicker = true },
+                    isEditing: isEditingArchive,
                     loadComparison: summaryLoadComparison,
                     lanes: lanes
                 )
@@ -491,6 +547,12 @@ struct ActiveWorkoutScreen: View {
 
     private var isEmpty: Bool {
         session.orderedExercises.isEmpty
+    }
+
+    /// An edited workout keeps at least one exercise; emptying it would
+    /// leave the editor with nothing to show and nothing to save.
+    private var canRemoveExercises: Bool {
+        onRemoveExercise != nil && !(isEditingArchive && session.exercises.count <= 1)
     }
 
     private var summaryLoadComparison: WorkoutLoadComparison? {
@@ -536,7 +598,7 @@ struct ActiveWorkoutScreen: View {
     /// the picker is cancelled, close the unused draft rather than
     /// exposing a second empty-workout screen.
     private func discardIfStillEmpty() {
-        if isEmpty {
+        if isEmpty, !isEditingArchive {
             finishScrubbing(then: onDiscard)
         }
     }

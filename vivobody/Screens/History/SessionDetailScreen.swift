@@ -24,7 +24,8 @@
 //    • LOAD COMPARISON — inside the hero below a separator, the selected
 //      workout's cumulative comparable volume against the archive average.
 //
-//  The toolbar's options menu offers Delete when the presenter supplies it.
+//  The toolbar's options menu offers Edit and Delete when the presenter
+//  supplies them. Edit opens the workout in the workout screen.
 //
 
 import SwiftUI
@@ -35,6 +36,12 @@ struct SessionDetailScreen: View {
     /// Asks the presenter to confirm and delete this workout. Without
     /// it the screen offers no delete.
     var onDelete: (() -> Void)? = nil
+    /// Opens this workout in the workout screen. Without it the screen
+    /// offers no edit.
+    var onEdit: (() -> Void)? = nil
+    /// False while another workout is in progress, which keeps the edit
+    /// action visible but unavailable.
+    var canEdit: Bool = true
 
     @Environment(\.sessionAnalytics) private var sessionAnalytics
 
@@ -71,11 +78,22 @@ struct SessionDetailScreen: View {
         .navigationTitle("Workout")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let onDelete {
+            if onEdit != nil || onDelete != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button(role: .destructive, action: onDelete) {
-                            Label("Delete workout", systemImage: "trash")
+                        if let onEdit {
+                            Button(action: onEdit) {
+                                Label("Edit workout", systemImage: "pencil")
+                                if !canEdit {
+                                    Text("Finish your current workout first")
+                                }
+                            }
+                            .disabled(!canEdit)
+                        }
+                        if let onDelete {
+                            Button(role: .destructive, action: onDelete) {
+                                Label("Delete workout", systemImage: "trash")
+                            }
                         }
                     } label: {
                         Label("Workout options", systemImage: "ellipsis")

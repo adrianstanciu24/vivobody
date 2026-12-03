@@ -59,6 +59,9 @@ struct ActiveExerciseCard: View {
     var scrubCancellationID: Int = 0
     /// The page's two lanes on a wide window; nil keeps the phone column.
     var lanes: DashboardLanes? = nil
+    /// True when the session is an archived workout open for changes, so a
+    /// set finish time does not lock its values.
+    var isEditingArchive: Bool = false
 
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
@@ -119,8 +122,8 @@ struct ActiveExerciseCard: View {
             pageHeight = height
         }
         .contentShape(Rectangle())
-        .opacity(session.isAllComplete && !sets.isEmpty ? 0.45 : 1.0)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: session.isAllComplete && !sets.isEmpty)
+        .opacity(isRetired ? 0.45 : 1.0)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.6), value: isRetired)
         .sheet(item: $editingSet) { set in
             EditSetSheet(
                 set: set,
@@ -266,7 +269,6 @@ struct ActiveExerciseCard: View {
             exercise.sets.append(newSet)
         }
         exercise.plannedSets = exercise.sets.count
-        session.completedAt = nil
         saveActiveSessionChanges()
         Haptics.tick()
     }
@@ -284,7 +286,6 @@ struct ActiveExerciseCard: View {
             remaining.sortOrder = i
         }
         exercise.plannedSets = exercise.sets.count
-        session.completedAt = nil
         saveActiveSessionChanges()
         Haptics.tick()
     }
@@ -298,7 +299,6 @@ struct ActiveExerciseCard: View {
             remaining.sortOrder = i
         }
         exercise.plannedSets = exercise.sets.count
-        session.completedAt = nil
         saveActiveSessionChanges()
         Haptics.soft()
         deletingSet = nil
@@ -413,6 +413,18 @@ struct ActiveExerciseCard: View {
 
     var acceptsScrubInput: Bool {
         completionCoordinator.acceptsInput
+    }
+
+    /// A fully logged live workout fades its cards toward the summary. An
+    /// edited workout is usually fully logged, and its cards stay editable.
+    private var isRetired: Bool {
+        session.isAllComplete && !sets.isEmpty && !isEditingArchive
+    }
+
+    /// A coast that settles after Finish must not write into the archived
+    /// workout; an edited workout is archived from the start and stays open.
+    var acceptsValueInput: Bool {
+        acceptsScrubInput && (session.completedAt == nil || isEditingArchive)
     }
 
     /// One Equatable value covers parent lifecycle cancellation and local

@@ -32,7 +32,8 @@
 //
 //  A workout is deleted from its row's long-press menu or the receipt's
 //  options menu, after a confirmation. CloudKit mirrors the delete to
-//  the user's other devices.
+//  the user's other devices. The receipt's options menu also opens the
+//  workout in the workout screen for editing.
 //
 
 import SwiftData
@@ -158,9 +159,14 @@ struct HistoryContent: View {
     @ViewBuilder
     private func sessionDetail(for id: UUID?, navigation: BrowserNavigation<UUID>) -> some View {
         if let id, let session = sessions.first(where: { $0.id == id }) ?? (try? archivedSession(id)) {
-            SessionDetailScreen(session: session) {
-                requestDeletion(of: session, navigation: navigation, fromDetail: true)
-            }
+            SessionDetailScreen(
+                session: session,
+                onDelete: {
+                    requestDeletion(of: session, navigation: navigation, fromDetail: true)
+                },
+                onEdit: { appState.workout.beginEditing(session) },
+                canEdit: appState.workout.canEditArchivedWorkout
+            )
         } else if sessions.isEmpty {
             HistoryEmptyDetail(
                 appState: appState,

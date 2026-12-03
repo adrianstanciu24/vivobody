@@ -79,7 +79,7 @@ extension ActiveExerciseCard {
         Binding(
             get: { WeightFormatter.toDisplay(displayedWeight, unit: unit) },
             set: { newDisplay in
-                guard acceptsScrubInput, session.completedAt == nil else { return }
+                guard acceptsValueInput else { return }
                 session.updateActiveWeight(
                     for: exercise,
                     weight: WeightFormatter.toCanonical(newDisplay, unit: unit)
@@ -94,7 +94,7 @@ extension ActiveExerciseCard {
         Binding(
             get: { Double(displayedReps) },
             set: { new in
-                guard acceptsScrubInput, session.completedAt == nil else { return }
+                guard acceptsValueInput else { return }
                 session.updateActiveReps(for: exercise, reps: Int(new.rounded()))
                 hasPendingScrubChanges = true
             }
@@ -111,7 +111,7 @@ extension ActiveExerciseCard {
         Binding(
             get: { displayedDuration },
             set: { new in
-                guard acceptsScrubInput, session.completedAt == nil else { return }
+                guard acceptsValueInput else { return }
                 session.updateActiveDuration(for: exercise, duration: new)
                 hasPendingScrubChanges = true
             }

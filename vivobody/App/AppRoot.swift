@@ -91,6 +91,7 @@ struct AppRoot: View {
     @State private var displayLayout: AppDisplayLayout = .compact
     @State private var hasHinge = false
     @State private var workoutPresentation = ActiveWorkoutPresentationLatch()
+    @State private var editingPresentation = ActiveWorkoutPresentationLatch()
     @State private var remoteChangeRefresh: Task<Void, Never>?
     @Namespace private var workoutTransition
     @Environment(\.modelContext) private var modelContext
@@ -244,6 +245,8 @@ struct AppRoot: View {
                     // publish Live Activity state before suspension.
                     workout.saveActiveSessionChanges()
                     RestNotificationController.scheduleIfResting(for: workout.activeSession)
+                } else if oldPhase == .active, workout.editingSession != nil {
+                    workout.saveEditingSessionChanges()
                 }
             }
             .onChange(of: appState.cloudSync.remoteChangeRevision) { _, _ in
@@ -332,6 +335,33 @@ struct AppRoot: View {
                     )
                 }
             }
+            .onChange(of: workout.editingSession?.id, initial: true) { _, id in
+                editingPresentation.update(
+                    isExpanded: id != nil,
+                    layout: displayLayout,
+                    hasHinge: hasHinge
+                )
+            }
+            .sheet(isPresented: editingExpansion(workout, presentedAs: .sheet)) {
+                if let session = workout.editingSession {
+                    editingWorkoutScreen(session, workout: workout)
+                        .environment(
+                            \.appDisplayLayout,
+                            ActiveWorkoutPresentation.sheet.contentLayout(for: displayLayout)
+                        )
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                }
+            }
+            .fullScreenCover(isPresented: editingExpansion(workout, presentedAs: .cover)) {
+                if let session = workout.editingSession {
+                    editingWorkoutScreen(session, workout: workout)
+                        .environment(
+                            \.appDisplayLayout,
+                            ActiveWorkoutPresentation.cover.contentLayout(for: displayLayout)
+                        )
+                }
+            }
             .sheet(
                 isPresented: $pro.isPaywallPresented,
                 onDismiss: { appState.pro.paywallContext = .general }
@@ -366,6 +396,26 @@ struct AppRoot: View {
         )
     }
 
+    /// Presented while an archived workout is open for editing. A swipe-down
+    /// finishes the edit, since every change is already saved.
+    private func editingExpansion(
+        _ workout: WorkoutSessionController,
+        presentedAs presentation: ActiveWorkoutPresentation
+    ) -> Binding<Bool> {
+        Binding(
+            get: {
+                workout.editingSession != nil
+                    && editingPresentation.presentation(
+                        for: displayLayout,
+                        hasHinge: hasHinge
+                    ) == presentation
+            },
+            set: { isPresented in
+                if !isPresented { workout.finishEditing() }
+            }
+        )
+    }
+
     /// Today shows its resume bar in place of the mini-bar, so the zoom
     /// starts from whichever control the selected tab shows.
     private var workoutTransitionSource: ActiveWorkoutTransitionSource {
@@ -377,10 +427,43 @@ struct AppRoot: View {
         workout: WorkoutSessionController,
         onMinimize: (() -> Void)?
     ) -> some View {
-        ActiveWorkoutScreen(
-            session: session,
+        workoutScreen(
+            session,
+            workout: workout,
+            isEditingArchive: false,
             onDismiss: { workout.dismissActiveWorkout() },
             onDiscard: { workout.discardActiveWorkout() },
+            onMinimize: onMinimize
+        )
+    }
+
+    private func editingWorkoutScreen(
+        _ session: WorkoutSession,
+        workout: WorkoutSessionController
+    ) -> some View {
+        workoutScreen(
+            session,
+            workout: workout,
+            isEditingArchive: true,
+            onDismiss: { workout.finishEditing() },
+            onDiscard: nil,
+            onMinimize: nil
+        )
+    }
+
+    private func workoutScreen(
+        _ session: WorkoutSession,
+        workout: WorkoutSessionController,
+        isEditingArchive: Bool,
+        onDismiss: @escaping () -> Void,
+        onDiscard: (() -> Void)?,
+        onMinimize: (() -> Void)?
+    ) -> some View {
+        ActiveWorkoutScreen(
+            session: session,
+            isEditingArchive: isEditingArchive,
+            onDismiss: onDismiss,
+            onDiscard: onDiscard,
             onMinimize: onMinimize,
             onSessionUpdate: {
                 workout.saveActiveSessionChanges(for: session.id)

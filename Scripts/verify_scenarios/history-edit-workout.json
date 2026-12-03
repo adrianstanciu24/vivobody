@@ -1,0 +1,145 @@
+{
+  "name": "history-edit-workout",
+  "launch": {
+    "reset": true,
+    "tab": "history",
+    "arguments": [
+      "--seed-history",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-settings.appearance",
+      "dark"
+    ]
+  },
+  "steps": [
+    {
+      "tap": {
+        "identifierContains": "historySessionRow",
+        "labelContains": "14880 pounds of volume",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "14880 pounds of volume"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "sessionDetailOptions"
+      }
+    },
+    {
+      "tap": {
+        "label": "Edit workout"
+      }
+    },
+    {
+      "wait": {
+        "label": "Editing workout"
+      }
+    },
+    {
+      "tapIn": {
+        "selector": {
+          "label": "Sets"
+        },
+        "xFraction": 0.85,
+        "yFraction": 0.5
+      }
+    },
+    {
+      "tap": {
+        "identifier": "completeSetButton",
+        "role": "AXButton",
+        "value": "not completed"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "editWorkoutDoneButton",
+            "role": "AXButton"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "restTimerOverlay"
+          },
+          {
+            "label": "Personal record",
+            "role": "AXButton"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "editWorkoutDoneButton",
+        "role": "AXButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "label": "Editing workout"
+      }
+    },
+    {
+      "wait": {
+        "label": "16140 pounds of volume"
+      }
+    },
+    {
+      "relaunch": {
+        "reset": false,
+        "tab": "history",
+        "arguments": [
+          "--static-body",
+          "-settings.weightUnit",
+          "lb",
+          "-settings.appearance",
+          "dark"
+        ]
+      }
+    },
+    {
+      "wait": {
+        "identifierContains": "historySessionRow",
+        "role": "AXButton"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "History",
+      "role": "AXHeading"
+    },
+    {
+      "identifierContains": "historySessionRow",
+      "labelContains": "16140 pounds of volume",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifierContains": "historySessionRow",
+      "labelContains": "14880 pounds of volume"
+    },
+    {
+      "label": "Editing workout"
+    },
+    {
+      "identifier": "activeWorkoutMiniBar"
+    }
+  ],
+  "requiredLogs": [
+    "event=session.transition kind=edit_begin outcome=success",
+    "event=session.transition kind=edit_finish outcome=success"
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory",
+    "kind=archive outcome=success"
+  ]
+}

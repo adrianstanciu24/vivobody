@@ -1,0 +1,87 @@
+{
+  "name": "history-edit-workout-light",
+  "launch": {
+    "reset": true,
+    "tab": "history",
+    "arguments": [
+      "--seed-history",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-settings.appearance",
+      "light"
+    ]
+  },
+  "steps": [
+    {
+      "tap": {
+        "identifierContains": "historySessionRow",
+        "labelContains": "14880 pounds of volume",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "14880 pounds of volume"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "sessionDetailOptions"
+      }
+    },
+    {
+      "tap": {
+        "label": "Edit workout"
+      }
+    },
+    {
+      "wait": {
+        "label": "Editing workout"
+      }
+    },
+    {
+      "tapIn": {
+        "selector": {
+          "label": "Sets"
+        },
+        "xFraction": 0.85,
+        "yFraction": 0.5
+      }
+    },
+    {
+      "tap": {
+        "identifier": "completeSetButton",
+        "role": "AXButton",
+        "value": "not completed"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Editing workout"
+    },
+    {
+      "identifier": "editWorkoutDoneButton",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "restTimerOverlay"
+    },
+    {
+      "label": "Personal record",
+      "role": "AXButton"
+    },
+    {
+      "identifier": "endWorkoutButton"
+    }
+  ],
+  "requiredLogs": [
+    "event=session.transition kind=edit_begin outcome=success"
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

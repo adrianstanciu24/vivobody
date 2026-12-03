@@ -78,11 +78,9 @@ extension WorkoutSessionController {
         performMutation: ActiveSetCompletionMutation = { mutation in mutation() },
         beforeSave: ((CommittedActiveSetCompletion) -> Void)?
     ) -> ActiveSetCompletionResult {
-        guard !isDiscardPending,
-              let session = activeSession,
-              session.id == request.sessionID,
-              session.completedAt == nil
+        guard let session = mutableSession(request.sessionID)
         else { return .staleRequest }
+        let editing = isEditing(session)
         guard modelContext != nil else { return .persistenceUnavailable }
         guard let exercise = session.exercises.first(where: { $0.id == request.exerciseID }),
               session.activeSet(for: exercise)?.id == request.expectedActiveSetID
@@ -92,7 +90,11 @@ extension WorkoutSessionController {
         let domainOutcome = performMutation {
             session.completeActiveSet(for: exercise)
         }
-        if let payload = request.personalRecord {
+        // A past workout has no rest to time and no record moment to stage.
+        if editing {
+            session.skipRest()
+        }
+        if !editing, let payload = request.personalRecord {
             session.pendingPRValue = payload.value
             session.pendingPRUnit = payload.unit
             session.pendingPRDetail = payload.detail

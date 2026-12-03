@@ -47,6 +47,18 @@ final class WorkoutSessionController {
     /// OR minimized; archive and discard paths end the session.
     var isWorkoutExpanded: Bool = false
 
+    /// An archived workout open in the workout screen for changes. It keeps
+    /// its `completedAt`, so it stays in History and its duration is fixed;
+    /// each change saves straight to the record without live-workout side
+    /// effects. Never set while `activeSession` exists.
+    var editingSession: WorkoutSession?
+
+    /// Whether History may open an archived workout for editing. One
+    /// workout screen is presented at a time, so an active workout blocks it.
+    var canEditArchivedWorkout: Bool {
+        activeSession == nil && pendingDiscardSession == nil && editingSession == nil
+    }
+
     /// Surfaces a save failure so AppRoot can present the standard
     /// alert. Non-nil while an error is pending.
     var lastSaveError: SaveErrorBox? = nil
@@ -70,9 +82,7 @@ final class WorkoutSessionController {
     /// rest edits, page changes, and scene deactivation.
     @discardableResult
     func saveActiveSessionChanges(for sessionID: UUID? = nil) -> Bool {
-        guard let activeSession else { return false }
-        let expectedSessionID = sessionID ?? activeSession.id
-        guard activeSession.id == expectedSessionID else { return false }
+        guard let expectedSessionID = sessionID ?? activeSession?.id else { return false }
         return persistActiveSessionChanges(
             for: expectedSessionID,
             event: .updated
@@ -86,21 +96,40 @@ final class WorkoutSessionController {
         persistActiveSessionChanges(for: sessionID, event: .scrubSettled)
     }
 
+    /// The workout the screen may change: the active draft, or the archived
+    /// workout being edited.
+    func mutableSession(_ sessionID: UUID) -> WorkoutSession? {
+        if pendingDiscardSession == nil, let activeSession,
+           activeSession.id == sessionID, activeSession.completedAt == nil
+        {
+            return activeSession
+        }
+        if let editingSession, editingSession.id == sessionID {
+            return editingSession
+        }
+        return nil
+    }
+
+    func isEditing(_ session: WorkoutSession) -> Bool {
+        editingSession?.id == session.id
+    }
+
     @discardableResult
     private func persistActiveSessionChanges(
         for sessionID: UUID,
         event: SessionEvent
     ) -> Bool {
-        guard pendingDiscardSession == nil,
-              let session = activeSession,
-              session.id == sessionID,
+        guard let session = mutableSession(sessionID),
               let context = modelContext
         else { return false }
 
         session.normalizeUntrackedResistance()
         do {
             try context.saveOrRollback()
-            SessionSideEffects.handle(event, session: session, in: context)
+            // History, widgets, and analytics refresh once, when editing ends.
+            if !isEditing(session) {
+                SessionSideEffects.handle(event, session: session, in: context)
+            }
             return true
         } catch {
             lastSaveError = SaveErrorBox(error, situation: .workout)
@@ -115,10 +144,7 @@ final class WorkoutSessionController {
         exerciseID: UUID,
         with item: ExerciseCatalogItem
     ) -> ExerciseReplacementResult {
-        guard pendingDiscardSession == nil,
-              let session = activeSession,
-              session.id == sessionID,
-              session.completedAt == nil
+        guard let session = mutableSession(sessionID)
         else { return .blocked(.staleSession) }
         guard let context = modelContext else { return .blocked(.persistenceUnavailable) }
         guard let sourceIndex = session.exercises.firstIndex(where: { $0.id == exerciseID })
@@ -160,10 +186,7 @@ final class WorkoutSessionController {
     /// index follows the card the user was reading.
     @discardableResult
     func removeExercise(sessionID: UUID, exerciseID: UUID) -> Bool {
-        guard pendingDiscardSession == nil,
-              let session = activeSession,
-              session.id == sessionID,
-              session.completedAt == nil,
+        guard let session = mutableSession(sessionID),
               let context = modelContext,
               let index = session.orderedExercises.firstIndex(where: { $0.id == exerciseID })
         else { return false }
@@ -190,10 +213,7 @@ final class WorkoutSessionController {
     /// exercise's planned set count stay as they are.
     @discardableResult
     func markSetNotDone(sessionID: UUID, exerciseID: UUID, setID: UUID) -> Bool {
-        guard pendingDiscardSession == nil,
-              let session = activeSession,
-              session.id == sessionID,
-              session.completedAt == nil,
+        guard let session = mutableSession(sessionID),
               let context = modelContext,
               let exercise = session.exercises.first(where: { $0.id == exerciseID }),
               let set = exercise.sets.first(where: { $0.id == setID }),
@@ -428,6 +448,7 @@ final class WorkoutSessionController {
         with plan: [Exercise],
         beforeSave: (() -> Void)? = nil
     ) {
+        guard editingSession == nil else { return }
         guard let context = modelContext else {
             let session = WorkoutSession(
                 exercises: plan,
@@ -522,6 +543,47 @@ final class WorkoutSessionController {
     }
 
     // MARK: - Archived workouts
+
+    /// Open an archived workout in the workout screen. Live state left on the
+    /// record is cleared and the pager starts at the first exercise.
+    func beginEditing(_ session: WorkoutSession) {
+        guard canEditArchivedWorkout, session.completedAt != nil else { return }
+        session.resetTransientState()
+        session.activeExerciseIndex = 0
+        editingSession = session
+        AppDiagnostics.sessionTransition(kind: "edit_begin", outcome: "success")
+    }
+
+    /// Persist an in-memory scrub value, for example before suspension.
+    @discardableResult
+    func saveEditingSessionChanges() -> Bool {
+        guard let editingSession else { return false }
+        return persistActiveSessionChanges(for: editingSession.id, event: .updated)
+    }
+
+    /// Close the editor after a final save, then refresh everything derived
+    /// from the archive. On a save failure the editor stays open so the user
+    /// can retry.
+    func finishEditing() {
+        guard let session = editingSession else { return }
+        session.normalizeUntrackedResistance()
+        session.resetTransientState()
+        guard let context = modelContext ?? session.modelContext else {
+            editingSession = nil
+            return
+        }
+        do {
+            try context.saveOrRollback()
+        } catch {
+            lastSaveError = SaveErrorBox(error, situation: .workout)
+            AppDiagnostics.sessionTransitionFailed(kind: "edit_finish", error: error)
+            return
+        }
+        editingSession = nil
+        SessionSideEffects.handle(.edited, session: session, in: context)
+        appState?.analytics.invalidate()
+        AppDiagnostics.sessionTransition(kind: "edit_finish", outcome: "success")
+    }
 
     /// Permanently removes an archived workout from History. The cascade
     /// takes its exercises and sets with it, and CloudKit mirrors each
