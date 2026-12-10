@@ -341,9 +341,8 @@ struct ExerciseCatalogBrowserHost<Content: View>: View {
     }
 
     private func toggleFavorite(_ item: ExerciseCatalogItem) {
-        item.isFavorite.toggle()
         do {
-            try modelContext.saveOrRollback()
+            try CatalogMutationBoundary(context: modelContext).toggleFavorite(item)
         } catch {
             saveError = SaveErrorBox(error, situation: .exercise)
             return

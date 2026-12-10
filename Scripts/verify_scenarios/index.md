@@ -213,6 +213,7 @@ Scenario files: 249.
 | [insights-stamina-series-light](insights-stamina-series-light.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light` |
 | [insights-stamina-series](insights-stamina-series.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-stamina](insights-stamina.json) | insights | `--ui-test-insights-dimensions --static-body` |
+| [library-favorite-exercise](library-favorite-exercise.json) | library | `--static-body` |
 | [library-first-visit-accessibility-light](library-first-visit-accessibility-light.json) | today | `--static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [library-first-visit-dark](library-first-visit-dark.json) | today | `--static-body -settings.appearance dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryL` |
 | [library-machine-chest-fly-dark](library-machine-chest-fly-dark.json) | library | `--static-body -settings.appearance dark` |

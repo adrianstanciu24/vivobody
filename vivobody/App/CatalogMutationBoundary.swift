@@ -2,8 +2,8 @@
 //  CatalogMutationBoundary.swift
 //  vivobody
 //
-//  Transaction boundary for create, duplicate, edit, delete, and factory-reset
-//  catalog operations. Every SwiftData change commits through saveOrRollback;
+//  Transaction boundary for create, duplicate, edit, favorite, one-rep max,
+//  delete, and factory-reset catalog operations. Every SwiftData change commits through saveOrRollback;
 //  UserDefaults tombstones and Spotlight updates run only after that commit.
 //
 
@@ -109,6 +109,18 @@ struct CatalogMutationBoundary {
             effects.indexExercise(item)
             return .edited(item)
         }
+    }
+
+    /// Flip an item's favorite flag.
+    func toggleFavorite(_ item: ExerciseCatalogItem) throws {
+        item.isFavorite.toggle()
+        try commit()
+    }
+
+    /// Store a measured one-rep max; nil, zero, or a non-finite value clears it.
+    func setOneRepMax(_ value: Double?, on item: ExerciseCatalogItem) throws {
+        item.oneRepMax = value.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        try commit()
     }
 
     /// Delete one catalog row and record a bundled tombstone only after the

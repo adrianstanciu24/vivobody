@@ -1,0 +1,72 @@
+{
+  "name": "library-favorite-exercise",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "label": "Exercises",
+        "value": "Selected"
+      }
+    },
+    {
+      "tap": {
+        "labelContains": "Flat Dumbbell Fly"
+      }
+    },
+    {
+      "tap": {
+        "label": "Add to favorites"
+      }
+    },
+    {
+      "wait": {
+        "label": "Remove from favorites"
+      }
+    },
+    {
+      "relaunch": {
+        "reset": false,
+        "tab": "library",
+        "arguments": [
+          "--static-body"
+        ]
+      }
+    },
+    {
+      "wait": {
+        "label": "Exercises",
+        "value": "Selected"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryExerciseFilterFavorites"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "libraryExerciseFilterFavorites",
+        "value": "Selected"
+      }
+    }
+  ],
+  "required": [
+    {
+      "labelContains": "Flat Dumbbell Fly"
+    }
+  ],
+  "forbidden": [
+    {
+      "label": "No favorite exercises yet"
+    },
+    {
+      "labelContains": "Couldn't"
+    }
+  ]
+}

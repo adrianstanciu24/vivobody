@@ -366,11 +366,9 @@ struct ExerciseDetailScreen: View {
                 hasMeasured: item.oneRepMax != nil,
                 hasEstimate: readModel.estimatedOneRepMax != nil,
                 onSave: { newValue in
-                    item.oneRepMax = newValue.flatMap { value in
-                        value.isFinite && value > 0 ? value : nil
-                    }
                     do {
-                        try modelContext.saveOrRollback()
+                        try CatalogMutationBoundary(context: modelContext)
+                            .setOneRepMax(newValue, on: item)
                     } catch {
                         saveError = SaveErrorBox(error, situation: .exercise)
                     }
@@ -422,9 +420,8 @@ struct ExerciseDetailScreen: View {
     }
 
     private func toggleFavorite() {
-        item.isFavorite.toggle()
         do {
-            try modelContext.saveOrRollback()
+            try CatalogMutationBoundary(context: modelContext).toggleFavorite(item)
         } catch {
             saveError = SaveErrorBox(error, situation: .exercise)
             return
