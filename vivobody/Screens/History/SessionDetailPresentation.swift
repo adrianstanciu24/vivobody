@@ -57,10 +57,10 @@ struct SessionDetailPresentation {
             let sets = exercise.orderedSets
             let topSet = exercise.representativeTopSet
             let completedReps = exercise.trackingMode == .reps
-                ? sets.reduce(0) { $0 + ($1.isCompleted ? $1.reps : 0) }
+                ? exercise.completedReps
                 : 0
             let completedDuration = exercise.trackingMode == .duration
-                ? sets.reduce(0) { $0 + ($1.isCompleted ? $1.duration : 0) }
+                ? exercise.completedDuration
                 : 0
             setCount += sets.count(where: \.isCompleted)
             repCount += completedReps

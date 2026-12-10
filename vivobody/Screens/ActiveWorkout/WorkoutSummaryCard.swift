@@ -361,16 +361,10 @@ struct WorkoutSummaryCard: View {
 
     private func exerciseTotalLabel(for exercise: Exercise) -> String {
         if exercise.trackingMode == .duration {
-            let total = exercise.sets
-                .filter(\.isCompleted)
-                .reduce(0) { $0 + $1.duration }
-            return DurationFormatter.compact(total)
+            return DurationFormatter.compact(exercise.completedDuration)
         }
         guard let volume = exercise.completedReceiptTonnage else {
-            let reps = exercise.sets
-                .filter(\.isCompleted)
-                .reduce(0) { $0 + $1.reps }
-            return CountLabel.string(reps, "rep")
+            return CountLabel.string(exercise.completedReps, "rep")
         }
         return WeightFormatter.volumeString(volume, unit: unit)
     }

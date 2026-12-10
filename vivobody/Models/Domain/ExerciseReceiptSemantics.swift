@@ -129,6 +129,16 @@ extension Exercise {
         return total
     }
 
+    /// Reps across completed sets, whatever the tracking mode.
+    var completedReps: Int {
+        sets.reduce(0) { $0 + ($1.isCompleted ? $1.reps : 0) }
+    }
+
+    /// Seconds across completed sets, whatever the tracking mode.
+    var completedDuration: TimeInterval {
+        sets.reduce(0) { $0 + ($1.isCompleted ? $1.duration : 0) }
+    }
+
     var completedReceiptTonnage: Double? {
         if loadMode != .nonComparable {
             return completedComparableTonnage
