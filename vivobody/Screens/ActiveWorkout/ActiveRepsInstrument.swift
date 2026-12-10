@@ -32,9 +32,7 @@ struct ActiveRepsInstrument: View {
 
     private var enteredLoadInstrument: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            if input.instrument.loadMode == .assistanceSubtracted
-                || input.instrument.loadMode == .nonComparable
-            {
+            if input.instrument.showsLoadInputLegend {
                 Text(input.instrument.loadInputLabel)
                     .panelLegendType()
                     .foregroundStyle(Ink.secondary)
@@ -50,7 +48,7 @@ struct ActiveRepsInstrument: View {
                     unitFontSize: 18,
                     numberColor: Ink.primary,
                     unitColor: Ink.secondary,
-                    formatter: activeLoadFormatter,
+                    formatter: input.instrument.activeLoadFormatter,
                     accessibilityLabel: input.instrument.loadInputLabel,
                     showsScrubHint: input.instrument.isActivePage,
                     performsScrubNudge: input.instrument.isActivePage,
@@ -65,7 +63,7 @@ struct ActiveRepsInstrument: View {
                     onScrubEnded: onScrubEnded
                 )
             }
-            assistanceDirectionHint
+            ActiveAssistanceDirectionHint(instrument: input.instrument)
 
             repsRow
         }
@@ -73,15 +71,7 @@ struct ActiveRepsInstrument: View {
 
     private var bodyweightInstrument: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Bodyweight")
-                    .panelLegendType()
-                    .foregroundStyle(Ink.secondary)
-                Spacer(minLength: Space.lg)
-                Text("Added load")
-                    .panelLegendType()
-                    .foregroundStyle(Ink.secondary)
-            }
+            ActiveBodyweightLoadLegend()
 
             HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
                 Text("BW")
@@ -183,40 +173,14 @@ struct ActiveRepsInstrument: View {
         }
     }
 
-    @ViewBuilder
     private func resistanceAccessibleLoadControl(
         @ViewBuilder content: () -> some View
     ) -> some View {
-        if input.instrument.loadMode == .nonComparable {
-            content()
-                .accessibilityRepresentation {
-                    Text("Resistance")
-                        .accessibilityValue(
-                            input.instrument.resistanceAccessibilityValue(
-                                for: weight
-                            )
-                        )
-                        .accessibilityHint("Swipe up or down to change")
-                        .accessibilityAdjustableAction(adjustResistance)
-                }
-        } else {
-            content()
-        }
-    }
-
-    @ViewBuilder
-    private var assistanceDirectionHint: some View {
-        if input.instrument.showsAssistanceDirection {
-            Text("Less assistance = harder")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("assistanceDirectionHint")
-        }
-    }
-
-    private var activeLoadFormatter: ((Double) -> String)? {
-        guard input.instrument.loadMode == .nonComparable else { return nil }
-        return { input.instrument.loadText(for: $0) ?? "" }
+        ActiveResistanceAccessibleLoadControl(
+            instrument: input.instrument,
+            weight: weight,
+            adjustResistance: adjustResistance,
+            content: content
+        )
     }
 }

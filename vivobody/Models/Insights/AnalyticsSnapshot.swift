@@ -298,39 +298,23 @@ nonisolated struct AnalyticsExerciseSnapshot: Equatable {
         _ lhs: AnalyticsSetSnapshot,
         _ rhs: AnalyticsSetSnapshot
     ) -> Bool {
-        let leftPerformance = strengthPerformance(for: lhs)
-        let rightPerformance = strengthPerformance(for: rhs)
-        switch (leftPerformance, rightPerformance) {
-        case let (.some(left), .some(right)):
-            return right.beats(left)
-        case (nil, .some):
-            return true
-        case (.some, nil):
-            return false
-        case (nil, nil):
-            break
-        }
-
-        if performanceSemanticKind.comparesLoad,
-           let leftMarker = loadProfile.withinSnapshotLoadMarker(
-               loggedWeight: lhs.weight
-           ),
-           let rightMarker = loadProfile.withinSnapshotLoadMarker(
-               loggedWeight: rhs.weight
-           ),
-           leftMarker != rightMarker
-        {
-            return leftMarker < rightMarker
-        }
-
-        switch trackingMode {
-        case .reps:
-            if lhs.reps == rhs.reps { return lhs.weight < rhs.weight }
-            return lhs.reps < rhs.reps
-        case .duration:
-            if lhs.duration == rhs.duration { return lhs.weight < rhs.weight }
-            return lhs.duration < rhs.duration
-        }
+        RepresentativeSetRanking.isOrderedBefore(
+            RepresentativeSetRanking.Candidate(
+                performance: strengthPerformance(for: lhs),
+                weight: lhs.weight,
+                reps: lhs.reps,
+                duration: lhs.duration
+            ),
+            RepresentativeSetRanking.Candidate(
+                performance: strengthPerformance(for: rhs),
+                weight: rhs.weight,
+                reps: rhs.reps,
+                duration: rhs.duration
+            ),
+            comparesLoad: performanceSemanticKind.comparesLoad,
+            loadProfile: loadProfile,
+            trackingMode: trackingMode
+        )
     }
 
     /// Completed working sets eligible for strength-set analytics.

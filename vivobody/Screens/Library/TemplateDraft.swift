@@ -159,7 +159,9 @@ struct ExerciseDraft: Identifiable, Hashable {
         )
         self.sets = sets.map { set in
             var set = set
-            if !tracksResistance { set.weight = 0 }
+            if !tracksResistance {
+                set.weight = 0
+            }
             return set
         }
     }
@@ -187,20 +189,9 @@ struct SetDraft: Identifiable, Hashable {
     }
 }
 
-extension ExerciseDraft {
-    var tracksResistance: Bool {
-        ExerciseResistanceCapability.tracksResistance(
-            loadMode: loadMode,
-            equipment: classification?.equipment
-        )
-    }
-
-    func trackedWeight(_ weight: Double) -> Double {
-        ExerciseResistanceCapability.normalizedWeight(
-            weight,
-            loadMode: loadMode,
-            equipment: classification?.equipment
-        )
+extension ExerciseDraft: CatalogLinkedExercise {
+    var resistanceEquipment: Equipment? {
+        classification?.equipment
     }
 
     /// Build from a catalog pick with editable set/rep/time targets.
@@ -397,15 +388,6 @@ extension ExerciseDraft {
 }
 
 extension ExerciseDraft {
-    var performanceSignature: ExercisePerformanceSignature {
-        ExercisePerformanceSignature(modality: modality, trackingMode: trackingMode, loadMode: loadMode,
-                                     bodyweightFraction: bodyweightFraction, tracksResistance: tracksResistance)
-    }
-
-    var historyKey: String {
-        ExerciseIdentity.key(catalogID: catalogID, catalogItemID: catalogItemID, name: name, performanceSignature: performanceSignature)
-    }
-
     func loadSummary(history: ExerciseHistorySummary?, unit: WeightUnit) -> String {
         guard tracksResistance else { return targetSummary }
         let last = history?.mostRecentInstance(matching: performanceSignature)

@@ -61,7 +61,9 @@ nonisolated enum ExerciseIdentity {
         name: String,
         performanceSignature: ExercisePerformanceSignature? = nil
     ) -> String {
-        if let catalogID, !catalogID.isEmpty { return "bundled:\(catalogID)" }
+        if let catalogID, !catalogID.isEmpty {
+            return "bundled:\(catalogID)"
+        }
         if let catalogItemID {
             let base = "catalog:\(catalogItemID.uuidString)"
             guard let performanceSignature else { return base }
@@ -81,13 +83,32 @@ extension String {
     }
 }
 
-extension ExerciseCatalogItem {
+/// Anything that carries an exercise's load interpretation. The defaults
+/// below keep resistance capability and performance identity identical
+/// across catalog items, templates, drafts, and logged exercises.
+nonisolated protocol ExerciseResistanceDescribing {
+    var modality: ExerciseModality { get }
+    var trackingMode: TrackingMode { get }
+    var loadMode: ExerciseLoadMode { get }
+    var bodyweightFraction: Double { get }
+    var resistanceEquipment: Equipment? { get }
+}
+
+nonisolated extension ExerciseResistanceDescribing {
     /// False for fixtures such as unloaded bodyweight work and ab-wheel rollouts.
     /// Non-comparable bands retain the real resistance value entered by the user.
     var tracksResistance: Bool {
         ExerciseResistanceCapability.tracksResistance(
             loadMode: loadMode,
-            equipment: equipment
+            equipment: resistanceEquipment
+        )
+    }
+
+    func trackedWeight(_ weight: Double) -> Double {
+        ExerciseResistanceCapability.normalizedWeight(
+            weight,
+            loadMode: loadMode,
+            equipment: resistanceEquipment
         )
     }
 
@@ -103,6 +124,31 @@ extension ExerciseCatalogItem {
 
     var performanceSemanticKind: PerformanceSemanticKind {
         performanceSignature.performanceKind
+    }
+}
+
+/// An exercise that points back at a catalog item, so its history key is
+/// derived from that link rather than its own identity.
+nonisolated protocol CatalogLinkedExercise: ExerciseResistanceDescribing {
+    var name: String { get }
+    var catalogID: String? { get }
+    var catalogItemID: UUID? { get }
+}
+
+nonisolated extension CatalogLinkedExercise {
+    var historyKey: String {
+        ExerciseIdentity.key(
+            catalogID: catalogID,
+            catalogItemID: catalogItemID,
+            name: name,
+            performanceSignature: performanceSignature
+        )
+    }
+}
+
+nonisolated extension ExerciseCatalogItem: ExerciseResistanceDescribing {
+    var resistanceEquipment: Equipment? {
+        equipment
     }
 
     var historyKey: String {
@@ -115,43 +161,9 @@ extension ExerciseCatalogItem {
     }
 }
 
-extension Exercise {
-    var tracksResistance: Bool {
-        ExerciseResistanceCapability.tracksResistance(
-            loadMode: loadMode,
-            equipment: classification?.equipment
-        )
-    }
-
-    func trackedWeight(_ weight: Double) -> Double {
-        ExerciseResistanceCapability.normalizedWeight(
-            weight,
-            loadMode: loadMode,
-            equipment: classification?.equipment
-        )
-    }
-
-    var performanceSignature: ExercisePerformanceSignature {
-        ExercisePerformanceSignature(
-            modality: modality,
-            trackingMode: trackingMode,
-            loadMode: loadMode,
-            bodyweightFraction: bodyweightFraction,
-            tracksResistance: tracksResistance
-        )
-    }
-
-    var performanceSemanticKind: PerformanceSemanticKind {
-        performanceSignature.performanceKind
-    }
-
-    var historyKey: String {
-        ExerciseIdentity.key(
-            catalogID: catalogID,
-            catalogItemID: catalogItemID,
-            name: name,
-            performanceSignature: performanceSignature
-        )
+nonisolated extension Exercise: CatalogLinkedExercise {
+    var resistanceEquipment: Equipment? {
+        classification?.equipment
     }
 
     func matchesCatalogItem(_ item: ExerciseCatalogItem) -> Bool {
@@ -166,38 +178,8 @@ extension Exercise {
     }
 }
 
-extension TemplateExercise {
-    var tracksResistance: Bool {
-        ExerciseResistanceCapability.tracksResistance(
-            loadMode: loadMode,
-            equipment: classification?.equipment
-        )
-    }
-
-    func trackedWeight(_ weight: Double) -> Double {
-        ExerciseResistanceCapability.normalizedWeight(
-            weight,
-            loadMode: loadMode,
-            equipment: classification?.equipment
-        )
-    }
-
-    var performanceSignature: ExercisePerformanceSignature {
-        ExercisePerformanceSignature(
-            modality: modality,
-            trackingMode: trackingMode,
-            loadMode: loadMode,
-            bodyweightFraction: bodyweightFraction,
-            tracksResistance: tracksResistance
-        )
-    }
-
-    var historyKey: String {
-        ExerciseIdentity.key(
-            catalogID: catalogID,
-            catalogItemID: catalogItemID,
-            name: name,
-            performanceSignature: performanceSignature
-        )
+nonisolated extension TemplateExercise: CatalogLinkedExercise {
+    var resistanceEquipment: Equipment? {
+        classification?.equipment
     }
 }

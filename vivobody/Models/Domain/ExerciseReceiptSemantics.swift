@@ -51,35 +51,23 @@ extension Exercise {
         _ lhs: WorkoutSet,
         _ rhs: WorkoutSet
     ) -> Bool {
-        let leftPerformance = strengthPerformance(for: lhs)
-        let rightPerformance = strengthPerformance(for: rhs)
-        switch (leftPerformance, rightPerformance) {
-        case let (.some(left), .some(right)):
-            return right.beats(left)
-        case (nil, .some):
-            return true
-        case (.some, nil):
-            return false
-        case (nil, nil):
-            break
-        }
-
-        if performanceSemanticKind.comparesLoad,
-           let leftMarker = loadProfile.withinSnapshotLoadMarker(loggedWeight: lhs.weight),
-           let rightMarker = loadProfile.withinSnapshotLoadMarker(loggedWeight: rhs.weight),
-           leftMarker != rightMarker
-        {
-            return leftMarker < rightMarker
-        }
-
-        switch trackingMode {
-        case .reps:
-            if lhs.reps == rhs.reps { return lhs.weight < rhs.weight }
-            return lhs.reps < rhs.reps
-        case .duration:
-            if lhs.duration == rhs.duration { return lhs.weight < rhs.weight }
-            return lhs.duration < rhs.duration
-        }
+        RepresentativeSetRanking.isOrderedBefore(
+            RepresentativeSetRanking.Candidate(
+                performance: strengthPerformance(for: lhs),
+                weight: lhs.weight,
+                reps: lhs.reps,
+                duration: lhs.duration
+            ),
+            RepresentativeSetRanking.Candidate(
+                performance: strengthPerformance(for: rhs),
+                weight: rhs.weight,
+                reps: rhs.reps,
+                duration: rhs.duration
+            ),
+            comparesLoad: performanceSemanticKind.comparesLoad,
+            loadProfile: loadProfile,
+            trackingMode: trackingMode
+        )
     }
 
     func strengthPerformance(for set: WorkoutSet) -> StrengthPerformance? {
@@ -142,7 +130,9 @@ extension Exercise {
     }
 
     var completedReceiptTonnage: Double? {
-        if loadMode != .nonComparable { return completedComparableTonnage }
+        if loadMode != .nonComparable {
+            return completedComparableTonnage
+        }
         guard tracksResistance,
               modality == .dynamicStrength,
               trackingMode == .reps
@@ -210,6 +200,59 @@ extension [WorkoutSession] {
     var comparableTonnageSummary: ComparableTonnageSummary {
         reduce(.zero) { summary, session in
             summary.merging(session.comparableTonnageSummary)
+        }
+    }
+}
+
+/// Orders sets for "representative top set" selection: ranked strength
+/// performance first, then the within-snapshot load marker, then the raw
+/// tracked axis with logged weight as the tiebreak. Shared by the live
+/// model graph and analytics snapshots so both pick the same set.
+nonisolated enum RepresentativeSetRanking {
+    struct Candidate {
+        let performance: StrengthPerformance?
+        let weight: Double
+        let reps: Int
+        let duration: TimeInterval
+    }
+
+    static func isOrderedBefore(
+        _ lhs: Candidate,
+        _ rhs: Candidate,
+        comparesLoad: Bool,
+        loadProfile: ExerciseLoadProfile,
+        trackingMode: TrackingMode
+    ) -> Bool {
+        switch (lhs.performance, rhs.performance) {
+        case let (.some(left), .some(right)):
+            return right.beats(left)
+        case (nil, .some):
+            return true
+        case (.some, nil):
+            return false
+        case (nil, nil):
+            break
+        }
+
+        if comparesLoad,
+           let leftMarker = loadProfile.withinSnapshotLoadMarker(loggedWeight: lhs.weight),
+           let rightMarker = loadProfile.withinSnapshotLoadMarker(loggedWeight: rhs.weight),
+           leftMarker != rightMarker
+        {
+            return leftMarker < rightMarker
+        }
+
+        switch trackingMode {
+        case .reps:
+            if lhs.reps == rhs.reps {
+                return lhs.weight < rhs.weight
+            }
+            return lhs.reps < rhs.reps
+        case .duration:
+            if lhs.duration == rhs.duration {
+                return lhs.weight < rhs.weight
+            }
+            return lhs.duration < rhs.duration
         }
     }
 }
