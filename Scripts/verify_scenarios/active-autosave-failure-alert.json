@@ -1,0 +1,81 @@
+{
+  "name": "active-autosave-failure-alert",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-scheduled-template",
+      "--ui-test-fail-workout-autosave"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "todayStartWorkoutButton",
+        "label": "Start workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayStartWorkoutButton",
+        "label": "Start workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "scheduledWorkoutStartButton",
+        "label": "Start today's workout, Scheduled Test",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "scheduledWorkoutStartButton",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "completeSetButton",
+        "role": "AXButton",
+        "value": "not completed"
+      }
+    },
+    {
+      "wait": {
+        "label": "Couldn't save workout"
+      }
+    },
+    {
+      "tap": {
+        "label": "OK",
+        "role": "AXButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "label": "Couldn't save workout"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "completeSetButton",
+      "role": "AXButton",
+      "value": "not completed"
+    }
+  ],
+  "forbidden": [
+    {
+      "label": "Couldn't save workout"
+    },
+    {
+      "identifier": "restTimerOverlay"
+    }
+  ],
+  "requiredLogs": [
+    "event=storage.save situation=workout outcome=failure"
+  ]
+}

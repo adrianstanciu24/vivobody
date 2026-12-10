@@ -174,7 +174,7 @@ struct AppRoot: View {
                         .matchedTransitionSource(id: ActiveWorkoutTransitionSource.miniBar, in: workoutTransition)
                 }
             }
-            .saveErrorAlert($workout.lastSaveError)
+            .saveErrorAlert(rootSaveError(workout))
             .reviewRequestPresenter()
             .overlay(alignment: .top) {
                 if appState.storageFallbackActive {
@@ -512,6 +512,21 @@ struct AppRoot: View {
                     setID: setID
                 )
             }
+        )
+        .saveErrorAlert(Bindable(workout).lastSaveError)
+    }
+
+    /// A root alert closes the workout sheet or cover to present, so the
+    /// workout screen shows the controller's save errors while it is up and
+    /// the root shows them otherwise, such as after a deferred discard.
+    private func rootSaveError(_ workout: WorkoutSessionController) -> Binding<SaveErrorBox?> {
+        Binding(
+            get: {
+                let isWorkoutScreenShown = workout.editingSession != nil
+                    || (workout.activeSession != nil && workout.isWorkoutExpanded)
+                return isWorkoutScreenShown ? nil : workout.lastSaveError
+            },
+            set: { workout.lastSaveError = $0 }
         )
     }
 

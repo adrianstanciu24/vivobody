@@ -19,6 +19,8 @@ import Foundation
         let opensCustomExerciseEditor: Bool
     }
 
+    struct DebugInjectedSaveFailure: Error {}
+
     struct DebugStoreResetRequest: Equatable {
         let shouldShowOnboarding: Bool
     }
@@ -108,6 +110,12 @@ import Foundation
                   arguments.indices.contains(index + 1)
             else { return nil }
             return CloudRestoreSimulation(rawValue: arguments[index + 1])
+        }
+
+        /// Makes every active-workout autosave fail, so a scenario can check
+        /// that the save-failure alert shows over the workout screen.
+        static func failsWorkoutAutosave(arguments: [String] = CommandLine.arguments) -> Bool {
+            arguments.contains("--ui-test-fail-workout-autosave")
         }
 
         static func requestedTab(arguments: [String] = CommandLine.arguments) -> AppTab? {

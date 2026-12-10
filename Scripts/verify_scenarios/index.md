@@ -8,11 +8,12 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 248.
+Scenario files: 249.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
 | [active-ab-wheel-no-load](active-ab-wheel-no-load.json) | today | `--ui-test-active-ab-wheel -settings.appearance dark` |
+| [active-autosave-failure-alert](active-autosave-failure-alert.json) | today | `--ui-test-scheduled-template --ui-test-fail-workout-autosave` |
 | [active-assistance](active-assistance.json) | today | `--ui-test-active-assistance -settings.appearance dark` |
 | [active-completion-restoration](active-completion-restoration.json) | today | `--ui-test-completion-restoration -settings.weightUnit lb` |
 | [active-duration](active-duration.json) | today | `--ui-test-active-bodyweight-duration -settings.appearance dark` |

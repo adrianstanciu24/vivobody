@@ -125,6 +125,12 @@ final class WorkoutSessionController {
 
         session.normalizeUntrackedResistance()
         do {
+            #if DEBUG
+                if UITestSupport.failsWorkoutAutosave() {
+                    context.rollback()
+                    throw DebugInjectedSaveFailure()
+                }
+            #endif
             try context.saveOrRollback()
             // History, widgets, and analytics refresh once, when editing ends.
             if !isEditing(session) {
