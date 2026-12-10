@@ -222,6 +222,7 @@ Scenario files: 249.
 | [library-search-matching-accessibility-light](library-search-matching-accessibility-light.json) | library | `--static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [library-search-matching-dark](library-search-matching-dark.json) | library | `--static-body -settings.appearance dark` |
 | [library-training-role-filters](library-training-role-filters.json) | library | None declared |
+| [me-body-weight-log](me-body-weight-log.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
 | [me-showcase](me-showcase.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
 | [onboarding-first-workout-accessibility](onboarding-first-workout-accessibility.json) | today | `--ui-test-onboarding -settings.appearance dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [onboarding-first-workout-light](onboarding-first-workout-light.json) | today | `--ui-test-onboarding -settings.appearance light` |

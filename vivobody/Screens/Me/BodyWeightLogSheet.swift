@@ -209,17 +209,11 @@ struct BodyWeightLogSheet: View {
 
         switch target {
         case .create:
-            // Same-day overwrite policy: if a row already exists on
-            // the picked date, mutate it in place. Keeps the chart
-            // honest — one weigh-in per day is the model's intent.
-            if let existing = entries.entry(on: date) {
-                existing.weight = weight
-                existing.date = date
-            } else {
-                let entry = BodyWeightEntry(date: date, weight: weight)
-                context.insert(entry)
+            // Same-day overwrite policy: one weigh-in per day is the
+            // model's intent, so the chart stays honest.
+            performSave { boundary in
+                try boundary.log(weight: weight, on: date, overwriting: entries.entry(on: date))
             }
-            performSave()
 
         case let .edit(entry):
             if let existing = entries.entry(on: date), existing.id != entry.id {
@@ -228,9 +222,9 @@ struct BodyWeightLogSheet: View {
                 isSaving = false
                 pendingMergeTarget = existing
             } else {
-                entry.weight = weight
-                entry.date = date
-                performSave()
+                performSave { boundary in
+                    try boundary.edit(entry, weight: weight, date: date)
+                }
             }
         }
     }
@@ -242,30 +236,18 @@ struct BodyWeightLogSheet: View {
         guard let existing = pendingMergeTarget,
               case let .edit(entry) = target
         else { return }
-        existing.weight = weight
-        existing.date = date
-        context.delete(entry)
         pendingMergeTarget = nil
         isSaving = true
-        performSave()
+        performSave { boundary in
+            try boundary.edit(entry, weight: weight, date: date, mergingInto: existing)
+        }
     }
 
-    private func performSave() {
+    private func performSave(_ mutation: (BodyWeightMutationBoundary) throws -> Void) {
         do {
-            let synchronizedSessions = try BodyWeightSessionSynchronizer.apply(
-                weight: weight,
-                on: date,
-                in: context
-            )
-            try context.saveOrRollback()
-            sessionAnalytics?.invalidate()
-            WidgetSnapshotWriter.writeAll(in: context)
-            for session in synchronizedSessions where session.completedAt == nil {
-                SessionSideEffects.handle(.updated, session: session, in: context)
-            }
+            try mutation(BodyWeightMutationBoundary(context: context, analytics: sessionAnalytics))
             dismiss()
         } catch {
-            context.rollback()
             saveError = SaveErrorBox(error, situation: .bodyWeight)
             isSaving = false
         }

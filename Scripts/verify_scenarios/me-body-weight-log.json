@@ -1,0 +1,138 @@
+{
+  "name": "me-body-weight-log",
+  "launch": {
+    "reset": true,
+    "tab": "me",
+    "arguments": [
+      "--ui-test-me-showcase",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "label": "Your journey",
+        "role": "AXHeading"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^177[.,]6, lb, .*Body weight trend$",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^177[.,]6, lb, .*Body weight trend$",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Log weight",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Log weight",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Log Weight"
+      }
+    },
+    {
+      "tap": {
+        "label": "Save",
+        "role": "AXButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "label": "Log Weight"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Log weight",
+            "role": "AXButton"
+          },
+          {
+            "labelRegex": ".*177[.,]6 lb.*",
+            "role": "AXButton"
+          }
+        ],
+        "forbidden": [
+          {
+            "labelContains": "Couldn't"
+          }
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": ".*178[.,]8 lb.*",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": ".*178[.,]8 lb.*",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Edit Entry"
+      }
+    },
+    {
+      "tap": {
+        "label": "Save",
+        "role": "AXButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "label": "Edit Entry"
+      }
+    }
+  ],
+  "required": [
+    {
+      "labelRegex": ".*177[.,]6 lb.*",
+      "role": "AXButton"
+    },
+    {
+      "labelRegex": ".*178[.,]8 lb.*",
+      "role": "AXButton"
+    },
+    {
+      "labelRegex": ".*180[.,]0 lb.*",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "labelContains": "Couldn't"
+    },
+    {
+      "label": "Overwrite existing entry?"
+    }
+  ]
+}

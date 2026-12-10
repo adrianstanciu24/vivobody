@@ -130,10 +130,8 @@ struct BodyWeightDetail: View {
         ) { entry in
             Button("Cancel", role: .cancel) { pendingDelete = nil }
             Button("Delete", role: .destructive) {
-                context.delete(entry)
                 do {
-                    try context.saveOrRollback()
-                    WidgetSnapshotWriter.writeAll(in: context)
+                    try BodyWeightMutationBoundary(context: context).delete(entry)
                     pendingDelete = nil
                     Haptics.rigid()
                 } catch {
