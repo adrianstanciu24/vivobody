@@ -47,13 +47,6 @@ nonisolated enum WeightUnit: String, Hashable, CaseIterable, Identifiable {
 
     // MARK: - Plate / bar metadata (consumed by PlateVisualizer)
 
-    var standardBarWeight: Double {
-        switch self {
-        case .lb: 45
-        case .kg: 20
-        }
-    }
-
     var standardPlates: [Double] {
         switch self {
         case .lb: [45, 35, 25, 10, 5, 2.5, 1.25]
@@ -114,17 +107,6 @@ nonisolated enum WeightUnit: String, Hashable, CaseIterable, Identifiable {
         switch self {
         case .lb: 0.2
         case .kg: 0.1
-        }
-    }
-
-    /// Fine-grained increment choices for body-weight entry. These are
-    /// intentionally tighter than barbell steps: the first value matches
-    /// ordinary digital-scale precision, while the larger values make a
-    /// first-time setup faster without turning the control into a keyboard.
-    var bodyWeightStepOptions: [Double] {
-        switch self {
-        case .lb: [0.2, 0.5, 1]
-        case .kg: [0.1, 0.5, 1]
         }
     }
 

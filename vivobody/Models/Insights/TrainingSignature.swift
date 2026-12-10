@@ -141,24 +141,6 @@ nonisolated struct TrainingSignature {
 
 // MARK: - Aggregation
 
-extension [WorkoutSession] {
-    /// Build the lifetime training signature as of `now`.
-    func trainingSignature(now: Date = Date()) -> TrainingSignature {
-        let archived = filter { $0.completedAt != nil }
-        let accumulator = AnalyticsAccumulator.replay(
-            AnalyticsSnapshot(sessions: archived)
-        )
-        let progress = accumulator.progressByExercise
-        return TrainingSignature(
-            groupVolume: accumulator.allTimeMuscleGroupVolume(now: now),
-            cadence: accumulator.archiveOverview(
-                progress: progress,
-                now: now
-            ).averageWorkoutsPerWeek
-        )
-    }
-}
-
 nonisolated extension AnalyticsAccumulator {
     /// Group-level hard-set allocation prices each exercise once per
     /// group using its strongest exact-region role. Taxonomy splits

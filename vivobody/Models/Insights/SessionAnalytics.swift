@@ -45,14 +45,6 @@ final class SessionAnalytics {
         coreFingerprint != nil
     }
 
-    var hasInsightsReports: Bool {
-        insightsReports != nil
-    }
-
-    var hasExerciseHistorySummaries: Bool {
-        exerciseHistoryFingerprint != nil
-    }
-
     /// Reuse the widget projection only while it still represents the current
     /// archive invalidation and calendar day. Callers that receive nil must
     /// join or request the canonical snapshot generation instead of treating
@@ -337,24 +329,6 @@ final class SessionAnalytics {
         lastInstances = history.compactMapValues { $0.lastExerciseInstance }
         exerciseHistoryFingerprint = requestKey(for: sessions)
         return history
-    }
-
-    /// Test/support hook that waits for the currently requested core
-    /// and any deep task it launches. Production views do not await it;
-    /// they observe published reports instead.
-    func waitForPendingWork() async {
-        await coreTask?.value
-        await deepTask?.value
-    }
-
-    /// Capture the current task identities before a request supersedes them.
-    /// Concurrency tests await these handles to prove stale work reached the
-    /// coordinator's generation guard without relying on scheduler timing.
-    func pendingWorkTasks() -> (
-        core: Task<Void, Never>?,
-        deep: Task<Void, Never>?
-    ) {
-        (coreTask, deepTask)
     }
 
     /// Return widget analytics for the requested archive generation.

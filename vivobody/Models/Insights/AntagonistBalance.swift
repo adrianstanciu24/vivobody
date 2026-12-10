@@ -179,14 +179,6 @@ nonisolated struct AntagonistPair: Identifiable, Hashable {
     var skew: Double {
         abs(leftShare - 0.5)
     }
-
-    var heavierLabel: String {
-        leftShare >= 0.5 ? leftLabel : rightLabel
-    }
-
-    var lighterLabel: String {
-        leftShare >= 0.5 ? rightLabel : leftLabel
-    }
 }
 
 // MARK: - Board
@@ -205,12 +197,6 @@ nonisolated struct AntagonistBoard {
 
     var hasAny: Bool {
         pairs.contains { $0.hasMeaningfulWork }
-    }
-
-    var imbalancedCount: Int {
-        pairs.lazy.count(where: {
-            !$0.isDescriptive && $0.hasMeaningfulWork && !$0.isBalanced
-        })
     }
 
     /// The most lopsided pair — drives the headline.

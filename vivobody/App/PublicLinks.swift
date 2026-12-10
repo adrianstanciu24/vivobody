@@ -11,7 +11,6 @@
 import Foundation
 
 enum PublicLinks {
-    static let website = URL(string: "https://vivobody.app/")!
     static let privacyPolicy = URL(string: "https://vivobody.app/privacy/")!
     static let support = URL(string: "https://vivobody.app/support/")!
 }

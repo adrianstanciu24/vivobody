@@ -18,30 +18,6 @@ actor AnalyticsSnapshotStore {
         let rebuiltSessionCount: Int
         let usedFullReload: Bool
         let didChangeArchive: Bool
-
-        /// The actor publishes sessions newest-first. Binary search preserves
-        /// the old any-session-on-this-day semantics even when clock changes
-        /// leave future-dated sessions ahead of today's workout.
-        func containsSession(
-            on date: Date,
-            calendar: Calendar = .current
-        ) -> Bool {
-            guard let interval = calendar.dateInterval(of: .day, for: date)
-            else { return false }
-
-            var lowerBound = 0
-            var upperBound = snapshot.sessions.count
-            while lowerBound < upperBound {
-                let middle = lowerBound + (upperBound - lowerBound) / 2
-                if snapshot.sessions[middle].date >= interval.end {
-                    lowerBound = middle + 1
-                } else {
-                    upperBound = middle
-                }
-            }
-            guard lowerBound < snapshot.sessions.count else { return false }
-            return snapshot.sessions[lowerBound].date >= interval.start
-        }
     }
 
     private var snapshotsBySessionID: [UUID: AnalyticsSessionSnapshot] = [:]

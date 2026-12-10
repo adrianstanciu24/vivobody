@@ -43,16 +43,6 @@ struct UpNext {
 
     let kind: Kind
 
-    /// Whether there's anything to show on Today. Unscheduled (no
-    /// pinned days) and a rest with no resolvable next both hide.
-    var isPresentable: Bool {
-        switch kind {
-        case .scheduled: true
-        case let .rest(_, next, _, _): next != nil
-        case .unscheduled: false
-        }
-    }
-
     /// `load` accepts an already-computed training-load report (the
     /// SessionAnalytics cache) so per-render callers skip the archive
     /// replay; when nil the report is derived from `sessions`.

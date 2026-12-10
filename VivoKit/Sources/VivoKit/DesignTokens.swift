@@ -54,18 +54,10 @@
             highContrastDark: UIColor(red: 1.0, green: 0.52, blue: 0.05, alpha: 0.55),
             highContrastLight: UIColor(red: 0.56, green: 0.18, blue: 0.0, alpha: 0.55)
         )
-        public static let primaryShadow = adaptiveColor(
-            dark: UIColor(red: 0.72, green: 0.30, blue: 0.0, alpha: 1.0),
-            light: UIColor(red: 0.45, green: 0.14, blue: 0.0, alpha: 1.0),
-            highContrastDark: UIColor(red: 0.84, green: 0.35, blue: 0.0, alpha: 1.0),
-            highContrastLight: UIColor(red: 0.38, green: 0.10, blue: 0.0, alpha: 1.0)
-        )
 
         public static let success = primary
-        public static let successDim = primaryDim
         public static let inProgress = primary
         public static let complete = primary
-        public static let completeDim = primaryDim
         public static let onAccent = adaptiveColor(
             dark: .black,
             light: .black,

@@ -251,11 +251,6 @@ nonisolated enum SupersetGrouping {
         apply(linkingSeam(at: index, inIDs: ordered.map(\.supersetID)), to: ordered)
     }
 
-    /// Break the seam between `ordered[index]` and `ordered[index + 1]`.
-    static func unlinkSeam(at index: Int, in ordered: [any SupersetMember]) {
-        apply(unlinkingSeam(at: index, inIDs: ordered.map(\.supersetID)), to: ordered)
-    }
-
     /// Pull one member out of its group; a group left with a single
     /// member dissolves.
     static func unlink(_ member: any SupersetMember, in ordered: [any SupersetMember]) {

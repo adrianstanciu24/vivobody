@@ -137,12 +137,6 @@ enum SpotlightIndexer {
         }
     }
 
-    static func removeAllExercises() {
-        enqueue {
-            try? await CSSearchableIndex.default().deleteAppEntities(ofType: ExerciseEntity.self)
-        }
-    }
-
     // MARK: - Serialization
 
     private static func enqueue(_ operation: @escaping @MainActor @Sendable () async -> Void) {

@@ -6,7 +6,7 @@
 //  exercises tab and the ExercisePickerSheet delegate text search
 //  here so the two surfaces rank identically. Pure function over
 //  catalog items + query + the user's tracked-exercise keys — no
-//  SwiftData, no UI — so it is unit-tested directly.
+//  SwiftData, no UI.
 //
 //  A search has three stages. Typo correction (ExerciseSearchCorrector)
 //  replaces a query word that no catalog word contains with the closest
@@ -32,21 +32,6 @@
 //
 
 import Foundation
-
-enum ExerciseSearch {
-    /// Returns `items` filtered and sorted by relevance to `query`.
-    /// An empty/whitespace query returns `items` unchanged in their
-    /// original order — the caller is expected to group for browsing
-    /// when no search is active.
-    static func rank(
-        items: [ExerciseCatalogItem],
-        query: String,
-        trackedKeys: Set<String> = []
-    ) -> [ExerciseCatalogItem] {
-        let index = ExerciseSearchIndex(items: items)
-        return index.rank(index.plan(for: query), trackedKeys: trackedKeys)
-    }
-}
 
 /// One query, prepared for ranking.
 struct ExerciseSearchPlan {

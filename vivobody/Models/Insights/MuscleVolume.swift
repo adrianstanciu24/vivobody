@@ -208,11 +208,6 @@ nonisolated struct MuscleVolumeSummary {
     /// and longest-rested ahead of merely-under ones. Used to name
     /// names in the headline.
     let neglected: [MuscleVolumeStat]
-
-    /// Was anything trained at all in the window?
-    var hasWindowActivity: Bool {
-        optimalCount + underCount + highCount > 0
-    }
 }
 
 nonisolated extension [MuscleVolumeStat] {

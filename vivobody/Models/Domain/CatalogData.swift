@@ -111,10 +111,6 @@ nonisolated struct CatalogRecord: Decodable {
         searchPriority ?? 0
     }
 
-    var bodyweightFractionValue: Double {
-        bodyweightFraction
-    }
-
     var muscleInvolvement: Muscle.Involvement {
         Muscle.Involvement(contributions: involvement.map {
             .init(muscle: $0.muscle, role: $0.role)

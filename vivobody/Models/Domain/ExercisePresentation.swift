@@ -49,14 +49,6 @@ extension ExerciseModality {
         case .dynamicStrength, .power: "time"
         }
     }
-
-    /// Natural plural for summaries whose timed sets have a range.
-    nonisolated var durationCountLabel: String {
-        switch self {
-        case .isometricStrength: "holds"
-        case .dynamicStrength, .power: "timed sets"
-        }
-    }
 }
 
 extension ExerciseLoadMode {
@@ -106,37 +98,6 @@ extension ExerciseLoadMode {
             return weight > 0 ? "\(formatted) assist" : "Unassisted"
         case .nonComparable:
             return weight > 0 ? "\(formatted) resistance" : nil
-        }
-    }
-
-    /// Semantic range counterpart to `summaryLoadLabel`. Used for
-    /// pyramid/wave plans whose explicit sets do not share one load.
-    nonisolated func summaryLoadRangeLabel(
-        _ firstWeight: Double,
-        _ secondWeight: Double,
-        unit: WeightUnit
-    ) -> String? {
-        let lower = max(0, min(firstWeight, secondWeight))
-        let upper = max(0, max(firstWeight, secondWeight))
-        guard lower != upper else {
-            return summaryLoadLabel(lower, unit: unit)
-        }
-
-        let lowerValue = WeightFormatter.string(lower, unit: unit, includeUnit: false)
-        let upperValue = WeightFormatter.string(upper, unit: unit, includeUnit: true)
-        switch self {
-        case .external:
-            return "\(lowerValue)–\(upperValue)"
-        case .bodyweightAdded:
-            return lower > 0
-                ? "BW + \(lowerValue)–\(upperValue)"
-                : "BW–BW + \(upperValue)"
-        case .assistanceSubtracted:
-            return lower > 0
-                ? "\(lowerValue)–\(upperValue) assist"
-                : "Unassisted–\(upperValue) assist"
-        case .nonComparable:
-            return upper > 0 ? "\(lowerValue)–\(upperValue) resistance" : nil
         }
     }
 

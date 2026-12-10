@@ -76,10 +76,6 @@ nonisolated struct ScrubDragUpdate: Equatable {
 nonisolated struct ScrubCoastPlan: Equatable {
     let direction: ScrubDirection
     let intervals: [TimeInterval]
-
-    var detentCount: Int {
-        intervals.count
-    }
 }
 
 nonisolated enum ScrubCoastOutcome: Equatable {

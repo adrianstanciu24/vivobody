@@ -165,17 +165,6 @@ nonisolated extension Exercise: CatalogLinkedExercise {
     var resistanceEquipment: Equipment? {
         classification?.equipment
     }
-
-    func matchesCatalogItem(_ item: ExerciseCatalogItem) -> Bool {
-        if let catalogID, let itemCatalogID = item.catalogID {
-            return catalogID == itemCatalogID
-        }
-        if let catalogItemID {
-            return catalogItemID == item.id
-                && performanceSignature == item.performanceSignature
-        }
-        return false
-    }
 }
 
 nonisolated extension TemplateExercise: CatalogLinkedExercise {

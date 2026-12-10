@@ -43,10 +43,6 @@ nonisolated struct ConsistencyReport {
     static let windowWeeks = 26
     /// Trailing window for the rhythm + effort rollups.
     static let recentDays = 28
-    /// Reps-in-reserve below this reads as grinding near failure;
-    /// above the high mark, too much left in the tank.
-    static let targetRIRLow = 1.0
-    static let targetRIRHigh = 3.0
 
     /// Heatmap columns, oldest → newest; each column is seven days
     /// beginning on the current calendar's locale-aware week boundary.
@@ -64,10 +60,6 @@ nonisolated struct ConsistencyReport {
 
     var hasActivity: Bool {
         daysTrainedInWindow > 0
-    }
-
-    var hasRecentActivity: Bool {
-        recentSessions > 0
     }
 
     var rirCoverage: Double {

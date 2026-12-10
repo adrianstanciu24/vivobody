@@ -119,53 +119,6 @@ struct WidgetStat: Identifiable, Hashable {
     }
 }
 
-struct WidgetStatStrip: View {
-    let stats: [WidgetStat]
-    var compact: Bool = false
-
-    var body: some View {
-        HStack(alignment: .top, spacing: compact ? Space.sm : Space.md) {
-            ForEach(stats) { stat in
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text(stat.value)
-                            .font(compact ? Typography.metricInline : Typography.statValue)
-                            .foregroundStyle(stat.accent ? Tint.primaryText : Ink.primary)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        if let unit = stat.unit {
-                            Text(unit)
-                                .font(Typography.metricUnit)
-                                .foregroundStyle(Ink.secondary)
-                                .lineLimit(1)
-                        }
-                    }
-                    Text(stat.label)
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.tertiary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(stat.value)\(stat.unit.map { " \($0)" } ?? "") \(stat.label)")
-            }
-        }
-    }
-}
-
-struct WidgetGlassPanel<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .padding(.horizontal, Space.md)
-            .padding(.vertical, Space.sm)
-            .modifier(WidgetGlassPanelModifier())
-    }
-}
-
 private struct WidgetGlassPanelModifier: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
@@ -224,41 +177,6 @@ private struct WidgetProLockModifier: ViewModifier {
 extension View {
     func widgetProLocked(_ title: String) -> some View {
         modifier(WidgetProLockModifier(title: title))
-    }
-}
-
-struct WidgetExerciseRows: View {
-    let exercises: [UpNextExerciseSnapshot]
-    let limit: Int
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(exercises.prefix(limit)).indices, id: \.self) { index in
-                let exercise = Array(exercises.prefix(limit))[index]
-                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                    Text(exercise.name)
-                        .font(Typography.headline)
-                        .foregroundStyle(Ink.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                    Spacer(minLength: Space.sm)
-                    Text(exercise.setSpec)
-                        .font(Typography.metricUnit)
-                        .foregroundStyle(Ink.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .frame(minHeight: 28)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(exercise.name), \(exercise.setSpec)")
-
-                if index < min(exercises.count, limit) - 1 {
-                    Rectangle()
-                        .fill(Surface.edge)
-                        .frame(height: 0.5)
-                }
-            }
-        }
     }
 }
 

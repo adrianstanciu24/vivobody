@@ -222,25 +222,6 @@ nonisolated enum MuscleDevelopment {
         return state
     }
 
-    /// Development intensities keyed by `BodyModel.scn` node name
-    /// (adaptation channel only). Both `_L`/`_R` meshes share a value.
-    @MainActor
-    static func nodeIntensities(
-        from sessions: [WorkoutSession],
-        now: Date = Date(),
-        parameters: Parameters = .default
-    ) -> [String: CGFloat] {
-        let state = simulate(from: sessions, now: now, parameters: parameters)
-        var result: [String: CGFloat] = [:]
-        for (muscle, value) in state.intensities {
-            let v = CGFloat(value)
-            for node in muscle.nodeNames {
-                result[node] = v
-            }
-        }
-        return result
-    }
-
     /// All channels keyed by `BodyModel.scn` node name. Convenience
     /// over `simulate(...).nodeChannels` for one-shot callers.
     @MainActor
@@ -294,25 +275,4 @@ nonisolated enum MuscleDevelopment {
     }
 
     // MARK: - Stimulus from a session
-
-    /// Per-muscle stimulus (hard sets) for one session. This is the
-    /// same per-set credit `MuscleVolume` accrues — the weekly-rate
-    /// scaling happens in `applyStimulus`, so the two surfaces share
-    /// one definition of "a set of work."
-    @MainActor
-    static func sessionStimulus(
-        _ session: WorkoutSession,
-        parameters: Parameters = .default
-    ) -> [Muscle: Double] {
-        var stimulus: [Muscle: Double] = [:]
-        for exercise in session.orderedExercises {
-            for (muscle, sets) in SetStimulus.credit(
-                for: exercise,
-                parameters: parameters.stimulus
-            ) {
-                stimulus[muscle, default: 0] += sets
-            }
-        }
-        return stimulus
-    }
 }

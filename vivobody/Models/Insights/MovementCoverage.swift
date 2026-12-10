@@ -36,10 +36,6 @@ nonisolated struct MovementCoverage {
         classifiedSets > 0
     }
 
-    var missingPlanes: [MovementPlane] {
-        MovementPlane.allCases.filter { setsByPlane[$0, default: 0] == 0 }
-    }
-
     func share(_ plane: MovementPlane) -> Double {
         classifiedSets > 0 ? setsByPlane[plane, default: 0] / classifiedSets : 0
     }

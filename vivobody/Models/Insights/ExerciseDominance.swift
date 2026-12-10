@@ -48,17 +48,6 @@ nonisolated struct ExerciseDominanceBoard {
         stats.first
     }
 
-    /// Share of qualifying sets held by the #1 lift, `0…1`.
-    var topShare: Double {
-        top?.share ?? 0
-    }
-
-    /// Combined share of the top two lifts, `0…1`. The "are two
-    /// lifts doing half the work?" headline read.
-    var topTwoShare: Double {
-        stats.prefix(2).reduce(0) { $0 + $1.share }
-    }
-
     /// Whether any qualifying strength sets have been logged.
     var hasAny: Bool {
         !stats.isEmpty

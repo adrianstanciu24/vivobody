@@ -24,7 +24,7 @@
 //
 //  Sectioned by muscle group for browsing; while a search query is
 //  active the sections collapse into a flat, relevance-ranked list
-//  (see ExerciseSearch) so "pull" surfaces "Pull-Up" first instead
+//  (see ExerciseSearchIndex) so "pull" surfaces "Pull-Up" first instead
 //  of respecting muscle-group enum order. Search uses
 //  .searchable(placement: .toolbar) + .searchToolbarBehavior(.minimize)
 //  — the field lives in the bottom toolbar and collapses on scroll,

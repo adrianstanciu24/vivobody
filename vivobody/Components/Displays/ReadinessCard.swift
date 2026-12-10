@@ -103,16 +103,6 @@ struct ReadinessCard: View {
         return parts.joined(separator: " ")
     }
 
-    /// Compatibility used by Today while its container owns the section heading.
-    static func statusText(for report: TrainingLoadReport) -> String? {
-        switch report.verdict {
-        case .insufficient: "Range forming"
-        case .low: "Below range"
-        case .productive: "Within range"
-        case .high: "Above range"
-        }
-    }
-
     /// The verdict's graphical ink, shared with the training-load decoder.
     static func statusColor(for report: TrainingLoadReport) -> Color {
         switch report.verdict {

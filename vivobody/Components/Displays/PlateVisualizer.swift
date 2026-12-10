@@ -20,8 +20,8 @@ import VivoKit
 
 // `WeightUnit` (lb / kg) lives in Models/WeightUnit.swift now so
 // every layer (formatter, scrubber, display) shares one source of
-// truth. PlateVisualizer just consumes the enum's `standardBarWeight`
-// and `standardPlates` accessors here.
+// truth. PlateVisualizer just consumes the enum's `standardPlates`
+// accessor here.
 
 struct LoadedPlate: Identifiable, Hashable {
     let weight: Double

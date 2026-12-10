@@ -325,48 +325,6 @@ extension ExerciseDraft: CatalogLinkedExercise {
 
     // MARK: - Mode transitions
 
-    /// Materialize per-set rows from the uniform fields. No-op if
-    /// we're already in per-set mode with rows present.
-    mutating func switchToPerSet() {
-        guard !isPerSet || sets.isEmpty else {
-            isPerSet = true
-            return
-        }
-        let count = max(1, plannedSets)
-        let weight = plannedWeight
-        let reps = plannedReps
-        let duration = plannedDuration
-        sets = (0 ..< count).map { _ in SetDraft(weight: weight, reps: reps, duration: duration) }
-        isPerSet = true
-        loadPolicy = .fixed
-        hasStartingLoad = true
-    }
-
-    /// Collapse explicit rows back to uniform. Only safe when every
-    /// row carries identical weight & reps — otherwise calling this
-    /// silently flattens variation. The editor should call
-    /// `canCollapseToUniform` first.
-    mutating func switchToUniform() {
-        if let first = sets.first {
-            plannedSets = sets.count
-            plannedReps = first.reps
-            plannedWeight = first.weight
-            plannedDuration = first.duration
-        }
-        isPerSet = false
-        sets = []
-    }
-
-    /// True when every per-set row carries identical weight + reps,
-    /// so collapsing to uniform is lossless.
-    var canCollapseToUniform: Bool {
-        guard let first = sets.first else { return true }
-        return sets.allSatisfy {
-            $0.weight == first.weight && $0.reps == first.reps
-                && $0.duration == first.duration
-        }
-    }
-
     var targetSummary: String {
         let count = isPerSet ? sets.count : plannedSets
         if trackingMode == .duration {

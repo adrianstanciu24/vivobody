@@ -84,17 +84,6 @@ nonisolated enum ExerciseModality: String, Codable, Hashable, CaseIterable {
         }
     }
 
-    /// Whether the modality and tracking unit form a meaningful
-    /// strength-PR comparison.
-    nonisolated func supportsStrengthPR(for trackingMode: TrackingMode) -> Bool {
-        switch (self, trackingMode) {
-        case (.dynamicStrength, .reps), (.isometricStrength, .duration):
-            true
-        default:
-            false
-        }
-    }
-
     /// Exact record semantics including resistance interpretation. Power
     /// earns load records only for rep-tracked external implements;
     /// jumps, bands, and bodyweight ballistic work remain unranked.

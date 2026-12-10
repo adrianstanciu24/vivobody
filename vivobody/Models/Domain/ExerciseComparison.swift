@@ -48,20 +48,6 @@ nonisolated struct ExerciseComparison {
         case neither
     }
 
-    /// Factual stimulus overlap. Shared collections answer where both
-    /// exercises assign nonzero hard-set credit; emphasized collections
-    /// answer where one side assigns more credit. Those collections can
-    /// overlap by design: a muscle may work in both exercises while one
-    /// exercise emphasizes it more strongly.
-    struct TrainingOverlap: Hashable {
-        let sharedMuscles: [Muscle]
-        let anchorEmphasizedMuscles: [Muscle]
-        let otherEmphasizedMuscles: [Muscle]
-        let sharedRegions: [MuscleGroup]
-        let anchorEmphasizedRegions: [MuscleGroup]
-        let otherEmphasizedRegions: [MuscleGroup]
-    }
-
     // MARK: - Muscle deltas
 
     /// How one muscle's role differs between the two exercises.
@@ -147,48 +133,10 @@ nonisolated struct ExerciseComparison {
             }
     }
 
-    var roleChanges: [MuscleDelta] {
-        muscleDeltas.filter {
-            if case .roleChange = $0.change { return true }
-            return false
-        }
-    }
-
-    var anchorOnlyDeltas: [MuscleDelta] {
-        muscleDeltas.filter {
-            if case .anchorOnly = $0.change { return true }
-            return false
-        }
-    }
-
-    var otherOnlyDeltas: [MuscleDelta] {
-        muscleDeltas.filter {
-            if case .otherOnly = $0.change { return true }
-            return false
-        }
-    }
-
-    var sharedDeltas: [MuscleDelta] {
-        muscleDeltas.filter {
-            if case .shared = $0.change { return true }
-            return false
-        }
-    }
-
     /// Muscles that receive no effective hard-set credit on either
     /// side, including primary/secondary roles in gated modalities.
     var nonVolumeDeltas: [MuscleDelta] {
         muscleDeltas.filter(\.earnsVolumeInNeither)
-    }
-
-    /// The anatomical subset that is genuinely no stronger than a
-    /// stabilizer on either side. Kept distinct from `nonVolumeDeltas`
-    /// so a primary power role is never mislabeled as stabilization.
-    var stabilizerOnlyDeltas: [MuscleDelta] {
-        nonVolumeDeltas.filter {
-            ($0.anchorRole?.volumeCredit ?? 0) == 0
-                && ($0.otherRole?.volumeCredit ?? 0) == 0
-        }
     }
 
     var trainingVolumeAvailability: TrainingVolumeAvailability {
@@ -200,53 +148,6 @@ nonisolated struct ExerciseComparison {
         case (false, true): .otherOnly
         case (false, false): .neither
         }
-    }
-
-    var trainingOverlap: TrainingOverlap {
-        let deltas = muscleDeltas
-        let sharedMuscles = deltas.filter {
-            $0.anchorVolumeCredit > 0 && $0.otherVolumeCredit > 0
-        }.map(\.muscle)
-        let anchorEmphasizedMuscles = deltas.filter {
-            $0.anchorVolumeCredit > $0.otherVolumeCredit
-        }.map(\.muscle)
-        let otherEmphasizedMuscles = deltas.filter {
-            $0.otherVolumeCredit > $0.anchorVolumeCredit
-        }.map(\.muscle)
-
-        var anchorCreditByRegion: [MuscleGroup: Double] = [:]
-        var otherCreditByRegion: [MuscleGroup: Double] = [:]
-        for delta in deltas {
-            let region = delta.muscle.group
-            anchorCreditByRegion[region] = max(
-                anchorCreditByRegion[region] ?? 0,
-                delta.anchorVolumeCredit
-            )
-            otherCreditByRegion[region] = max(
-                otherCreditByRegion[region] ?? 0,
-                delta.otherVolumeCredit
-            )
-        }
-
-        let sharedRegions = MuscleGroup.allCases.filter {
-            (anchorCreditByRegion[$0] ?? 0) > 0
-                && (otherCreditByRegion[$0] ?? 0) > 0
-        }
-        let anchorEmphasizedRegions = MuscleGroup.allCases.filter {
-            (anchorCreditByRegion[$0] ?? 0) > (otherCreditByRegion[$0] ?? 0)
-        }
-        let otherEmphasizedRegions = MuscleGroup.allCases.filter {
-            (otherCreditByRegion[$0] ?? 0) > (anchorCreditByRegion[$0] ?? 0)
-        }
-
-        return TrainingOverlap(
-            sharedMuscles: sharedMuscles,
-            anchorEmphasizedMuscles: anchorEmphasizedMuscles,
-            otherEmphasizedMuscles: otherEmphasizedMuscles,
-            sharedRegions: sharedRegions,
-            anchorEmphasizedRegions: anchorEmphasizedRegions,
-            otherEmphasizedRegions: otherEmphasizedRegions
-        )
     }
 
     /// One exercise at a time, with no stronger-side merging. The

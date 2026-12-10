@@ -137,10 +137,6 @@ enum WidgetSnapshotWriter {
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.activeWorkoutKind)
     }
 
-    static func reloadUpNext() {
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.upNextKind)
-    }
-
     /// Mirror the app-owned appearance setting into the App Group. Widget
     /// timelines reload only when the stored preference actually changes.
     static func writeAppearance(_ appearance: AppAppearance) {

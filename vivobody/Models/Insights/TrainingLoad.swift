@@ -41,11 +41,6 @@ nonisolated enum LoadVerdict: Hashable {
     /// derive from these bounds.
     static let recentRatioBand: ClosedRange<Double> = 0.8 ... 1.3
 
-    /// Compatibility spelling for existing non-Insights consumers.
-    static var productiveRatioBand: ClosedRange<Double> {
-        recentRatioBand
-    }
-
     static func from(ratio: Double) -> LoadVerdict {
         switch ratio {
         case ..<recentRatioBand.lowerBound: .low
@@ -224,14 +219,6 @@ nonisolated struct TrainingLoadReport: Hashable {
 
     var observedBaselineDays: Int {
         min(Self.baselineMinimumDays, max(0, daysLogged))
-    }
-
-    var baselineDaysRemaining: Int {
-        max(0, Self.baselineMinimumDays - daysLogged)
-    }
-
-    var baselineWeeksRemaining: Int {
-        max(0, Self.requiredActiveBaselineWeeks - activeBaselineWeeks)
     }
 
     var changeFromUsual: Double? {

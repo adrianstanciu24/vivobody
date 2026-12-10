@@ -87,18 +87,6 @@ nonisolated struct StrengthOutlookStat: Identifiable, Hashable {
     var isFreshPR: Bool {
         isRecentE1RMHigh
     }
-
-    /// Compatibility for older summary call sites. Strength presents
-    /// this as an e1RM-high estimate rather than a generic personal record.
-    var daysToPR: Int? {
-        daysToE1RMHigh
-    }
-
-    /// How close the latest estimate sits to the all-time best, `0...1`.
-    var fractionOfBest: Double {
-        guard bestE1RM > 0 else { return 0 }
-        return Swift.min(1, Swift.max(0, currentE1RM / bestE1RM))
-    }
 }
 
 // MARK: - Board
@@ -131,18 +119,6 @@ nonisolated struct StrengthOutlookBoard {
 
     var hasAny: Bool {
         !stats.isEmpty
-    }
-
-    var climbingCount: Int {
-        stats.lazy.count(where: { $0.trend == .climbing })
-    }
-
-    var plateauedCount: Int {
-        stats.lazy.count(where: { $0.trend == .plateaued })
-    }
-
-    var slippingCount: Int {
-        stats.lazy.count(where: { $0.trend == .slipping })
     }
 
     /// The actionable climbing lift with the soonest projected e1RM high.

@@ -10,7 +10,6 @@
 //  Surfaces:
 //    • trainingAgeText — "Training since May 2026 · 13 months"
 //    • workoutStreak  — consistency as weeks-in-a-row (current + longest)
-//    • personalRecords — progress series ordered by most-recent PR
 //    • milestones     — threshold badges across the lifetime totals
 //    • monthlyRecap   — the current calendar month's recap
 //
@@ -133,11 +132,6 @@ nonisolated extension ExerciseProgress {
     var recordPoint: ExerciseProgressPoint? {
         points.last(where: { $0.isStrengthPR })
     }
-
-    /// Date the standing record was set.
-    var recordDate: Date? {
-        recordPoint?.date
-    }
 }
 
 // MARK: - Journey aggregates
@@ -158,13 +152,6 @@ extension [WorkoutSession] {
     /// Consistency as weeks-in-a-row (see `WorkoutStreak`).
     var workoutStreak: WorkoutStreak {
         WorkoutStreak.compute(dates: map { $0.completedAt ?? $0.startedAt })
-    }
-
-    /// Per-exercise progress ordered by the recency of its standing
-    /// record — freshest achievements first. Reuses `progressByExercise`
-    /// (≥2 data points), the same source as the lifetime PR count.
-    var personalRecords: [StandingRecord] {
-        progressByExercise.standingRecords
     }
 
     /// Lifetime milestone badges across four categories. `prCount`

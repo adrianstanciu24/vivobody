@@ -86,10 +86,6 @@ nonisolated struct IntensityMix: Hashable {
         total > 0
     }
 
-    var hasSparseSample: Bool {
-        hasData && total < Self.minimumClearSampleSets
-    }
-
     func count(_ zone: IntensityZone) -> Int {
         switch zone {
         case .strength: strengthSets

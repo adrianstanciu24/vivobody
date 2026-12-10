@@ -147,13 +147,6 @@ nonisolated struct ExerciseProgressPoint: Identifiable, Hashable {
         )
     }
 
-    /// Scalar y/display value for the record performance. Record
-    /// ordering itself uses `strengthPerformance`, including reps as
-    /// the tie-breaker for equal dynamic loads.
-    var strengthPRMetric: Double? {
-        strengthPerformance?.primaryMetric
-    }
-
     /// Estimated 1-rep max via the Epley formula. Surfaced as one
     /// of the chartable metrics on the detail screen — useful when
     /// the user varies reps across sessions and the top-load

@@ -361,15 +361,6 @@ extension Exercise {
     }
 }
 
-extension WorkoutSession {
-    /// Display label for an exercise's representative top set,
-    /// mode-aware. Nil when nothing's been completed yet.
-    func topSetLabel(for exercise: Exercise, unit: WeightUnit) -> String? {
-        guard let top = topSet(for: exercise) else { return nil }
-        return exercise.setLabel(top, unit: unit)
-    }
-}
-
 // MARK: - Fresh exercise factories and sample data
 
 /// Factories used to populate new workout drafts, plus the preview
