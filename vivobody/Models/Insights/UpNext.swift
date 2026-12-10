@@ -59,7 +59,7 @@ struct UpNext {
 
         let today = calendar.startOfDay(for: now)
         let trainedToday = trainedTodayOverride ?? sessions.contains { session in
-            calendar.isDate(session.completedAt ?? session.startedAt, inSameDayAs: now)
+            calendar.isDate(session.date, inSameDayAs: now)
         }
 
         // Templates pinned to the weekday `offset` days from today,

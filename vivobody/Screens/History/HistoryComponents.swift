@@ -290,7 +290,7 @@ struct HistoryDateGroup: Identifiable {
         }
 
         for session in sessions {
-            let date = session.completedAt ?? session.startedAt
+            let date = session.date
             let day = calendar.startOfDay(for: date)
             let bucket: Bucket
             if day == today {

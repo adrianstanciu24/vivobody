@@ -102,7 +102,7 @@ struct SessionDetailPresentation {
         case 2: "\(muscleTags[0].displayName) + \(muscleTags[1].displayName)"
         default: "Full body"
         }
-        let date = session.completedAt ?? session.startedAt
+        let date = session.date
         dateLine = WorkoutDateLine.dayAndTime(date)
         durationMinutes = max(0, Int(session.duration / 60))
         totalSets = setCount

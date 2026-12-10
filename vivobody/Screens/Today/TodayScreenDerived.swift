@@ -19,7 +19,7 @@ extension TodayScreen {
     /// Archived session timestamps in the recent window. The strip normalizes
     /// these into visual days while retaining an exact session count.
     var workoutDates: Set<Date> {
-        Set(recentSessions.map { $0.completedAt ?? $0.startedAt })
+        Set(recentSessions.map(\.date))
     }
 
     /// Calendar days on which a PR was set. Passed to ConsistencyStrip
@@ -27,9 +27,7 @@ extension TodayScreen {
     /// archive walk (see `ArchiveOverview.prSessionIDs`), joined to
     /// the recent window here.
     var prDates: Set<Date> {
-        let prIDs = appState.analytics.prSessionIDs
-        return Set(recentSessions.filter { prIDs.contains($0.id) }
-            .map { Calendar.current.startOfDay(for: $0.completedAt ?? $0.startedAt) })
+        recentSessions.prDays(prSessionIDs: appState.analytics.prSessionIDs)
     }
 
     /// Whether the most recent session set a new all-time record
@@ -129,7 +127,7 @@ extension TodayScreen {
     }
 
     func lastWorkoutMeta(for session: WorkoutSession) -> String {
-        let date = session.completedAt ?? session.startedAt
+        let date = session.date
         let calendar = Calendar.current
         let day: String = if calendar.isDateInToday(date) {
             "Today"

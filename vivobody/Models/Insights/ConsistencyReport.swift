@@ -193,7 +193,7 @@ nonisolated extension AnalyticsAccumulator {
         for session in sessions {
             guard !isCancelled() else { break }
             let snapshot = session.session
-            let day = calendar.startOfDay(for: snapshot.completedAt ?? snapshot.startedAt)
+            let day = calendar.startOfDay(for: snapshot.date)
             result[day, default: 0] += snapshot.totalCompletedSets
         }
         return result
@@ -242,7 +242,7 @@ nonisolated extension AnalyticsAccumulator {
         var result = (sessions: 0, rirSum: 0, rirEligibleSets: 0, rirLoggedSets: 0)
         sessionLoop: for session in sessions {
             guard !isCancelled() else { break }
-            let date = session.session.completedAt ?? session.session.startedAt
+            let date = session.session.date
             guard date >= start, date < end, date <= now else { continue }
             result.sessions += 1
             for replay in session.exercises where replay.exercise.modality == .dynamicStrength && replay.exercise.trackingMode == .reps {
@@ -289,5 +289,34 @@ nonisolated extension AnalyticsAccumulator {
             week = previous
         }
         return streak
+    }
+}
+
+// MARK: - Weekly effort
+
+nonisolated extension AnalyticsAccumulator {
+    /// Mean reps-in-reserve over logged sets in completed sessions dated in
+    /// `[start, end)`, using the same set rule as the report's effort read.
+    func averageRIR(from start: Date, to end: Date, now: Date = Date()) -> Double? {
+        let metrics = Self.recentMetrics(
+            completedSessions(through: now, isCancelled: { false }),
+            start: start,
+            end: end,
+            now: now,
+            isCancelled: { false }
+        )
+        guard metrics.rirLoggedSets > 0 else { return nil }
+        return Double(metrics.rirSum) / Double(metrics.rirLoggedSets)
+    }
+}
+
+@MainActor
+extension [WorkoutSession] {
+    /// Mean reps-in-reserve over the current calendar week's logged sets;
+    /// nil when none were rated.
+    func averageRIR(inWeekOf now: Date = Date(), calendar: Calendar = .current) -> Double? {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return nil }
+        return AnalyticsAccumulator.history(AnalyticsSnapshot(sessions: self))
+            .averageRIR(from: week.start, to: week.end, now: now)
     }
 }

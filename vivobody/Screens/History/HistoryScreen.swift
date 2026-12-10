@@ -277,7 +277,7 @@ struct HistoryContent: View {
         navigation: BrowserNavigation<UUID>,
         fromDetail: Bool
     ) {
-        let date = WorkoutDateLine.day(session.completedAt ?? session.startedAt)
+        let date = WorkoutDateLine.day(session.date)
         pendingDeletion = HistoryDeletionRequest(
             id: session.id,
             summary: "\(date) · \(CountLabel.string(session.exercises.count, "exercise"))",

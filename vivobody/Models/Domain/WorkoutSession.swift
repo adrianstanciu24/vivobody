@@ -460,3 +460,11 @@ final class WorkoutSession: Identifiable {
         return s
     }
 }
+
+extension WorkoutSession {
+    /// When the workout happened: its finish time once archived, otherwise
+    /// its start. Matches `AnalyticsSessionSnapshot.date`.
+    var date: Date {
+        completedAt ?? startedAt
+    }
+}

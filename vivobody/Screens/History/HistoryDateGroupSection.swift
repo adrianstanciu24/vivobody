@@ -217,10 +217,10 @@ struct SessionRow: View {
     }
 
     var dateLine: String {
-        WorkoutDateLine.day(session.completedAt ?? session.startedAt)
+        WorkoutDateLine.day(session.date)
     }
 
     var timeString: String {
-        WorkoutDateLine.time(session.completedAt ?? session.startedAt)
+        WorkoutDateLine.time(session.date)
     }
 }

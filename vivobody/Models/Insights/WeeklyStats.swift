@@ -97,4 +97,15 @@ extension [WorkoutSession] {
 
         return WeeklyComparison(thisWeek: thisWeek, lastWeek: lastWeek)
     }
+
+    /// The start of each calendar day on which a session in the array happened.
+    func trainingDays(calendar: Calendar = .current) -> Set<Date> {
+        Set(map { calendar.startOfDay(for: $0.date) })
+    }
+
+    /// The start of each calendar day on which a session in `prSessionIDs`
+    /// happened.
+    func prDays(prSessionIDs: Set<UUID>, calendar: Calendar = .current) -> Set<Date> {
+        Set(filter { prSessionIDs.contains($0.id) }.map { calendar.startOfDay(for: $0.date) })
+    }
 }

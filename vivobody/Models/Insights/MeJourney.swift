@@ -151,7 +151,7 @@ extension [WorkoutSession] {
 
     /// Consistency as weeks-in-a-row (see `WorkoutStreak`).
     var workoutStreak: WorkoutStreak {
-        WorkoutStreak.compute(dates: map { $0.completedAt ?? $0.startedAt })
+        WorkoutStreak.compute(dates: map(\.date))
     }
 
     /// Lifetime milestone badges across four categories. `prCount`

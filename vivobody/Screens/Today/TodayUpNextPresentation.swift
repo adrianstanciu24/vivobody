@@ -429,7 +429,7 @@ extension TodayUpNextPresentation.Source {
             lastUsedAt: template.lastUsedAt,
             lastSession: lastSession.map { session in
                 LastSession(
-                    date: session.completedAt ?? session.startedAt,
+                    date: session.date,
                     totalSets: session.totalSets,
                     totalReps: session.totalReps,
                     receipt: session.primaryReceiptMetric(unit: unit, volumeDisplayStyle: .full)

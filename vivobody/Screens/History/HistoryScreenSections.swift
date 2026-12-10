@@ -115,44 +115,17 @@ extension HistoryContent {
     /// session was logged. Drives the week-cadence strip in the hero,
     /// which only renders the current week.
     var workoutDays: Set<Date> {
-        let calendar = Calendar.current
-        return Set(recentSessions.map { calendar.startOfDay(for: $0.completedAt ?? $0.startedAt) })
+        recentSessions.trainingDays()
     }
 
     /// Days (start-of-day) on which a PR was set. Passed to the
     /// cadence strip so PR dots can pulsate.
     var prDays: Set<Date> {
-        let calendar = Calendar.current
-        let prIDs = sessionsWithPR
-        return Set(recentSessions.filter { prIDs.contains($0.id) }
-            .map { calendar.startOfDay(for: $0.completedAt ?? $0.startedAt) })
+        recentSessions.prDays(prSessionIDs: sessionsWithPR)
     }
 
-    /// Mean reps-in-reserve over this week's completed reps-mode
-    /// sets. Nil when no rated sets exist in the current calendar
-    /// week. Matches the ConsistencyReport computation but scoped to
-    /// the current week only.
+    /// Mean reps-in-reserve over this week's rated sets; nil when none.
     var thisWeekAverageRIR: Double? {
-        let cal = Calendar.current
-        guard let weekRange = cal.dateInterval(of: .weekOfYear, for: Date()) else { return nil }
-
-        var rirSum = 0
-        var rirCount = 0
-        for session in recentSessions {
-            let date = session.completedAt ?? session.startedAt
-            guard date >= weekRange.start, date < weekRange.end else { continue }
-            for exercise in session.exercises
-                where exercise.modality == .dynamicStrength && exercise.trackingMode == .reps
-            {
-                for set in exercise.sets
-                    where set.isAnalyticsEligible && set.reps > 0 && set.rirLogged
-                {
-                    rirSum += set.repsInReserve
-                    rirCount += 1
-                }
-            }
-        }
-        guard rirCount > 0 else { return nil }
-        return Double(rirSum) / Double(rirCount)
+        recentSessions.averageRIR()
     }
 }

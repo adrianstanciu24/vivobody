@@ -500,7 +500,7 @@ struct WorkoutSummaryCard: View {
     // MARK: - Derived strings
 
     private var dateString: String {
-        WorkoutDateLine.dayAndTime(session.completedAt ?? session.startedAt)
+        WorkoutDateLine.dayAndTime(session.date)
     }
 
     // MARK: - Entrance animation
