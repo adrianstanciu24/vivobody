@@ -52,12 +52,9 @@ import Foundation
         case activePartial(showsReceiptSummary: Bool)
         case activeCompleteSummary
         case activeFinished(DebugActiveFinishedFixture)
-        case activeBodyweight
         case activeBodyweightDuration
         case activeLoadPresentation(DebugActiveLoadFixture)
         case activeSuperset
-        case supersetHistory
-        case activeSupersetPower
         case singleExerciseHistory
         case insightsEmptyInstruments
         case insightsShowcase
@@ -83,8 +80,6 @@ import Foundation
 
     enum DebugManualFixture: Equatable {
         case history
-        case showcase
-        case personalRecord
         case templates
         case training
         case years
@@ -153,7 +148,6 @@ import Foundation
                     in: arguments
                 ),
                 activeFinishedStep(in: arguments),
-                requested(.activeBodyweight, by: "--ui-test-active-bodyweight", in: arguments),
                 requested(
                     .activeBodyweightDuration,
                     by: "--ui-test-active-bodyweight-duration",
@@ -166,8 +160,6 @@ import Foundation
 
         private static func trailingLaunchSteps(in arguments: Set<String>) -> [DebugLaunchStep] {
             [
-                requested(.supersetHistory, by: "--ui-test-superset-history", in: arguments),
-                requested(.activeSupersetPower, by: "--ui-test-superset-power", in: arguments),
                 requested(
                     .singleExerciseHistory,
                     by: "--ui-test-single-exercise-history",
@@ -247,8 +239,6 @@ import Foundation
                 ("-years", .years),
                 ("-debug", .training),
                 ("--seed-history", .history),
-                ("--seed-showcase", .showcase),
-                ("--seed-pr", .personalRecord),
                 ("--seed-templates", .templates),
             ]
             return requests.first { arguments.contains($0.0) }?.1

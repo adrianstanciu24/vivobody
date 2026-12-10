@@ -44,16 +44,12 @@ import VivoKit
             in context: ModelContext
         ) -> Bool {
             switch step {
-            case .activeBodyweight:
-                seedBodyweight(in: context)
             case .activeBodyweightDuration:
                 seedBodyweightDuration(in: context)
             case let .activeLoadPresentation(fixture):
                 seedLoadPresentation(fixture, in: context)
             case .activeSuperset:
                 seedSuperset(in: context)
-            case .activeSupersetPower:
-                seedSupersetPower(in: context)
             default:
                 return false
             }
@@ -181,27 +177,6 @@ import VivoKit
             try? context.saveOrRollback()
         }
 
-        /// Bodyweight-reps fixture: zero added load is interpreted through the
-        /// exercise's snapshotted bodyweight load profile.
-        private static func seedBodyweight(in context: ModelContext) {
-            guard !hasActiveSession(in: context) else { return }
-
-            let exercise = debugCatalogExercise(
-                named: "Pull-Up",
-                plannedSets: 3,
-                plannedReps: 8,
-                plannedWeight: 0,
-                sortOrder: 0
-            )
-            let session = WorkoutSession(
-                exercises: [exercise],
-                restDuration: 90,
-                bodyweightAtStart: 180
-            )
-            context.insert(session)
-            try? context.saveOrRollback()
-        }
-
         /// Duration counterpart where time remains the hero while bodyweight
         /// and added-load semantics remain explicit beneath it.
         private static func seedBodyweightDuration(in context: ModelContext) {
@@ -304,35 +279,6 @@ import VivoKit
             )
             context.insert(WorkoutSession(
                 exercises: [bench, row, curl],
-                restDuration: 90
-            ))
-            try? context.saveOrRollback()
-        }
-
-        /// Strength-plus-power pair where the partner logs reps without RIR.
-        private static func seedSupersetPower(in context: ModelContext) {
-            guard !hasActiveSession(in: context) else { return }
-
-            let pressAround = debugCatalogExercise(
-                named: "Flat Dumbbell Fly",
-                plannedSets: 3,
-                plannedReps: 12,
-                plannedWeight: 30 * WeightUnit.lbPerKg,
-                sortOrder: 0
-            )
-            let clapPushUp = debugCatalogExercise(
-                named: "Barbell Push Press",
-                plannedSets: 3,
-                plannedReps: 10,
-                plannedWeight: 25 * WeightUnit.lbPerKg,
-                sortOrder: 1
-            )
-            let pairID = UUID()
-            pressAround.supersetID = pairID
-            clapPushUp.supersetID = pairID
-
-            context.insert(WorkoutSession(
-                exercises: [pressAround, clapPushUp],
                 restDuration: 90
             ))
             try? context.saveOrRollback()

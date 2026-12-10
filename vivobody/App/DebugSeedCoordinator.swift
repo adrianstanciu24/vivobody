@@ -71,10 +71,6 @@ import SwiftData
                 DebugTrainingSeeder.seed(in: context)
             case .history:
                 DebugArchivedHistorySeeder.seedGeneral(in: context)
-            case .showcase:
-                DebugArchivedHistorySeeder.seedShowcase(in: context)
-            case .personalRecord:
-                DebugArchivedHistorySeeder.seedPRProximity(in: context)
             case .templates:
                 DebugTemplateSeeder.seedLibrary(in: context)
             case nil:
