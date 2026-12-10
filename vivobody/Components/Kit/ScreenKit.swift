@@ -28,7 +28,7 @@ import VivoKit
 
 /// The label that sits above a section. A bold sentence-case heading
 /// that reads as a clear "new chapter" cue as you scroll, paired with
-/// an optional dim trailing note ("3 sessions", "vs last week"). The
+/// an optional dim trailing note ("3 workouts", "vs last week"). The
 /// size contrast between the two is what announces the transition.
 struct SectionHeader: View {
     let title: String

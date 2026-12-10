@@ -3,7 +3,7 @@
 //
 //  Recent strength composition as two bold segmented rails in one shared
 //  unit and timeframe. Exercise Allocation divides the last four weeks
-//  of completed working sets per lift — the top lift wears the accent,
+//  of completed working sets per exercise — the top exercise wears the accent,
 //  the rest step down through gray — with a clear legend naming each
 //  segment. Exercise Type divides those sets between compound, isolation,
 //  and unclassified work. Classification coverage is a header token, and
@@ -236,7 +236,7 @@ struct ExerciseDominanceSection: View {
     // MARK: - Derived rows
 
     /// The top 4 lifts, with the remainder (if any) collapsed into a
-    /// single "Other (N lifts)" row carrying the summed share and
+    /// single "Other (N exercises)" row carrying the summed share and
     /// completed set count.
     private var rows: [DominanceRow] {
         let stats = board.stats
@@ -267,7 +267,7 @@ struct ExerciseDominanceSection: View {
         }
             + [DominanceRow(
                 id: "other",
-                name: "Other (\(restCount) \(restCount == 1 ? "lift" : "lifts"))",
+                name: "Other (\(CountLabel.string(restCount, "exercise")))",
                 share: restShare,
                 sets: restSets
             )]

@@ -167,7 +167,7 @@ private struct DormantSpanTrack: View {
 /// session fills. Axis chrome is ghosted — a unit glyph and bare date
 /// ticks, never invented numbers.
 struct DormantChartCard: View {
-    /// Micro legend at the card's top edge, e.g. "Trend unlocks at 2 sessions".
+    /// Micro legend at the card's top edge, e.g. "Trend unlocks at 2 workouts".
     let legend: String
     /// Ghost y-axis unit glyph ("lb" / "kg"); nil where units are ambiguous.
     let unitLabel: String?

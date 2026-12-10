@@ -60,7 +60,7 @@
                     title: "Volume record",
                     value: "14,250",
                     unit: "lb",
-                    detail: "Total · Tuesday session"
+                    detail: "Total · Tuesday workout"
                 )
             }
             .background(Color.black.ignoresSafeArea())

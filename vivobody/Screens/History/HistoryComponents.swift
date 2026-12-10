@@ -239,7 +239,7 @@ struct SupersetTag: View {
 // MARK: - Date grouping
 
 /// One contiguous bucket of sessions in the history list. Carries
-/// its own header (e.g. "TODAY · 2 sessions") plus the row style
+/// its own header (e.g. "TODAY · 2 workouts") plus the row style
 /// the section should render with.
 struct HistoryDateGroup: Identifiable {
     enum Style { case rich, compact }
