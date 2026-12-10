@@ -2,11 +2,11 @@
 //  ProLockedCover.swift
 //  vivobody
 //
-//  The free version's locked preview for Exercise Detail sections: the
-//  real section frozen beneath the same blur as the Insights page, the
-//  whole area one button. Accessibility sees only the locked section,
-//  never the numbers beneath it. The floating unlock pill, shared with
-//  the Insights page, carries the purchase request.
+//  The free version's locked preview for the Insights page and Exercise
+//  Detail sections: the real content frozen beneath one blur, the whole
+//  area one button. Accessibility sees only the locked content, never
+//  the numbers beneath it. The floating unlock pill carries the purchase
+//  request.
 //
 
 import SwiftUI

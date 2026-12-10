@@ -53,7 +53,7 @@ struct InsightsScreen: View {
             } else {
                 ScrollView(.vertical) {
                     InsightsCardColumn(reports: reports)
-                        .insightsLockedPreview(onUnlock: onUnlock)
+                        .proLocked(onUnlock != nil, title: "Insights", onUnlock: onUnlock)
                         .padding(.top, Space.lg)
                         .padding(.bottom, Space.xxl)
                         .frame(maxWidth: .infinity, alignment: .leading)

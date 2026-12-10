@@ -105,7 +105,7 @@ struct InsightsCardLanes: View {
                             .accessibilitySortPriority(Double(InsightsCardID.allCases.count - index))
                     }
                 }
-                .insightsLockedPreview(onUnlock: onUnlock)
+                .proLocked(onUnlock != nil, title: "Insights", onUnlock: onUnlock)
                 .padding(.top, Space.lg)
                 .padding(.bottom, Space.xxl)
             }

@@ -22,7 +22,7 @@
       "role": "AXButton"
     },
     {
-      "identifier": "insightsLockedPreview",
+      "identifier": "proLockedCover",
       "label": "Insights, locked",
       "role": "AXButton"
     }
