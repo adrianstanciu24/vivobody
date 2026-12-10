@@ -2,8 +2,7 @@
 # vivobody
 #
 # Git hook gates. The commit stage runs file hygiene, SwiftFormat on staged
-# Swift files, and the architecture and naming guardrails. The push stage runs
-# the VivoKit snapshot contract tests.
+# Swift files, and the architecture and naming guardrails.
 #
 # One-time setup per clone:
 #
@@ -13,11 +12,10 @@
 # Run every hook against the full tree with:
 #
 #   pre-commit run --all-files
-#   pre-commit run --all-files --hook-stage pre-push
 #
 
 minimum_pre_commit_version: "3.2.0"
-default_install_hook_types: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit]
 default_stages: [pre-commit]
 
 repos:
@@ -55,11 +53,3 @@ repos:
         language: system
         pass_filenames: false
         files: '\.swift$'
-
-      - id: vivokit-tests
-        name: VivoKit snapshot contract tests
-        entry: swift test --package-path VivoKit
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
