@@ -32,20 +32,25 @@
     {
       "wait": {
         "label": "Time increment",
-        "role": "AXButton",
+        "role": "AXPopUpButton",
         "value": "5 seconds"
       }
     },
     {
       "tap": {
         "label": "Time increment",
-        "role": "AXButton"
+        "role": "AXPopUpButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "10s"
       }
     },
     {
       "wait": {
         "label": "Time increment",
-        "role": "AXButton",
+        "role": "AXPopUpButton",
         "value": "10 seconds"
       }
     }
@@ -53,7 +58,7 @@
   "required": [
     {
       "label": "Time increment",
-      "role": "AXButton",
+      "role": "AXPopUpButton",
       "value": "10 seconds"
     },
     {

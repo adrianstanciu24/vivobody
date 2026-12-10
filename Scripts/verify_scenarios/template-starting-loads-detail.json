@@ -35,12 +35,14 @@
     },
     {
       "wait": {
-        "labelContains": "Barbell Bench Press, 3 \u00d7 8 \u00b7 Last used:"
+        "label": "Barbell Bench Press, Chest",
+        "role": "AXButton"
       }
     },
     {
       "tap": {
-        "labelContains": "Barbell Bench Press, 3 \u00d7 8 \u00b7 Last used:"
+        "label": "Barbell Bench Press, Chest",
+        "role": "AXButton"
       }
     },
     {

@@ -229,6 +229,14 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "resistance or travel direction"
+        },
+        "direction": "up"
+      }
+    },
+    {
       "assert": {
         "required": [
           {

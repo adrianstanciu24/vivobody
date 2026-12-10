@@ -41,12 +41,16 @@
       }
     },
     {
-      "tapIn": {
-        "selector": {
-          "label": "Sets"
-        },
-        "xFraction": 0.85,
-        "yFraction": 0.5
+      "tap": {
+        "identifier": "ledgerAddSetButton",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "completeSetButton",
+        "role": "AXButton",
+        "value": "not completed"
       }
     },
     {

@@ -72,9 +72,12 @@
       }
     },
     {
-      "wait": {
-        "label": "Load interpretation",
-        "value": "Assistance"
+      "scrollTo": {
+        "selector": {
+          "label": "Load interpretation",
+          "value": "Assistance"
+        },
+        "direction": "up"
       }
     }
   ],
