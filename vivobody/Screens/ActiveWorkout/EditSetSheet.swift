@@ -30,10 +30,8 @@ struct EditSetSheet: View {
     /// closes the sheet. Without it the sheet offers no delete.
     var onDelete: (() -> Void)? = nil
 
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @State private var saveError: SaveErrorBox? = nil
     @State private var hasPendingChanges: Bool = false
     @State private var original: EditableValues? = nil
     @State private var isConfirmingDelete: Bool = false
@@ -348,7 +346,6 @@ struct EditSetSheet: View {
         } message: {
             Text(deleteMessage)
         }
-        .saveErrorAlert($saveError)
     }
 
     private var deleteButton: some View {
@@ -394,32 +391,13 @@ struct EditSetSheet: View {
 
     private func saveSettledScrub() {
         guard hasPendingChanges, !isDeleting else { return }
-        if let onScrubEnded {
-            onScrubEnded()
-            hasPendingChanges = false
-            return
-        }
-        persistLocalChanges()
+        hasPendingChanges = false
+        onScrubEnded?()
     }
 
     private func saveImmediately() {
-        if let onImmediateUpdate {
-            onImmediateUpdate()
-            hasPendingChanges = false
-            return
-        }
-        hasPendingChanges = true
-        persistLocalChanges()
-    }
-
-    private func persistLocalChanges() {
-        do {
-            try modelContext.saveOrRollback()
-            hasPendingChanges = false
-        } catch {
-            hasPendingChanges = false
-            saveError = SaveErrorBox(error, situation: .workout)
-        }
+        hasPendingChanges = false
+        onImmediateUpdate?()
     }
 
     private func normalizeUntrackedResistance() {

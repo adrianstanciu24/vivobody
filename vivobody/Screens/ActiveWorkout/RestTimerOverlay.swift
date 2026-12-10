@@ -25,9 +25,7 @@ struct RestTimerOverlay: View {
     /// timer's side, so the leading lane stays usable during rest. Nil
     /// covers the whole window.
     var scrimLeadingEdge: CGFloat? = nil
-    @Environment(\.modelContext) private var modelContext
 
-    @State private var saveError: SaveErrorBox? = nil
     @State private var notificationAuthorization: RestNotificationAuthorization?
 
     @AppStorage(SettingsKey.restNotificationsEnabled)
@@ -92,7 +90,6 @@ struct RestTimerOverlay: View {
         .task(id: instanceID) {
             await refreshNotificationAuthorization()
         }
-        .saveErrorAlert($saveError)
     }
 
     private var shouldShowNotificationPrimer: Bool {
@@ -155,16 +152,6 @@ struct RestTimerOverlay: View {
     }
 
     private func saveRestState() {
-        if let onSessionUpdate {
-            onSessionUpdate()
-            return
-        }
-
-        do {
-            try modelContext.saveOrRollback()
-            SessionSideEffects.handle(.updated, session: session, in: modelContext)
-        } catch {
-            saveError = SaveErrorBox(error, situation: .workout)
-        }
+        onSessionUpdate?()
     }
 }

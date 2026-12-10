@@ -51,8 +51,8 @@ struct ActiveWorkoutScreen: View {
     /// minimize control; a sheet relies on its grabber instead.
     let onMinimize: (() -> Void)?
 
-    /// AppRoot wires these to WorkoutSessionController so semantic changes
-    /// and settled scrubs share the session lifetime. Nil in previews.
+    /// AppRoot wires these to WorkoutSessionController, the only owner of
+    /// session saves and their side effects. Nil in previews, which save nothing.
     private let onSessionUpdate: (() -> Void)?
     private let onScrubEnded: (() -> Void)?
     let onCompleteSet:
@@ -75,10 +75,6 @@ struct ActiveWorkoutScreen: View {
     /// The record the pending celebration replaced. It is not persisted, so
     /// a restored celebration shows without it.
     @State var prBaseline: PRCelebrationBaseline?
-
-    /// Surfaces failures from draft autosaves while the workout stays
-    /// open so the user can retry with their current in-memory state.
-    @State private var saveError: SaveErrorBox? = nil
 
     /// Invalidates every visible scrubber before the workout sheet leaves
     /// or its session is archived/discarded.
@@ -194,7 +190,6 @@ struct ActiveWorkoutScreen: View {
         } message: {
             Text("Mark at least one set done to keep this workout. To remove it, delete it from History.")
         }
-        .saveErrorAlert($saveError)
     }
 
     private func content(lanes: ActiveWorkoutLanes?) -> some View {
@@ -661,17 +656,7 @@ struct ActiveWorkoutScreen: View {
     }
 
     func saveActiveSessionChanges() {
-        if let onSessionUpdate {
-            onSessionUpdate()
-            return
-        }
-
-        do {
-            try modelContext.saveOrRollback()
-            SessionSideEffects.handle(.updated, session: session, in: modelContext)
-        } catch {
-            saveError = SaveErrorBox(error, situation: .workout)
-        }
+        onSessionUpdate?()
     }
 }
 
