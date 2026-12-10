@@ -79,8 +79,7 @@ struct TemplateDetailScreen: View {
         }
         .onChange(of: template.name) { _, _ in
             do {
-                try modelContext.saveOrRollback()
-                WidgetSnapshotWriter.writeAll(in: modelContext)
+                try TemplateMutationBoundary(context: modelContext).commitChanges(to: template)
             } catch {
                 saveError = SaveErrorBox(error, situation: .template)
             }
@@ -261,11 +260,8 @@ struct TemplateDetailScreen: View {
     /// Persist a configured exercise with its load policy and initial fallback.
     /// The new row appears at the end of the list.
     private func appendExercise(_ draft: ExerciseDraft) {
-        let new = draft.makeTemplateExercise(sortOrder: template.exercises.count)
-        template.exercises.append(new)
         do {
-            try modelContext.saveOrRollback()
-            WidgetSnapshotWriter.writeAll(in: modelContext)
+            try TemplateMutationBoundary(context: modelContext).append(draft, to: template)
         } catch {
             saveError = SaveErrorBox(error, situation: .template)
             return
@@ -275,32 +271,14 @@ struct TemplateDetailScreen: View {
 
     /// Serves both swipe-to-delete and the Edit mode delete button.
     private func deleteExercises(at offsets: IndexSet) {
-        let doomed = offsets.map { template.orderedExercises[$0] }
-        for exercise in doomed {
-            if let idx = template.exercises.firstIndex(where: { $0.id == exercise.id }) {
-                template.exercises.remove(at: idx)
-                modelContext.delete(exercise)
-            }
-        }
-        repackSortOrder()
+        let ordered = template.orderedExercises
+        let doomed = offsets.map { ordered[$0] }
         do {
-            try modelContext.saveOrRollback()
-            WidgetSnapshotWriter.writeAll(in: modelContext)
+            try TemplateMutationBoundary(context: modelContext).deleteExercises(doomed, from: template)
         } catch {
             saveError = SaveErrorBox(error, situation: .template)
             return
         }
         Haptics.soft()
-    }
-
-    /// Re-pack sortOrder so the next append lands at the right index
-    /// after a delete, and dissolve a superset left with one member.
-    private func repackSortOrder() {
-        let remaining = template.orderedExercises
-        let groups = SupersetGrouping.normalizing(remaining.map(\.supersetID))
-        for (i, exercise) in remaining.enumerated() {
-            exercise.sortOrder = i
-            exercise.supersetID = groups[i]
-        }
     }
 }

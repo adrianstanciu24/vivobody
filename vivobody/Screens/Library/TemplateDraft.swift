@@ -30,6 +30,15 @@ struct TemplateDraft: Equatable {
 }
 
 extension TemplateDraft {
+    var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// A template needs a name and at least one exercise.
+    var canSave: Bool {
+        !trimmedName.isEmpty && !exercises.isEmpty
+    }
+
     /// Hydrate the editor from a saved template.
     init(editing template: WorkoutTemplate) {
         self.init(

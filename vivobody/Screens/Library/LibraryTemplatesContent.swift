@@ -21,7 +21,7 @@ import VivoKit
 /// an inline create button.
 struct LibraryTemplatesContent: View {
     @Bindable var appState: AppState
-    /// Every template in manual order; deletion renumbers these.
+    /// Every template in manual order.
     let templates: [WorkoutTemplate]
     /// The search-matched rows in display order.
     let rows: [WorkoutTemplate]
@@ -189,16 +189,8 @@ struct LibraryTemplatesContent: View {
     }
 
     private func deleteTemplate(_ template: WorkoutTemplate) {
-        let id = template.id
-        modelContext.delete(template)
         do {
-            try modelContext.saveOrRollback()
-            for (i, t) in templates.enumerated() {
-                t.sortOrder = i
-            }
-            try modelContext.saveOrRollback()
-            WidgetSnapshotWriter.writeAll(in: modelContext)
-            SpotlightIndexer.removeTemplate(id: id)
+            try TemplateMutationBoundary(context: modelContext).delete(template)
         } catch {
             saveError = SaveErrorBox(error, situation: .deletion)
             return

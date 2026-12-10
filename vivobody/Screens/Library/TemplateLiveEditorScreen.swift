@@ -40,28 +40,11 @@ struct TemplateLiveEditorScreen: View {
             .saveErrorAlert($saveError)
     }
 
-    /// A blank name is not written, so clearing the field to retype it
-    /// keeps the stored name.
     private func persist(_ updated: TemplateDraft) {
         guard updated != savedDraft else { return }
-        let name = updated.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !name.isEmpty, name != template.name {
-            template.name = name
-        }
-        if updated.scheduledWeekdays != savedDraft.scheduledWeekdays {
-            template.scheduledWeekdays = updated.scheduledWeekdays
-        }
-        if updated.exercises != savedDraft.exercises {
-            updated.replaceExercises(of: template, in: modelContext)
-        }
-        guard modelContext.hasChanges else {
-            savedDraft = updated
-            return
-        }
         do {
-            try modelContext.saveOrRollback()
-            WidgetSnapshotWriter.writeAll(in: modelContext)
-            SpotlightIndexer.index(template)
+            try TemplateMutationBoundary(context: modelContext)
+                .writeThrough(updated, from: savedDraft, to: template)
             savedDraft = updated
         } catch {
             saveError = SaveErrorBox(error, situation: .template)

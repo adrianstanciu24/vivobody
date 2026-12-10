@@ -65,7 +65,7 @@ struct TemplateEditorScreen: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save", action: save)
                             .bold()
-                            .disabled(!canSave)
+                            .disabled(!draft.canSave)
                     }
                 }
                 .saveErrorAlert($saveError)
@@ -84,31 +84,11 @@ struct TemplateEditorScreen: View {
         return false
     }
 
-    private var canSave: Bool {
-        let trimmed = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmed.isEmpty && !draft.exercises.isEmpty
-    }
-
     private func save() {
-        let trimmedName = draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedName.isEmpty, !draft.exercises.isEmpty else { return }
-
+        guard draft.canSave else { return }
         let template: WorkoutTemplate
-        switch target {
-        case let .new(sortOrder):
-            template = WorkoutTemplate(name: trimmedName, sortOrder: sortOrder)
-            modelContext.insert(template)
-        case let .edit(existing):
-            template = existing
-            template.name = trimmedName
-        }
-        template.scheduledWeekdays = draft.scheduledWeekdays
-        draft.replaceExercises(of: template, in: modelContext)
-
         do {
-            try modelContext.saveOrRollback()
-            WidgetSnapshotWriter.writeAll(in: modelContext)
-            SpotlightIndexer.index(template)
+            template = try TemplateMutationBoundary(context: modelContext).save(draft, target: target)
         } catch {
             saveError = SaveErrorBox(error, situation: .template)
             return
