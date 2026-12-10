@@ -54,6 +54,73 @@ extension SessionAnalytics {
             )
             let standingRecords = progress.standingRecords
             try checkpoint()
+            let muscle = try muscleReports(
+                from: common,
+                now: now,
+                isCancelled: isCancelled,
+                checkpoint: checkpoint
+            )
+            let strength = StrengthOutlookBoard.compute(
+                progress: progress,
+                now: now,
+                isCancelled: isCancelled
+            )
+            try checkpoint()
+            let training = try trainingReports(
+                from: common,
+                now: now,
+                isCancelled: isCancelled,
+                checkpoint: checkpoint
+            )
+            let exercise = try exerciseReports(
+                from: common,
+                progress: progress,
+                strength: strength,
+                weeklyVolume: muscle.volume,
+                now: now,
+                isCancelled: isCancelled,
+                checkpoint: checkpoint
+            )
+            let overview = common.archiveOverview(
+                progress: progress,
+                now: now,
+                isCancelled: isCancelled
+            )
+            try checkpoint()
+            let groupVolume = common.allTimeMuscleGroupVolume(
+                now: now,
+                isCancelled: isCancelled
+            )
+            try checkpoint()
+            return CoreReports(
+                volume: muscle.volume,
+                groupVolume: groupVolume,
+                development: muscle.development,
+                muscleMap: muscle.muscleMap,
+                strength: strength,
+                progress: progress,
+                standingRecords: standingRecords,
+                load: training.load,
+                stamina: exercise.stamina,
+                workoutLoadBaseline: training.workoutLoadBaseline,
+                consistency: training.consistency,
+                exerciseHistory: exercise.history,
+                lastInstances: exercise.lastInstances,
+                exerciseDetail: exercise.detail,
+                overview: overview
+            )
+        }
+
+        private nonisolated static func muscleReports(
+            from common: AnalyticsAccumulator,
+            now: Date,
+            isCancelled: @Sendable () -> Bool,
+            checkpoint: @Sendable () throws -> Void
+        ) rethrows -> (
+            volume: [MuscleVolumeStat],
+            development: MuscleDevelopment.State,
+            muscleMap: MuscleMapReport
+        ) {
             let volume = common.muscleVolume(
                 now: now,
                 isCancelled: isCancelled
@@ -82,12 +149,19 @@ extension SessionAnalytics {
                 isCancelled: isCancelled
             )
             try checkpoint()
-            let strength = StrengthOutlookBoard.compute(
-                progress: progress,
-                now: now,
-                isCancelled: isCancelled
-            )
-            try checkpoint()
+            return (volume, development, muscleMap)
+        }
+
+        private nonisolated static func trainingReports(
+            from common: AnalyticsAccumulator,
+            now: Date,
+            isCancelled: @Sendable () -> Bool,
+            checkpoint: @Sendable () throws -> Void
+        ) rethrows -> (
+            load: TrainingLoadReport,
+            workoutLoadBaseline: WorkoutLoadBaseline,
+            consistency: ConsistencyReport
+        ) {
             let load = common.trainingLoad(
                 now: now,
                 isCancelled: isCancelled
@@ -102,6 +176,23 @@ extension SessionAnalytics {
                 isCancelled: isCancelled
             )
             try checkpoint()
+            return (load, workoutLoadBaseline, consistency)
+        }
+
+        private nonisolated static func exerciseReports(
+            from common: AnalyticsAccumulator,
+            progress: [ExerciseProgress],
+            strength: StrengthOutlookBoard,
+            weeklyVolume: [MuscleVolumeStat],
+            now: Date,
+            isCancelled: @Sendable () -> Bool,
+            checkpoint: @Sendable () throws -> Void
+        ) rethrows -> (
+            history: [String: ExerciseHistorySummary],
+            lastInstances: [String: LastExerciseInstance],
+            stamina: SetSeriesStamina,
+            detail: ExerciseDetailReports
+        ) {
             let history = common.exerciseHistoryByExercise(
                 isCancelled: isCancelled
             )
@@ -113,45 +204,18 @@ extension SessionAnalytics {
                 series: common.staminaSeries(now: now, isCancelled: isCancelled), now: now
             )
             try checkpoint()
-            let exerciseDetail = ExerciseDetailReports.make(
+            let detail = ExerciseDetailReports.make(
                 from: common,
                 history: history,
                 progress: progress,
                 strength: strength,
-                weeklyVolume: volume,
+                weeklyVolume: weeklyVolume,
                 stamina: stamina.byExercise,
                 now: now,
                 isCancelled: isCancelled
             )
             try checkpoint()
-            let overview = common.archiveOverview(
-                progress: progress,
-                now: now,
-                isCancelled: isCancelled
-            )
-            try checkpoint()
-            let groupVolume = common.allTimeMuscleGroupVolume(
-                now: now,
-                isCancelled: isCancelled
-            )
-            try checkpoint()
-            return CoreReports(
-                volume: volume,
-                groupVolume: groupVolume,
-                development: development,
-                muscleMap: muscleMap,
-                strength: strength,
-                progress: progress,
-                standingRecords: standingRecords,
-                load: load,
-                stamina: stamina,
-                workoutLoadBaseline: workoutLoadBaseline,
-                consistency: consistency,
-                exerciseHistory: history,
-                lastInstances: lastInstances,
-                exerciseDetail: exerciseDetail,
-                overview: overview
-            )
+            return (history, lastInstances, stamina, detail)
         }
     }
 

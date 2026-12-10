@@ -234,51 +234,9 @@ struct ExerciseStrengthTrendCard: View {
         )
 
         return Chart {
-            if showsBestRule {
-                RuleMark(y: .value("Best estimate", best))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    .foregroundStyle(Ink.tertiary.opacity(Opacity.medium))
-                    .annotation(position: .top, alignment: .trailing) {
-                        Text("Best estimate · \(WeightFormatter.string(stat.bestE1RM, unit: unit))")
-                            .font(Typography.metricMicro)
-                            .foregroundStyle(Ink.tertiary)
-                    }
-            }
-
-            ForEach(points) { point in
-                LineMark(
-                    x: .value("Date", point.date),
-                    y: .value(
-                        "Estimated 1RM",
-                        WeightFormatter.toDisplay(point.estimated1RM, unit: unit)
-                    )
-                )
-                .interpolationMethod(.monotone)
-                .lineStyle(
-                    StrokeStyle(
-                        lineWidth: 2.5,
-                        lineCap: .round,
-                        lineJoin: .round
-                    )
-                )
-                .foregroundStyle(color)
-            }
-
-            if let last = points.last {
-                let value = WeightFormatter.toDisplay(last.estimated1RM, unit: unit)
-                PointMark(
-                    x: .value("Date", last.date),
-                    y: .value("Estimated 1RM", value)
-                )
-                .symbolSize(160)
-                .foregroundStyle(color.opacity(0.20))
-                PointMark(
-                    x: .value("Date", last.date),
-                    y: .value("Estimated 1RM", value)
-                )
-                .symbolSize(58)
-                .foregroundStyle(color)
-            }
+            bestEstimateRule(best: best, stat: stat, isShown: showsBestRule)
+            trendLineMarks(points: points, color: color)
+            latestEstimateMarks(points: points, color: color)
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 3)) { _ in
@@ -295,21 +253,87 @@ struct ExerciseStrengthTrendCard: View {
             )
         )
         .chartYScale(domain: domain)
-        .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine().foregroundStyle(Surface.edge)
-                AxisValueLabel {
-                    if let amount = value.as(Double.self) {
-                        Text("\(Int(amount.rounded())) \(unit.symbol)")
-                            .font(Typography.metricMicro)
-                            .foregroundStyle(Ink.tertiary)
-                    }
-                }
-            }
-        }
+        .chartYAxis { strengthYAxisMarks }
         .frame(height: 190)
         .accessibilityLabel("\(exerciseName) estimated one-rep max over \(rangeLabel.lowercased())")
         .accessibilityValue(chartAccessibilityValue(points: points, stat: stat))
+    }
+
+    @ChartContentBuilder
+    private func bestEstimateRule(
+        best: Double,
+        stat: StrengthOutlookStat,
+        isShown: Bool
+    ) -> some ChartContent {
+        if isShown {
+            RuleMark(y: .value("Best estimate", best))
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                .foregroundStyle(Ink.tertiary.opacity(Opacity.medium))
+                .annotation(position: .top, alignment: .trailing) {
+                    Text("Best estimate · \(WeightFormatter.string(stat.bestE1RM, unit: unit))")
+                        .font(Typography.metricMicro)
+                        .foregroundStyle(Ink.tertiary)
+                }
+        }
+    }
+
+    private func trendLineMarks(
+        points: [ExerciseProgressPoint],
+        color: Color
+    ) -> some ChartContent {
+        ForEach(points) { point in
+            LineMark(
+                x: .value("Date", point.date),
+                y: .value(
+                    "Estimated 1RM",
+                    WeightFormatter.toDisplay(point.estimated1RM, unit: unit)
+                )
+            )
+            .interpolationMethod(.monotone)
+            .lineStyle(
+                StrokeStyle(
+                    lineWidth: 2.5,
+                    lineCap: .round,
+                    lineJoin: .round
+                )
+            )
+            .foregroundStyle(color)
+        }
+    }
+
+    @ChartContentBuilder
+    private func latestEstimateMarks(
+        points: [ExerciseProgressPoint],
+        color: Color
+    ) -> some ChartContent {
+        if let last = points.last {
+            let value = WeightFormatter.toDisplay(last.estimated1RM, unit: unit)
+            PointMark(
+                x: .value("Date", last.date),
+                y: .value("Estimated 1RM", value)
+            )
+            .symbolSize(160)
+            .foregroundStyle(color.opacity(0.20))
+            PointMark(
+                x: .value("Date", last.date),
+                y: .value("Estimated 1RM", value)
+            )
+            .symbolSize(58)
+            .foregroundStyle(color)
+        }
+    }
+
+    private var strengthYAxisMarks: some AxisContent {
+        AxisMarks(values: .automatic(desiredCount: 3)) { value in
+            AxisGridLine().foregroundStyle(Surface.edge)
+            AxisValueLabel {
+                if let amount = value.as(Double.self) {
+                    Text("\(Int(amount.rounded())) \(unit.symbol)")
+                        .font(Typography.metricMicro)
+                        .foregroundStyle(Ink.tertiary)
+                }
+            }
+        }
     }
 
     private var rangePlaceholder: some View {

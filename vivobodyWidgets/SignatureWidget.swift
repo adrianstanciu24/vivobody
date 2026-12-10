@@ -79,271 +79,7 @@ struct SignatureEmblem: View {
 
     var body: some View {
         Canvas { context, size in
-            guard !snapshot.petals.isEmpty else { return }
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let radius = min(size.width, size.height) / 2
-            let count = snapshot.petals.count
-            // The warm air behind the bloom — skipped in vibrant
-            // rendering, where the system material owns the canvas.
-            if renderingMode != .vibrant {
-                let atmoR = radius * SignatureEmblemTuning.atmosphereFraction
-                context.fill(
-                    Path(ellipseIn: CGRect(x: center.x - atmoR, y: center.y - atmoR, width: atmoR * 2, height: atmoR * 2)),
-                    with: .radialGradient(
-                        SignatureEmblemTuning.atmosphereGradient(),
-                        center: center,
-                        startRadius: 0,
-                        endRadius: atmoR
-                    )
-                )
-            }
-
-            let ring = radius * SignatureEmblemTuning.ringFraction
-            let ringPath = Path(ellipseIn: CGRect(
-                x: center.x - ring,
-                y: center.y - ring,
-                width: ring * 2,
-                height: ring * 2
-            ))
-            context.stroke(ringPath, with: .color(Surface.cardTint), lineWidth: 1)
-
-            for (index, petal) in snapshot.petals.enumerated() {
-                let angle = (Double(index) / Double(count)) * 2 * .pi - .pi / 2
-                let dominant = petal.group == snapshot.dominantGroup
-                var spoke = Path()
-                spoke.move(to: CGPoint(x: center.x + cos(angle) * radius * SignatureEmblemTuning.spokeInnerFraction, y: center.y + sin(angle) * radius * SignatureEmblemTuning.spokeInnerFraction))
-                spoke.addLine(to: CGPoint(x: center.x + cos(angle) * ring, y: center.y + sin(angle) * ring))
-                context.stroke(spoke, with: .color(spokeColor(isDominant: dominant)), lineWidth: 1)
-            }
-
-            // The dashed reference is a perfectly even six-way split.
-            let equalShare = SignatureEmblemTuning.equalShare
-            let ghostLength = radius * SignatureEmblemTuning.reachFraction(
-                volumeShare: equalShare
-            )
-            let ghostHalfWidth = SignatureEmblemTuning.halfWidth(
-                volumeShare: equalShare,
-                length: ghostLength,
-                radius: radius
-            )
-            let ghostLeaf = SignatureEmblemTuning.petalPath(length: ghostLength, halfWidth: ghostHalfWidth)
-            for index in snapshot.petals.indices {
-                let angle = (Double(index) / Double(count)) * 2 * .pi - .pi / 2
-                var transform = CGAffineTransform(translationX: center.x, y: center.y)
-                transform = transform.rotated(by: angle)
-                context.stroke(
-                    ghostLeaf.applying(transform),
-                    with: .color(Ink.primary.opacity(SignatureEmblemTuning.ghostOpacity)),
-                    style: StrokeStyle(lineWidth: SignatureEmblemTuning.ghostLineWidth, dash: SignatureEmblemTuning.ghostDash)
-                )
-            }
-
-            // Full-colour widgets keep the app's warm atmosphere;
-            // vibrant rendering stays plain so the system material can
-            // control contrast.
-            if renderingMode != .vibrant {
-                let ambient = context
-                // The ambient ember — the same warmth the app's bloom
-                // sits in. Skipped in vibrant rendering, where the
-                // system controls the material.
-                let emberR = radius * 1.04
-                ambient.fill(
-                    Path(ellipseIn: CGRect(x: center.x - emberR, y: center.y - emberR, width: emberR * 2, height: emberR * 2)),
-                    with: .radialGradient(
-                        Gradient(colors: [
-                            Tint.primary.opacity(SignatureEmblemTuning.ambientOpacity),
-                            .clear,
-                        ]),
-                        center: center,
-                        startRadius: 0,
-                        endRadius: emberR
-                    )
-                )
-            }
-
-            let placed: [PlacedPetal] = snapshot.petals.enumerated().map { index, petal in
-                let angle = (Double(index) / Double(count)) * 2 * .pi - .pi / 2
-                let length = radius * SignatureEmblemTuning.reachFraction(
-                    volumeShare: petal.volumeShare
-                )
-                let halfWidth = SignatureEmblemTuning.halfWidth(
-                    volumeShare: petal.volumeShare,
-                    length: length,
-                    radius: radius
-                )
-                let dominant = petal.group == snapshot.dominantGroup
-                let opacity = SignatureEmblemTuning.petalOpacity(
-                    volumeShare: petal.volumeShare,
-                    isDominant: dominant
-                )
-                let shape = SignatureEmblemTuning.petalShape(length: length, halfWidth: halfWidth)
-                var transform = CGAffineTransform(translationX: center.x, y: center.y)
-                transform = transform.rotated(by: angle)
-                return PlacedPetal(
-                    petal: petal,
-                    angle: angle,
-                    opacity: opacity,
-                    hueShift: SignatureEmblemTuning.hueShift(index: index, count: count),
-                    isDominant: dominant,
-                    shape: shape,
-                    placedOutline: shape.outline.applying(transform)
-                )
-            }
-
-            // The halo each petal throws on the dark, the dominant
-            // petal boosted — same light lead as the app's emblem.
-            if renderingMode != .vibrant {
-                context.drawLayer { bloom in
-                    bloom.addFilter(.blur(radius: radius * SignatureEmblemTuning.bloomRadiusFraction))
-                    for item in placed {
-                        let strength = item.opacity * SignatureEmblemTuning.bloomOpacity
-                        bloom.fill(
-                            item.placedOutline,
-                            with: .color(SignatureEmblemTuning.petalGold(hueShift: item.hueShift).opacity(strength))
-                        )
-                        if item.isDominant {
-                            bloom.fill(
-                                item.placedOutline,
-                                with: .color(Tint.primary.opacity(strength * SignatureEmblemTuning.dominantHaloBoost))
-                            )
-                        }
-                    }
-                }
-            }
-
-            for item in placed {
-                let angle = item.angle
-                let opacity = item.opacity
-                let hueShift = item.hueShift
-                let shape = item.shape
-
-                var c = context
-                c.translateBy(x: center.x, y: center.y)
-                c.rotate(by: .radians(angle))
-
-                if renderingMode == .vibrant {
-                    c.fill(
-                        shape.outline,
-                        with: .linearGradient(
-                            Gradient(stops: [
-                                .init(color: petalColor(opacity: opacity), location: 0),
-                                .init(
-                                    color: petalColor(
-                                        opacity: opacity * SignatureEmblemTuning.burnMidScale
-                                    ),
-                                    location: SignatureEmblemTuning.burnMidLocation
-                                ),
-                                .init(
-                                    color: petalColor(
-                                        opacity: opacity * SignatureEmblemTuning.burnTipScale
-                                    ),
-                                    location: 1
-                                ),
-                            ]),
-                            startPoint: .zero,
-                            endPoint: shape.tip
-                        )
-                    )
-                } else {
-                    c.fill(
-                        shape.outline,
-                        with: .linearGradient(
-                            SignatureEmblemTuning.foldGradient(
-                                opacity: opacity,
-                                hueShift: hueShift
-                            ),
-                            startPoint: .zero,
-                            endPoint: shape.tip
-                        )
-                    )
-                    c.fill(
-                        shape.blade,
-                        with: .linearGradient(
-                            SignatureEmblemTuning.burnGradient(
-                                opacity: opacity,
-                                hueShift: hueShift
-                            ),
-                            startPoint: .zero,
-                            endPoint: shape.tip
-                        )
-                    )
-                    c.stroke(
-                        shape.crease,
-                        with: .color(
-                            Color.black.opacity(
-                                SignatureEmblemTuning.creaseOpacity * opacity
-                            )
-                        ),
-                        lineWidth: 0.7
-                    )
-
-                    c.stroke(
-                        shape.leadingEdge,
-                        with: .linearGradient(
-                            SignatureEmblemTuning.rimGradient(
-                                opacity: opacity,
-                                hueShift: hueShift
-                            ),
-                            startPoint: .zero,
-                            endPoint: shape.tip
-                        ),
-                        lineWidth: SignatureEmblemTuning.rimLineWidth
-                    )
-                }
-            }
-
-            // The core's orange light landing on the petal roots,
-            // clipped to the bodies without additive colour shifts.
-            if renderingMode != .vibrant {
-                var spill = context
-                var bodies = Path()
-                for item in placed {
-                    bodies.addPath(item.placedOutline)
-                }
-                spill.clip(to: bodies)
-                let spillR = radius * SignatureEmblemTuning.coreSpillFraction
-                spill.fill(
-                    Path(ellipseIn: CGRect(
-                        x: center.x - spillR,
-                        y: center.y - spillR,
-                        width: spillR * 2,
-                        height: spillR * 2
-                    )),
-                    with: .radialGradient(
-                        SignatureEmblemTuning.coreSpillGradient(
-                            strength: 0.55
-                        ),
-                        center: center,
-                        startRadius: 0,
-                        endRadius: spillR
-                    )
-                )
-            }
-
-            let contact = CGRect(x: center.x - 6, y: center.y - 6, width: 12, height: 12)
-            context.fill(Path(ellipseIn: contact), with: .color(.black.opacity(0.35)))
-            let core = CGRect(x: center.x - 4, y: center.y - 4, width: 8, height: 8)
-            context.fill(
-                Path(ellipseIn: core),
-                with: renderingMode == .vibrant
-                    ? .color(.white)
-                    : .radialGradient(
-                        Gradient(stops: [
-                            .init(
-                                color: SignatureEmblemTuning.petalHot(hueShift: 0.5),
-                                location: 0
-                            ),
-                            .init(color: Tint.primary, location: 0.58),
-                            .init(
-                                color: SignatureEmblemTuning.petalEmber(hueShift: 0.5),
-                                location: 1
-                            ),
-                        ]),
-                        center: center,
-                        startRadius: 0,
-                        endRadius: 4
-                    )
-            )
+            draw(in: &context, size: size)
         }
         .widgetAccentable()
         .accessibilityElement(children: .ignore)
@@ -355,6 +91,262 @@ struct SignatureEmblem: View {
             "\(petal.group) \(Int((petal.volumeShare * 100).rounded())) percent"
         }.joined(separator: ", ")
         return "Training shape. All-time distribution: \(shares). \(snapshot.verdictLine)"
+    }
+
+    /// Vibrant rendering skips every atmospheric and light pass because
+    /// the system material owns the canvas and controls contrast there.
+    private var drawsLight: Bool {
+        renderingMode != .vibrant
+    }
+
+    private func draw(in context: inout GraphicsContext, size: CGSize) {
+        guard !snapshot.petals.isEmpty else { return }
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let radius = min(size.width, size.height) / 2
+
+        if drawsLight {
+            SignatureEmblemGuides.drawAtmosphere(in: &context, center: center, radius: radius)
+        }
+        SignatureEmblemGuides.drawRing(in: &context, center: center, radius: radius)
+        drawSpokes(in: &context, center: center, radius: radius)
+        SignatureEmblemGuides.drawEqualShareGhost(
+            in: &context,
+            center: center,
+            radius: radius,
+            count: snapshot.petals.count
+        )
+        if drawsLight {
+            SignatureEmblemGuides.drawAmbientEmber(in: &context, center: center, radius: radius)
+        }
+
+        let placed = placedPetals(center: center, radius: radius)
+        if drawsLight {
+            drawBloom(in: &context, placed: placed, radius: radius)
+        }
+        drawBodies(in: &context, placed: placed, center: center)
+        if drawsLight {
+            drawCoreSpill(in: &context, placed: placed, center: center, radius: radius)
+        }
+        drawCore(in: &context, center: center)
+    }
+
+    private func petalAngle(index: Int) -> Double {
+        (Double(index) / Double(snapshot.petals.count)) * 2 * .pi - .pi / 2
+    }
+
+    private func drawSpokes(in context: inout GraphicsContext, center: CGPoint, radius: CGFloat) {
+        let ring = radius * SignatureEmblemTuning.ringFraction
+        let inner = radius * SignatureEmblemTuning.spokeInnerFraction
+        for (index, petal) in snapshot.petals.enumerated() {
+            let angle = petalAngle(index: index)
+            let dominant = petal.group == snapshot.dominantGroup
+            var spoke = Path()
+            spoke.move(to: CGPoint(x: center.x + cos(angle) * inner, y: center.y + sin(angle) * inner))
+            spoke.addLine(to: CGPoint(x: center.x + cos(angle) * ring, y: center.y + sin(angle) * ring))
+            context.stroke(spoke, with: .color(spokeColor(isDominant: dominant)), lineWidth: 1)
+        }
+    }
+
+    /// The ambient ember — the same warmth the app's bloom sits in.
+    private func placedPetals(center: CGPoint, radius: CGFloat) -> [PlacedPetal] {
+        let count = snapshot.petals.count
+        return snapshot.petals.enumerated().map { index, petal in
+            let angle = petalAngle(index: index)
+            let length = radius * SignatureEmblemTuning.reachFraction(
+                volumeShare: petal.volumeShare
+            )
+            let halfWidth = SignatureEmblemTuning.halfWidth(
+                volumeShare: petal.volumeShare,
+                length: length,
+                radius: radius
+            )
+            let dominant = petal.group == snapshot.dominantGroup
+            let opacity = SignatureEmblemTuning.petalOpacity(
+                volumeShare: petal.volumeShare,
+                isDominant: dominant
+            )
+            let shape = SignatureEmblemTuning.petalShape(length: length, halfWidth: halfWidth)
+            var transform = CGAffineTransform(translationX: center.x, y: center.y)
+            transform = transform.rotated(by: angle)
+            return PlacedPetal(
+                petal: petal,
+                angle: angle,
+                opacity: opacity,
+                hueShift: SignatureEmblemTuning.hueShift(index: index, count: count),
+                isDominant: dominant,
+                shape: shape,
+                placedOutline: shape.outline.applying(transform)
+            )
+        }
+    }
+
+    /// The halo each petal throws on the dark, the dominant petal
+    /// boosted — same light lead as the app's emblem.
+    private func drawBloom(in context: inout GraphicsContext, placed: [PlacedPetal], radius: CGFloat) {
+        context.drawLayer { bloom in
+            bloom.addFilter(.blur(radius: radius * SignatureEmblemTuning.bloomRadiusFraction))
+            for item in placed {
+                let strength = item.opacity * SignatureEmblemTuning.bloomOpacity
+                bloom.fill(
+                    item.placedOutline,
+                    with: .color(SignatureEmblemTuning.petalGold(hueShift: item.hueShift).opacity(strength))
+                )
+                if item.isDominant {
+                    bloom.fill(
+                        item.placedOutline,
+                        with: .color(Tint.primary.opacity(strength * SignatureEmblemTuning.dominantHaloBoost))
+                    )
+                }
+            }
+        }
+    }
+
+    private func drawBodies(in context: inout GraphicsContext, placed: [PlacedPetal], center: CGPoint) {
+        for item in placed {
+            var petalContext = context
+            petalContext.translateBy(x: center.x, y: center.y)
+            petalContext.rotate(by: .radians(item.angle))
+            if renderingMode == .vibrant {
+                drawVibrantBody(in: &petalContext, item: item)
+            } else {
+                drawFullColorBody(in: &petalContext, item: item)
+            }
+        }
+    }
+
+    private func drawVibrantBody(in context: inout GraphicsContext, item: PlacedPetal) {
+        let opacity = item.opacity
+        context.fill(
+            item.shape.outline,
+            with: .linearGradient(
+                Gradient(stops: [
+                    .init(color: petalColor(opacity: opacity), location: 0),
+                    .init(
+                        color: petalColor(
+                            opacity: opacity * SignatureEmblemTuning.burnMidScale
+                        ),
+                        location: SignatureEmblemTuning.burnMidLocation
+                    ),
+                    .init(
+                        color: petalColor(
+                            opacity: opacity * SignatureEmblemTuning.burnTipScale
+                        ),
+                        location: 1
+                    ),
+                ]),
+                startPoint: .zero,
+                endPoint: item.shape.tip
+            )
+        )
+    }
+
+    private func drawFullColorBody(in context: inout GraphicsContext, item: PlacedPetal) {
+        let opacity = item.opacity
+        let hueShift = item.hueShift
+        let shape = item.shape
+        context.fill(
+            shape.outline,
+            with: .linearGradient(
+                SignatureEmblemTuning.foldGradient(
+                    opacity: opacity,
+                    hueShift: hueShift
+                ),
+                startPoint: .zero,
+                endPoint: shape.tip
+            )
+        )
+        context.fill(
+            shape.blade,
+            with: .linearGradient(
+                SignatureEmblemTuning.burnGradient(
+                    opacity: opacity,
+                    hueShift: hueShift
+                ),
+                startPoint: .zero,
+                endPoint: shape.tip
+            )
+        )
+        context.stroke(
+            shape.crease,
+            with: .color(
+                Color.black.opacity(
+                    SignatureEmblemTuning.creaseOpacity * opacity
+                )
+            ),
+            lineWidth: 0.7
+        )
+        context.stroke(
+            shape.leadingEdge,
+            with: .linearGradient(
+                SignatureEmblemTuning.rimGradient(
+                    opacity: opacity,
+                    hueShift: hueShift
+                ),
+                startPoint: .zero,
+                endPoint: shape.tip
+            ),
+            lineWidth: SignatureEmblemTuning.rimLineWidth
+        )
+    }
+
+    /// The core's orange light landing on the petal roots, clipped to
+    /// the bodies without additive colour shifts.
+    private func drawCoreSpill(
+        in context: inout GraphicsContext,
+        placed: [PlacedPetal],
+        center: CGPoint,
+        radius: CGFloat
+    ) {
+        var spill = context
+        var bodies = Path()
+        for item in placed {
+            bodies.addPath(item.placedOutline)
+        }
+        spill.clip(to: bodies)
+        let spillR = radius * SignatureEmblemTuning.coreSpillFraction
+        spill.fill(
+            Path(ellipseIn: CGRect(
+                x: center.x - spillR,
+                y: center.y - spillR,
+                width: spillR * 2,
+                height: spillR * 2
+            )),
+            with: .radialGradient(
+                SignatureEmblemTuning.coreSpillGradient(
+                    strength: 0.55
+                ),
+                center: center,
+                startRadius: 0,
+                endRadius: spillR
+            )
+        )
+    }
+
+    private func drawCore(in context: inout GraphicsContext, center: CGPoint) {
+        let contact = CGRect(x: center.x - 6, y: center.y - 6, width: 12, height: 12)
+        context.fill(Path(ellipseIn: contact), with: .color(.black.opacity(0.35)))
+        let core = CGRect(x: center.x - 4, y: center.y - 4, width: 8, height: 8)
+        context.fill(
+            Path(ellipseIn: core),
+            with: renderingMode == .vibrant
+                ? .color(.white)
+                : .radialGradient(
+                    Gradient(stops: [
+                        .init(
+                            color: SignatureEmblemTuning.petalHot(hueShift: 0.5),
+                            location: 0
+                        ),
+                        .init(color: Tint.primary, location: 0.58),
+                        .init(
+                            color: SignatureEmblemTuning.petalEmber(hueShift: 0.5),
+                            location: 1
+                        ),
+                    ]),
+                    center: center,
+                    startRadius: 0,
+                    endRadius: 4
+                )
+        )
     }
 
     private func petalColor(opacity: Double) -> Color {

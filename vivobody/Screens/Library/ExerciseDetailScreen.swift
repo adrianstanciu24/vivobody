@@ -166,76 +166,35 @@ struct ExerciseDetailScreen: View {
                 || readModel.cadence != nil
                 || readModel.weeklyVolume != nil
         )
+        let screen = detailScrollView(
+            readModel: readModel,
+            isProLocked: isProLocked,
+            unlockAction: unlockAction
+        )
+        .navigationTitle(item.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbarContent }
+        .safeAreaBar(edge: .bottom) {
+            bottomBar(showsUnlock: showsUnlock)
+        }
+        presentations(on: screen, readModel: readModel)
+    }
+
+    // MARK: - Layout
+
+    private func detailScrollView(
+        readModel: ExerciseDetailReadModel,
+        isProLocked: Bool,
+        unlockAction: (() -> Void)?
+    ) -> some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: Space.xxl) {
-                ExerciseHeroHeader(
-                    name: readModel.exercise.name,
-                    modality: readModel.exercise.modality,
-                    supportsEstimatedOneRepMax: readModel.exercise.supportsEstimatedOneRepMax,
-                    plateauStatus: readModel.plateauStatus,
-                    readinessAction: readModel.effort?.verdict.progressionAction(
-                        for: readModel.exercise.loadMode
-                    )
-                )
-                ExerciseDetailAnatomySection(
-                    exerciseName: readModel.exercise.name,
-                    involvement: item.muscleInvolvement
-                )
-                MovementClassificationCard(
-                    mechanic: item.mechanic,
-                    movementLabel: item.movementLabel,
-                    trainingRole: item.trainingRole,
-                    planes: item.planes,
-                    laterality: item.laterality
-                )
-                instructionsLink
-                ExerciseBestHeroCard(
-                    bestSet: readModel.bestSet,
-                    frequency: readModel.frequency
-                )
-                if readModel.effectiveLoad != nil
-                    || readModel.exercise.supportsEstimatedOneRepMax
-                {
-                    ExerciseDetailPerformanceSection(
-                        effectiveLoad: readModel.effectiveLoad,
-                        measuredOneRepMax: readModel.exercise.measuredOneRepMax,
-                        supportsEstimatedOneRepMax: readModel.exercise.supportsEstimatedOneRepMax,
-                        unit: unit,
-                        onEditOneRepMax: { isEditingOneRepMax = true }
-                    )
-                }
-                ExerciseDetailWeeklyVolumeSection(
-                    volume: readModel.weeklyVolume,
-                    isLocked: isProLocked,
-                    onUnlock: unlockAction
-                )
-                ExerciseDetailProgressSection(
+                overviewSections(readModel: readModel)
+                historySections(
                     readModel: readModel,
-                    unit: unit,
-                    selectedMetric: $chartMetric,
-                    selectedRange: $range,
-                    isLocked: isProLocked,
-                    onUnlock: unlockAction
+                    isProLocked: isProLocked,
+                    unlockAction: unlockAction
                 )
-                ExerciseDetailRhythmSection(
-                    cadence: readModel.cadence,
-                    now: readModel.now,
-                    isLocked: isProLocked,
-                    onUnlock: unlockAction
-                )
-                ExerciseDetailEffortSection(effort: readModel.effort)
-                if allowsComparison {
-                    ExerciseStaminaSection(
-                        report: readModel.stamina,
-                        isLocked: isProLocked,
-                        onUnlock: unlockAction
-                    )
-                }
-                if readModel.hasHistory {
-                    ExerciseDetailRecentSessionsSection(
-                        rows: readModel.recentSessions
-                    )
-                }
             }
             .padding(.top, 8)
             .padding(.bottom, Space.xxl)
@@ -260,136 +219,239 @@ struct ExerciseDetailScreen: View {
         }
         .screenBackground()
         .scrollEdgeEffectStyle(.soft, for: .bottom)
-        .navigationTitle(item.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(item.name)
+    }
+
+    /// What the exercise is and how it moves, plus the record numbers.
+    @ViewBuilder
+    private func overviewSections(readModel: ExerciseDetailReadModel) -> some View {
+        ExerciseHeroHeader(
+            name: readModel.exercise.name,
+            modality: readModel.exercise.modality,
+            supportsEstimatedOneRepMax: readModel.exercise.supportsEstimatedOneRepMax,
+            plateauStatus: readModel.plateauStatus,
+            readinessAction: readModel.effort?.verdict.progressionAction(
+                for: readModel.exercise.loadMode
+            )
+        )
+        ExerciseDetailAnatomySection(
+            exerciseName: readModel.exercise.name,
+            involvement: item.muscleInvolvement
+        )
+        MovementClassificationCard(
+            mechanic: item.mechanic,
+            movementLabel: item.movementLabel,
+            trainingRole: item.trainingRole,
+            planes: item.planes,
+            laterality: item.laterality
+        )
+        instructionsLink
+        ExerciseBestHeroCard(
+            bestSet: readModel.bestSet,
+            frequency: readModel.frequency
+        )
+        if readModel.effectiveLoad != nil
+            || readModel.exercise.supportsEstimatedOneRepMax
+        {
+            ExerciseDetailPerformanceSection(
+                effectiveLoad: readModel.effectiveLoad,
+                measuredOneRepMax: readModel.exercise.measuredOneRepMax,
+                supportsEstimatedOneRepMax: readModel.exercise.supportsEstimatedOneRepMax,
+                unit: unit,
+                onEditOneRepMax: { isEditingOneRepMax = true }
+            )
+        }
+    }
+
+    /// Training history instruments, some of them Pro-locked.
+    @ViewBuilder
+    private func historySections(
+        readModel: ExerciseDetailReadModel,
+        isProLocked: Bool,
+        unlockAction: (() -> Void)?
+    ) -> some View {
+        ExerciseDetailWeeklyVolumeSection(
+            volume: readModel.weeklyVolume,
+            isLocked: isProLocked,
+            onUnlock: unlockAction
+        )
+        ExerciseDetailProgressSection(
+            readModel: readModel,
+            unit: unit,
+            selectedMetric: $chartMetric,
+            selectedRange: $range,
+            isLocked: isProLocked,
+            onUnlock: unlockAction
+        )
+        ExerciseDetailRhythmSection(
+            cadence: readModel.cadence,
+            now: readModel.now,
+            isLocked: isProLocked,
+            onUnlock: unlockAction
+        )
+        ExerciseDetailEffortSection(effort: readModel.effort)
+        if allowsComparison {
+            ExerciseStaminaSection(
+                report: readModel.stamina,
+                isLocked: isProLocked,
+                onUnlock: unlockAction
+            )
+        }
+        if readModel.hasHistory {
+            ExerciseDetailRecentSessionsSection(
+                rows: readModel.recentSessions
+            )
+        }
+    }
+
+    private func bottomBar(showsUnlock: Bool) -> some View {
+        ExerciseDetailBottomBar(
+            onUnlock: showsUnlock ? { requestUnlock() } : nil,
+            price: pro?.displayPrice,
+            onAddToWorkout: onPickAndDismiss.map { action in
+                {
+                    Haptics.thunk()
+                    action(item)
+                }
+            }
+        )
+    }
+
+    // MARK: - Toolbar
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Text(item.name)
+                .font(Typography.headline)
+                .foregroundStyle(Ink.primary)
+                .lineLimit(1)
+                .opacity(showsInlineTitle ? 1 : 0)
+                .accessibilityHidden(!showsInlineTitle)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                toggleFavorite()
+            } label: {
+                Image(systemName: item.isFavorite ? "star.fill" : "star")
                     .font(Typography.headline)
-                    .foregroundStyle(Ink.primary)
-                    .lineLimit(1)
-                    .opacity(showsInlineTitle ? 1 : 0)
-                    .accessibilityHidden(!showsInlineTitle)
+                    .foregroundStyle(item.isFavorite ? Tint.primaryText : Ink.secondary)
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            .accessibilityLabel(item.isFavorite ? "Remove from favorites" : "Add to favorites")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            moreOptionsMenu
+        }
+    }
+
+    private var moreOptionsMenu: some View {
+        Menu {
+            if allowsComparison {
                 Button {
-                    toggleFavorite()
+                    startComparison()
                 } label: {
-                    Image(systemName: item.isFavorite ? "star.fill" : "star")
-                        .font(Typography.headline)
-                        .foregroundStyle(item.isFavorite ? Tint.primaryText : Ink.secondary)
+                    Label(
+                        "Compare with Another Exercise",
+                        systemImage: "arrow.left.arrow.right"
+                    )
                 }
-                .accessibilityLabel(item.isFavorite ? "Remove from favorites" : "Add to favorites")
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    if allowsComparison {
-                        Button {
-                            startComparison()
-                        } label: {
-                            Label(
-                                "Compare with Another Exercise",
-                                systemImage: "arrow.left.arrow.right"
-                            )
-                        }
-                    }
-                    Button {
-                        editorTarget = .edit(item)
-                    } label: {
-                        Label(
-                            ExerciseCatalogActionCopy.editTitle(for: item),
-                            systemImage: "pencil"
-                        )
-                    }
-                    if canDuplicateAsCustom {
-                        Button {
-                            editorTarget = .duplicate(item)
-                        } label: {
-                            Label("Duplicate as Custom", systemImage: "plus.square.on.square")
-                        }
-                    }
-                    Button(role: .destructive) {
-                        isConfirmingDelete = true
-                    } label: {
-                        Label(
-                            ExerciseCatalogActionCopy.removalTitle(for: item),
-                            systemImage: item.isUserCreated ? "trash" : "eye.slash"
-                        )
-                    }
+            Button {
+                editorTarget = .edit(item)
+            } label: {
+                Label(
+                    ExerciseCatalogActionCopy.editTitle(for: item),
+                    systemImage: "pencil"
+                )
+            }
+            if canDuplicateAsCustom {
+                Button {
+                    editorTarget = .duplicate(item)
                 } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(Typography.headline)
+                    Label("Duplicate as Custom", systemImage: "plus.square.on.square")
                 }
-                .accessibilityLabel("More options")
             }
-        }
-        .safeAreaBar(edge: .bottom) {
-            ExerciseDetailBottomBar(
-                onUnlock: showsUnlock ? { requestUnlock() } : nil,
-                price: pro?.displayPrice,
-                onAddToWorkout: onPickAndDismiss.map { action in
-                    {
-                        Haptics.thunk()
-                        action(item)
-                    }
-                }
-            )
-        }
-        .sheet(item: $editorTarget) { target in
-            CustomExerciseEditorSheet(target: target)
-        }
-        .sheet(
-            isPresented: $isPickingComparison,
-            onDismiss: openComparisonIfPicked
-        ) {
-            ExercisePickerSheet(
-                purpose: .compare(anchorID: item.id, anchorName: item.name),
-                onPick: { picked in
-                    pendingComparisonTarget = picked
-                }
-            )
-        }
-        .sheet(item: $comparisonTarget) { other in
-            NavigationStack {
-                ExerciseComparisonScreen(anchor: item, other: other)
+            Button(role: .destructive) {
+                isConfirmingDelete = true
+            } label: {
+                Label(
+                    ExerciseCatalogActionCopy.removalTitle(for: item),
+                    systemImage: item.isUserCreated ? "trash" : "eye.slash"
+                )
             }
-            .presentationDragIndicator(.visible)
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(Typography.headline)
         }
-        .sheet(isPresented: $isPaywallPresented) {
-            if let pro {
-                PaywallSheet(pro: pro)
+        .accessibilityLabel("More options")
+    }
+
+    // MARK: - Presentations
+
+    /// Sheets and alerts, in their original presentation order.
+    private func presentations(
+        on content: some View,
+        readModel: ExerciseDetailReadModel
+    ) -> some View {
+        content
+            .sheet(item: $editorTarget) { target in
+                CustomExerciseEditorSheet(target: target)
             }
-        }
-        .sheet(isPresented: $isEditingOneRepMax) {
-            OneRepMaxEditorSheet(
-                initialValue: readModel.oneRepMaxSeed,
-                hasMeasured: item.oneRepMax != nil,
-                hasEstimate: readModel.estimatedOneRepMax != nil,
-                onSave: { newValue in
-                    do {
-                        try CatalogMutationBoundary(context: modelContext)
-                            .setOneRepMax(newValue, on: item)
-                    } catch {
-                        saveError = SaveErrorBox(error, situation: .exercise)
-                    }
-                }
-            )
-        }
-        .alert(
-            ExerciseCatalogActionCopy.removalConfirmationTitle(for: item),
-            isPresented: $isConfirmingDelete
-        ) {
-            Button(
-                ExerciseCatalogActionCopy.removalConfirmationAction(for: item),
-                role: .destructive
+            .sheet(
+                isPresented: $isPickingComparison,
+                onDismiss: openComparisonIfPicked
             ) {
-                deleteAndDismiss()
+                ExercisePickerSheet(
+                    purpose: .compare(anchorID: item.id, anchorName: item.name),
+                    onPick: { picked in
+                        pendingComparisonTarget = picked
+                    }
+                )
             }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(ExerciseCatalogActionCopy.removalMessage(for: item))
-        }
-        .saveErrorAlert($saveError)
+            .sheet(item: $comparisonTarget) { other in
+                NavigationStack {
+                    ExerciseComparisonScreen(anchor: item, other: other)
+                }
+                .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $isPaywallPresented) {
+                if let pro {
+                    PaywallSheet(pro: pro)
+                }
+            }
+            .sheet(isPresented: $isEditingOneRepMax) {
+                oneRepMaxEditor(readModel: readModel)
+            }
+            .alert(
+                ExerciseCatalogActionCopy.removalConfirmationTitle(for: item),
+                isPresented: $isConfirmingDelete
+            ) {
+                Button(
+                    ExerciseCatalogActionCopy.removalConfirmationAction(for: item),
+                    role: .destructive
+                ) {
+                    deleteAndDismiss()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(ExerciseCatalogActionCopy.removalMessage(for: item))
+            }
+            .saveErrorAlert($saveError)
+    }
+
+    private func oneRepMaxEditor(readModel: ExerciseDetailReadModel) -> some View {
+        OneRepMaxEditorSheet(
+            initialValue: readModel.oneRepMaxSeed,
+            hasMeasured: item.oneRepMax != nil,
+            hasEstimate: readModel.estimatedOneRepMax != nil,
+            onSave: { newValue in
+                do {
+                    try CatalogMutationBoundary(context: modelContext)
+                        .setOneRepMax(newValue, on: item)
+                } catch {
+                    saveError = SaveErrorBox(error, situation: .exercise)
+                }
+            }
+        )
     }
 
     // MARK: - Mutations

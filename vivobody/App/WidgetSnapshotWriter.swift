@@ -8,7 +8,9 @@
 //  Full snapshot publishes carry a persisted input fingerprint, so a
 //  foreground transition only rebuilds when data, day, weight unit,
 //  or snapshot schema is stale. Archive analytics are resolved
-//  through SessionAnalytics' actor-backed pipeline.
+//  through SessionAnalytics' actor-backed pipeline. Snapshot values come
+//  from WidgetSnapshotBuilder and App Group storage from
+//  WidgetAppGroupStorage; this type schedules publishes and reloads.
 //
 
 import Foundation
@@ -18,13 +20,6 @@ import WidgetKit
 
 @MainActor
 enum WidgetSnapshotWriter {
-    /// Raw values are the diagnostic outcome names.
-    private enum WriteOutcome: String {
-        case written = "success"
-        case unchanged
-        case failed = "failure"
-    }
-
     /// The app's central analytics coordinator. AppRoot wires it once
     /// before any production snapshot request; keeping a weak reference
     /// avoids giving this process-wide bridge ownership of AppState.
@@ -128,8 +123,8 @@ enum WidgetSnapshotWriter {
     private static func publishActiveWorkout(in context: ModelContext, reload: Bool) {
         let unit = WeightUnit.current
         mirrorPreferences(unit: unit)
-        let writeOutcome = write(
-            activeWorkoutSnapshot(session: fetchActiveSession(in: context), unit: unit),
+        let writeOutcome = WidgetAppGroupStorage.write(
+            WidgetSnapshotBuilder.activeWorkout(session: fetchActiveSession(in: context), unit: unit),
             key: WidgetShared.activeWorkoutSnapshotKey
         )
         AppDiagnostics.snapshotWrite(kind: "active_workout", outcome: writeOutcome.rawValue)
@@ -140,12 +135,7 @@ enum WidgetSnapshotWriter {
     /// Mirror the app-owned appearance setting into the App Group. Widget
     /// timelines reload only when the stored preference actually changes.
     static func writeAppearance(_ appearance: AppAppearance) {
-        guard let defaults = UserDefaults(suiteName: WidgetShared.appGroup)
-        else { return }
-        let didChange = defaults.string(forKey: WidgetShared.appearanceKey)
-            != appearance.rawValue
-        defaults.set(appearance.rawValue, forKey: WidgetShared.appearanceKey)
-        guard didChange else { return }
+        guard WidgetAppGroupStorage.setAppearance(appearance) else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.upNextKind)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.consistencyKind)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.signatureKind)
@@ -187,8 +177,8 @@ enum WidgetSnapshotWriter {
         let snapshots: [(key: String, data: Data?)] = [
             (
                 WidgetShared.upNextSnapshotKey,
-                encode(
-                    upNextSnapshot(
+                WidgetAppGroupStorage.encode(
+                    WidgetSnapshotBuilder.upNext(
                         templates: templates,
                         trainedToday: trainedToday,
                         latestCompletedAt: latestCompletedAt,
@@ -199,16 +189,18 @@ enum WidgetSnapshotWriter {
                     )
                 )
             ),
-            (WidgetShared.consistencySnapshotKey, encode(reports.consistency)),
-            (WidgetShared.signatureSnapshotKey, encode(reports.signature)),
-            (WidgetShared.trainingLoadSnapshotKey, encode(reports.trainingLoad)),
+            (WidgetShared.consistencySnapshotKey, WidgetAppGroupStorage.encode(reports.consistency)),
+            (WidgetShared.signatureSnapshotKey, WidgetAppGroupStorage.encode(reports.signature)),
+            (WidgetShared.trainingLoadSnapshotKey, WidgetAppGroupStorage.encode(reports.trainingLoad)),
             (
                 WidgetShared.activeWorkoutSnapshotKey,
-                encode(activeWorkoutSnapshot(session: active, unit: unit))
+                WidgetAppGroupStorage.encode(
+                    WidgetSnapshotBuilder.activeWorkout(session: active, unit: unit)
+                )
             ),
         ]
 
-        guard publish(snapshots) else {
+        guard WidgetAppGroupStorage.publish(snapshots) else {
             AppDiagnostics.snapshotWrite(kind: "all", outcome: "failure")
             return
         }
@@ -329,269 +321,16 @@ enum WidgetSnapshotWriter {
         return (try? context.fetch(descriptor))?.first?.weight
     }
 
-    // MARK: - Snapshots
-
-    private static func upNextSnapshot(
-        templates: [WorkoutTemplate],
-        trainedToday: Bool,
-        latestCompletedAt: Date?,
-        unit: WeightUnit,
-        bodyweight: Double?,
-        load: TrainingLoadReport,
-        now: Date
-    ) -> UpNextSnapshot {
-        let upNext = UpNext.compute(
-            templates: templates,
-            sessions: [],
-            load: load,
-            now: now,
-            trainedToday: trainedToday
-        )
-        let readiness = ReadinessLine.readiness(
-            lastCompletedAt: latestCompletedAt,
-            load: load,
-            now: now
-        )?.phrase
-
-        switch upNext.kind {
-        case let .scheduled(template, _, easeOff):
-            return UpNextSnapshot(
-                kind: .scheduled,
-                templateName: template.name,
-                exerciseCount: template.orderedExercises.count,
-                totalSets: template.totalPlannedSets,
-                totalVolume: plannedVolume(template, bodyweight: bodyweight),
-                easeOff: easeOff,
-                restReason: nil,
-                nextTemplateName: nil,
-                daysUntil: 0,
-                readinessPhrase: readiness,
-                exercises: template.orderedExercises.map { exerciseSnapshot($0, unit: unit) }
-            )
-
-        case let .rest(reason, next, daysUntil, _):
-            return UpNextSnapshot(
-                kind: .rest,
-                templateName: nil,
-                exerciseCount: next?.orderedExercises.count ?? 0,
-                totalSets: next?.totalPlannedSets ?? 0,
-                totalVolume: next.map {
-                    plannedVolume($0, bodyweight: bodyweight)
-                } ?? 0,
-                easeOff: false,
-                restReason: reason == .offDay ? .offDay : .doneToday,
-                nextTemplateName: next?.name,
-                daysUntil: daysUntil,
-                readinessPhrase: readiness,
-                exercises: next?.orderedExercises.map { exerciseSnapshot($0, unit: unit) } ?? []
-            )
-
-        case .unscheduled:
-            return UpNextSnapshot.empty
-        }
-    }
-
-    private static func activeWorkoutSnapshot(session: WorkoutSession?, unit: WeightUnit) -> ActiveWorkoutSnapshot {
-        guard let session else { return .empty }
-        let exercises = session.orderedExercises
-        let safeIndex = min(max(session.activeExerciseIndex, 0), max(exercises.count - 1, 0))
-        let exercise = exercises.indices.contains(safeIndex) ? exercises[safeIndex] : exercises.first
-        let sets = exercise?.orderedSets ?? []
-        let activeSetIndex = exercise.flatMap { session.activeSetIndex(for: $0) }
-        // A fully logged exercise holds on its final set; falling back to
-        // index 0 would fabricate a phantom "Set 1" on completed work.
-        let activeSet = activeSetIndex.map { sets[$0] } ?? sets.last
-
-        return ActiveWorkoutSnapshot(
-            isActive: true,
-            exerciseName: exercise?.name,
-            exerciseIndex: safeIndex,
-            totalExercises: exercises.count,
-            setNumber: (activeSetIndex ?? max(sets.count - 1, 0)) + 1,
-            plannedSets: sets.count,
-            setSpec: activeSet.map { setSpec(for: $0, exercise: exercise, unit: unit) },
-            isResting: session.isResting,
-            restEndsAt: session.restEndsAt,
-            restDuration: session.restDuration,
-            totalVolume: session.totalVolume,
-            totalSetsCompleted: session.totalSets
-        )
-    }
-
-    // MARK: - Formatting
-
-    private static func exerciseSnapshot(_ exercise: TemplateExercise, unit: WeightUnit) -> UpNextExerciseSnapshot {
-        UpNextExerciseSnapshot(name: exercise.name, setSpec: templateSpec(exercise, unit: unit))
-    }
-
-    private static func templateSpec(_ exercise: TemplateExercise, unit: WeightUnit) -> String {
-        if let first = exercise.orderedSets.first {
-            let count = exercise.orderedSets.count
-            switch exercise.trackingMode {
-            case .reps:
-                let base = "\(count) × \(first.reps)"
-                guard let load = exercise.loadMode.summaryLoadLabel(
-                    exercise.trackedWeight(first.weight),
-                    unit: unit
-                ) else {
-                    return base
-                }
-                return "\(base) @ \(load)"
-            case .duration:
-                let duration = DurationFormatter.compact(first.duration)
-                let base = "\(count) × \(duration) \(exercise.modality.durationLabelLowercased)"
-                guard let load = exercise.loadMode.summaryLoadLabel(
-                    exercise.trackedWeight(first.weight),
-                    unit: unit
-                ) else {
-                    return base
-                }
-                return "\(base) @ \(load)"
-            }
-        }
-
-        switch exercise.trackingMode {
-        case .reps:
-            let base = "\(exercise.plannedSets) × \(exercise.plannedReps)"
-            guard let load = exercise.loadMode.summaryLoadLabel(
-                exercise.trackedWeight(exercise.plannedWeight),
-                unit: unit
-            ) else { return base }
-            return "\(base) @ \(load)"
-        case .duration:
-            let duration = DurationFormatter.compact(exercise.plannedDuration)
-            let base = "\(exercise.plannedSets) × \(duration) \(exercise.modality.durationLabelLowercased)"
-            guard let load = exercise.loadMode.summaryLoadLabel(
-                exercise.trackedWeight(exercise.plannedWeight),
-                unit: unit
-            ) else { return base }
-            return "\(base) @ \(load)"
-        }
-    }
-
-    private static func plannedVolume(
-        _ template: WorkoutTemplate,
-        bodyweight: Double?
-    ) -> Double {
-        template.exercises.reduce(0) { total, exercise in
-            guard exercise.modality.supportsComparableTonnage(
-                for: exercise.trackingMode,
-                loadMode: exercise.loadMode
-            ) else { return total }
-            if !exercise.orderedSets.isEmpty {
-                return total + exercise.orderedSets.reduce(0) { subtotal, set in
-                    guard let load = plannedLoad(
-                        for: exercise,
-                        loggedWeight: set.weight,
-                        bodyweight: bodyweight
-                    ) else {
-                        return subtotal
-                    }
-                    return subtotal + load * Double(set.reps)
-                }
-            }
-            guard let load = plannedLoad(
-                for: exercise,
-                loggedWeight: exercise.plannedWeight,
-                bodyweight: bodyweight
-            ) else { return total }
-            return total + Double(exercise.plannedSets * exercise.plannedReps) * load
-        }
-    }
-
-    /// Bodyweight-derived tonnage is unavailable until the user has
-    /// supplied body weight. External load remains independently known.
-    private static func plannedLoad(
-        for exercise: TemplateExercise,
-        loggedWeight: Double,
-        bodyweight: Double?
-    ) -> Double? {
-        switch exercise.loadMode {
-        case .external:
-            return exercise.loadProfile.effectiveLoad(
-                loggedWeight: loggedWeight,
-                bodyweight: 0
-            )
-        case .bodyweightAdded, .assistanceSubtracted:
-            guard let bodyweight else { return nil }
-            return exercise.loadProfile.effectiveLoad(
-                loggedWeight: loggedWeight,
-                bodyweight: bodyweight
-            )
-        case .nonComparable:
-            return nil
-        }
-    }
-
-    private static func setSpec(for set: WorkoutSet, exercise: Exercise?, unit: WeightUnit) -> String {
-        guard let exercise else { return "" }
-        return SetSpecFormatter.format(
-            weight: exercise.trackedWeight(set.weight),
-            reps: set.reps,
-            duration: set.duration,
-            trackingMode: exercise.trackingMode,
-            loadMode: exercise.loadMode,
-            unit: unit
-        )
-    }
-
-    // MARK: - Persistence
-
-    /// Avoid asking WidgetKit to reload when the encoded payload already
-    /// matches the App Group. This removes the duplicate empty-state reload
-    /// produced by onboarding publication followed by session restoration.
-    private static func write<Snapshot: Codable & Equatable>(
-        _ snapshot: Snapshot,
-        key: String
-    ) -> WriteOutcome {
-        guard
-            let defaults = UserDefaults(suiteName: WidgetShared.appGroup),
-            let data = WidgetSnapshotCodec.encode(snapshot)
-        else { return .failed }
-        let previous = WidgetSnapshotCodec.decode(
-            Snapshot.self,
-            from: defaults.data(forKey: key)
-        )
-        guard previous != snapshot else { return .unchanged }
-        defaults.set(data, forKey: key)
-        return .written
-    }
-
-    private static func encode(_ snapshot: some Codable) -> Data? {
-        WidgetSnapshotCodec.encode(snapshot)
-    }
-
-    /// Encode every payload before mutating the App Group. This keeps
-    /// the stored fingerprint honest: it advances only after a complete
-    /// snapshot set was available and published.
-    private static func publish(
-        _ snapshots: [(key: String, data: Data?)]
-    ) -> Bool {
-        guard
-            let defaults = UserDefaults(suiteName: WidgetShared.appGroup),
-            snapshots.allSatisfy({ $0.data != nil })
-        else { return false }
-        for snapshot in snapshots {
-            guard let data = snapshot.data else { return false }
-            defaults.set(data, forKey: snapshot.key)
-        }
-        return true
-    }
-
     /// Delete App Group payloads that no release writes anymore, including
     /// the former template-name list.
     static func removeRetiredKeys() {
-        guard let defaults = UserDefaults(suiteName: WidgetShared.appGroup) else { return }
-        for key in WidgetShared.retiredKeys {
-            defaults.removeObject(forKey: key)
-        }
+        WidgetAppGroupStorage.removeRetiredKeys()
     }
 
     /// Mirror the Pro entitlement into the App Group, and redraw the Pro
     /// widgets when it changed.
     static func publishProEntitlement(_ isPro: Bool, reload: Bool) {
-        UserDefaults(suiteName: WidgetShared.appGroup)?
-            .set(isPro, forKey: WidgetShared.proUnlockedKey)
+        WidgetAppGroupStorage.setProEntitlement(isPro)
         guard reload else { return }
         for kind in [
             WidgetShared.signatureKind,
@@ -603,7 +342,6 @@ enum WidgetSnapshotWriter {
     }
 
     static func mirrorPreferences(unit: WeightUnit) {
-        let defaults = UserDefaults(suiteName: WidgetShared.appGroup)
-        defaults?.set(unit.rawValue, forKey: WidgetShared.weightUnitKey)
+        WidgetAppGroupStorage.setWeightUnit(unit)
     }
 }

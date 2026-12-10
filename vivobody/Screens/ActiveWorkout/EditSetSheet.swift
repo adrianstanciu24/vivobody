@@ -172,156 +172,29 @@ struct EditSetSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: Space.xl) {
-                if let setOrdinal {
-                    Text("Set \(setOrdinal) of \(setCount)")
-                        .panelLegend()
+            instrumentCluster
+                .padding(.horizontal, 20)
+                .padding(.top, Space.xxl)
+                .padding(.bottom, Space.xxl)
+                // Measure the hugged cluster BEFORE the fill frame below,
+                // so the reading can never chase the detent it drives.
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    contentHeight = height
                 }
-
-                switch mode {
-                case .reps:
-                    VStack(alignment: .leading, spacing: Space.sm) {
-                        // A bare value plus its unit explains itself for
-                        // plain weight; added load and assistance keep
-                        // their semantic noun, matching the hero.
-                        if tracksResistance {
-                            if loadMode != .external {
-                                Text(loadMode.inputLabel)
-                                    .panelLegend()
-                            }
-                            WeightScrubber(
-                                canonicalWeight: weightBinding,
-                                purpose: .strength,
-                                label: loadMode.inputLabel,
-                                pointsPerStep: 8,
-                                valueFontSize: 96,
-                                presentation: .bare,
-                                allowsTypedEntry: true,
-                                onScrubEnded: saveSettledScrub
-                            )
-                        }
-
-                        HStack(alignment: .center, spacing: Space.sm) {
-                            if tracksResistance {
-                                Text("×")
-                                    .font(Typography.statValue)
-                                    .foregroundStyle(Ink.quaternary)
-                                    .accessibilityHidden(true)
-                            }
-                            BareScrubber(
-                                value: repsBinding,
-                                range: RepCount.range,
-                                step: 1,
-                                pointsPerStep: 16,
-                                fontSize: 46,
-                                unit: "reps",
-                                unitFontSize: 14,
-                                numberColor: Ink.primary.opacity(Opacity.strong),
-                                unitColor: Ink.tertiary,
-                                accessibilityLabel: "Reps",
-                                hitSlop: 18,
-                                showsRail: true,
-                                railClearance: 26,
-                                typedEntry: .integer,
-                                onScrubEnded: saveSettledScrub
-                            )
-                            Spacer(minLength: 0)
-                        }
-                    }
-
-                    if modality == .dynamicStrength {
-                        RIRSelector(value: rirBinding)
-                    }
-
-                case .duration:
-                    VStack(alignment: .leading, spacing: Space.sm) {
-                        Text(modality.durationLabel)
-                            .panelLegend()
-                        BareScrubber(
-                            value: durationBinding,
-                            range: DurationFormatter.loggedScrubRange,
-                            step: durationStep,
-                            pointsPerStep: 10,
-                            fontSize: 96,
-                            numberColor: Ink.primary,
-                            formatter: { DurationFormatter.string($0) },
-                            accessibilityLabel: modality.durationLabel,
-                            fitsWidth: true,
-                            hitSlop: 12,
-                            showsRail: true,
-                            typedEntry: .duration,
-                            onScrubEnded: saveSettledScrub
-                        )
-
-                        if tracksResistance {
-                            if loadMode != .external {
-                                Text(loadMode.inputLabel)
-                                    .panelLegend()
-                                    .padding(.top, Space.sm)
-                            }
-                            HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
-                                Text(loadMode.inputOperatorSymbol)
-                                    .font(Typography.statValue)
-                                    .foregroundStyle(Ink.quaternary)
-                                    .accessibilityHidden(true)
-                                WeightScrubber(
-                                    canonicalWeight: weightBinding,
-                                    purpose: .strength,
-                                    label: loadMode.inputLabel,
-                                    pointsPerStep: 8,
-                                    valueFontSize: 40,
-                                    presentation: .bare,
-                                    allowsTypedEntry: true,
-                                    onScrubEnded: saveSettledScrub
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if onDelete != nil {
-                    deleteButton
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, Space.xxl)
-            .padding(.bottom, Space.xxl)
-            // Measure the hugged cluster BEFORE the fill frame below,
-            // so the reading can never chase the detent it drives.
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.size.height
-            } action: { height in
-                contentHeight = height
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            // Lifted off the panel: bright card tint over an opaque
-            // black base, so the sheet reads as a surface floating
-            // above the workout instead of more of the same black.
-            .background(
-                Surface.cardTintBright
-                    .background(Surface.background)
-                    .ignoresSafeArea()
-            )
-            .navigationTitle("Edit Set")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        cancelEdits()
-                    }
-                    .accessibilityIdentifier("editSetCancelButton")
-                    .accessibilityHint("Restores the values from when you opened this set")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        Haptics.soft()
-                        saveSettledScrub()
-                        dismiss()
-                    }
-                    .fontWeight(.semibold)
-                    .accessibilityIdentifier("editSetDoneButton")
-                }
-            }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                // Lifted off the panel: bright card tint over an opaque
+                // black base, so the sheet reads as a surface floating
+                // above the workout instead of more of the same black.
+                .background(
+                    Surface.cardTintBright
+                        .background(Surface.background)
+                        .ignoresSafeArea()
+                )
+                .navigationTitle("Edit Set")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { toolbarContent }
         }
         .presentationDetents([.height(contentHeight + Self.navigationBarAllowance)])
         .presentationDragIndicator(.visible)
@@ -345,6 +218,148 @@ struct EditSetSheet: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(deleteMessage)
+        }
+    }
+
+    private var instrumentCluster: some View {
+        VStack(alignment: .leading, spacing: Space.xl) {
+            if let setOrdinal {
+                Text("Set \(setOrdinal) of \(setCount)")
+                    .panelLegend()
+            }
+
+            switch mode {
+            case .reps:
+                repsInstruments
+
+                if modality == .dynamicStrength {
+                    RIRSelector(value: rirBinding)
+                }
+
+            case .duration:
+                durationInstruments
+            }
+
+            if onDelete != nil {
+                deleteButton
+            }
+        }
+    }
+
+    private var repsInstruments: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            // A bare value plus its unit explains itself for
+            // plain weight; added load and assistance keep
+            // their semantic noun, matching the hero.
+            if tracksResistance {
+                if loadMode != .external {
+                    Text(loadMode.inputLabel)
+                        .panelLegend()
+                }
+                WeightScrubber(
+                    canonicalWeight: weightBinding,
+                    purpose: .strength,
+                    label: loadMode.inputLabel,
+                    pointsPerStep: 8,
+                    valueFontSize: 96,
+                    presentation: .bare,
+                    allowsTypedEntry: true,
+                    onScrubEnded: saveSettledScrub
+                )
+            }
+
+            HStack(alignment: .center, spacing: Space.sm) {
+                if tracksResistance {
+                    Text("×")
+                        .font(Typography.statValue)
+                        .foregroundStyle(Ink.quaternary)
+                        .accessibilityHidden(true)
+                }
+                BareScrubber(
+                    value: repsBinding,
+                    range: RepCount.range,
+                    step: 1,
+                    pointsPerStep: 16,
+                    fontSize: 46,
+                    unit: "reps",
+                    unitFontSize: 14,
+                    numberColor: Ink.primary.opacity(Opacity.strong),
+                    unitColor: Ink.tertiary,
+                    accessibilityLabel: "Reps",
+                    hitSlop: 18,
+                    showsRail: true,
+                    railClearance: 26,
+                    typedEntry: .integer,
+                    onScrubEnded: saveSettledScrub
+                )
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private var durationInstruments: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            Text(modality.durationLabel)
+                .panelLegend()
+            BareScrubber(
+                value: durationBinding,
+                range: DurationFormatter.loggedScrubRange,
+                step: durationStep,
+                pointsPerStep: 10,
+                fontSize: 96,
+                numberColor: Ink.primary,
+                formatter: { DurationFormatter.string($0) },
+                accessibilityLabel: modality.durationLabel,
+                fitsWidth: true,
+                hitSlop: 12,
+                showsRail: true,
+                typedEntry: .duration,
+                onScrubEnded: saveSettledScrub
+            )
+
+            if tracksResistance {
+                if loadMode != .external {
+                    Text(loadMode.inputLabel)
+                        .panelLegend()
+                        .padding(.top, Space.sm)
+                }
+                HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
+                    Text(loadMode.inputOperatorSymbol)
+                        .font(Typography.statValue)
+                        .foregroundStyle(Ink.quaternary)
+                        .accessibilityHidden(true)
+                    WeightScrubber(
+                        canonicalWeight: weightBinding,
+                        purpose: .strength,
+                        label: loadMode.inputLabel,
+                        pointsPerStep: 8,
+                        valueFontSize: 40,
+                        presentation: .bare,
+                        allowsTypedEntry: true,
+                        onScrubEnded: saveSettledScrub
+                    )
+                }
+            }
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Cancel") {
+                cancelEdits()
+            }
+            .accessibilityIdentifier("editSetCancelButton")
+            .accessibilityHint("Restores the values from when you opened this set")
+        }
+        ToolbarItem(placement: .confirmationAction) {
+            Button("Done") {
+                Haptics.soft()
+                saveSettledScrub()
+                dismiss()
+            }
+            .fontWeight(.semibold)
+            .accessibilityIdentifier("editSetDoneButton")
         }
     }
 

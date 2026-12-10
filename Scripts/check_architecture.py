@@ -66,8 +66,8 @@ APP_FRAMEWORK_BOUNDARIES: dict[str, frozenset[str]] = {
         "vivobody/App/CloudSync.swift",
     }),
     "CoreSpotlight": frozenset({
-        "vivobody/App/AppRoot.swift",
         "vivobody/App/ExerciseEntity.swift",
+        "vivobody/App/ExternalActionHandlers.swift",
         "vivobody/App/IncomingAction.swift",
         "vivobody/App/SpotlightIndexer.swift",
         "vivobody/App/WorkoutTemplateEntity.swift",

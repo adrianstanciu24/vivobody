@@ -114,95 +114,108 @@ struct ExerciseDetailProgressSection: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(placeholder.accessibilityLabel)
         } else {
-            Chart {
-                ForEach(presentation.plottablePoints) { plotted in
-                    LineMark(
-                        x: .value("Date", plotted.point.date),
-                        y: .value(
-                            presentation.metricAccessibilityName,
-                            plotted.value
-                        )
-                    )
-                    .interpolationMethod(.monotone)
-                    .foregroundStyle(Ink.primary.opacity(Opacity.strong))
+            progressChart(presentation)
+        }
+    }
 
-                    AreaMark(
-                        x: .value("Date", plotted.point.date),
-                        y: .value(
-                            presentation.metricAccessibilityName,
-                            plotted.value
-                        )
-                    )
-                    .interpolationMethod(.monotone)
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [
-                                Tint.primary.opacity(0.22),
-                                Tint.primary.opacity(0),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
+    private func progressChart(
+        _ presentation: ExerciseDetailChartPresentation
+    ) -> some View {
+        Chart {
+            plottedSeriesMarks(presentation)
+            latestValueMark(presentation)
+        }
+        .chartXAxis { progressAxisMarks }
+        .chartYAxis { progressAxisMarks }
+        .frame(height: 200)
+        .padding(Space.md)
+        .contentCard()
+        .accessibilityLabel(presentation.chartAccessibilityLabel)
+        .accessibilityValue(presentation.chartAccessibilityValue)
+    }
 
-                    if presentation.personalRecordPointIDs.contains(plotted.id) {
-                        PointMark(
-                            x: .value("Date", plotted.point.date),
-                            y: .value(
-                                presentation.metricAccessibilityName,
-                                plotted.value
-                            )
-                        )
-                        .symbol(.circle)
-                        .symbolSize(60)
-                        .foregroundStyle(Tint.complete)
-                    }
-                }
+    private var progressAxisMarks: some AxisContent {
+        AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+            AxisGridLine().foregroundStyle(Surface.edge)
+            AxisValueLabel()
+                .font(Typography.metricMicro)
+                .foregroundStyle(Ink.tertiary)
+        }
+    }
 
-                if let last = presentation.plottablePoints.last {
-                    PointMark(
-                        x: .value("Date", last.point.date),
-                        y: .value(
-                            presentation.metricAccessibilityName,
-                            last.value
-                        )
+    private func plottedSeriesMarks(
+        _ presentation: ExerciseDetailChartPresentation
+    ) -> some ChartContent {
+        ForEach(presentation.plottablePoints) { plotted in
+            LineMark(
+                x: .value("Date", plotted.point.date),
+                y: .value(
+                    presentation.metricAccessibilityName,
+                    plotted.value
+                )
+            )
+            .interpolationMethod(.monotone)
+            .foregroundStyle(Ink.primary.opacity(Opacity.strong))
+
+            AreaMark(
+                x: .value("Date", plotted.point.date),
+                y: .value(
+                    presentation.metricAccessibilityName,
+                    plotted.value
+                )
+            )
+            .interpolationMethod(.monotone)
+            .foregroundStyle(
+                LinearGradient(
+                    colors: [
+                        Tint.primary.opacity(0.22),
+                        Tint.primary.opacity(0),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+
+            if presentation.personalRecordPointIDs.contains(plotted.id) {
+                PointMark(
+                    x: .value("Date", plotted.point.date),
+                    y: .value(
+                        presentation.metricAccessibilityName,
+                        plotted.value
                     )
-                    .symbol(.circle)
-                    .symbolSize(60)
-                    .foregroundStyle(Tint.complete)
-                    .annotation(
-                        position: .top,
-                        alignment: .trailing,
-                        spacing: 6
-                    ) {
-                        Text(last.valueLabel)
-                            .font(Typography.metricUnit)
-                            .foregroundStyle(Ink.secondary)
-                            .monospacedDigit()
-                    }
-                }
+                )
+                .symbol(.circle)
+                .symbolSize(60)
+                .foregroundStyle(Tint.complete)
             }
-            .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                    AxisGridLine().foregroundStyle(Surface.edge)
-                    AxisValueLabel()
-                        .font(Typography.metricMicro)
-                        .foregroundStyle(Ink.tertiary)
-                }
+        }
+    }
+
+    @ChartContentBuilder
+    private func latestValueMark(
+        _ presentation: ExerciseDetailChartPresentation
+    ) -> some ChartContent {
+        if let last = presentation.plottablePoints.last {
+            PointMark(
+                x: .value("Date", last.point.date),
+                y: .value(
+                    presentation.metricAccessibilityName,
+                    last.value
+                )
+            )
+            .symbol(.circle)
+            .symbolSize(60)
+            .foregroundStyle(Tint.complete)
+            .annotation(
+                position: .top,
+                alignment: .trailing,
+                spacing: 6
+            ) {
+                Text(last.valueLabel)
+                    .font(Typography.metricUnit)
+                    .foregroundStyle(Ink.secondary)
+                    .monospacedDigit()
             }
-            .chartYAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                    AxisGridLine().foregroundStyle(Surface.edge)
-                    AxisValueLabel()
-                        .font(Typography.metricMicro)
-                        .foregroundStyle(Ink.tertiary)
-                }
-            }
-            .frame(height: 200)
-            .padding(Space.md)
-            .contentCard()
-            .accessibilityLabel(presentation.chartAccessibilityLabel)
-            .accessibilityValue(presentation.chartAccessibilityValue)
         }
     }
 

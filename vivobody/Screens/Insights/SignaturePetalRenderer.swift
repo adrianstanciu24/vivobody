@@ -34,7 +34,7 @@ struct SignaturePetalRenderer {
         let glowBreath = 1 - SignatureMotionPolicy.glowBreathDepth
             * SignatureMotionPolicy.breathStrength * (1 - frame.petalBreath)
 
-        drawAmbientEmber(in: &context, center: center, radius: radius)
+        SignatureEmblemGuides.drawAmbientEmber(in: &context, center: center, radius: radius)
         drawBloom(
             in: &context,
             layouts: layouts,
@@ -98,33 +98,6 @@ struct SignaturePetalRenderer {
         }
     }
 
-    /// Stable warmth gives the emblem presence before any petal light.
-    private func drawAmbientEmber(
-        in context: inout GraphicsContext,
-        center: CGPoint,
-        radius: CGFloat
-    ) {
-        let emberRadius = radius * 1.04
-        let emberRect = CGRect(
-            x: center.x - emberRadius,
-            y: center.y - emberRadius,
-            width: emberRadius * 2,
-            height: emberRadius * 2
-        )
-        context.fill(
-            Path(ellipseIn: emberRect),
-            with: .radialGradient(
-                Gradient(colors: [
-                    Tint.primary.opacity(SignatureEmblemTuning.ambientOpacity),
-                    .clear,
-                ]),
-                center: center,
-                startRadius: 0,
-                endRadius: emberRadius
-            )
-        )
-    }
-
     /// Each petal throws a soft halo; the dominant petal contributes a second
     /// pass so the light reinforces the same lead carried by geometry.
     private func drawBloom(
@@ -182,104 +155,130 @@ struct SignaturePetalRenderer {
             var petalContext = context
             petalContext.translateBy(x: center.x, y: center.y)
             petalContext.rotate(by: .radians(petal.angle))
-            let shape = petal.shape
-            let gold = SignatureEmblemTuning.petalGold(hueShift: petal.hueShift)
-            let ember = SignatureEmblemTuning.petalEmber(hueShift: petal.hueShift)
-
-            var foldedBase = petalContext
-            foldedBase.addFilter(
-                .shadow(
-                    color: .black.opacity(
-                        SignatureEmblemTuning.castShadowOpacity
-                            * petal.opacity
-                    ),
-                    radius: SignatureEmblemTuning.castShadowBlur,
-                    x: 0.4,
-                    y: SignatureEmblemTuning.castShadowOffset
-                )
-            )
-            foldedBase.fill(
-                shape.outline,
-                with: .linearGradient(
-                    SignatureEmblemTuning.foldGradient(
-                        opacity: petal.opacity,
-                        hueShift: petal.hueShift
-                    ),
-                    startPoint: .zero,
-                    endPoint: shape.tip
-                )
-            )
-
-            petalContext.fill(
-                shape.blade,
-                with: .meshGradient(
-                    bladeMesh(
-                        opacity: petal.opacity,
-                        hueShift: petal.hueShift
-                    )
-                )
-            )
-
-            petalContext.stroke(
-                shape.crease,
-                with: .linearGradient(
-                    Gradient(stops: [
-                        .init(
-                            color: Color.black.opacity(
-                                SignatureEmblemTuning.creaseOpacity
-                                    * petal.opacity
-                            ),
-                            location: 0
-                        ),
-                        .init(
-                            color: Color.black.opacity(
-                                SignatureEmblemTuning.creaseOpacity
-                                    * petal.opacity * 0.25
-                            ),
-                            location: 1
-                        ),
-                    ]),
-                    startPoint: .zero,
-                    endPoint: shape.tip
-                ),
-                lineWidth: 1.0
-            )
-            var creaseLight = petalContext
-            creaseLight.translateBy(x: 0, y: 0.85)
-            creaseLight.stroke(
-                shape.crease,
-                with: .color(
-                    gold.opacity(
-                        SignatureEmblemTuning.creaseHighlightOpacity
-                            * petal.opacity
-                    )
-                ),
-                lineWidth: 0.6
-            )
-
-            petalContext.stroke(
-                shape.leadingEdge,
-                with: .linearGradient(
-                    SignatureEmblemTuning.rimGradient(
-                        opacity: petal.opacity,
-                        hueShift: petal.hueShift
-                    ),
-                    startPoint: .zero,
-                    endPoint: shape.tip
-                ),
-                lineWidth: SignatureEmblemTuning.rimLineWidth
-            )
-            petalContext.stroke(
-                shape.trailingEdge,
-                with: .color(
-                    ember.opacity(
-                        SignatureEmblemTuning.trailingRimOpacity
-                            * petal.opacity
-                    )
-                ),
-                lineWidth: SignatureEmblemTuning.trailingRimLineWidth
-            )
+            drawFoldedBase(in: &petalContext, petal: petal)
+            drawBlade(in: &petalContext, petal: petal)
+            drawCrease(in: &petalContext, petal: petal)
+            drawRims(in: &petalContext, petal: petal)
         }
+    }
+
+    private func drawFoldedBase(
+        in petalContext: inout GraphicsContext,
+        petal: PetalLayout
+    ) {
+        let shape = petal.shape
+        var foldedBase = petalContext
+        foldedBase.addFilter(
+            .shadow(
+                color: .black.opacity(
+                    SignatureEmblemTuning.castShadowOpacity
+                        * petal.opacity
+                ),
+                radius: SignatureEmblemTuning.castShadowBlur,
+                x: 0.4,
+                y: SignatureEmblemTuning.castShadowOffset
+            )
+        )
+        foldedBase.fill(
+            shape.outline,
+            with: .linearGradient(
+                SignatureEmblemTuning.foldGradient(
+                    opacity: petal.opacity,
+                    hueShift: petal.hueShift
+                ),
+                startPoint: .zero,
+                endPoint: shape.tip
+            )
+        )
+    }
+
+    private func drawBlade(
+        in petalContext: inout GraphicsContext,
+        petal: PetalLayout
+    ) {
+        petalContext.fill(
+            petal.shape.blade,
+            with: .meshGradient(
+                bladeMesh(
+                    opacity: petal.opacity,
+                    hueShift: petal.hueShift
+                )
+            )
+        )
+    }
+
+    private func drawCrease(
+        in petalContext: inout GraphicsContext,
+        petal: PetalLayout
+    ) {
+        let shape = petal.shape
+        let gold = SignatureEmblemTuning.petalGold(hueShift: petal.hueShift)
+        petalContext.stroke(
+            shape.crease,
+            with: .linearGradient(
+                Gradient(stops: [
+                    .init(
+                        color: Color.black.opacity(
+                            SignatureEmblemTuning.creaseOpacity
+                                * petal.opacity
+                        ),
+                        location: 0
+                    ),
+                    .init(
+                        color: Color.black.opacity(
+                            SignatureEmblemTuning.creaseOpacity
+                                * petal.opacity * 0.25
+                        ),
+                        location: 1
+                    ),
+                ]),
+                startPoint: .zero,
+                endPoint: shape.tip
+            ),
+            lineWidth: 1.0
+        )
+        var creaseLight = petalContext
+        creaseLight.translateBy(x: 0, y: 0.85)
+        creaseLight.stroke(
+            shape.crease,
+            with: .color(
+                gold.opacity(
+                    SignatureEmblemTuning.creaseHighlightOpacity
+                        * petal.opacity
+                )
+            ),
+            lineWidth: 0.6
+        )
+    }
+
+    private func drawRims(
+        in petalContext: inout GraphicsContext,
+        petal: PetalLayout
+    ) {
+        let shape = petal.shape
+        let ember = SignatureEmblemTuning.petalEmber(hueShift: petal.hueShift)
+        petalContext.stroke(
+            shape.leadingEdge,
+            with: .linearGradient(
+                SignatureEmblemTuning.rimGradient(
+                    opacity: petal.opacity,
+                    hueShift: petal.hueShift
+                ),
+                startPoint: .zero,
+                endPoint: shape.tip
+            ),
+            lineWidth: SignatureEmblemTuning.rimLineWidth
+        )
+        petalContext.stroke(
+            shape.trailingEdge,
+            with: .color(
+                ember.opacity(
+                    SignatureEmblemTuning.trailingRimOpacity
+                        * petal.opacity
+                )
+            ),
+            lineWidth: SignatureEmblemTuning.trailingRimLineWidth
+        )
     }
 
     /// The core's orange light is clipped to petal bodies so roots stay warm

@@ -2,9 +2,10 @@
 //  SignatureEmblemRenderer.swift
 //  vivobody
 //
-//  Stateless Canvas orchestration for the Training Signature's atmosphere,
-//  guides, labels, satellite, and core. Petal material is delegated to its
-//  focused drawing pass; shared data geometry stays in VivoKit.
+//  Stateless Canvas orchestration for the Training Signature's passes:
+//  spokes, labels, satellite, and core. Atmosphere, ring, and ghost guides
+//  come from VivoKit's SignatureEmblemGuides, which the widget also draws;
+//  petal material is delegated to its focused drawing pass.
 //
 
 import SwiftUI
@@ -43,15 +44,20 @@ struct SignatureEmblemRenderer {
         for pass in SignatureEmblemRenderPass.drawOrder {
             switch pass {
             case .atmosphere:
-                drawAtmosphere(in: &context, center: center, radius: radius)
+                SignatureEmblemGuides.drawAtmosphere(in: &context, center: center, radius: radius)
             case .ring:
-                drawRing(in: &context, center: center, radius: radius)
+                SignatureEmblemGuides.drawRing(in: &context, center: center, radius: radius)
             case .spokes:
                 drawSpokes(in: &context, center: center, radius: radius)
             case .satellite:
                 drawSatellite(in: &context, center: center, radius: radius)
             case .equalShareGhost:
-                drawGhostBloom(in: &context, center: center, radius: radius)
+                SignatureEmblemGuides.drawEqualShareGhost(
+                    in: &context,
+                    center: center,
+                    radius: radius,
+                    count: signature.petals.count
+                )
             case .petals:
                 SignaturePetalRenderer(signature: signature, frame: frame)
                     .draw(in: &context, center: center, radius: radius)
@@ -61,51 +67,6 @@ struct SignatureEmblemRenderer {
                 drawCore(in: &context, center: center, radius: radius)
             }
         }
-    }
-
-    /// The night the bloom sits in — a barely-lit pocket of warm air
-    /// instead of dead flat black, so the emblem has depth before a
-    /// single petal is drawn.
-    private func drawAtmosphere(
-        in context: inout GraphicsContext,
-        center: CGPoint,
-        radius: CGFloat
-    ) {
-        let atmosphereRadius = radius * SignatureEmblemTuning.atmosphereFraction
-        let rect = CGRect(
-            x: center.x - atmosphereRadius,
-            y: center.y - atmosphereRadius,
-            width: atmosphereRadius * 2,
-            height: atmosphereRadius * 2
-        )
-        context.fill(
-            Path(ellipseIn: rect),
-            with: .radialGradient(
-                SignatureEmblemTuning.atmosphereGradient(),
-                center: center,
-                startRadius: 0,
-                endRadius: atmosphereRadius
-            )
-        )
-    }
-
-    private func drawRing(
-        in context: inout GraphicsContext,
-        center: CGPoint,
-        radius: CGFloat
-    ) {
-        let ringRadius = radius * SignatureEmblemTuning.ringFraction
-        let rect = CGRect(
-            x: center.x - ringRadius,
-            y: center.y - ringRadius,
-            width: ringRadius * 2,
-            height: ringRadius * 2
-        )
-        context.stroke(
-            Path(ellipseIn: rect),
-            with: .color(Surface.cardTint),
-            lineWidth: 1
-        )
     }
 
     /// Faint guides anchor every petal to its named axis. The dominant
@@ -171,47 +132,6 @@ struct SignatureEmblemRenderer {
             Path(ellipseIn: dot),
             with: .color(Tint.primary.opacity(0.3))
         )
-    }
-
-    /// Six equal dashed leaves provide the stable one-sixth reference that
-    /// makes live petals inside or outside the guide meaningful at a glance.
-    private func drawGhostBloom(
-        in context: inout GraphicsContext,
-        center: CGPoint,
-        radius: CGFloat
-    ) {
-        let count = signature.petals.count
-        guard count > 0 else { return }
-        let share = SignatureEmblemTuning.equalShare
-        let length = radius * SignatureEmblemTuning.reachFraction(volumeShare: share)
-        let halfWidth = SignatureEmblemTuning.halfWidth(
-            volumeShare: share,
-            length: length,
-            radius: radius
-        )
-        let leaf = SignatureEmblemTuning.petalPath(
-            length: length,
-            halfWidth: halfWidth
-        )
-
-        for index in 0 ..< count {
-            let angle = (Double(index) / Double(count)) * 2 * .pi - .pi / 2
-            var transform = CGAffineTransform(
-                translationX: center.x,
-                y: center.y
-            )
-            transform = transform.rotated(by: angle)
-            context.stroke(
-                leaf.applying(transform),
-                with: .color(
-                    Ink.primary.opacity(SignatureEmblemTuning.ghostOpacity)
-                ),
-                style: StrokeStyle(
-                    lineWidth: SignatureEmblemTuning.ghostLineWidth,
-                    dash: SignatureEmblemTuning.ghostDash
-                )
-            )
-        }
     }
 
     /// Each label states its share because petal width is the weaker visual
