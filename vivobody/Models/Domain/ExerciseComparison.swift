@@ -97,14 +97,6 @@ nonisolated struct ExerciseComparison {
                 otherRole?.anatomyIntensity ?? 0
             )
         }
-
-        /// True when the muscle appears anatomically but earns no
-        /// hard-set volume in either exercise. This includes
-        /// stabilizers and every role in a modality/tracking contract
-        /// that SetStimulus excludes.
-        var earnsVolumeInNeither: Bool {
-            anchorVolumeCredit == 0 && otherVolumeCredit == 0
-        }
     }
 
     /// Every muscle either exercise involves, strongest-role first,
@@ -131,12 +123,6 @@ nonisolated struct ExerciseComparison {
                 }
                 return lhs.muscle.displayName < rhs.muscle.displayName
             }
-    }
-
-    /// Muscles that receive no effective hard-set credit on either
-    /// side, including primary/secondary roles in gated modalities.
-    var nonVolumeDeltas: [MuscleDelta] {
-        muscleDeltas.filter(\.earnsVolumeInNeither)
     }
 
     var trainingVolumeAvailability: TrainingVolumeAvailability {

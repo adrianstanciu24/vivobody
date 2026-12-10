@@ -128,17 +128,6 @@ nonisolated enum MuscleDevelopment {
             return development(weeklyVolume: f.weeklyVolume, for: muscle)
         }
 
-        /// Development per muscle, `0...1`. Omits never-trained (and
-        /// fully-faded) muscles.
-        var intensities: [Muscle: Double] {
-            var result: [Muscle: Double] = [:]
-            for (muscle, fiber) in fibers {
-                let a = development(weeklyVolume: fiber.weeklyVolume, for: muscle)
-                if a > 0 { result[muscle] = a }
-            }
-            return result
-        }
-
         /// All channels for one muscle (zeroed if untrained).
         func channels(_ muscle: Muscle) -> Channels {
             guard let f = fibers[muscle] else {

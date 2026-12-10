@@ -101,36 +101,6 @@ struct WidgetCardHeader: View {
     }
 }
 
-struct WidgetStat: Identifiable, Hashable {
-    var id: String {
-        label
-    }
-
-    let value: String
-    let unit: String?
-    let label: String
-    var accent: Bool = false
-
-    init(value: String, unit: String? = nil, label: String, accent: Bool = false) {
-        self.value = value
-        self.unit = unit
-        self.label = label
-        self.accent = accent
-    }
-}
-
-private struct WidgetGlassPanelModifier: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                .glassEffect(.regular.tint(Surface.cardTint), in: .rect(cornerRadius: Radius.chip))
-        } else {
-            content
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
-        }
-    }
-}
-
 /// Widget-side read of the Pro entitlement. The app mirrors the resolved
 /// flag into the App Group; widgets never import StoreKit.
 enum WidgetEntitlement {
