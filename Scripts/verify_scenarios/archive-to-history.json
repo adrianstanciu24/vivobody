@@ -5,8 +5,6 @@
     "tab": "today",
     "arguments": [
       "--ui-test-active-partial",
-      "-settings.healthKitEnabled",
-      "YES",
       "--static-body"
     ]
   },
@@ -60,7 +58,6 @@
     "event=session.transition kind=archive outcome=success"
   ],
   "forbiddenLogs": [
-    "event=storage.open outcome=fallback_memory",
-    "event=healthkit."
+    "event=storage.open outcome=fallback_memory"
   ]
 }

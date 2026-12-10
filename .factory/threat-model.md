@@ -6,7 +6,7 @@ Updated: 2026-08-08
 ## 1. System Overview
 
 Vivobody is a native iOS workout tracker built with SwiftUI, SwiftData, WidgetKit,
-ActivityKit, App Intents, SceneKit, HealthKit, CoreSpotlight, notifications, and
+ActivityKit, App Intents, SceneKit, CoreSpotlight, notifications, and
 a local Swift package shared with its widget extension. The app has no backend
 of its own. It stores workout history, templates, body weight, exercise
 metadata, and settings on the device and mirrors them to the user's private
@@ -23,7 +23,6 @@ Major components:
 - `vivobodyWidgets`: widgets, Live Activity, Dynamic Island, and Control Center
   surfaces.
 - `VivoKit`: shared snapshot, intent, ActivityKit, formatting, and design types.
-- HealthKit boundary: `HealthKitWorkoutService`.
 - External-entry boundary: `IncomingAction` and `IncomingActionParser`.
 - Lifecycle side-effect boundary: `SessionSideEffects`.
 - Local website: public marketing, privacy, and support content only.
@@ -43,7 +42,7 @@ Major components:
 4. **Extension boundary**: widgets are less trusted than the app for mutation.
    They may read minimized snapshots and request actions, but never open or
    write the SwiftData store.
-5. **System-service boundary**: HealthKit, StoreKit, notifications, Spotlight,
+5. **System-service boundary**: StoreKit, notifications, Spotlight,
    and ActivityKit are OS-mediated. Entitlements and authorization state must
    be checked at the single integration boundary.
 6. **Developer tooling boundary**: scripts accept local paths and may rewrite
@@ -58,7 +57,6 @@ multi-tenant authorization boundary.
 - `vivobody://` deep links and all other `IncomingAction` sources.
 - App Intents and widget handoff values in the App Group.
 - StoreKit entitlement state and product metadata.
-- HealthKit authorization, workout reads, and workout writes.
 - User-entered names, weights, repetitions, durations, RIR values, and body
   weights.
 - SwiftData migrations, startup repair jobs, catalog seeding, and bundled JSON.
@@ -69,7 +67,7 @@ multi-tenant authorization boundary.
 ## 4. Critical Assets
 
 - **Sensitive personal data**: workout history, exercise performance, body
-  weight, inferred training readiness, and HealthKit workout records.
+  weight, and inferred training readiness.
 - **Integrity-critical state**: active workout, completed sets, templates,
   personal records, entitlement state, and model migration/repair markers.
 - **Credentials and secrets**: signing material and App Store credentials must
@@ -108,8 +106,7 @@ multi-tenant authorization boundary.
 ### 5.3 Repudiation
 
 - The product is single-user and local-only, so server-grade audit logging is
-  not applicable. Completed workout timestamps and HealthKit metadata provide
-  normal product history.
+  not applicable. Completed workout timestamps provide normal product history.
 - Sensitive workout contents should not be copied into diagnostic logs.
   Failures should identify the operation without exposing full user records.
 
@@ -117,7 +114,7 @@ multi-tenant authorization boundary.
 
 - Workout and body-weight data are health-adjacent personal information.
   Minimize widget snapshots, avoid lock-screen detail not needed by the widget,
-  and never print records, App Group contents, HealthKit samples, or StoreKit
+  and never print records, App Group contents, or StoreKit
   transaction material.
 - Spotlight entries may be visible in system search. Index only intentional,
   minimal fields and honor deletion/reindex behavior.
@@ -142,8 +139,6 @@ multi-tenant authorization boundary.
 - Widgets or App Intents must not bypass app authorization, entitlement, or
   session-lifecycle checks. Handoff flags are requests, not proof that an
   operation is allowed.
-- HealthKit writes require explicit system authorization and must occur only
-  through `HealthKitWorkoutService` via `SessionSideEffects`.
 - No code path should grant paid capabilities solely from mutable
   UserDefaults.
 
@@ -213,7 +208,7 @@ print(transaction)
 ```
 
 Log only operation names and non-sensitive error categories. Do not include
-workout details, body weight, HealthKit samples, receipts, tokens, or shared
+workout details, body weight, receipts, tokens, or shared
 container contents.
 
 ### Resource exhaustion
@@ -243,8 +238,8 @@ sync, uploads, or server-rendered user content.
 
 ## 8. Assumptions and Accepted Risks
 
-- The device, iOS sandbox, code signing, Keychain, App Group, and HealthKit
-  authorization controls behave as documented.
+- The device, iOS sandbox, code signing, Keychain, and App Group
+  controls behave as documented.
 - A person with an unlocked device can view and edit that device's local app
   data; Vivobody has no separate account authentication layer.
 - User-controlled developer-script paths may overwrite local files when the
