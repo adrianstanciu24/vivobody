@@ -95,13 +95,8 @@ struct SessionDetailPresentation {
             ))
         }
 
-        let muscleTags = Self.distinctMuscleGroups(in: orderedExercises)
-        workoutTitle = switch muscleTags.count {
-        case 0: "Workout"
-        case 1: "\(muscleTags[0].displayName) day"
-        case 2: "\(muscleTags[0].displayName) + \(muscleTags[1].displayName)"
-        default: "Full body"
-        }
+        workoutTitle = orderedExercises.distinctMuscleGroupsInOrder.workoutTitle
+
         let date = session.date
         dateLine = WorkoutDateLine.dayAndTime(date)
         durationMinutes = max(0, Int(session.duration / 60))
@@ -119,17 +114,6 @@ struct SessionDetailPresentation {
             availability: loadAvailability
         )
         topSetValue = Self.topSetValue(rows: rows, unit: unit)
-    }
-
-    private static func distinctMuscleGroups(
-        in exercises: [Exercise]
-    ) -> [MuscleGroup] {
-        var seen = Set<MuscleGroup>()
-        var result: [MuscleGroup] = []
-        for exercise in exercises where seen.insert(exercise.group).inserted {
-            result.append(exercise.group)
-        }
-        return result
     }
 
     private static func topSetValue(

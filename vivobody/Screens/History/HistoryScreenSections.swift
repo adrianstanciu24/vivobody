@@ -40,12 +40,15 @@ extension HistoryContent {
     func content(navigation: BrowserNavigation<UUID>) -> some View {
         let groups = groupedSessions
         let prSet = sessionsWithPR
+        let comparison = recentSessions.weeklyComparison()
 
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.section) {
-                if showsWeeklyHero {
+                // Hidden until the current or prior week has activity, so a
+                // brand-new user doesn't see a "0 / 0 / 0" tile.
+                if comparison.hasAnyActivity {
                     WeeklyHero(
-                        comparison: recentSessions.weeklyComparison(),
+                        comparison: comparison,
                         averageRIR: thisWeekAverageRIR,
                         workoutDays: workoutDays,
                         prDays: prDays,
@@ -88,13 +91,6 @@ extension HistoryContent {
     }
 
     // MARK: - Derived
-
-    /// Hero card only appears once the user has any logged activity
-    /// in the current or prior week. Avoids a "0 / 0 / 0" tile
-    /// for brand-new users on session #1.
-    var showsWeeklyHero: Bool {
-        recentSessions.weeklyComparison().hasAnyActivity
-    }
 
     /// Grouped sessions, ordered most-recent bucket first. Buckets:
     /// Today, Yesterday, Earlier this week, Last week, then by

@@ -194,12 +194,7 @@ struct SessionRow: View {
     }
 
     var workoutTitle: String {
-        switch muscleTags.count {
-        case 0: "Workout"
-        case 1: "\(muscleTags[0].displayName) day"
-        case 2: "\(muscleTags[0].displayName) + \(muscleTags[1].displayName)"
-        default: "Full body"
-        }
+        muscleTags.workoutTitle
     }
 
     /// Up to two muscle groups, in worked order, with a "+N" tail

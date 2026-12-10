@@ -362,13 +362,27 @@ extension WorkoutSession {
     /// row chrome to derive the workout title and the muscle-dot
     /// strip — and by the session detail screen for the same.
     var distinctMuscleGroupsInOrder: [MuscleGroup] {
+        orderedExercises.distinctMuscleGroupsInOrder
+    }
+}
+
+nonisolated extension [Exercise] {
+    /// Distinct muscle groups in array order.
+    var distinctMuscleGroupsInOrder: [MuscleGroup] {
         var seen = Set<MuscleGroup>()
-        var ordered: [MuscleGroup] = []
-        for exercise in orderedExercises {
-            if seen.insert(exercise.group).inserted {
-                ordered.append(exercise.group)
-            }
+        return compactMap { seen.insert($0.group).inserted ? $0.group : nil }
+    }
+}
+
+nonisolated extension [MuscleGroup] {
+    /// A workout's name from the groups it worked, in order: "Chest day",
+    /// "Chest + Back", or "Full body" past two.
+    var workoutTitle: String {
+        switch count {
+        case 0: "Workout"
+        case 1: "\(self[0].displayName) day"
+        case 2: "\(self[0].displayName) + \(self[1].displayName)"
+        default: "Full body"
         }
-        return ordered
     }
 }
