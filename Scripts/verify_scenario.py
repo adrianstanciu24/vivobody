@@ -28,6 +28,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SCENARIOS_DIR = ROOT / "Scripts" / "verify_scenarios"
 DEFAULT_TIMEOUT = 15.0
 POLL_INTERVAL = 0.25
+# A hung simctl or Baguette call must fail the scenario instead of blocking it.
+COMMAND_TIMEOUT = 120.0
+DESCRIBE_TIMEOUT = 30.0
+# iOS asks before an app opened through `simctl openurl` takes the URL.
+OPEN_CONFIRMATION_LABEL = re.compile(r"^Open in “.+”\?$")
 
 EXACT_SELECTOR_FIELDS = ("identifier", "label", "role", "value")
 TEXT_SELECTOR_FIELDS = ("identifier", "label", "value")
@@ -113,17 +118,52 @@ def element_point(
 
 
 def interface_tree(tree: Mapping[str, Any], rotation: str | None) -> Mapping[str, Any]:
-    """Puts the root frame in the interface points its children use.
+    """Puts every frame of a sideways display in landscape interface points.
 
     On a display whose interface runs sideways in the framebuffer, such as the
-    iPhone Duo open display, Baguette reports child frames in landscape
-    interface points but the root frame in portrait framebuffer points.
+    iPhone Duo open display, Baguette reports the root frame and the child
+    frames in different spaces. Which one is which depends on the runtime.
     """
     frame = node_frame(tree)
     if rotation is None or frame is None:
         return tree
     _, _, width, height = frame
-    return {**tree, "frame": {"x": 0.0, "y": 0.0, "width": height, "height": width}}
+    if width <= height:
+        # Root in portrait framebuffer points, children already in interface points.
+        return {**tree, "frame": {"x": 0.0, "y": 0.0, "width": height, "height": width}}
+    # Newer simulator runtimes report the reverse: the root in landscape
+    # interface points and every child in portrait framebuffer points.
+    children = tree.get("children")
+    rotated = [
+        _interface_frames(child, width) if isinstance(child, Mapping) else child
+        for child in (children if isinstance(children, list) else [])
+    ]
+    return {
+        **tree,
+        "frame": {"x": 0.0, "y": 0.0, "width": width, "height": height},
+        "children": rotated,
+    }
+
+
+def _interface_frames(node: Mapping[str, Any], interface_width: float) -> Mapping[str, Any]:
+    """Rotates a subtree's framebuffer frames into landscape interface points."""
+    rotated = dict(node)
+    frame = node_frame(node)
+    if frame is not None:
+        x, y, width, height = frame
+        rotated["frame"] = {
+            "x": interface_width - (y + height),
+            "y": x,
+            "width": height,
+            "height": width,
+        }
+    children = node.get("children")
+    if isinstance(children, list):
+        rotated["children"] = [
+            _interface_frames(child, interface_width) if isinstance(child, Mapping) else child
+            for child in children
+        ]
+    return rotated
 
 
 def framebuffer_size(root: Mapping[str, Any], rotation: str | None) -> tuple[float, float]:
@@ -336,6 +376,7 @@ class ScenarioRunner:
         output_dir: Path,
         baguette: str,
         timeout: float,
+        quiet: bool = False,
     ) -> None:
         self.scenario = scenario
         self.udid = udid
@@ -343,6 +384,8 @@ class ScenarioRunner:
         self.output_dir = output_dir
         self.baguette = baguette
         self.timeout = timeout
+        self.quiet = quiet
+        self.open_confirmation_deadline = 0.0
         self.interface_rotation: str | None = scenario.get("interfaceRotation")
         self.current_tree_path = output_dir / "current-ui.json"
         self.actions_path = output_dir / "actions.log"
@@ -354,19 +397,26 @@ class ScenarioRunner:
     def log(self, message: str) -> None:
         timestamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
         line = f"{timestamp}  {message}"
-        print(line, flush=True)
+        if not self.quiet:
+            print(line, flush=True)
         with self.actions_path.open("a", encoding="utf-8") as stream:
             stream.write(line + "\n")
 
     def command(self, arguments: Sequence[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
         self.log("$ " + " ".join(arguments))
-        result = subprocess.run(
-            list(arguments),
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            check=False,
-        )
+        try:
+            result = subprocess.run(
+                list(arguments),
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                check=False,
+                timeout=COMMAND_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise ScenarioFailure(
+                f"Command timed out after {COMMAND_TIMEOUT:.0f}s: {' '.join(arguments)}"
+            ) from error
         if result.stdout.strip():
             with self.actions_path.open("a", encoding="utf-8") as stream:
                 stream.write(result.stdout.rstrip() + "\n")
@@ -413,6 +463,27 @@ class ScenarioRunner:
             self.runtime_handle.close()
             self.runtime_handle = None
 
+    def open_hinge(self) -> None:
+        """Unfolds the iPhone Duo, which boots closed on its cover display."""
+        result = self.command(
+            [
+                self.baguette,
+                "hinge",
+                "--udid",
+                self.udid,
+                "--pose",
+                "flat",
+                "--duration",
+                "0",
+            ],
+            check=False,
+        )
+        if result.returncode != 0:
+            raise ScenarioFailure(
+                "This scenario is written for the iPhone Duo open display. "
+                "Run it with SIMULATOR_NAME='iPhone Duo'."
+            )
+
     def launch_arguments(self, configuration: Mapping[str, Any]) -> list[str]:
         arguments: list[str] = []
         # Scenarios check Pro surfaces unless they opt into the free version.
@@ -450,20 +521,26 @@ class ScenarioRunner:
     def describe_tree(self, output: Path | None = None) -> Mapping[str, Any]:
         destination = output or self.current_tree_path
         destination.unlink(missing_ok=True)
-        result = subprocess.run(
-            [
-                self.baguette,
-                "describe-ui",
-                "--udid",
-                self.udid,
-                "--output",
-                str(destination),
-            ],
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            check=False,
-        )
+        try:
+            result = subprocess.run(
+                [
+                    self.baguette,
+                    "describe-ui",
+                    "--udid",
+                    self.udid,
+                    "--output",
+                    str(destination),
+                ],
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                check=False,
+                timeout=DESCRIBE_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise ScenarioFailure(
+                f"Baguette did not describe the UI within {DESCRIBE_TIMEOUT:.0f}s."
+            ) from error
         if result.returncode != 0 or not destination.exists():
             detail = result.stdout.strip() or "no accessibility tree produced"
             raise ScenarioFailure(f"Baguette could not describe the UI: {detail}")
@@ -473,7 +550,39 @@ class ScenarioRunner:
             raise ScenarioFailure(f"Invalid accessibility tree at {destination}: {error}") from error
         if not isinstance(tree, Mapping):
             raise ScenarioFailure("Accessibility tree root must be a JSON object.")
-        return interface_tree(tree, self.interface_rotation)
+        tree = interface_tree(tree, self.interface_rotation)
+        if (
+            output is None
+            and time.monotonic() < self.open_confirmation_deadline
+            and self.accept_open_confirmation(tree)
+        ):
+            time.sleep(POLL_INTERVAL)
+            return self.describe_tree()
+        return tree
+
+    def accept_open_confirmation(self, tree: Mapping[str, Any]) -> bool:
+        """Taps Open on the system prompt that can follow `simctl openurl`.
+
+        The prompt belongs to the system, not the app, so no scenario selector
+        can reach it, and the URL is not delivered until it is answered.
+        """
+        prompts = [
+            match
+            for match in walk_nodes(tree)
+            if match.node.get("role") == "AXStaticText"
+            and OPEN_CONFIRMATION_LABEL.match(str(match.node.get("label") or ""))
+        ]
+        buttons = find_matches(tree, {"role": "AXButton", "label": "Open"})
+        if not prompts or len(buttons) != 1:
+            return False
+        x, y = element_midpoint(buttons[0].node, tree)
+        self.log(
+            f"TAP Open on system prompt {prompts[0].node.get('label')!r} "
+            f"at ({x:.2f}, {y:.2f})"
+        )
+        self.open_confirmation_deadline = 0.0
+        self.send_tap(tree, x, y)
+        return True
 
     def send_tap(self, tree: Mapping[str, Any], x: float, y: float) -> None:
         device_x, device_y = framebuffer_point(tree, self.interface_rotation, x, y)
@@ -849,6 +958,7 @@ class ScenarioRunner:
             if not isinstance(payload, str):
                 raise ScenarioFailure(f"Step {index} openURL payload must be a string.")
             self.command(["xcrun", "simctl", "openurl", self.udid, payload])
+            self.open_confirmation_deadline = time.monotonic() + self.timeout
         else:
             raise ScenarioFailure(f"Step {index} uses unsupported action {action!r}.")
 
@@ -883,6 +993,8 @@ class ScenarioRunner:
             launch = self.scenario.get("launch", {})
             if not isinstance(launch, Mapping):
                 raise ScenarioFailure("Scenario launch must be an object.")
+            if self.interface_rotation is not None:
+                self.open_hinge()
             self.launch(launch)
 
             steps = self.scenario.get("steps", [])
@@ -934,6 +1046,21 @@ class ScenarioRunner:
                 json.dumps(result, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8",
             )
+
+        if self.quiet:
+            name = self.scenario.get("name")
+            duration = result["durationSeconds"]
+            if status == "passed":
+                print(f"PASS  {name}  {duration:.1f}s", flush=True)
+            else:
+                print(f"FAIL  {name}  {duration:.1f}s", flush=True)
+                print(f"      {error_message}", flush=True)
+                print(
+                    f"      evidence: {self.output_dir}/ "
+                    "(failure.jpg, failure-ui.json, actions.log, runtime.log)",
+                    flush=True,
+                )
+            return 0 if status == "passed" else 1
 
         print(flush=True)
         print(f"Scenario:   {self.scenario.get('name')}", flush=True)
@@ -1185,6 +1312,11 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--scenarios-dir", type=Path, default=DEFAULT_SCENARIOS_DIR)
     parser.add_argument("--baguette", default="baguette")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Print one result line; the action trace still goes to actions.log.",
+    )
     return parser.parse_args(argv)
 
 
@@ -1202,6 +1334,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         output_dir=args.output_dir,
         baguette=args.baguette,
         timeout=args.timeout,
+        quiet=args.quiet,
     )
     return runner.run()
 

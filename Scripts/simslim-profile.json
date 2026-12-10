@@ -1,0 +1,6 @@
+{
+  "name": "vivobody-verify",
+  "description": "Headless scenario runs. Keeps StoreKit, Spotlight, widgets and Live Activities, which the app uses.",
+  "except": ["store", "search"],
+  "keep": ["com.apple.chronod", "com.apple.liveactivitiesd"]
+}

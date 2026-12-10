@@ -3,8 +3,14 @@
 Run a scenario through the normal build, simulator, and installation path:
 
 ```bash
-SCENARIO=active-restoration Scripts/verify.sh
+Scripts/verify.sh active-restoration
+Scripts/verify.sh today-actions today-up-next   # one build and one boot for both
 ```
+
+The script builds, boots the dedicated `vivobody iPhone 18 Pro` simulator
+headless, runs each scenario, prints `PASS` or `FAIL` per scenario, and shuts
+the simulator down. `VERBOSE=1` prints every action as it happens; the same
+trace is always in `actions.log`.
 
 Each JSON file declares an initial `launch`, ordered `steps`, and final
 `required` / `forbidden` accessibility selectors. Outputs land in
@@ -61,19 +67,27 @@ framework chatter or user-owned values.
 ## Sideways displays
 
 The iPhone Duo open display draws its interface sideways in a portrait
-framebuffer. Baguette then reports element frames in landscape interface
-points, while taps and swipes take portrait framebuffer points. A scenario for
-that display sets the top-level `"interfaceRotation": "counterclockwise"`.
-Selectors, visibility, and swipe directions then use interface points, and
-the harness converts each gesture to framebuffer points. Run the scenario with
-`SIMULATOR_NAME='iPhone Duo'`; the script selects the newest runtime that
-supports that device. Without the field, frames and
+framebuffer, and taps and swipes take portrait framebuffer points. A scenario
+for that display sets the top-level `"interfaceRotation": "counterclockwise"`.
+Selectors, visibility, and swipe directions then use landscape interface
+points, and the harness converts each gesture to framebuffer points. Run the
+scenario with `SIMULATOR_NAME='iPhone Duo'`; the script selects the newest
+runtime that supports that device. Without the field, frames and
 gestures share one coordinate space, as on every other iPhone.
+
+Baguette reports element frames in interface points on some runtimes and in
+framebuffer points on others. The harness tells them apart by the root frame
+(portrait in the first case, landscape in the second) and converts
+framebuffer frames to interface points, so scenarios are written the same way
+for both.
+
+The Duo boots folded on its cover display, so the runner sets the hinge flat
+before it launches a scenario that declares `interfaceRotation`.
 
 On that display Baguette does not report the navigation bar's Back button, so
 the Duo scenarios return from a pushed detail with a `tapAt` at its position
-(`xFraction` 0.948, `yFraction` 0.221). The simulator also cannot fold, and
-it reports the fold division as inactive.
+(`xFraction` 0.948, `yFraction` 0.221). The scenarios never fold the device
+during a run, and the simulator reports the fold division as inactive.
 
 ## Launch
 
@@ -126,7 +140,7 @@ it reports the fold division as inactive.
 - `relaunch`: terminate and launch again with a new launch object. State is
   preserved unless `reset` is true.
 - `openURL`: open a URL through `simctl` and let the app's real deep-link path
-  handle it.
+  handle it. When the system asks "Open in “Vivobody”?", the runner taps Open.
 
 ## Selectors
 
