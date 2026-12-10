@@ -186,7 +186,7 @@ struct ConfigureExerciseSheet: View {
                 VStack(alignment: .leading, spacing: Space.section) {
                     header
 
-                    valueRow(label: "Sets") {
+                    EditorValueRow(label: "Sets") {
                         BareScrubber(
                             value: setsBinding,
                             range: 1 ... 12,
@@ -203,7 +203,7 @@ struct ConfigureExerciseSheet: View {
 
                     switch mode {
                     case .reps:
-                        valueRow(label: "Target reps") {
+                        EditorValueRow(label: "Target reps") {
                             BareScrubber(
                                 value: repsBinding,
                                 range: RepCount.range,
@@ -216,7 +216,7 @@ struct ConfigureExerciseSheet: View {
                             )
                         }
                     case .duration:
-                        valueRow(label: modality.durationLabel) {
+                        EditorValueRow(label: modality.durationLabel) {
                             BareScrubber(
                                 value: durationBinding,
                                 range: DurationFormatter.scrubRange,
@@ -271,20 +271,6 @@ struct ConfigureExerciseSheet: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
         }
-    }
-
-    // MARK: - Value row
-
-    private func valueRow(
-        label: String,
-        @ViewBuilder scrubber: () -> some View
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            Text(label)
-                .sectionLabelStyle(Opacity.medium)
-            scrubber()
-        }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Commit bar

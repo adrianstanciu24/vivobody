@@ -31,7 +31,7 @@ struct TemplateExerciseEditorScreen: View {
             VStack(alignment: .leading, spacing: Space.section) {
                 header
 
-                valueRow(label: "Sets") {
+                EditorValueRow(label: "Sets") {
                     BareScrubber(
                         value: setsBinding,
                         range: 1 ... 12,
@@ -47,7 +47,7 @@ struct TemplateExerciseEditorScreen: View {
 
                 switch exercise.trackingMode {
                 case .reps:
-                    valueRow(label: "Reps") {
+                    EditorValueRow(label: "Reps") {
                         BareScrubber(
                             value: repsBinding,
                             range: RepCount.range,
@@ -59,7 +59,7 @@ struct TemplateExerciseEditorScreen: View {
                         )
                     }
                 case .duration:
-                    valueRow(label: exercise.modality.durationLabel) {
+                    EditorValueRow(label: exercise.modality.durationLabel) {
                         BareScrubber(
                             value: durationBinding,
                             range: DurationFormatter.scrubRange,
@@ -132,22 +132,6 @@ struct TemplateExerciseEditorScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Value row
-
-    /// A small sentence-case label above a bare scrubbing numeral.
-    /// The numeral is the control; the label just names what it sets.
-    private func valueRow(
-        label: String,
-        @ViewBuilder scrubber: () -> some View
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            Text(label)
-                .sectionLabelStyle(Opacity.medium)
-            scrubber()
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     // MARK: - Bindings
 
     /// BareScrubber scrubs Double — bridge from / to the model's Int
@@ -196,6 +180,8 @@ struct TemplateExerciseEditorScreen: View {
             set.weight = 0
             changed = true
         }
-        if changed { save() }
+        if changed {
+            save()
+        }
     }
 }

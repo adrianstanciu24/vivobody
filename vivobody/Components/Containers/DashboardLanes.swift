@@ -88,3 +88,26 @@ extension View {
             .frame(maxWidth: .infinity, alignment: extent == nil ? .center : .leading)
     }
 }
+
+/// Hands its content the dashboard lanes when the layout shows two columns
+/// on a display that reports its fold, and nil otherwise. The geometry is
+/// read outside the content's scroll view, so the fold stays put while the
+/// cards move.
+struct DashboardLanesReader<Content: View>: View {
+    @ViewBuilder let content: (DashboardLanes?) -> Content
+
+    @Environment(\.appDisplayLayout) private var displayLayout
+
+    var body: some View {
+        if displayLayout.showsDashboardColumns, #available(iOS 27.1, *) {
+            GeometryReader { viewport in
+                content(DashboardLanes(
+                    width: viewport.size.width,
+                    divisions: viewport.reservedRegions(kind: .division).map(\.frame)
+                ))
+            }
+        } else {
+            content(nil)
+        }
+    }
+}

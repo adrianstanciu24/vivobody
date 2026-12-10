@@ -16,8 +16,6 @@ import VivoKit
 struct MeScreen: View {
     @Bindable var appState: AppState
 
-    @Environment(\.appDisplayLayout) private var displayLayout
-
     /// One-row probe for the loading gate. Lifetime values come from the
     /// shared analytics overview rather than faulting the full archive here.
     @Query private var latestSessions: [WorkoutSession]
@@ -92,18 +90,9 @@ struct MeScreen: View {
             }
     }
 
-    @ViewBuilder
     private var content: some View {
-        if displayLayout.showsDashboardColumns, #available(iOS 27.1, *) {
-            // Read outside the scroll: the fold stays put while the cards move.
-            GeometryReader { viewport in
-                scroll(lanes: DashboardLanes(
-                    width: viewport.size.width,
-                    divisions: viewport.reservedRegions(kind: .division).map(\.frame)
-                ))
-            }
-        } else {
-            scroll(lanes: nil)
+        DashboardLanesReader { lanes in
+            scroll(lanes: lanes)
         }
     }
 

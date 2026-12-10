@@ -163,26 +163,6 @@ final class ExerciseCatalogItem: Identifiable {
         defaultWeight(forUnit: .current)
     }
 
-    /// Computed accessor for the tracking-mode enum.
-    var trackingMode: TrackingMode {
-        get { TrackingMode(rawValue: trackingModeRaw) ?? .reps }
-        set { trackingModeRaw = newValue.rawValue }
-    }
-
-    var modality: ExerciseModality {
-        get { ExerciseModality(rawValue: modalityRaw) ?? .dynamicStrength }
-        set { modalityRaw = newValue.rawValue }
-    }
-
-    var loadMode: ExerciseLoadMode {
-        get { ExerciseLoadMode(rawValue: loadModeRaw) ?? .external }
-        set { loadModeRaw = newValue.rawValue }
-    }
-
-    var loadProfile: ExerciseLoadProfile {
-        ExerciseLoadProfile(mode: loadMode, bodyweightFraction: bodyweightFraction)
-    }
-
     var equipment: Equipment {
         get { Equipment(rawValue: equipmentRaw) ?? .barbell }
         set { equipmentRaw = newValue.rawValue }

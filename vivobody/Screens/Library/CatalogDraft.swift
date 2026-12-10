@@ -16,7 +16,7 @@ import Foundation
 /// to the model on Save. This avoids two known SwiftData/TextField
 /// edge cases: typing latency and partial commits if the sheet is
 /// dismissed before Save.
-struct CatalogDraft: Equatable {
+struct CatalogDraft: Equatable, CatalogExerciseFields {
     var name: String
     var execution: ExecutionInstructions?
     var group: MuscleGroup
@@ -177,21 +177,6 @@ struct CatalogDraft: Equatable {
             suffix += 1
         }
         return "\(base) (Custom \(suffix))"
-    }
-
-    var muscleInvolvement: Muscle.Involvement {
-        Muscle.Involvement(snapshot: muscleInvolvementSnapshot)
-    }
-
-    var requiresDirection: Bool {
-        mechanic == .compound && (pattern == .push || pattern == .pull)
-    }
-
-    var tracksResistance: Bool {
-        ExerciseResistanceCapability.tracksResistance(
-            loadMode: loadMode,
-            equipment: equipment
-        )
     }
 
     var showsLoggingDefaults: Bool {

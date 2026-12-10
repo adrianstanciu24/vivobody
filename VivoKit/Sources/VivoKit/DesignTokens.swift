@@ -13,6 +13,22 @@
     import SwiftUI
     import UIKit
 
+    private nonisolated func adaptiveColor(
+        dark: UIColor,
+        light: UIColor,
+        highContrastDark: UIColor,
+        highContrastLight: UIColor
+    ) -> Color {
+        Color(UIColor { traits in
+            switch (traits.userInterfaceStyle, traits.accessibilityContrast) {
+            case (.dark, .high): highContrastDark
+            case (_, .high): highContrastLight
+            case (.dark, _): dark
+            default: light
+            }
+        })
+    }
+
     public enum Tint {
         /// The brand orange stays consistent across appearances. Black
         /// foreground content remains legible on the bright filled controls.
@@ -62,22 +78,6 @@
             highContrastDark: UIColor(red: 1.0, green: 0.52, blue: 0.52, alpha: 1.0),
             highContrastLight: UIColor(red: 0.58, green: 0.06, blue: 0.06, alpha: 1.0)
         )
-
-        private nonisolated static func adaptiveColor(
-            dark: UIColor,
-            light: UIColor,
-            highContrastDark: UIColor,
-            highContrastLight: UIColor
-        ) -> Color {
-            Color(UIColor { traits in
-                switch (traits.userInterfaceStyle, traits.accessibilityContrast) {
-                case (.dark, .high): highContrastDark
-                case (_, .high): highContrastLight
-                case (.dark, _): dark
-                default: light
-                }
-            })
-        }
     }
 
     public enum Ink {
@@ -108,22 +108,6 @@
             highContrastDark: .white.withAlphaComponent(0.65),
             highContrastLight: .black.withAlphaComponent(0.70)
         )
-
-        private nonisolated static func adaptiveColor(
-            dark: UIColor,
-            light: UIColor,
-            highContrastDark: UIColor,
-            highContrastLight: UIColor
-        ) -> Color {
-            Color(UIColor { traits in
-                switch (traits.userInterfaceStyle, traits.accessibilityContrast) {
-                case (.dark, .high): highContrastDark
-                case (_, .high): highContrastLight
-                case (.dark, _): dark
-                default: light
-                }
-            })
-        }
     }
 
     public enum Opacity {
@@ -192,22 +176,6 @@
             highContrastDark: .white.withAlphaComponent(0.34),
             highContrastLight: .black.withAlphaComponent(0.32)
         )
-
-        private nonisolated static func adaptiveColor(
-            dark: UIColor,
-            light: UIColor,
-            highContrastDark: UIColor,
-            highContrastLight: UIColor
-        ) -> Color {
-            Color(UIColor { traits in
-                switch (traits.userInterfaceStyle, traits.accessibilityContrast) {
-                case (.dark, .high): highContrastDark
-                case (_, .high): highContrastLight
-                case (.dark, _): dark
-                default: light
-                }
-            })
-        }
     }
 
     public enum Typography {

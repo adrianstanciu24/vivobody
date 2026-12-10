@@ -163,45 +163,10 @@ final class Exercise: Identifiable {
         trackingMode == .reps && modality == .dynamicStrength
     }
 
-    /// Computed accessor for the tracking-mode enum.
-    var trackingMode: TrackingMode {
-        get { TrackingMode(rawValue: trackingModeRaw) ?? .reps }
-        set { trackingModeRaw = newValue.rawValue }
-    }
-
-    var modality: ExerciseModality {
-        get { ExerciseModality(rawValue: modalityRaw) ?? .dynamicStrength }
-        set { modalityRaw = newValue.rawValue }
-    }
-
-    var loadMode: ExerciseLoadMode {
-        get { ExerciseLoadMode(rawValue: loadModeRaw) ?? .external }
-        set { loadModeRaw = newValue.rawValue }
-    }
-
-    var loadProfile: ExerciseLoadProfile {
-        ExerciseLoadProfile(mode: loadMode, bodyweightFraction: bodyweightFraction)
-    }
-
     /// Muscles worked by categorical role — a pure decode of the
     /// canonical pick-time snapshot.
     var muscleInvolvement: Muscle.Involvement {
         Muscle.Involvement(snapshot: muscleInvolvementSnapshot)
-    }
-
-    /// Snapshotted movement metadata wins over name lookup so custom
-    /// exercises and renamed catalog entries remain classifiable.
-    /// Rows with no snapshot retain the bundled-name fallback.
-    var classification: ExerciseClassification? {
-        ExerciseClassification(
-            equipmentRaw: equipmentRaw,
-            mechanicRaw: mechanicRaw,
-            trainingRoleRaw: trainingRoleRaw,
-            patternRaw: patternRaw,
-            directionRaw: directionRaw,
-            planeRaws: planeRaws,
-            lateralityRaw: lateralityRaw
-        ) ?? ExerciseClassification.forExerciseNamed(name)
     }
 
     /// Sets returned in their stable order. Used everywhere the UI
@@ -244,13 +209,7 @@ final class Exercise: Identifiable {
         )
         self.plannedWeight = normalizedWeight
         self.muscleInvolvementSnapshot = (muscleInvolvement ?? Muscle.involvement(forExerciseNamed: name)).snapshot
-        self.equipmentRaw = classification?.equipment.rawValue
-        self.mechanicRaw = classification?.mechanic.rawValue
-        self.trainingRoleRaw = classification?.trainingRole?.rawValue
-        self.patternRaw = classification?.pattern?.rawValue
-        self.directionRaw = classification?.direction?.rawValue
-        self.planeRaws = classification?.planes.map(\.rawValue) ?? []
-        self.lateralityRaw = classification?.laterality.rawValue
+        storeClassificationSnapshot(classification)
         self.trackingModeRaw = trackingMode.rawValue
         self.modalityRaw = modality.rawValue
         self.loadModeRaw = loadMode.rawValue

@@ -17,7 +17,6 @@ struct SettingsScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.appDisplayLayout) private var displayLayout
     @Environment(ProStore.self) private var pro: ProStore?
     @Environment(CloudSyncMonitor.self) private var cloudSync: CloudSyncMonitor?
 
@@ -69,18 +68,9 @@ struct SettingsScreen: View {
         WeightUnit(rawValue: weightUnitRaw) ?? .lb
     }
 
-    @ViewBuilder
     private var content: some View {
-        if displayLayout.showsDashboardColumns, #available(iOS 27.1, *) {
-            // Read outside the scroll: the fold stays put while the cards move.
-            GeometryReader { viewport in
-                scroll(lanes: DashboardLanes(
-                    width: viewport.size.width,
-                    divisions: viewport.reservedRegions(kind: .division).map(\.frame)
-                ))
-            }
-        } else {
-            scroll(lanes: nil)
+        DashboardLanesReader { lanes in
+            scroll(lanes: lanes)
         }
     }
 
@@ -309,8 +299,12 @@ struct SettingsScreen: View {
 
     private func perform(_ commands: [SettingsInteractionCommand]) {
         for command in commands {
-            if applyFeedback(command) { continue }
-            if applyPreference(command) { continue }
+            if applyFeedback(command) {
+                continue
+            }
+            if applyPreference(command) {
+                continue
+            }
             applyOrchestration(command)
         }
     }

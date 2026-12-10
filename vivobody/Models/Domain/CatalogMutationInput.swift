@@ -9,7 +9,7 @@
 
 import Foundation
 
-nonisolated struct CatalogMutationInput: Equatable {
+nonisolated struct CatalogMutationInput: Equatable, CatalogExerciseFields {
     let name: String
     let execution: ExecutionInstructions?
     let group: MuscleGroup
@@ -69,21 +69,6 @@ nonisolated struct CatalogMutationInput: Equatable {
         self.aliases = Self.normalizedAliases(aliases)
     }
 
-    var muscleInvolvement: Muscle.Involvement {
-        Muscle.Involvement(snapshot: muscleInvolvementSnapshot)
-    }
-
-    var requiresDirection: Bool {
-        mechanic == .compound && (pattern == .push || pattern == .pull)
-    }
-
-    var tracksResistance: Bool {
-        ExerciseResistanceCapability.tracksResistance(
-            loadMode: loadMode,
-            equipment: equipment
-        )
-    }
-
     private static func normalizedAliases(_ aliases: [String]) -> [String] {
         var seen: Set<String> = []
         var result: [String] = []
@@ -95,5 +80,28 @@ nonisolated struct CatalogMutationInput: Equatable {
             result.append(trimmed)
         }
         return result
+    }
+}
+
+/// The editable fields shared by the catalog editor's draft and the save
+/// payload built from it, so both derive anatomy and load rules the same way.
+nonisolated protocol CatalogExerciseFields: ExerciseResistanceDescribing {
+    var equipment: Equipment { get }
+    var mechanic: Mechanic { get }
+    var pattern: MovementPattern? { get }
+    var muscleInvolvementSnapshot: [String: Double] { get }
+}
+
+nonisolated extension CatalogExerciseFields {
+    var resistanceEquipment: Equipment? {
+        equipment
+    }
+
+    var muscleInvolvement: Muscle.Involvement {
+        Muscle.Involvement(snapshot: muscleInvolvementSnapshot)
+    }
+
+    var requiresDirection: Bool {
+        mechanic == .compound && (pattern == .push || pattern == .pull)
     }
 }
