@@ -134,16 +134,26 @@ nonisolated struct ExerciseSearchField {
         if token.requiresWholeWord {
             return terms.contains(token.text) || stems.contains(token.stem) ? 1 : nil
         }
-        if text == token.text || joined == token.text { return 0 }
-        if text.hasPrefix(token.text) || terms.contains(token.text) { return 1 }
-        if terms.contains(where: { $0.hasPrefix(token.text) }) { return 2 }
+        if text == token.text || joined == token.text {
+            return 0
+        }
+        if text.hasPrefix(token.text) || terms.contains(token.text) {
+            return 1
+        }
+        if terms.contains(where: { $0.hasPrefix(token.text) }) {
+            return 2
+        }
 
         // Match only ordinary English inflections here, such as
         // squat/squats, press/presses, and fly/flies. Typos are handled
         // separately by visible query correction.
-        if stems.contains(token.stem) { return 1 }
+        if stems.contains(token.stem) {
+            return 1
+        }
 
-        if text.contains(token.text) { return 3 }
+        if text.contains(token.text) {
+            return 3
+        }
         return nil
     }
 

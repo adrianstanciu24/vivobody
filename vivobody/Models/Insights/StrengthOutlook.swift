@@ -197,7 +197,9 @@ nonisolated extension StrengthOutlookBoard {
                 today: today,
                 calendar: calendar,
                 isCancelled: isCancelled
-            ) { stats.append(stat) }
+            ) {
+                stats.append(stat)
+            }
         }
 
         guard !isCancelled() else { return StrengthOutlookBoard(stats: []) }
@@ -213,8 +215,8 @@ nonisolated extension StrengthOutlookBoard {
         calendar: Calendar,
         isCancelled: @Sendable () -> Bool
     ) -> StrengthOutlookStat? {
-        guard progress.trackingMode == .reps else { return nil }
-        guard let points = eligiblePoints(progress.points, through: now, isCancelled: isCancelled),
+        guard progress.trackingMode == .reps,
+              let points = eligiblePoints(progress.points, through: now, isCancelled: isCancelled),
               points.count >= StrengthOutlookBoard.minPoints,
               let fit = strengthFit(points, calendar: calendar, isCancelled: isCancelled)
         else { return nil }
@@ -261,7 +263,9 @@ nonisolated extension StrengthOutlookBoard {
         var result: [ExerciseProgressPoint] = []
         for point in points {
             guard !isCancelled() else { return nil }
-            if point.date <= now, point.estimated1RM > 0 { result.append(point) }
+            if point.date <= now, point.estimated1RM > 0 {
+                result.append(point)
+            }
         }
         return result
     }
@@ -332,8 +336,12 @@ nonisolated extension StrengthOutlookBoard {
     }
 
     private static func trend(slopePerWeek: Double) -> PRTrend {
-        if slopePerWeek >= StrengthOutlookBoard.climbPerWeek { return .climbing }
-        if slopePerWeek <= -StrengthOutlookBoard.climbPerWeek { return .slipping }
+        if slopePerWeek >= StrengthOutlookBoard.climbPerWeek {
+            return .climbing
+        }
+        if slopePerWeek <= -StrengthOutlookBoard.climbPerWeek {
+            return .slipping
+        }
         return .plateaued
     }
 
@@ -380,11 +388,15 @@ nonisolated extension StrengthOutlookBoard {
 
         let lhsTrend = trendRank(lhs.trend)
         let rhsTrend = trendRank(rhs.trend)
-        if lhsTrend != rhsTrend { return lhsTrend < rhsTrend }
+        if lhsTrend != rhsTrend {
+            return lhsTrend < rhsTrend
+        }
 
         let lhsName = lhs.exercise.exerciseIdentityName
         let rhsName = rhs.exercise.exerciseIdentityName
-        if lhsName != rhsName { return lhsName < rhsName }
+        if lhsName != rhsName {
+            return lhsName < rhsName
+        }
         return lhs.historyKey < rhs.historyKey
     }
 
@@ -402,7 +414,9 @@ nonisolated extension StrengthOutlookBoard {
     ) -> Bool {
         let lhsDays = lhs.daysToE1RMHigh ?? Int.max
         let rhsDays = rhs.daysToE1RMHigh ?? Int.max
-        if lhsDays != rhsDays { return lhsDays < rhsDays }
+        if lhsDays != rhsDays {
+            return lhsDays < rhsDays
+        }
         if lhs.daysSinceLastEstimate != rhs.daysSinceLastEstimate {
             return (lhs.daysSinceLastEstimate ?? Int.max)
                 < (rhs.daysSinceLastEstimate ?? Int.max)

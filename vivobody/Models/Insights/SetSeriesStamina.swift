@@ -106,8 +106,12 @@ nonisolated struct ExerciseStamina: Hashable {
                 upper = middle
             }
         }
-        if lower == includedSeries.startIndex { return includedSeries[lower] }
-        if lower == includedSeries.endIndex { return includedSeries[lower - 1] }
+        if lower == includedSeries.startIndex {
+            return includedSeries[lower]
+        }
+        if lower == includedSeries.endIndex {
+            return includedSeries[lower - 1]
+        }
         let before = includedSeries[lower - 1]
         let after = includedSeries[lower]
         return date.timeIntervalSince(before.date) <= after.date.timeIntervalSince(date)
@@ -292,7 +296,9 @@ private nonisolated enum StaminaRunBuilder {
                 pending = []
             }
             if valid {
-                if pending.isEmpty { start = index }
+                if pending.isEmpty {
+                    start = index
+                }
                 pending.append(set)
             }
         }
@@ -310,7 +316,9 @@ private nonisolated enum StaminaRunBuilder {
         var heldBack: Set<Int> = []
         for (index, rating) in rir.enumerated() {
             guard let rating else { continue }
-            if let earlier = minimumRIR, rating > earlier { heldBack.insert(index) }
+            if let earlier = minimumRIR, rating > earlier {
+                heldBack.insert(index)
+            }
             minimumRIR = min(minimumRIR ?? rating, rating)
         }
         runs.append(StaminaSeries(

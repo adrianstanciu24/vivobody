@@ -304,7 +304,9 @@ nonisolated enum StrengthPerformance: Hashable {
     func beats(_ other: StrengthPerformance) -> Bool {
         switch (self, other) {
         case let (.dynamic(load, reps), .dynamic(otherLoad, otherReps)):
-            if load == otherLoad { return reps > otherReps }
+            if load == otherLoad {
+                return reps > otherReps
+            }
             return load > otherLoad
         case let (
             .isometric(effectiveLoad, duration),
@@ -312,7 +314,9 @@ nonisolated enum StrengthPerformance: Hashable {
         ):
             switch (effectiveLoad, otherEffectiveLoad) {
             case let (.some(load), .some(otherLoad)):
-                if load == otherLoad { return duration > otherDuration }
+                if load == otherLoad {
+                    return duration > otherDuration
+                }
                 return load > otherLoad
             case (nil, nil):
                 return duration > otherDuration
@@ -350,7 +354,9 @@ nonisolated enum StrengthPerformance: Hashable {
             .isometric(load, _),
             .isometric(otherLoad, _)
         ):
-            if let load, let otherLoad, load > otherLoad { return .load }
+            if let load, let otherLoad, load > otherLoad {
+                return .load
+            }
             return .duration
         default:
             return nil

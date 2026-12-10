@@ -97,7 +97,9 @@ enum ExercisePickerPurpose: Equatable {
     /// same exercise collection consistently. Other picker purposes retain
     /// their focused filter set.
     var includesCoreFilter: Bool {
-        if case .compare = self { return true }
+        if case .compare = self {
+            return true
+        }
         return false
     }
 

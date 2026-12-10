@@ -113,7 +113,9 @@ struct PRCelebration: View {
                             abs(value.translation.width),
                             abs(value.translation.height)
                         )
-                        if drift < 10 { dismiss() }
+                        if drift < 10 {
+                            dismiss()
+                        }
                     }
             )
             .accessibilityElement(children: .ignore)

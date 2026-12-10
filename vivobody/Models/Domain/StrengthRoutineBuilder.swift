@@ -313,8 +313,12 @@ nonisolated enum StrengthRoutineBuilder {
     ) -> Bool {
         let lhsFit = fitScore(candidate: lhs, slot: slot, goal: input.goal)
         let rhsFit = fitScore(candidate: rhs, slot: slot, goal: input.goal)
-        if lhsFit != rhsFit { return lhsFit > rhsFit }
-        if lhs.isFavorite != rhs.isFavorite { return lhs.isFavorite }
+        if lhsFit != rhsFit {
+            return lhsFit > rhsFit
+        }
+        if lhs.isFavorite != rhs.isFavorite {
+            return lhs.isFavorite
+        }
         if input.preferFamiliar, lhs.familiarity != rhs.familiarity {
             return familiarityRanksBefore(lhs.familiarity, rhs.familiarity)
         }
@@ -328,7 +332,9 @@ nonisolated enum StrengthRoutineBuilder {
         _ lhs: StrengthRoutineFamiliarity,
         _ rhs: StrengthRoutineFamiliarity
     ) -> Bool {
-        if lhs.sessionCount != rhs.sessionCount { return lhs.sessionCount > rhs.sessionCount }
+        if lhs.sessionCount != rhs.sessionCount {
+            return lhs.sessionCount > rhs.sessionCount
+        }
         if lhs.lastPerformedAt != rhs.lastPerformedAt {
             return (lhs.lastPerformedAt ?? .distantPast) > (rhs.lastPerformedAt ?? .distantPast)
         }
@@ -406,13 +412,17 @@ nonisolated enum StrengthRoutineBuilder {
         direction: PushPullDirection
     ) -> Int {
         guard candidate.pattern == pattern else { return 0 }
-        if candidate.direction == direction { return 40 }
+        if candidate.direction == direction {
+            return 40
+        }
         return candidate.direction == .diagonal ? 20 : 0
     }
 
     private static func unilateralLegScore(_ candidate: StrengthRoutineCandidate) -> Int {
         guard candidate.group == .legs else { return 0 }
-        if candidate.pattern == .lunge { return 40 }
+        if candidate.pattern == .lunge {
+            return 40
+        }
         return candidate.laterality == .unilateral && candidate.mechanic == .compound ? 25 : 0
     }
 
@@ -421,7 +431,9 @@ nonisolated enum StrengthRoutineBuilder {
         familyID: String,
         role: TrainingRole
     ) -> Int {
-        if candidate.familyID == familyID { return 40 }
+        if candidate.familyID == familyID {
+            return 40
+        }
         return candidate.group == .arms
             && candidate.mechanic == .isolation
             && candidate.trainingRole == role ? 20 : 0

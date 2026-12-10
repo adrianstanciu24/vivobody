@@ -75,8 +75,12 @@ nonisolated struct ExerciseSearchCorrector {
         let frequency: Int
 
         func ranks(before other: Candidate) -> Bool {
-            if distance != other.distance { return distance < other.distance }
-            if frequency != other.frequency { return frequency > other.frequency }
+            if distance != other.distance {
+                return distance < other.distance
+            }
+            if frequency != other.frequency {
+                return frequency > other.frequency
+            }
             return word < other.word
         }
     }

@@ -89,9 +89,15 @@ nonisolated struct MuscleVolumeStat: Identifiable, Hashable {
     let landmark: VolumeLandmark
 
     var zone: VolumeZone {
-        if effectiveSets <= 0 { return .untrained }
-        if effectiveSets < landmark.mev { return .under }
-        if effectiveSets <= landmark.optimalHigh { return .optimal }
+        if effectiveSets <= 0 {
+            return .untrained
+        }
+        if effectiveSets < landmark.mev {
+            return .under
+        }
+        if effectiveSets <= landmark.optimalHigh {
+            return .optimal
+        }
         return .high
     }
 }
@@ -184,7 +190,9 @@ nonisolated extension AnalyticsAccumulator {
                 for (muscle, sets) in exercise.byMuscle {
                     guard !isCancelled() else { return false }
                     lastTrained[muscle] = max(lastTrained[muscle] ?? session.date, session.date)
-                    if session.date >= cutoff { effective[muscle, default: 0] += sets }
+                    if session.date >= cutoff {
+                        effective[muscle, default: 0] += sets
+                    }
                     allTimeEffective[muscle, default: 0] += sets
                 }
             }

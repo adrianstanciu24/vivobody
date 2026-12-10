@@ -525,8 +525,12 @@ private struct MuscleComparisonGauge: View {
     private func roleLabel(role: MuscleRole?, strength: Double) -> String {
         switch scope {
         case .trainingVolume:
-            if strength >= 0.999 { return "Full" }
-            if strength > 0 { return "Partial" }
+            if strength >= 0.999 {
+                return "Full"
+            }
+            if strength > 0 {
+                return "Partial"
+            }
             return "—"
         case .allInvolvement:
             return role?.displayName ?? "—"
@@ -536,8 +540,12 @@ private struct MuscleComparisonGauge: View {
     private func roleDescription(role: MuscleRole?, strength: Double) -> String {
         switch scope {
         case .trainingVolume:
-            if strength >= 0.999 { return "full training-volume credit" }
-            if strength > 0 { return "partial training-volume credit" }
+            if strength >= 0.999 {
+                return "full training-volume credit"
+            }
+            if strength > 0 {
+                return "partial training-volume credit"
+            }
             return "no training-volume credit"
         case .allInvolvement:
             return role.map { "\($0.displayName) role" } ?? "not involved"

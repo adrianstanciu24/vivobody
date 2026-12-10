@@ -231,8 +231,12 @@ nonisolated extension AnalyticsAccumulator {
             // across sessions when either bodyweight snapshot is unknown.
             return false
         }
-        if lastLoad < priorLoad { return true }
-        if lastLoad == priorLoad, a.reps < b.reps { return true }
+        if lastLoad < priorLoad {
+            return true
+        }
+        if lastLoad == priorLoad, a.reps < b.reps {
+            return true
+        }
         return false
     }
 

@@ -77,7 +77,9 @@ enum Haptics {
 
     /// Light tick — stepper increments, hover transitions.
     static func tick(playsSound: Bool = true) {
-        if playsSound { Sounds.playButton() }
+        if playsSound {
+            Sounds.playButton()
+        }
         guard isEnabled else { return }
         lightImpact.impactOccurred(intensity: 0.6)
         lightImpact.prepare()
@@ -94,7 +96,9 @@ enum Haptics {
 
     /// Medium thunk — the workhorse. Set complete, primary action.
     static func thunk(playsSound: Bool = true) {
-        if playsSound { Sounds.playButton() }
+        if playsSound {
+            Sounds.playButton()
+        }
         guard isEnabled else { return }
         mediumImpact.impactOccurred()
         mediumImpact.prepare()
@@ -104,7 +108,9 @@ enum Haptics {
     /// Choreographed moments may suppress the ordinary click when a longer
     /// signature recording is already playing.
     static func slam(playsSound: Bool = true) {
-        if playsSound { Sounds.playButton() }
+        if playsSound {
+            Sounds.playButton()
+        }
         guard isEnabled else { return }
         heavyImpact.impactOccurred()
         heavyImpact.prepare()
@@ -112,7 +118,9 @@ enum Haptics {
 
     /// Rigid tap — hard edges (can't decrement below zero, end of list).
     static func rigid(playsSound: Bool = true) {
-        if playsSound { Sounds.playButton() }
+        if playsSound {
+            Sounds.playButton()
+        }
         guard isEnabled else { return }
         rigidImpact.impactOccurred()
         rigidImpact.prepare()
@@ -121,7 +129,9 @@ enum Haptics {
     /// Soft tap — subtle transitions, ambient confirmation. A caller can
     /// retain the soft feel while matching a stronger action's voice.
     static func soft(playsSound: Bool = true, sound: Sounds.Effect = .click) {
-        if playsSound { Sounds.play(sound) }
+        if playsSound {
+            Sounds.play(sound)
+        }
         guard isEnabled else { return }
         softImpact.impactOccurred()
         softImpact.prepare()
@@ -141,7 +151,9 @@ enum Haptics {
 
     /// Selection change — for pickers, segmented controls, wheel rolls.
     static func selection(playsSound: Bool = true) {
-        if playsSound { Sounds.playButton() }
+        if playsSound {
+            Sounds.playButton()
+        }
         guard isEnabled else { return }
         selectionGen.selectionChanged()
         selectionGen.prepare()
@@ -168,7 +180,9 @@ enum Haptics {
     /// The summary uses haptics alone; the visible rest timer passes its
     /// recorded expiration sound.
     static func success(sound: Sounds.Effect? = nil) {
-        if let sound { Sounds.play(sound) }
+        if let sound {
+            Sounds.play(sound)
+        }
         guard isEnabled else { return }
         notification.notificationOccurred(.success)
         notification.prepare()

@@ -180,7 +180,11 @@ struct LibraryTemplatesContent: View {
     private var deleteAlertBinding: Binding<Bool> {
         Binding(
             get: { deletingTemplate != nil },
-            set: { if !$0 { deletingTemplate = nil } }
+            set: {
+                if !$0 {
+                    deletingTemplate = nil
+                }
+            }
         )
     }
 

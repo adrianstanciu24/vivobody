@@ -391,7 +391,9 @@ struct AppRoot: View {
                     ) == presentation
             },
             set: { isPresented in
-                if !isPresented { workout.isWorkoutExpanded = false }
+                if !isPresented {
+                    workout.isWorkoutExpanded = false
+                }
             }
         )
     }
@@ -411,7 +413,9 @@ struct AppRoot: View {
                     ) == presentation
             },
             set: { isPresented in
-                if !isPresented { workout.finishEditing() }
+                if !isPresented {
+                    workout.finishEditing()
+                }
             }
         )
     }

@@ -113,7 +113,11 @@ struct BodyWeightLogSheet: View {
             "Overwrite existing entry?",
             isPresented: Binding(
                 get: { pendingMergeTarget != nil },
-                set: { if !$0 { pendingMergeTarget = nil } }
+                set: {
+                    if !$0 {
+                        pendingMergeTarget = nil
+                    }
+                }
             ),
             presenting: pendingMergeTarget
         ) { _ in
@@ -152,7 +156,9 @@ struct BodyWeightLogSheet: View {
     }
 
     private var isEditing: Bool {
-        if case .edit = target { return true }
+        if case .edit = target {
+            return true
+        }
         return false
     }
 

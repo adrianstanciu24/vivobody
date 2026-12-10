@@ -294,11 +294,11 @@ nonisolated struct ExerciseDetailReadModel: Hashable {
 
 // MARK: - SwiftData-facing construction boundary
 
+@MainActor
 extension ExerciseDetailReadModel {
     /// The only Exercise Detail construction boundary. `SessionAnalytics`
     /// supplies one already-indexed generation, so this performs only direct
     /// key lookups plus bounded formatting and retains only value types.
-    @MainActor
     static func make(
         item: ExerciseCatalogItem,
         cached: ExerciseDetailReports = .empty,

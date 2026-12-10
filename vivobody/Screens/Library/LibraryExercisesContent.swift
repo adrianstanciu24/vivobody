@@ -128,7 +128,9 @@ struct LibraryExercisesContent: View {
                     }
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(browser.searchResults.enumerated()), id: \.element.id) { idx, item in
-                            if idx > 0 { insetRowDivider }
+                            if idx > 0 {
+                                insetRowDivider
+                            }
                             row(item, browser: browser, actions: actions)
                                 .settleIn(idx)
                         }
@@ -154,7 +156,9 @@ struct LibraryExercisesContent: View {
         actions: ExerciseCatalogBrowserActions
     ) -> some View {
         let trackedCount = items.reduce(into: 0) { acc, item in
-            if browser.lastInstance(for: item) != nil { acc += 1 }
+            if browser.lastInstance(for: item) != nil {
+                acc += 1
+            }
         }
 
         return VStack(alignment: .leading, spacing: Space.sm) {
@@ -164,7 +168,9 @@ struct LibraryExercisesContent: View {
             )
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { idx, item in
-                    if idx > 0 { insetRowDivider }
+                    if idx > 0 {
+                        insetRowDivider
+                    }
                     row(item, browser: browser, actions: actions)
                 }
             }

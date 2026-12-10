@@ -137,10 +137,16 @@ struct BareScrubber: View {
                     ignoresCurrentGesture = false
                 }
             }
-            .onAppear { if showsScrubHint, performsScrubNudge { startNudge() } }
+            .onAppear {
+                if showsScrubHint, performsScrubNudge {
+                    startNudge()
+                }
+            }
             .onChange(of: showsScrubHint) { _, active in
                 if active {
-                    if performsScrubNudge { startNudge() }
+                    if performsScrubNudge {
+                        startNudge()
+                    }
                 } else {
                     nudgeTask?.cancel()
                     nudgeOffset = 0
@@ -187,10 +193,14 @@ struct BareScrubber: View {
     private var movingReadout: some View {
         heroLayout
             .overlay(alignment: .top) {
-                if wallFlashEdge == .top { wallFlashLine }
+                if wallFlashEdge == .top {
+                    wallFlashLine
+                }
             }
             .overlay(alignment: .bottom) {
-                if wallFlashEdge == .bottom { wallFlashLine }
+                if wallFlashEdge == .bottom {
+                    wallFlashLine
+                }
             }
             .offset(y: rubberOffset + nudgeOffset)
             .scaleEffect(reduceMotion || !isDragging ? 1 : (presentation == .card ? 1.03 : 1.04))
@@ -585,7 +595,9 @@ struct BareScrubber: View {
             }
             for interval in plan.intervals {
                 try? await Task.sleep(for: .seconds(interval))
-                if Task.isCancelled { return }
+                if Task.isCancelled {
+                    return
+                }
                 switch ScrubMotionPolicy.coastStep(
                     from: value,
                     direction: plan.direction,
@@ -614,7 +626,9 @@ struct BareScrubber: View {
         dragState.axisClaim = .undecided
         if isDragging {
             finishDrag()
-            if notifyEnd { onScrubEnded() }
+            if notifyEnd {
+                onScrubEnded()
+            }
         }
         cancelCoast(notifyEnd: notifyEnd)
     }
@@ -625,7 +639,9 @@ struct BareScrubber: View {
         coastTask = nil
         isCoasting = false
         task.cancel()
-        if notifyEnd { onScrubEnded() }
+        if notifyEnd {
+            onScrubEnded()
+        }
     }
 
     private func bumpRubber(direction: ScrubDirection) {
@@ -689,7 +705,9 @@ struct BareScrubber: View {
     }
 
     private func format(_ v: Double) -> String {
-        if let formatter { return formatter(v) }
+        if let formatter {
+            return formatter(v)
+        }
         let d = displayFractionDigits(for: v)
         return d == 0 ? "\(Int(v))" : v.formatted(.number.precision(.fractionLength(d)).grouping(.never))
     }
@@ -710,7 +728,9 @@ struct BareScrubber: View {
 
     /// Reserve fractional width even when the range's upper bound is whole.
     private func templateFormat(_ v: Double) -> String {
-        if let formatter { return formatter(v) }
+        if let formatter {
+            return formatter(v)
+        }
         let d = WeightUnit.fractionDigits(forStep: step, value: v)
         return d == 0 ? "\(Int(v))" : v.formatted(.number.precision(.fractionLength(d)).grouping(.never))
     }

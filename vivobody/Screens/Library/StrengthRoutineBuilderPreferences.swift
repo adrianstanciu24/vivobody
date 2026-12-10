@@ -88,7 +88,9 @@ struct StrengthRoutineBuilderPreferences: View {
             if !items.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        if index > 0 { SectionDivider() }
+                        if index > 0 {
+                            SectionDivider()
+                        }
                         HStack(spacing: Space.md) {
                             Text(item.name)
                                 .font(Typography.body)

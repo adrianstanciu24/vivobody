@@ -134,8 +134,12 @@ nonisolated struct MuscleMapReport {
     ) -> MuscleEstimateConfidence? {
         guard channels.baseline != .noData, let counts, counts.eligible > 0 else { return nil }
         let coverage = Double(counts.complete) / Double(counts.eligible)
-        if counts.eligible >= 6, coverage >= 0.8 { return .high }
-        if counts.eligible >= 3, coverage >= 0.4 { return .moderate }
+        if counts.eligible >= 6, coverage >= 0.8 {
+            return .high
+        }
+        if counts.eligible >= 3, coverage >= 0.4 {
+            return .moderate
+        }
         return .limited
     }
 }

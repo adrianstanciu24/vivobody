@@ -91,8 +91,7 @@ enum RestNotificationController {
                     defaults.set(true, forKey: SettingsKey.restNotificationsEnabled)
                 }
             }
-            guard isEnabled, status == .authorized else { return }
-            guard !Task.isCancelled else { return }
+            guard isEnabled, status == .authorized, !Task.isCancelled else { return }
 
             let content = UNMutableNotificationContent()
             content.title = "Rest over"

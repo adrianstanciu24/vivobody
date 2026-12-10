@@ -254,7 +254,9 @@ struct DormantTrendSlots: View {
                 .padding(.horizontal, 5)
             HStack(spacing: 0) {
                 ForEach(0 ..< slotCount, id: \.self) { index in
-                    if index > 0 { Spacer() }
+                    if index > 0 {
+                        Spacer()
+                    }
                     DormantSlotDot(state: slotState(for: index))
                 }
             }
@@ -263,7 +265,9 @@ struct DormantTrendSlots: View {
     }
 
     private func slotState(for index: Int) -> DormantSlotState {
-        if index < filledSlots { return .filled }
+        if index < filledSlots {
+            return .filled
+        }
         return index == filledSlots ? .next : .empty
     }
 
@@ -331,7 +335,9 @@ struct DormantSlotsCanvas: View {
                 .padding(.horizontal, 5)
             HStack(spacing: 0) {
                 ForEach(0 ..< max(slotCount, 1), id: \.self) { index in
-                    if index > 0 { Spacer() }
+                    if index > 0 {
+                        Spacer()
+                    }
                     DormantSlotDot(state: slotState(for: index))
                 }
             }
@@ -340,7 +346,9 @@ struct DormantSlotsCanvas: View {
     }
 
     private func slotState(for index: Int) -> DormantSlotState {
-        if index < clampedFilled { return .filled }
+        if index < clampedFilled {
+            return .filled
+        }
         return index == clampedFilled ? .next : .empty
     }
 }

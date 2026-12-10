@@ -309,7 +309,11 @@ struct HistoryDateGroup: Identifiable {
         }
 
         return buckets.map { bucket, bucketSessions in
-            let isRich = if case .today = bucket { true } else { false }
+            let isRich = if case .today = bucket {
+                true
+            } else {
+                false
+            }
             return HistoryDateGroup(
                 id: id(for: bucket),
                 title: title(for: bucket),

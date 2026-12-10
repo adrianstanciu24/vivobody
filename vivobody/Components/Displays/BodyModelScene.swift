@@ -317,8 +317,12 @@ enum BodyModelScene {
         bone: Tone,
         tissue: Tone
     ) -> Tone {
-        if name == "Skeleton" { return bone }
-        if connectiveTissue.contains(name) { return tissue }
+        if name == "Skeleton" {
+            return bone
+        }
+        if connectiveTissue.contains(name) {
+            return tissue
+        }
         // Every muscle — including untrained ones and the display-only
         // face/hand meshes that no exercise targets — rides the same
         // map, so the body reads uniformly until training data lights

@@ -289,7 +289,11 @@ struct HistoryContent: View {
     private var deletionAlertBinding: Binding<Bool> {
         Binding(
             get: { pendingDeletion != nil },
-            set: { if !$0 { pendingDeletion = nil } }
+            set: {
+                if !$0 {
+                    pendingDeletion = nil
+                }
+            }
         )
     }
 
@@ -333,7 +337,9 @@ struct HistoryContent: View {
     private func neighbor(of id: UUID) -> UUID? {
         let loaded = sessions
         guard let index = loaded.firstIndex(where: { $0.id == id }) else { return nil }
-        if loaded.indices.contains(index + 1) { return loaded[index + 1].id }
+        if loaded.indices.contains(index + 1) {
+            return loaded[index + 1].id
+        }
         return index > 0 ? loaded[index - 1].id : nil
     }
 

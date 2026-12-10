@@ -202,12 +202,18 @@ struct ExerciseSearchIndex {
         let isTracked: Bool
 
         static func < (lhs: Scored, rhs: Scored) -> Bool {
-            if lhs.match != rhs.match { return lhs.match < rhs.match }
-            if lhs.isFavorite != rhs.isFavorite { return lhs.isFavorite }
+            if lhs.match != rhs.match {
+                return lhs.match < rhs.match
+            }
+            if lhs.isFavorite != rhs.isFavorite {
+                return lhs.isFavorite
+            }
             if lhs.searchPriority != rhs.searchPriority {
                 return lhs.searchPriority > rhs.searchPriority
             }
-            if lhs.isTracked != rhs.isTracked { return lhs.isTracked }
+            if lhs.isTracked != rhs.isTracked {
+                return lhs.isTracked
+            }
             if lhs.item.name.count != rhs.item.name.count {
                 return lhs.item.name.count < rhs.item.name.count
             }

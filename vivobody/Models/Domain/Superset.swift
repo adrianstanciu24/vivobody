@@ -57,7 +57,9 @@ nonisolated enum SupersetGrouping {
             while j + 1 < ids.count, ids[j + 1] == id {
                 j += 1
             }
-            if j > i { runs.append(i ... j) }
+            if j > i {
+                runs.append(i ... j)
+            }
             i = j + 1
         }
         return runs

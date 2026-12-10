@@ -82,8 +82,7 @@ enum IncomingActionParser {
 
     /// Continue-workout activity (Handoff banner, Siri Suggestion).
     static func fromContinueActivity(_ activity: NSUserActivity) -> IncomingAction? {
-        guard activity.activityType == ContinueWorkoutActivity.activityType else { return nil }
-        guard let id = ContinueWorkoutActivity.sessionID(from: activity) else { return nil }
+        guard activity.activityType == ContinueWorkoutActivity.activityType, let id = ContinueWorkoutActivity.sessionID(from: activity) else { return nil }
         return .continueSession(id)
     }
 
@@ -93,8 +92,7 @@ enum IncomingActionParser {
     /// `"template:<uuid>"` or `"exercise:<uuid>"`. Indexed entities route
     /// through their OpenIntents instead.
     static func fromSpotlightActivity(_ activity: NSUserActivity) -> IncomingAction? {
-        guard activity.activityType == CSSearchableItemActionType else { return nil }
-        guard let uniqueID = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
+        guard activity.activityType == CSSearchableItemActionType, let uniqueID = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
         else { return nil }
         let parts = uniqueID.split(separator: ":", maxSplits: 1).map(String.init)
         guard parts.count == 2, let uuid = UUID(uuidString: parts[1]) else { return nil }

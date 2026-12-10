@@ -160,7 +160,9 @@ extension ExerciseDetailReadModel {
         _ days: Int,
         todayText: String? = nil
     ) -> String {
-        if days == 0, let todayText { return todayText }
+        if days == 0, let todayText {
+            return todayText
+        }
         return "\(days) \(days == 1 ? "day" : "days")"
     }
 }

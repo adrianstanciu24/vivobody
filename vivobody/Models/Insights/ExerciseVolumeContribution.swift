@@ -146,8 +146,12 @@ nonisolated struct ExerciseVolumeContribution: Hashable {
         .sorted { lhs, rhs in
             let lhsRank = roleRank(lhs.role)
             let rhsRank = roleRank(rhs.role)
-            if lhsRank != rhsRank { return lhsRank < rhsRank }
-            if lhs.sets != rhs.sets { return lhs.sets > rhs.sets }
+            if lhsRank != rhsRank {
+                return lhsRank < rhsRank
+            }
+            if lhs.sets != rhs.sets {
+                return lhs.sets > rhs.sets
+            }
             return lhs.muscle.displayName < rhs.muscle.displayName
         }
 

@@ -423,8 +423,7 @@ struct EditSetSheet: View {
     }
 
     private func normalizeUntrackedResistance() {
-        guard !tracksResistance else { return }
-        guard set.weight != 0 || set.plannedWeight != 0 else { return }
+        guard !tracksResistance, set.weight != 0 || set.plannedWeight != 0 else { return }
         set.weight = 0
         set.plannedWeight = 0
         saveImmediately()

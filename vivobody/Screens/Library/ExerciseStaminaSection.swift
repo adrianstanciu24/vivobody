@@ -135,7 +135,9 @@ struct ExerciseStaminaInstrument: View {
     }
 
     private func loadLabel(_ series: StaminaSeries) -> String {
-        if series.loadProfile.mode == .nonComparable { return "Unquantified resistance" }
+        if series.loadProfile.mode == .nonComparable {
+            return "Unquantified resistance"
+        }
         let weight = WeightFormatter.string(series.weight, unit: unit)
         switch series.loadProfile.mode {
         case .assistanceSubtracted: return "\(weight) assistance"

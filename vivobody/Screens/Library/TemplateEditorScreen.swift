@@ -78,7 +78,9 @@ struct TemplateEditorScreen: View {
     }
 
     private var isNewMode: Bool {
-        if case .new = target { return true }
+        if case .new = target {
+            return true
+        }
         return false
     }
 
@@ -185,16 +187,24 @@ struct TemplateEditorForm: View {
             }
         }
         .onAppear {
-            if focusesNameOnAppear { nameFieldFocused = true }
+            if focusesNameOnAppear {
+                nameFieldFocused = true
+            }
         }
         .onChange(of: draft.exercises.isEmpty) { _, isEmpty in
-            if isEmpty { isEditing = false }
+            if isEmpty {
+                isEditing = false
+            }
         }
         .alert(
             "Per-set programming",
             isPresented: Binding(
                 get: { blockedPerSetExerciseName != nil },
-                set: { if !$0 { blockedPerSetExerciseName = nil } }
+                set: {
+                    if !$0 {
+                        blockedPerSetExerciseName = nil
+                    }
+                }
             )
         ) {
             Button("OK", role: .cancel) {
@@ -303,7 +313,9 @@ struct TemplateEditorForm: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(draft.exercises.enumerated()), id: \.element.id) { idx, exercise in
-                        if idx > 0 { seamControl(before: idx) }
+                        if idx > 0 {
+                            seamControl(before: idx)
+                        }
                         exerciseRow(exercise, at: idx)
                     }
                 }

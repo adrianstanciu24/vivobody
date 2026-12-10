@@ -363,7 +363,9 @@ nonisolated struct ExerciseComparison {
     /// pattern. Keep that distinct from a compound exercise whose
     /// classification is genuinely missing.
     private static func patternLabel(for item: ExerciseCatalogItem) -> String {
-        if let movementLabel = item.movementLabel { return movementLabel }
+        if let movementLabel = item.movementLabel {
+            return movementLabel
+        }
         return item.mechanic == .isolation ? "Not applicable" : "Not authored"
     }
 

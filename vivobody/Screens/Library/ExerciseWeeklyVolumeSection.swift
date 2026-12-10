@@ -31,7 +31,9 @@ struct ExerciseDetailWeeklyVolumeSection: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(volume.rows.enumerated()), id: \.element.muscle) { index, row in
-                    if index > 0 { weeklyVolumeDivider }
+                    if index > 0 {
+                        weeklyVolumeDivider
+                    }
                     WeeklyVolumeRow(row: row)
                 }
 

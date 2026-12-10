@@ -209,11 +209,8 @@ enum ExerciseSubstitution {
 
             let candidateSubject = Subject(candidate)
             guard anchor.modality == candidateSubject.modality,
-                  anchor.trackingMode == candidateSubject.trackingMode
-            else {
-                return nil
-            }
-            guard isPlausible(anchor, candidateSubject) else { return nil }
+                  anchor.trackingMode == candidateSubject.trackingMode,
+                  isPlausible(anchor, candidateSubject) else { return nil }
             let recommendation = Recommendation(
                 candidate: candidate,
                 tier: matchTier(anchor, candidateSubject),
@@ -257,7 +254,9 @@ enum ExerciseSubstitution {
         }
         let leftName = normalizedName(lhs.recommendation.candidate.name)
         let rightName = normalizedName(rhs.recommendation.candidate.name)
-        if leftName != rightName { return leftName < rightName }
+        if leftName != rightName {
+            return leftName < rightName
+        }
         return stableIdentity(lhs.recommendation.candidate)
             < stableIdentity(rhs.recommendation.candidate)
     }
@@ -327,7 +326,9 @@ enum ExerciseSubstitution {
         _ anchor: Subject,
         _ candidate: Subject
     ) -> Bool {
-        if exactFamily(anchor, candidate) == similarityScale { return true }
+        if exactFamily(anchor, candidate) == similarityScale {
+            return true
+        }
         if !anchor.primaryMuscles.intersection(candidate.primaryMuscles).isEmpty {
             return true
         }
@@ -335,7 +336,9 @@ enum ExerciseSubstitution {
             .intersection(candidate.workingMuscles).isEmpty
         let candidateKeepsPrimary = !candidate.primaryMuscles
             .intersection(anchor.workingMuscles).isEmpty
-        if anchorKeepsPrimary, candidateKeepsPrimary { return true }
+        if anchorKeepsPrimary, candidateKeepsPrimary {
+            return true
+        }
         return movementsMatch(anchor, candidate)
     }
 
@@ -397,7 +400,9 @@ enum ExerciseSubstitution {
         _ lhs: ExerciseLoadMode,
         _ rhs: ExerciseLoadMode
     ) -> Int {
-        if lhs == rhs { return similarityScale }
+        if lhs == rhs {
+            return similarityScale
+        }
         return lhs.supportsLoadComparison && rhs.supportsLoadComparison
             ? similarityScale / 2
             : 0
@@ -410,7 +415,9 @@ enum ExerciseSubstitution {
         _ candidate: Subject
     ) -> [Preservation] {
         var facts: [Preservation] = []
-        if exactFamily(anchor, candidate) == similarityScale { facts.append(.family) }
+        if exactFamily(anchor, candidate) == similarityScale {
+            facts.append(.family)
+        }
 
         let sharedPrimary = anchor.primaryMuscles.intersection(candidate.primaryMuscles)
         if !sharedPrimary.isEmpty {
@@ -429,7 +436,9 @@ enum ExerciseSubstitution {
         // Compatibility is a hard ranker gate, so these facts are guaranteed.
         facts.append(.modality(anchor.modality))
         facts.append(.tracking(anchor.trackingMode))
-        if anchor.loadMode == candidate.loadMode { facts.append(.loadMode(anchor.loadMode)) }
+        if anchor.loadMode == candidate.loadMode {
+            facts.append(.loadMode(anchor.loadMode))
+        }
         if let laterality = anchor.laterality, laterality == candidate.laterality {
             facts.append(.laterality(laterality))
         }
@@ -499,7 +508,9 @@ enum ExerciseSubstitution {
         {
             facts.append(.family)
         }
-        if facts.isEmpty { facts.append(.exerciseVariant) }
+        if facts.isEmpty {
+            facts.append(.exerciseVariant)
+        }
         return facts
     }
 

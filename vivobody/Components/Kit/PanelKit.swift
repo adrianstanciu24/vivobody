@@ -166,7 +166,9 @@ struct LEDLamp: View {
             height: size + 6
         )
         .onChange(of: state) { old, new in
-            if new == .lit, old != .lit { fireOverdrive() }
+            if new == .lit, old != .lit {
+                fireOverdrive()
+            }
         }
         .onDisappear {
             overdriveTask?.cancel()

@@ -45,8 +45,12 @@ nonisolated enum ProGate {
         forcedPro: Bool = false,
         storeKitDisabled: Bool = false
     ) -> ProStatus {
-        if forcedPro { return .pro }
-        if storeKitDisabled { return .free }
+        if forcedPro {
+            return .pro
+        }
+        if storeKitDisabled {
+            return .free
+        }
         return cachedUnlocked ? .pro : .free
     }
 
@@ -62,7 +66,9 @@ nonisolated enum ProGate {
         status: ProStatus
     ) -> Bool {
         guard requestedCount >= 0 else { return false }
-        if status == .pro { return true }
+        if status == .pro {
+            return true
+        }
         return max(0, existingCount) + requestedCount <= freeTemplateLimit
     }
 }
@@ -189,7 +195,9 @@ final class ProStore {
 
     private func setStatus(_ new: ProStatus) {
         #if DEBUG
-            if forcedPro { return }
+            if forcedPro {
+                return
+            }
         #endif
         let changed = status != new
         status = new

@@ -364,8 +364,7 @@ nonisolated struct TodayUpNextPresentation: Equatable {
     ) -> String? {
         guard let nearestPR, !nearestPR.isFresh else { return nil }
         let gap = nearestPR.bestE1RM - nearestPR.currentE1RM
-        guard gap >= 1 else { return nil }
-        guard exercises.contains(where: { $0.historyKey == nearestPR.historyKey }) else {
+        guard gap >= 1, exercises.contains(where: { $0.historyKey == nearestPR.historyKey }) else {
             return nil
         }
         let value = WeightFormatter.string(gap, unit: unit, includeUnit: false)
@@ -378,8 +377,8 @@ nonisolated struct TodayUpNextPresentation: Equatable {
     }
 }
 
+@MainActor
 extension TodayUpNextPresentation.Source {
-    @MainActor
     init(
         template: WorkoutTemplate,
         daysUntil: Int,

@@ -71,7 +71,9 @@ nonisolated enum ExerciseSearchVocabulary {
                 for rewrite in rewrites(of: candidate) where seen.insert(rewrite.map(\.text)).inserted {
                     results.append(rewrite)
                     next.append(rewrite)
-                    if results.count == maximumAlternatives { return results }
+                    if results.count == maximumAlternatives {
+                        return results
+                    }
                 }
             }
             frontier = next

@@ -25,7 +25,9 @@ nonisolated enum ScrubAxisClaim: Equatable {
     case vertical(baselineY: CGFloat)
 
     var isVertical: Bool {
-        if case .vertical = self { return true }
+        if case .vertical = self {
+            return true
+        }
         return false
     }
 }

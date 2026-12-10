@@ -231,7 +231,11 @@ struct PaywallSheet: View {
     private var errorBinding: Binding<Bool> {
         Binding(
             get: { pro.purchaseError != nil },
-            set: { if !$0 { pro.purchaseError = nil } }
+            set: {
+                if !$0 {
+                    pro.purchaseError = nil
+                }
+            }
         )
     }
 }

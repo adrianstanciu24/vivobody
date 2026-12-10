@@ -158,8 +158,12 @@ nonisolated struct AntagonistPair: Identifiable, Hashable {
             return .noData
         }
         let share = leftShare
-        if share > 0.5 + AntagonistBoard.tolerance { return .leftHeavy }
-        if share < 0.5 - AntagonistBoard.tolerance { return .rightHeavy }
+        if share > 0.5 + AntagonistBoard.tolerance {
+            return .leftHeavy
+        }
+        if share < 0.5 - AntagonistBoard.tolerance {
+            return .rightHeavy
+        }
         return .balanced
     }
 

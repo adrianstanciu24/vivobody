@@ -165,7 +165,9 @@ struct SessionDetailScreen: View {
                     .foregroundStyle(Ink.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                if sessionHasPR { PRTag() }
+                if sessionHasPR {
+                    PRTag()
+                }
             }
         }
     }
@@ -312,7 +314,9 @@ private struct ExerciseDetailRow: View {
                     Text(exercise.group.displayName)
                         .font(Typography.caption)
                         .foregroundStyle(Ink.tertiary)
-                    if isPR { PRTag() }
+                    if isPR {
+                        PRTag()
+                    }
                     if let supersetTag = presentation.supersetTag {
                         SupersetTag(tag: supersetTag)
                     }

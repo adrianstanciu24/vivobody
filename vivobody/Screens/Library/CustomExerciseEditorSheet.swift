@@ -98,7 +98,9 @@ struct CustomExerciseEditorSheet: View {
     }
 
     private var isEditMode: Bool {
-        if case .edit = target { return true }
+        if case .edit = target {
+            return true
+        }
         return false
     }
 
@@ -119,7 +121,9 @@ struct CustomExerciseEditorSheet: View {
     }
 
     private var editorTitle: String {
-        if isBundledEdit { return "Exercise Defaults" }
+        if isBundledEdit {
+            return "Exercise Defaults"
+        }
         switch target {
         case .create: return "New Exercise"
         case .edit: return "Edit Exercise"

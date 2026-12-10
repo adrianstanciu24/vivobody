@@ -409,12 +409,16 @@ struct BreathingTimer: View {
                     pastSkipThreshold = true
                     Haptics.selection(playsSound: false)
                 }
-                if !down { pastSkipThreshold = false }
+                if !down {
+                    pastSkipThreshold = false
+                }
                 if up, !pastExtendThreshold {
                     pastExtendThreshold = true
                     Haptics.selection(playsSound: false)
                 }
-                if !up { pastExtendThreshold = false }
+                if !up {
+                    pastExtendThreshold = false
+                }
             }
             .onEnded { v in
                 let raw = v.translation.height
@@ -439,7 +443,9 @@ struct BreathingTimer: View {
         // Linear up to threshold, asymptotic decay past it.
         let sign: CGFloat = raw >= 0 ? 1 : -1
         let mag = abs(raw)
-        if mag <= threshold { return raw }
+        if mag <= threshold {
+            return raw
+        }
         let extra = mag - threshold
         let decayed = maxDrag - threshold - (maxDrag - threshold) / (extra / 40 + 1)
         return sign * (threshold + decayed)
@@ -453,7 +459,9 @@ struct BreathingTimer: View {
             Haptics.breath()
             hasFiredWarning = true
         }
-        if remaining == lastTickSecond { return }
+        if remaining == lastTickSecond {
+            return
+        }
         lastTickSecond = remaining
         switch remaining {
         case 3: Haptics.tick()
@@ -493,7 +501,9 @@ struct BreathingTimer: View {
 
     private func hintVisibility(_ offset: CGFloat, direction: DragDirection) -> Double {
         let signed: CGFloat = (direction == .down) ? offset : -offset
-        if signed <= 0 { return 0 }
+        if signed <= 0 {
+            return 0
+        }
         return min(1, Double(signed / threshold))
     }
 

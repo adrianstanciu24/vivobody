@@ -108,7 +108,9 @@ actor SoundEngine {
         voice.varispeed.rate = 1
         voice.player.volume = 1
         voice.player.scheduleBuffer(variants[variantIndex], at: nil, options: .interrupts)
-        if !voice.player.isPlaying { voice.player.play() }
+        if !voice.player.isPlaying {
+            voice.player.play()
+        }
     }
 
     private func requestPreparation() {
@@ -120,7 +122,9 @@ actor SoundEngine {
 
     private func startEngineIfNeeded() async {
         guard !buffers.isEmpty else { return }
-        if engine == nil, !configureEngine() { return }
+        if engine == nil, !configureEngine() {
+            return
+        }
         guard let engine, !engine.isRunning, !isStartingEngine else { return }
 
         isStartingEngine = true
@@ -185,7 +189,9 @@ actor SoundEngine {
     private func playSynthesized(_ effect: Effect, pitch: Double, humanize: Bool) {
         guard let engine, let buffer = buffers[effect], !voices.isEmpty else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        if let last = lastEmission[effect], now - last < Self.minInterval { return }
+        if let last = lastEmission[effect], now - last < Self.minInterval {
+            return
+        }
         lastEmission[effect] = now
         engine.mainMixerNode.outputVolume = duckLevel(now: now)
 
@@ -195,7 +201,9 @@ actor SoundEngine {
         voice.varispeed.rate = powf(2, cents / 1200)
         voice.player.volume = humanize ? powf(10, Float.random(in: -1 ... 1) / 20) : 1
         voice.player.scheduleBuffer(buffer, at: nil, options: .interrupts)
-        if !voice.player.isPlaying { voice.player.play() }
+        if !voice.player.isPlaying {
+            voice.player.play()
+        }
     }
 
     private func playRecorded(_ effect: Effect) {
@@ -206,11 +214,15 @@ actor SoundEngine {
         else { return }
 
         let now = ProcessInfo.processInfo.systemUptime
-        if let last = lastEmission[effect], now - last < Self.minInterval { return }
+        if let last = lastEmission[effect], now - last < Self.minInterval {
+            return
+        }
         lastEmission[effect] = now
         engine.mainMixerNode.outputVolume = duckLevel(now: now)
         player.scheduleBuffer(buffer, at: nil, options: .interrupts)
-        if !player.isPlaying { player.play() }
+        if !player.isPlaying {
+            player.play()
+        }
     }
 
     private func nextAvailableVoice() -> Voice {

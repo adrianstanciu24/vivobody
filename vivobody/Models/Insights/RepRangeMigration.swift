@@ -120,14 +120,12 @@ nonisolated extension AnalyticsAccumulator {
             weeks: weeks,
             now: now,
             calendar: calendar
-        ) else { return cancelled }
-        guard let totals = repRangeWeekTotals(
+        ), let totals = repRangeWeekTotals(
             window: window,
             now: now,
             calendar: calendar,
             isCancelled: isCancelled
-        ) else { return cancelled }
-        guard let points = Self.repRangePoints(
+        ), let points = Self.repRangePoints(
             weekStarts: window.weekStarts,
             totals: totals,
             isCancelled: isCancelled
@@ -306,8 +304,12 @@ nonisolated extension AnalyticsAccumulator {
     }
 
     private static func repDriftVerdict(slope: Double) -> RepDriftVerdict {
-        if slope >= 0.1 { return .towardEndurance }
-        if slope <= -0.1 { return .towardStrength }
+        if slope >= 0.1 {
+            return .towardEndurance
+        }
+        if slope <= -0.1 {
+            return .towardStrength
+        }
         return .stable
     }
 }

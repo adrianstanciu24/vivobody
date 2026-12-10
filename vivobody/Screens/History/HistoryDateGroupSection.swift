@@ -32,7 +32,9 @@ struct DateGroupSection: View {
 
             VStack(spacing: 0) {
                 ForEach(Array(group.sessions.enumerated()), id: \.element.id) { index, session in
-                    if index > 0 { rowDivider }
+                    if index > 0 {
+                        rowDivider
+                    }
                     Button {
                         navigation.open(session.id)
                     } label: {
@@ -129,7 +131,9 @@ struct SessionRow: View {
                     .foregroundStyle(Ink.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                if hasPR { prBadge }
+                if hasPR {
+                    prBadge
+                }
             }
             Text(metaLine)
                 .font(Typography.caption)

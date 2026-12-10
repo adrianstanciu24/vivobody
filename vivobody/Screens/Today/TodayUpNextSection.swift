@@ -39,7 +39,9 @@ struct TodayUpNextSection<Destination: View>: View {
 
                 VStack(spacing: 0) {
                     ForEach(Array(preview.rows.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 { hairline }
+                        if index > 0 {
+                            hairline
+                        }
                         TodayUpNextExerciseRow(row: row, usesAccessibilityLayout: usesAccessibilityLayout)
                             .padding(.vertical, Space.lg)
                     }

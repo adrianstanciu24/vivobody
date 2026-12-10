@@ -319,7 +319,9 @@ struct ExerciseStrengthTrendCard: View {
                     Rectangle()
                         .fill(Surface.edge)
                         .frame(height: 0.5)
-                    if index < 2 { Spacer() }
+                    if index < 2 {
+                        Spacer()
+                    }
                 }
             }
 
@@ -348,7 +350,9 @@ struct ExerciseStrengthTrendCard: View {
         var values = points.map {
             WeightFormatter.toDisplay($0.estimated1RM, unit: unit)
         }
-        if let additionalValue { values.append(additionalValue) }
+        if let additionalValue {
+            values.append(additionalValue)
+        }
         guard let low = values.min(), let high = values.max() else { return 0 ... 1 }
         let minimumSpread = unit == .kg ? 5.0 : 10.0
         let spread = max(high - low, minimumSpread)

@@ -85,8 +85,12 @@ extension ExerciseComparisonScreen {
     }
 
     private func movementDialTitle(for item: ExerciseCatalogItem) -> String {
-        if let movementLabel = item.movementLabel { return movementLabel }
-        if let trainingRole = item.trainingRole { return trainingRole.displayName }
+        if let movementLabel = item.movementLabel {
+            return movementLabel
+        }
+        if let trainingRole = item.trainingRole {
+            return trainingRole.displayName
+        }
         return item.mechanic == .isolation ? "Isolation" : "Not authored"
     }
 
@@ -247,7 +251,9 @@ extension ExerciseComparisonScreen {
     ) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                if index > 0 { SectionDivider() }
+                if index > 0 {
+                    SectionDivider()
+                }
                 comparisonFactLane(row)
             }
         }

@@ -35,9 +35,7 @@ enum ReviewRequestController {
     ) {
         // Done only appears for fully-logged sessions; bailing on a
         // half-finished workout never asks.
-        guard session.isAllComplete else { return }
-
-        guard !UserDefaults.standard.bool(forKey: SettingsKey.hasRequestedAppReview) else { return }
+        guard session.isAllComplete, !UserDefaults.standard.bool(forKey: SettingsKey.hasRequestedAppReview) else { return }
 
         let descriptor = FetchDescriptor<WorkoutSession>(
             predicate: #Predicate { $0.completedAt != nil }

@@ -177,7 +177,9 @@ nonisolated extension AnalyticsAccumulator {
         result.reserveCapacity(sessions.count)
         for session in sessions {
             guard !isCancelled() else { break }
-            if session.session.completedAt != nil, session.date <= now { result.append(session) }
+            if session.session.completedAt != nil, session.date <= now {
+                result.append(session)
+            }
         }
         return result
     }
@@ -214,7 +216,9 @@ nonisolated extension AnalyticsAccumulator {
                 let date = calendar.date(byAdding: .day, value: week * 7 + day, to: start) ?? start
                 let sets = setsByDay[date] ?? 0
                 let inRange = date <= today
-                if inRange, sets > 0 { daysTrained += 1 }
+                if inRange, sets > 0 {
+                    daysTrained += 1
+                }
                 column.append(ConsistencyDay(
                     date: date,
                     sets: sets,

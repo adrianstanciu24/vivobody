@@ -55,8 +55,8 @@ final class SessionAnalytics {
         guard let widgetFingerprint,
               widgetFingerprint.revision == invalidationRevision,
               widgetFingerprint.day == Calendar.current
-              .startOfDay(for: now)
-              .timeIntervalSince1970
+                  .startOfDay(for: now)
+                  .timeIntervalSince1970
         else { return nil }
         return widgetReports
     }
@@ -452,10 +452,9 @@ final class SessionAnalytics {
             do {
                 let input = try await prepareInput()
                 let build = try await working.makeCore(input, now)
-                guard !Task.isCancelled, let self else { return }
-                guard
-                    self.generation == requestGeneration,
-                    self.requestedKey == key
+                guard !Task.isCancelled, let self,
+                      self.generation == requestGeneration,
+                      self.requestedKey == key
                 else { return }
 
                 self.coreReports = build.reports
@@ -521,11 +520,10 @@ final class SessionAnalytics {
                     now,
                     core.consistency
                 )
-                guard !Task.isCancelled, let self else { return }
-                guard
-                    self.generation == requestGeneration,
-                    self.requestedKey == key,
-                    self.desiredDeepKey == key
+                guard !Task.isCancelled, let self,
+                      self.generation == requestGeneration,
+                      self.requestedKey == key,
+                      self.desiredDeepKey == key
                 else { return }
 
                 self.deepReports = reports

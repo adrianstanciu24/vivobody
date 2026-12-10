@@ -231,7 +231,9 @@ nonisolated struct ExerciseDetailChartPresentation: Hashable {
         metric: ExerciseDetailChartMetric
     ) -> Set<UUID> {
         guard let progress, exercise.supportsPerformanceRecord else { return [] }
-        if exercise.trackingMode == .reps, metric == .volume { return [] }
+        if exercise.trackingMode == .reps, metric == .volume {
+            return []
+        }
         if exercise.trackingMode == .duration || metric == .weight {
             return progress.strengthPRPointIDs
         }
@@ -397,7 +399,9 @@ nonisolated struct ExerciseDetailChartPresentation: Hashable {
         metric: ExerciseDetailChartMetric,
         unit: WeightUnit
     ) -> String {
-        if metric == .reps { return "\(Int(value.rounded())) reps" }
+        if metric == .reps {
+            return "\(Int(value.rounded())) reps"
+        }
         if exercise.trackingMode == .duration,
            !exercise.performanceSemanticKind.comparesLoad
         {

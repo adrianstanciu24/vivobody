@@ -122,7 +122,9 @@ struct TemplateDetailScreen: View {
         // Set outside the toolbar so EditButton and the List share one mode.
         .environment(\.editMode, $editMode)
         .onChange(of: template.orderedExercises.isEmpty) { _, isEmpty in
-            if isEmpty { editMode = .inactive }
+            if isEmpty {
+                editMode = .inactive
+            }
         }
     }
 

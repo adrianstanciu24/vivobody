@@ -115,7 +115,9 @@ struct ExerciseSubstitutionSheet: View {
                 title: Text(issue.title),
                 message: Text(issue.message),
                 dismissButton: .default(Text("OK")) {
-                    if issue.dismissesSheet { dismiss() }
+                    if issue.dismissesSheet {
+                        dismiss()
+                    }
                 }
             )
         }

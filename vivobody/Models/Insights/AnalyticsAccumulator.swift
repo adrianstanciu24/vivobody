@@ -245,7 +245,9 @@ nonisolated struct AnalyticsAccumulator {
         switch (exercise.modality, exercise.trackingMode) {
         case (.dynamicStrength, .reps) where set.reps > 0:
             quality[muscle, default: AnalyticsMuscleQuality()].eligible += 1
-            if set.rirLogged { quality[muscle, default: AnalyticsMuscleQuality()].complete += 1 }
+            if set.rirLogged {
+                quality[muscle, default: AnalyticsMuscleQuality()].complete += 1
+            }
         case (.isometricStrength, .duration) where set.duration > 0:
             quality[muscle, default: AnalyticsMuscleQuality()].eligible += 1
             quality[muscle, default: AnalyticsMuscleQuality()].complete += 1

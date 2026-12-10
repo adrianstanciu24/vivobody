@@ -199,18 +199,17 @@ struct RotatableBodyModel: UIViewRepresentable {
         // a data arrival blooms colour into the muscles, and a scheme
         // flip tracks the system's own appearance cross-fade.
         let theme = Self.theme(for: context)
-        if let scnView = uiView.viewWithTag(Self.viewTag) as? SCNView {
-            if context.coordinator.appliedChannels != channels
-                || context.coordinator.appliedTheme != theme,
-                let scene = scnView.scene
-            {
-                BodyModelScene.apply(
-                    channels: channels, theme: theme, to: scene,
-                    transition: Self.tintTransition
-                )
-                context.coordinator.appliedChannels = channels
-                context.coordinator.appliedTheme = theme
-            }
+        if let scnView = uiView.viewWithTag(Self.viewTag) as? SCNView,
+           context.coordinator.appliedChannels != channels
+           || context.coordinator.appliedTheme != theme,
+           let scene = scnView.scene
+        {
+            BodyModelScene.apply(
+                channels: channels, theme: theme, to: scene,
+                transition: Self.tintTransition
+            )
+            context.coordinator.appliedChannels = channels
+            context.coordinator.appliedTheme = theme
         }
     }
 
@@ -282,8 +281,7 @@ struct RotatableBodyModel: UIViewRepresentable {
         /// current velocity. Safe to call any time the model should be
         /// moving on its own.
         func beginIdleDrift() {
-            guard !UIAccessibility.isReduceMotionEnabled else { return }
-            guard !RotatableBodyModel.isStaticBodyForced else { return }
+            guard !UIAccessibility.isReduceMotionEnabled, !RotatableBodyModel.isStaticBodyForced else { return }
             targetVelocity = driftSpeed.radiansPerSecond * driftDirection
             startMotionLink()
         }
@@ -303,8 +301,7 @@ struct RotatableBodyModel: UIViewRepresentable {
         /// The user let go: a flick coasts into the drift, a park
         /// schedules the drift to ease back in after the grace period.
         private func release(flick: Float) {
-            guard !UIAccessibility.isReduceMotionEnabled else { return }
-            guard !RotatableBodyModel.isStaticBodyForced else { return }
+            guard !UIAccessibility.isReduceMotionEnabled, !RotatableBodyModel.isStaticBodyForced else { return }
             if abs(flick) > Drift.flickThreshold {
                 driftDirection = flick > 0 ? 1 : -1
                 velocity = min(max(flick, -Drift.maxFlickVelocity), Drift.maxFlickVelocity)
@@ -315,8 +312,7 @@ struct RotatableBodyModel: UIViewRepresentable {
         }
 
         private func scheduleDriftResume() {
-            guard !UIAccessibility.isReduceMotionEnabled else { return }
-            guard !RotatableBodyModel.isStaticBodyForced else { return }
+            guard !UIAccessibility.isReduceMotionEnabled, !RotatableBodyModel.isStaticBodyForced else { return }
             resumeTask?.cancel()
             resumeTask = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(Drift.resumeDelay))

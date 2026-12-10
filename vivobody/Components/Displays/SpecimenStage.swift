@@ -234,8 +234,12 @@ struct SilkscreenGraticule: View {
     /// the visible arc is ever drawn.
     private func screenOffset(of azimuth: Double) -> Double {
         var offset = (azimuth + rotation).truncatingRemainder(dividingBy: 2 * .pi)
-        if offset > .pi { offset -= 2 * .pi }
-        if offset < -.pi { offset += 2 * .pi }
+        if offset > .pi {
+            offset -= 2 * .pi
+        }
+        if offset < -.pi {
+            offset += 2 * .pi
+        }
         return offset / (2 * .pi)
     }
 
@@ -246,7 +250,9 @@ struct SilkscreenGraticule: View {
     private var facingName: String {
         let turn = 2 * Double.pi
         var facing = (-rotation).truncatingRemainder(dividingBy: turn)
-        if facing < 0 { facing += turn }
+        if facing < 0 {
+            facing += turn
+        }
         switch facing {
         case (turn * 0.125) ..< (turn * 0.375): return "L SIDE"
         case (turn * 0.375) ..< (turn * 0.625): return "BACK"

@@ -252,8 +252,7 @@ nonisolated extension AnalyticsAccumulator {
         calendar: Calendar,
         isCancelled: @Sendable () -> Bool
     ) -> [LoadPoint] {
-        guard !isCancelled() else { return [] }
-        guard let twelveWeeksAgo = calendar.date(byAdding: .day, value: -83, to: today) else {
+        guard !isCancelled(), let twelveWeeksAgo = calendar.date(byAdding: .day, value: -83, to: today) else {
             return []
         }
         let start = Swift.max(firstDay, twelveWeeksAgo)
@@ -330,12 +329,9 @@ nonisolated extension AnalyticsAccumulator {
         calendar: Calendar,
         isCancelled: @Sendable () -> Bool
     ) -> Window {
-        guard !isCancelled() else {
-            return .zero
-        }
-        guard
-            let end = calendar.date(byAdding: .day, value: 1, to: day),
-            let start = calendar.date(byAdding: .day, value: -6, to: day)
+        guard !isCancelled(),
+              let end = calendar.date(byAdding: .day, value: 1, to: day),
+              let start = calendar.date(byAdding: .day, value: -6, to: day)
         else {
             return .zero
         }
@@ -353,8 +349,7 @@ nonisolated extension AnalyticsAccumulator {
         calendar: Calendar,
         isCancelled: @Sendable () -> Bool
     ) -> [Window] {
-        guard !isCancelled() else { return [] }
-        guard let currentStart = calendar.date(byAdding: .day, value: -6, to: day) else {
+        guard !isCancelled(), let currentStart = calendar.date(byAdding: .day, value: -6, to: day) else {
             return []
         }
         var result: [Window] = []

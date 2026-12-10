@@ -180,10 +180,16 @@ enum WorkoutLiveActivityController {
     }
 
     private static func enqueueUpdate(_ state: ContentState) {
-        if queuedUpdateState == state { return }
+        if queuedUpdateState == state {
+            return
+        }
         if queuedUpdateState == nil {
-            if inFlightUpdateState == state { return }
-            if inFlightUpdateState == nil, lastDeliveredState == state { return }
+            if inFlightUpdateState == state {
+                return
+            }
+            if inFlightUpdateState == nil, lastDeliveredState == state {
+                return
+            }
         }
 
         queuedUpdateState = state
@@ -216,8 +222,12 @@ enum WorkoutLiveActivityController {
         end: Task<Void, Never>?,
         start: Task<Void, Never>?
     ) async {
-        if let end { await end.value }
-        if let start { await start.value }
+        if let end {
+            await end.value
+        }
+        if let start {
+            await start.value
+        }
     }
 
     private static func deliverQueuedUpdates(generation: Int) async {
@@ -236,7 +246,9 @@ enum WorkoutLiveActivityController {
             await activity.update(content)
         }
         guard canDeliver(generation) else { return }
-        if !activities.isEmpty { lastDeliveredState = state }
+        if !activities.isEmpty {
+            lastDeliveredState = state
+        }
         inFlightUpdateState = nil
     }
 

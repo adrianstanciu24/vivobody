@@ -143,9 +143,15 @@ nonisolated enum WeightUnit: String, Hashable, CaseIterable, Identifiable {
     }
 
     private static func digits(_ v: Double) -> Int {
-        if abs(v - v.rounded()) < 0.001 { return 0 }
-        if abs(v * 10 - (v * 10).rounded()) < 0.001 { return 1 }
-        if abs(v * 100 - (v * 100).rounded()) < 0.001 { return 2 }
+        if abs(v - v.rounded()) < 0.001 {
+            return 0
+        }
+        if abs(v * 10 - (v * 10).rounded()) < 0.001 {
+            return 1
+        }
+        if abs(v * 100 - (v * 100).rounded()) < 0.001 {
+            return 2
+        }
         return 3
     }
 

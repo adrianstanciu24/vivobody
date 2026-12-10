@@ -125,7 +125,9 @@ nonisolated struct ActiveExerciseInstrumentInput: Equatable {
     let scrubCancellationID: Int
 
     var resistanceStyle: ActiveResistanceInstrumentStyle {
-        if !tracksResistance { return .unloaded }
+        if !tracksResistance {
+            return .unloaded
+        }
         return loadMode == .bodyweightAdded ? .bodyweightAdded : .enteredLoad
     }
 
@@ -138,7 +140,9 @@ nonisolated struct ActiveExerciseInstrumentInput: Equatable {
     }
 
     func loadUnit(for displayedWeight: Double) -> String {
-        if loadMode == .nonComparable, displayedWeight <= 0 { return "" }
+        if loadMode == .nonComparable, displayedWeight <= 0 {
+            return ""
+        }
         return unit.symbol
     }
 

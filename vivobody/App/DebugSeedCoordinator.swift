@@ -23,12 +23,24 @@ import SwiftData
         ) -> [IncomingAction] {
             var intentActions: [IncomingAction] = []
             for step in steps {
-                if seedSpecialFixture(step, in: context) { continue }
-                if DebugActiveWorkoutSeeder.handleCore(step, in: context) { continue }
-                if DebugActiveWorkoutSeeder.handleInstrument(step, in: context) { continue }
-                if DebugArchivedHistorySeeder.handle(step, in: context) { continue }
-                if DebugInsightsSeeder.handle(step, in: context) { continue }
-                if DebugTemplateSeeder.handle(step, in: context) { continue }
+                if seedSpecialFixture(step, in: context) {
+                    continue
+                }
+                if DebugActiveWorkoutSeeder.handleCore(step, in: context) {
+                    continue
+                }
+                if DebugActiveWorkoutSeeder.handleInstrument(step, in: context) {
+                    continue
+                }
+                if DebugArchivedHistorySeeder.handle(step, in: context) {
+                    continue
+                }
+                if DebugInsightsSeeder.handle(step, in: context) {
+                    continue
+                }
+                if DebugTemplateSeeder.handle(step, in: context) {
+                    continue
+                }
                 if let action = intentAction(for: step) {
                     intentActions.append(action)
                     continue

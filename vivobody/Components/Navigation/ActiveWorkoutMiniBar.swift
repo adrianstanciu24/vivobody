@@ -160,7 +160,9 @@ struct ActiveWorkoutMiniBar: View {
     /// Green when every set is logged; otherwise the active exercise's
     /// muscle-group accent.
     private var dotColor: Color {
-        if session.isAllComplete { return completedGreen }
+        if session.isAllComplete {
+            return completedGreen
+        }
         return displayExercise?.group.accent ?? Ink.primary
     }
 
@@ -172,12 +174,16 @@ struct ActiveWorkoutMiniBar: View {
     }
 
     private var titleText: String {
-        if session.isAllComplete { return "Workout" }
+        if session.isAllComplete {
+            return "Workout"
+        }
         return displayExercise?.name ?? "Workout"
     }
 
     private var subtitleText: String {
-        if session.isAllComplete { return "All sets logged" }
+        if session.isAllComplete {
+            return "All sets logged"
+        }
         guard let exercise = displayExercise else { return "" }
         if let nextIndex = session.activeSetIndex(for: exercise) {
             return "Set \(nextIndex + 1) of \(exercise.orderedSets.count)"

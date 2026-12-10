@@ -98,7 +98,11 @@ extension ActiveWorkoutScreen {
     var removalAlertBinding: Binding<Bool> {
         Binding(
             get: { removalTarget != nil },
-            set: { if !$0 { removalTarget = nil } }
+            set: {
+                if !$0 {
+                    removalTarget = nil
+                }
+            }
         )
     }
 

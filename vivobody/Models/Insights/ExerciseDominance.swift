@@ -114,8 +114,7 @@ nonisolated extension AnalyticsAccumulator {
         for session in sessions where session.date > cutoff && session.date <= now {
             guard !isCancelled() else { return nil }
             for replay in session.exercises where replay.exercise.modality.supportsHardSetAnalytics {
-                guard !isCancelled() else { return nil }
-                guard accumulateDominance(
+                guard !isCancelled(), accumulateDominance(
                     replay.exercise,
                     buckets: &buckets,
                     isCancelled: isCancelled
@@ -160,7 +159,9 @@ nonisolated extension AnalyticsAccumulator {
             case (.isometricStrength, .duration): set.duration > 0
             default: false
             }
-            if eligible { count += 1 }
+            if eligible {
+                count += 1
+            }
         }
         return count
     }

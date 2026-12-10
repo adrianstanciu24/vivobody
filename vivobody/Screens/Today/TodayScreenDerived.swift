@@ -106,7 +106,9 @@ extension TodayScreen {
         return recentSessions.first { session in
             let covered = session.exercises.reduce(into: Set<String>()) { keys, exercise in
                 let key = exercise.historyKey
-                if templateKeys.contains(key) { keys.insert(key) }
+                if templateKeys.contains(key) {
+                    keys.insert(key)
+                }
             }
             return covered.count * 2 >= templateKeys.count
         }

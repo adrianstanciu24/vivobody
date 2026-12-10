@@ -321,7 +321,9 @@ struct ActiveWorkoutScreen: View {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: Space.xs) {
                     HStack(spacing: Space.sm) {
-                        if onMinimize != nil { minimizeButton }
+                        if onMinimize != nil {
+                            minimizeButton
+                        }
                         workoutTitle
                         Spacer(minLength: Space.sm)
                     }
@@ -340,10 +342,14 @@ struct ActiveWorkoutScreen: View {
                 }
             } else {
                 HStack(spacing: Space.sm) {
-                    if onMinimize != nil { minimizeButton }
+                    if onMinimize != nil {
+                        minimizeButton
+                    }
                     workoutTitle
                     Spacer(minLength: Space.sm)
-                    if !isEmpty { addButton }
+                    if !isEmpty {
+                        addButton
+                    }
                     exerciseOptionsButton
                     if isEditingArchive {
                         editDoneButton
@@ -582,7 +588,9 @@ struct ActiveWorkoutScreen: View {
 
     private var endWorkoutAlertMessage: String {
         let count = session.totalSets
-        if count == 0 { return "No sets are logged. Discard removes this workout." }
+        if count == 0 {
+            return "No sets are logged. Discard removes this workout."
+        }
         return "Finish saves \(loggedSetsPhrase) to History. Discard deletes \(count == 1 ? "it" : "them")."
     }
 

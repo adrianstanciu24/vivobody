@@ -283,7 +283,9 @@ final class WorkoutSessionController {
     }
 
     private func hasRestElapsed(_ session: WorkoutSession, now: Date) -> Bool {
-        if let deadline = session.restEndsAt { return now >= deadline }
+        if let deadline = session.restEndsAt {
+            return now >= deadline
+        }
         guard let started = session.restStartedAt else { return false }
         return now.timeIntervalSince(started) >= session.restDuration
     }

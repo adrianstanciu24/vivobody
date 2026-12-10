@@ -39,7 +39,9 @@ struct ConsistencyScreen: View {
                     streakStrip(streak)
 
                     ForEach(Array(history.monthStartsNewestFirst.enumerated()), id: \.element) { index, month in
-                        if index > 0 { SectionDivider() }
+                        if index > 0 {
+                            SectionDivider()
+                        }
                         monthBlock(month, history: history)
                     }
                 }

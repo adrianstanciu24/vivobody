@@ -321,7 +321,9 @@ nonisolated enum CatalogData {
             equipment: record.equipment,
             loadMode: record.loadMode,
             bodyweightFraction: record.bodyweightFraction
-        ) { return }
+        ) {
+            return
+        }
         switch record.equipment {
         case .band where record.loadMode != .nonComparable:
             throw ValidationError.comparableBandLoad(record.catalogID)

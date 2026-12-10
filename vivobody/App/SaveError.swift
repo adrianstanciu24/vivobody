@@ -129,7 +129,11 @@ extension View {
             box.wrappedValue?.title ?? "Couldn't save",
             isPresented: Binding(
                 get: { box.wrappedValue != nil },
-                set: { if !$0 { box.wrappedValue = nil } }
+                set: {
+                    if !$0 {
+                        box.wrappedValue = nil
+                    }
+                }
             ),
             presenting: box.wrappedValue
         ) { _ in

@@ -132,7 +132,9 @@ struct StreakCalendar: View {
         var parts = [date.formatted(.dateTime.month(.wide).day())]
         if isInMonth {
             parts.append(isWorkout ? "workout" : "rest")
-            if isPR { parts.append("personal record") }
+            if isPR {
+                parts.append("personal record")
+            }
         }
         return parts.joined(separator: ", ")
     }
@@ -224,10 +226,14 @@ private struct DayDot: View {
             shouldPulse ? .easeInOut(duration: 1.2) : nil
         }
         .onAppear {
-            if isWorkout, !reduceMotion { fireOverdrive() }
+            if isWorkout, !reduceMotion {
+                fireOverdrive()
+            }
         }
         .onChange(of: isWorkout) { _, lit in
-            if lit, !reduceMotion { fireOverdrive() }
+            if lit, !reduceMotion {
+                fireOverdrive()
+            }
         }
         .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.75), value: isWorkout)
     }
@@ -244,8 +250,12 @@ private struct DayDot: View {
     /// they read as "gone, missed"; today and future rest days stay
     /// clear (the ring carries the shape).
     private var dotFillColor: Color {
-        if isWorkout { return fillColor }
-        if isPast { return Surface.edge }
+        if isWorkout {
+            return fillColor
+        }
+        if isPast {
+            return Surface.edge
+        }
         return .clear
     }
 
@@ -261,9 +271,15 @@ private struct DayDot: View {
     /// ring; trained and past rest days need no ring (the fill carries
     /// the shape).
     private var strokeColor: Color {
-        if isToday { return fillColor }
-        if isWorkout { return Color.clear }
-        if isPast { return Color.clear }
+        if isToday {
+            return fillColor
+        }
+        if isWorkout {
+            return Color.clear
+        }
+        if isPast {
+            return Color.clear
+        }
         return Surface.edge
     }
 

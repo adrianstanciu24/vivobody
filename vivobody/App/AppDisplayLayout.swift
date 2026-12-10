@@ -56,7 +56,11 @@ enum AppDisplayLayout: Equatable {
 
     /// ArrangementView and reserved fold regions arrive in iOS 27.1.
     static var systemSupportsFoldLayout: Bool {
-        if #available(iOS 27.1, *) { true } else { false }
+        if #available(iOS 27.1, *) {
+            true
+        } else {
+            false
+        }
     }
 }
 

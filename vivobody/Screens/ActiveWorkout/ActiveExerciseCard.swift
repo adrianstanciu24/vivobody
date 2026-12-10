@@ -206,8 +206,12 @@ struct ActiveExerciseCard: View {
             catalogID: exercise.catalogID,
             catalogItemID: itemID
         )
-        if sessionOnlyStep == nil { sessionOnlyStep = stored.weight }
-        if sessionOnlyDurationStep == nil { sessionOnlyDurationStep = stored.duration }
+        if sessionOnlyStep == nil {
+            sessionOnlyStep = stored.weight
+        }
+        if sessionOnlyDurationStep == nil {
+            sessionOnlyDurationStep = stored.duration
+        }
     }
 
     private func storeSteps(_ steps: ExerciseScrubSteps) {
@@ -260,7 +264,11 @@ struct ActiveExerciseCard: View {
     private var deleteAlertBinding: Binding<Bool> {
         Binding(
             get: { deletingSet != nil },
-            set: { if !$0 { deletingSet = nil } }
+            set: {
+                if !$0 {
+                    deletingSet = nil
+                }
+            }
         )
     }
 
@@ -389,7 +397,9 @@ struct ActiveExerciseCard: View {
     }
 
     private var resolvedCompletionActions: ActiveSetCompletionActions? {
-        if let completionActions { return completionActions }
+        if let completionActions {
+            return completionActions
+        }
         #if DEBUG
             return ActiveSetCompletionPreviewAdapter.actions(
                 session: session,

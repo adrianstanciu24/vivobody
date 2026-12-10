@@ -125,7 +125,9 @@ nonisolated struct ExerciseProgressPoint: Identifiable, Hashable {
     /// absolute resistance.
     var historyTopLoad: Double? {
         guard tracksResistance else { return nil }
-        if let effectiveTopLoad { return effectiveTopLoad }
+        if let effectiveTopLoad {
+            return effectiveTopLoad
+        }
         return loadMode == .nonComparable ? max(0, topWeight) : nil
     }
 
@@ -158,8 +160,7 @@ nonisolated struct ExerciseProgressPoint: Identifiable, Hashable {
         guard modality.supportsEstimatedOneRepMax(
             for: trackingMode,
             loadMode: loadMode
-        ) else { return 0 }
-        guard let effectiveLoad = effectiveTopLoad, effectiveLoad > 0 else { return 0 }
+        ), let effectiveLoad = effectiveTopLoad, effectiveLoad > 0 else { return 0 }
         return EstimatedOneRepMaxPolicy.estimate(
             effectiveLoad: effectiveLoad,
             reps: topReps
@@ -435,9 +436,7 @@ nonisolated extension AnalyticsAccumulator {
     func progressByExercise(
         isCancelled: @Sendable () -> Bool = { false }
     ) -> [ExerciseProgress] {
-        guard let buckets = progressBuckets(isCancelled: isCancelled) else { return [] }
-        guard let result = Self.progressReports(buckets, isCancelled: isCancelled) else { return [] }
-        guard !isCancelled() else { return [] }
+        guard let buckets = progressBuckets(isCancelled: isCancelled), let result = Self.progressReports(buckets, isCancelled: isCancelled), !isCancelled() else { return [] }
         return result.sorted { lhs, rhs in
             let lDate = lhs.latest?.date ?? .distantPast
             let rDate = rhs.latest?.date ?? .distantPast

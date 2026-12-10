@@ -62,8 +62,8 @@ struct UpNext {
             calendar.isDate(session.completedAt ?? session.startedAt, inSameDayAs: now)
         }
 
-        /// Templates pinned to the weekday `offset` days from today,
-        /// least-recently-used first so same-day picks rotate.
+        // Templates pinned to the weekday `offset` days from today,
+        // least-recently-used first so same-day picks rotate.
         func pinned(at offset: Int) -> [WorkoutTemplate] {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { return [] }
             let weekday = calendar.component(.weekday, from: day)

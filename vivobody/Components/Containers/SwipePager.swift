@@ -114,7 +114,9 @@ struct SwipePager<Content: View>: View {
                 }
             }
             .onChange(of: scrolledIndex) { _, _ in
-                if isUserScrolling { crossings += 1 }
+                if isUserScrolling {
+                    crossings += 1
+                }
             }
             .onChange(of: selection) { _, newValue in
                 follow(newValue)
@@ -159,7 +161,9 @@ struct SwipePager<Content: View>: View {
 
     private func handleScrollPhase(_ phase: ScrollPhase) {
         scrollPhase = phase
-        if phase == .interacting { userScrolled = true }
+        if phase == .interacting {
+            userScrolled = true
+        }
         guard phase == .idle else { return }
         let landedFromUserScroll = userScrolled
         userScrolled = false

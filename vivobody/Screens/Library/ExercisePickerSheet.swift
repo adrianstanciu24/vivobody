@@ -174,7 +174,9 @@ struct ExercisePickerSheet: View {
                     ExerciseSearchNote(text: note)
                 }
                 ForEach(Array(browser.searchResults.enumerated()), id: \.element.id) { idx, item in
-                    if idx > 0 { SectionDivider() }
+                    if idx > 0 {
+                        SectionDivider()
+                    }
                     pickerRow(item, browser: browser, actions: actions)
                 }
             }
@@ -191,7 +193,9 @@ struct ExercisePickerSheet: View {
             SectionHeader(title: group.displayName)
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { idx, item in
-                    if idx > 0 { SectionDivider() }
+                    if idx > 0 {
+                        SectionDivider()
+                    }
                     pickerRow(item, browser: browser, actions: actions)
                 }
             }

@@ -29,7 +29,9 @@ nonisolated enum DurationFormatter {
     /// be noise.
     static func compact(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded()))
-        if total < 60 { return "\(total)s" }
+        if total < 60 {
+            return "\(total)s"
+        }
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 

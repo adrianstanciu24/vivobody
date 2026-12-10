@@ -68,7 +68,9 @@ extension ExerciseDetailReadModel {
             } else {
                 summary.bestWeightPoint
             }
-            if let point { return RecordSource(point) }
+            if let point {
+                return RecordSource(point)
+            }
         }
         return history?.mostRecentInstance(matching: exercise.performanceSignature)
             .map { RecordSource($0) }
@@ -153,9 +155,9 @@ extension ExerciseDetailReadModel {
         progress: ExerciseProgress?,
         unit: WeightUnit
     ) -> EffectiveLoad? {
-        guard history != nil else { return nil }
-        guard exercise.loadMode == .bodyweightAdded
-            || exercise.loadMode == .assistanceSubtracted else { return nil }
+        guard history != nil,
+              exercise.loadMode == .bodyweightAdded
+              || exercise.loadMode == .assistanceSubtracted else { return nil }
 
         let source: RecordSource? = if let summary = progress?.summariesBySignature[exercise.performanceSignature],
                                        let point = summary.latestStrengthPRPoint
@@ -207,10 +209,17 @@ extension ExerciseDetailReadModel {
         progress: ExerciseProgress?,
         estimatedOneRepMax: Double?
     ) -> Double {
-        if let measured = exercise.measuredOneRepMax { return measured }
-        if let estimatedOneRepMax { return estimatedOneRepMax }
+        if let measured = exercise.measuredOneRepMax {
+            return measured
+        }
+        if let estimatedOneRepMax {
+            return estimatedOneRepMax
+        }
         if let weight = progress?.summariesBySignature[exercise.performanceSignature]?
-            .bestWeightPoint?.historyTopLoad, weight > 0 { return weight }
+            .bestWeightPoint?.historyTopLoad, weight > 0
+        {
+            return weight
+        }
         let seed = ExerciseLoadProfile(
             mode: exercise.loadMode,
             bodyweightFraction: exercise.bodyweightFraction

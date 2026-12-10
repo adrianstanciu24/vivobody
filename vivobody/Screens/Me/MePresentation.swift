@@ -153,8 +153,8 @@ nonisolated enum MePresentation: Hashable {
     }
 }
 
+@MainActor
 extension MePresentation {
-    @MainActor
     static func make(
         hasHistory: Bool,
         hasCoreReports: Bool,
@@ -203,7 +203,6 @@ extension MePresentation {
         ))
     }
 
-    @MainActor
     private static func makeJourney(
         hasHistory: Bool,
         overview: ArchiveOverview,
@@ -259,7 +258,6 @@ extension MePresentation {
         ))
     }
 
-    @MainActor
     private static func makeMilestones(
         overview: ArchiveOverview,
         recordCount: Int,
@@ -306,7 +304,6 @@ extension MePresentation {
         }
     }
 
-    @MainActor
     private static func makeRecords(
         _ standingRecords: [StandingRecord],
         unit: WeightUnit,
@@ -321,7 +318,6 @@ extension MePresentation {
         )
     }
 
-    @MainActor
     private static func makeRecord(
         _ record: StandingRecord,
         unit: WeightUnit,
@@ -394,7 +390,6 @@ extension MePresentation {
         )
     }
 
-    @MainActor
     private static func makeBodyWeight(
         _ samplesNewestFirst: [BodyWeightSample],
         unit: WeightUnit
@@ -436,7 +431,6 @@ extension MePresentation {
         ))
     }
 
-    @MainActor
     private static func makeRecap(
         _ recap: MonthlyRecap,
         unit: WeightUnit
@@ -470,7 +464,6 @@ extension MePresentation {
         )
     }
 
-    @MainActor
     private static func volumeMetric(
         _ tonnage: ComparableTonnageSummary,
         unit: WeightUnit,

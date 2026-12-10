@@ -244,7 +244,9 @@ struct StartWorkoutSheet: View {
     // MARK: - Helpers
 
     private var startFromTitle: String {
-        if scheduledTemplate != nil { return "Other options" }
+        if scheduledTemplate != nil {
+            return "Other options"
+        }
         return lastSession == nil ? "Start from" : "Or start from"
     }
 

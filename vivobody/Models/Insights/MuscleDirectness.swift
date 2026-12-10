@@ -53,14 +53,18 @@ nonisolated struct MuscleDirectness {
     /// Stable ties follow muscle identity.
     var targeted: [Row] {
         rows.filter { $0.direct > 0 }.sorted {
-            if $0.direct != $1.direct { return $0.direct > $1.direct }
+            if $0.direct != $1.direct {
+                return $0.direct > $1.direct
+            }
             return $0.muscle.rawValue < $1.muscle.rawValue
         }
     }
 
     var supportingOnly: [Row] {
         rows.filter { $0.direct == 0 && $0.indirect > 0 }.sorted {
-            if $0.indirect != $1.indirect { return $0.indirect > $1.indirect }
+            if $0.indirect != $1.indirect {
+                return $0.indirect > $1.indirect
+            }
             return $0.muscle.rawValue < $1.muscle.rawValue
         }
     }
