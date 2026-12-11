@@ -14,7 +14,7 @@ extension WorkoutSessionController {
     // MARK: - Restore / resume
 
     /// Restore the newest unarchived workout draft from disk. Called
-    /// once AppRoot wires the model context. The sheet stays minimized
+    /// once by `connect(to:)`. The sheet stays minimized
     /// on restore so a relaunch lands calmly on Today with the MiniBar
     /// ready to resume.
     func restoreActiveWorkoutIfNeeded() {
@@ -160,9 +160,7 @@ extension WorkoutSessionController {
     /// UserDefaults at session creation time and baked into the new
     /// WorkoutSession.
     private var preferredRestDuration: TimeInterval {
-        let seconds = UserDefaults.standard.object(forKey: SettingsKey.defaultRestSeconds) as? Int
-            ?? SettingsDefaults.defaultRestSeconds
-        return TimeInterval(seconds)
+        TimeInterval(UserDefaults.standard.defaultRestSeconds)
     }
 
     /// Insert and save a new draft workout before showing it. Without

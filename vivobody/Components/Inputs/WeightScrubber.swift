@@ -13,6 +13,7 @@
 //
 
 import SwiftUI
+import VivoKit
 
 struct WeightScrubber: View {
     /// Canonical pounds. The wrapper translates to/from the user's

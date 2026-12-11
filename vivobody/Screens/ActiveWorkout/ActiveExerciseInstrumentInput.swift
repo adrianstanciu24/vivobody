@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import VivoKit
 
 nonisolated struct ActiveExerciseSetSnapshot: Equatable {
     let id: UUID

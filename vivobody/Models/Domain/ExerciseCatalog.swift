@@ -16,6 +16,7 @@
 
 import Foundation
 import SwiftData
+import VivoKit
 
 /// One entry in the picker. Carries a sensible default starting
 /// weight so the user doesn't always have to scrub from zero; the

@@ -9,8 +9,8 @@
 //  widgets, notifications) routes through
 //  SessionSideEffects so adding a future subscriber is one line.
 //
-//  This file holds the session state and the minimize, expand, discard,
-//  and archive transitions. Extensions cover the other jobs: +Start
+//  This file holds the session state, store wiring, scene-phase saves, and
+//  the minimize, expand, discard, and archive transitions. Extensions cover the other jobs: +Start
 //  (start, restore, resume), +DraftEditing (draft saves and edits), +Rest
 //  (rest expiry), +ArchiveEditing (archived workouts), +SetCompletion, and
 //  +IncomingActions.
@@ -63,18 +63,45 @@ final class WorkoutSessionController {
     /// alert. Non-nil while an error is pending.
     var lastSaveError: SaveErrorBox? = nil
 
-    /// Lazily-assigned reference to the SwiftData write context.
-    /// AppRoot wires this on first appear, or AppIntentRouter wires the
-    /// same main context when a background intent arrives before any
-    /// scene connects; mutations to history go through here. Held as an
-    /// opt-in so previews that don't supply a context still build and
-    /// render.
-    var modelContext: ModelContext?
+    /// The SwiftData write context, wired once through `connect(to:)`.
+    /// The shell's first appear or a background intent that arrives
+    /// before any scene connects can run first; both pass the same main
+    /// context. Nil in previews that don't supply a context.
+    private(set) var modelContext: ModelContext?
 
     /// Weak back-reference to AppState for tab navigation and
     /// Spotlight presentation. Set by AppRoot after both objects
     /// are created.
     weak var appState: AppState?
+
+    // MARK: - Store wiring
+
+    /// Wire the shared main context and restore the unarchived draft. The
+    /// first caller does both; later callers find the context already
+    /// wired and change nothing.
+    func connect(to context: ModelContext) {
+        guard modelContext == nil else { return }
+        modelContext = context
+        restoreActiveWorkoutIfNeeded()
+    }
+
+    // MARK: - Scene phase
+
+    /// Back in the foreground the in-app rest timer is the only voice.
+    func sceneDidBecomeActive() {
+        SessionSideEffects.sceneDidBecomeActive()
+    }
+
+    /// Persist in-memory scrub values and publish external presentation
+    /// before the system can suspend the app.
+    func sceneDidLeaveActive() {
+        if let activeSession {
+            saveActiveSessionChanges()
+            SessionSideEffects.sceneDidLeaveActive(during: activeSession)
+        } else if editingSession != nil {
+            saveEditingSessionChanges()
+        }
+    }
 
     // MARK: - Minimize / expand
 

@@ -310,12 +310,7 @@ enum WorkoutLiveActivityController {
     }
 
     private static var currentAppearance: AppAppearance {
-        guard
-            let rawValue = UserDefaults.standard.string(
-                forKey: SettingsKey.appearance
-            )
-        else { return .system }
-        return AppAppearance(rawValue: rawValue) ?? .system
+        UserDefaults.standard.appearance
     }
 
     private static func setSpec(for set: WorkoutSet, exercise: Exercise?) -> String {

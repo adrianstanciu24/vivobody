@@ -38,6 +38,7 @@
 
 import SwiftData
 import SwiftUI
+import VivoKit
 
 struct HistoryScreen: View {
     @Bindable var appState: AppState

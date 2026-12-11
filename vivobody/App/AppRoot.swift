@@ -29,9 +29,9 @@
 //
 //  Every external entry point becomes an IncomingAction dispatched through
 //  workout.handle(_:) — the single routing site. URL scheme, Handoff, and
-//  Spotlight taps are parsed in ExternalActionHandlers; App Intents (widgets,
-//  controls, Siri) arrive through AppIntentRouter, which AppRoot attaches once
-//  the active workout is restored. WorkoutPresentationModifier presents the
+//  Spotlight taps are parsed in ExternalActionHandlers; they and App Intents
+//  (widgets, controls, Siri) wait in AppIntentRouter, which AppRoot attaches
+//  once the active workout is restored. WorkoutPresentationModifier presents the
 //  workout screen, and AppScenePhaseEffects runs scene-phase and CloudKit
 //  import side effects.
 //
@@ -129,6 +129,9 @@ struct AppRoot: View {
         .environment(\.sessionAnalytics, appState.analytics)
         .environment(appState.pro)
         .environment(appState.cloudSync)
+        // Attached above onboarding and catalog preparation so an action
+        // delivered on a cold launch waits in the router instead of being lost.
+        .modifier(ExternalActionHandlers(workout: appState.workout, router: router))
         .task(id: catalogPreparationAttempt) {
             await prepareCatalogIfNeeded()
         }
@@ -184,7 +187,6 @@ struct AppRoot: View {
                 catalogReconciliationStore: catalogReconciliationStore,
                 spotlightIndexStore: spotlightIndexStore
             ))
-            .modifier(ExternalActionHandlers(workout: workout))
             .modifier(WorkoutPresentationModifier(
                 workout: workout,
                 displayLayout: displayLayout,
@@ -217,13 +219,11 @@ struct AppRoot: View {
             snapshotStore: analyticsSnapshotStore
         )
         WidgetSnapshotWriter.removeRetiredKeys()
-        if workout.modelContext == nil {
-            workout.modelContext = modelContext
-        }
         #if DEBUG
+            // Fixtures land in the store before the restore reads it.
             applyDebugLaunchRoute()
         #endif
-        workout.restoreActiveWorkoutIfNeeded()
+        workout.connect(to: modelContext)
         AppearanceSideEffects.sync(appearance)
         router.attach()
 

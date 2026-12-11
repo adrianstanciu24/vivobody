@@ -3,9 +3,9 @@
 //  vivobody
 //
 //  Side effects the shell runs when the scene changes phase or CloudKit
-//  imports changes: widget refreshes, rest notifications, a final save of
-//  the open workout before suspension, and the rebuild of store-derived
-//  state after a remote import.
+//  imports changes: widget refreshes, the workout controller's scene-phase
+//  saves and rest notifications, and the rebuild of store-derived state
+//  after a remote import.
 //
 
 import SwiftData
@@ -33,14 +33,9 @@ struct AppScenePhaseEffects: ViewModifier {
             .onChange(of: scenePhase) { oldPhase, phase in
                 if phase == .active {
                     WidgetSnapshotWriter.writeAllIfStale(in: modelContext)
-                    RestNotificationController.cancelPending()
-                } else if oldPhase == .active, workout.activeSession != nil {
-                    // Force the latest in-memory scrub value to disk and
-                    // publish Live Activity state before suspension.
-                    workout.saveActiveSessionChanges()
-                    RestNotificationController.scheduleIfResting(for: workout.activeSession)
-                } else if oldPhase == .active, workout.editingSession != nil {
-                    workout.saveEditingSessionChanges()
+                    workout.sceneDidBecomeActive()
+                } else if oldPhase == .active {
+                    workout.sceneDidLeaveActive()
                 }
             }
             .onChange(of: remoteChangeRevision) { _, _ in

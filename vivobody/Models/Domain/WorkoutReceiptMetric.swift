@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import VivoKit
 
 /// One honest primary metric for a workout receipt. Views remain responsible
 /// for layout and styling, including personal-record treatment.

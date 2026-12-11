@@ -76,19 +76,16 @@ enum RestNotificationController {
             let status = await authorizationStatus()
             guard !Task.isCancelled else { return }
             let defaults = UserDefaults.standard
-            let hasStoredPreference = defaults.object(
-                forKey: SettingsKey.restNotificationsEnabled
-            ) != nil
             let isEnabled: Bool
-            if hasStoredPreference {
-                isEnabled = defaults.bool(forKey: SettingsKey.restNotificationsEnabled)
+            if let preference = defaults.restNotificationsPreference {
+                isEnabled = preference
             } else {
                 // Preserve delivery for existing users who accepted the old
                 // automatic prompt before this explicit-consent preference
                 // existed. Fresh installs remain disabled.
                 isEnabled = status == .authorized
                 if isEnabled {
-                    defaults.set(true, forKey: SettingsKey.restNotificationsEnabled)
+                    defaults.restNotificationsPreference = true
                 }
             }
             guard isEnabled, status == .authorized, !Task.isCancelled else { return }

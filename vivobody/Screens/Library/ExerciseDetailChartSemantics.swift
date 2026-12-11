@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import VivoKit
 
 nonisolated enum ExerciseDetailChartMetric: String, CaseIterable, Identifiable {
     case weight, e1rm, volume, reps

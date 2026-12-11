@@ -96,6 +96,7 @@ RAW_GLASS_BOUNDARIES = frozenset({
 
 SESSION_SIDE_EFFECT_BOUNDARY = "vivobody/App/SessionSideEffects.swift"
 LOGGER_BOUNDARY = "vivobody/App/AppDiagnostics.swift"
+SETTINGS_ACCESSOR_BOUNDARY = "vivobody/App/SettingsKeys.swift"
 DIRECT_SAVE_SUPPRESSION = "architecture: allow-direct-save"
 VERSION_SOURCE = "Shared.xcconfig"
 VERSION_KEYS = ("MARKETING_VERSION", "CURRENT_PROJECT_VERSION")
@@ -133,6 +134,10 @@ DIRECT_CONTEXT_SAVE_PATTERN = re.compile(
     r"\b(?:context|[A-Za-z_][A-Za-z0-9_]*Context)\s*\.\s*save\s*\("
 )
 DIRECT_LOGGER_PATTERN = re.compile(r"\b(?:OSLog\s*\.\s*)?Logger\s*\(")
+DIRECT_STANDARD_DEFAULTS_PATTERN = re.compile(
+    r"\bUserDefaults\s*\.\s*standard\s*\.\s*"
+    r"(?:object|bool|string|integer|double|array|dictionary|data|set|removeObject)\s*\("
+)
 VALID_DIRECT_SAVE_SUPPRESSION = re.compile(
     rf"//\s*{re.escape(DIRECT_SAVE_SUPPRESSION)}\s*--\s*\S.+$"
 )
@@ -483,6 +488,15 @@ def check_swift_file(path: str, source: str) -> list[Violation]:
                 "Route unified logging through AppDiagnostics so event names and privacy policy stay centralized.",
             ))
 
+    if path.startswith("vivobody/") and path != SETTINGS_ACCESSOR_BOUNDARY:
+        for match in DIRECT_STANDARD_DEFAULTS_PATTERN.finditer(masked.code):
+            violations.append(Violation(
+                path,
+                line_number(masked.code, match.start()),
+                "ARCH015",
+                f"Read and write standard preferences through the typed UserDefaults accessors in {SETTINGS_ACCESSOR_BOUNDARY}, or take an injected UserDefaults.",
+            ))
+
     return violations
 
 
@@ -629,7 +643,7 @@ def main(argv: list[str] | None = None) -> int:
         "architecture checks passed: "
         f"{file_count} Swift files, "
         f"{len(GLOBAL_FRAMEWORK_BOUNDARIES) + len(APP_FRAMEWORK_BOUNDARIES)} framework boundaries, "
-        "9 structural contracts"
+        "10 structural contracts"
     )
     return 0
 

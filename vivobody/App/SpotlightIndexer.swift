@@ -85,10 +85,7 @@ enum SpotlightIndexer {
                 }.value
                 guard let payload else { return }
                 try await replaceAll(templates: payload.templates, exercises: payload.exercises)
-                UserDefaults.standard.set(
-                    payload.fingerprint,
-                    forKey: SettingsKey.spotlightReindexFingerprint
-                )
+                UserDefaults.standard.spotlightReindexFingerprint = payload.fingerprint
             } catch {
                 AppDiagnostics.spotlightReindexFailed(error: error)
             }
@@ -101,7 +98,7 @@ enum SpotlightIndexer {
         removing identifiers: [UUID],
         store: SpotlightIndexStore
     ) {
-        UserDefaults.standard.removeObject(forKey: SettingsKey.spotlightReindexFingerprint)
+        UserDefaults.standard.spotlightReindexFingerprint = nil
         scheduleLaunchMaintenance(removing: identifiers, store: store)
     }
 

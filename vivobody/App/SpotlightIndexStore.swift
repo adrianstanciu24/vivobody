@@ -23,9 +23,7 @@ actor SpotlightIndexStore {
     /// main actor.
     func prepareReindexIfNeeded() throws -> SpotlightReindexPayload? {
         let fingerprint = Self.currentFingerprint
-        guard UserDefaults.standard.string(
-            forKey: SettingsKey.spotlightReindexFingerprint
-        ) != fingerprint else {
+        guard UserDefaults.standard.spotlightReindexFingerprint != fingerprint else {
             return nil
         }
 

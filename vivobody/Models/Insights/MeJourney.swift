@@ -15,6 +15,7 @@
 //
 
 import Foundation
+import VivoKit
 
 // MARK: - Workout streak
 

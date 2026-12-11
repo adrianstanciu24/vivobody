@@ -39,8 +39,7 @@ nonisolated enum Sounds {
     /// Reflects the independent Me-tab Sounds toggle. Reading UserDefaults is
     /// cheap and avoids scheduling work when the user has disabled feedback.
     private static var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: SettingsKey.soundsEnabled) as? Bool
-            ?? SettingsDefaults.soundsEnabled
+        UserDefaults.standard.soundsEnabled
     }
 
     /// Starts preparation without making the caller wait. Safe to repeat on

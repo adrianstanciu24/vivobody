@@ -7,7 +7,7 @@
 //  without any custom sync or push layer:
 //
 //    1. Restore the app to the active workout after a background
-//       kill. AppState.restoreActiveWorkoutIfNeeded already handles
+//       kill. WorkoutSessionController.connect(to:) already handles
 //       cold-launch restore from SwiftData; this is the system-level
 //       complement that also covers warm relaunch and gives iOS a
 //       resumable activity to surface proactively.

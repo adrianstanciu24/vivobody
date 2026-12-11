@@ -16,6 +16,7 @@
 //
 
 import Foundation
+import VivoKit
 
 enum WeightFormatter {
     // MARK: - Numeric conversion
@@ -23,19 +24,13 @@ enum WeightFormatter {
     /// Convert a canonical pounds value to a value in the user's
     /// preferred unit, suitable for showing in a scrubber or label.
     nonisolated static func toDisplay(_ lb: Double, unit: WeightUnit) -> Double {
-        switch unit {
-        case .lb: lb
-        case .kg: lb * WeightUnit.kgPerLb
-        }
+        SharedWeightFormatter.toDisplay(lb, unit: unit)
     }
 
     /// Convert a display-unit value (the user typed / scrubbed it
     /// in their unit) back to canonical lb for storage.
     nonisolated static func toCanonical(_ display: Double, unit: WeightUnit) -> Double {
-        switch unit {
-        case .lb: display
-        case .kg: display * WeightUnit.lbPerKg
-        }
+        SharedWeightFormatter.toCanonical(display, unit: unit)
     }
 
     // MARK: - Convenience: convert a closed range

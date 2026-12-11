@@ -47,8 +47,7 @@ enum Haptics {
     /// requiring any view to re-publish state. UserDefaults reads are
     /// in-memory after the first hit, so this is effectively free.
     private static var isEnabled: Bool {
-        UserDefaults.standard.object(forKey: SettingsKey.hapticsEnabled) as? Bool
-            ?? SettingsDefaults.hapticsEnabled
+        UserDefaults.standard.hapticsEnabled
     }
 
     // MARK: - Lifecycle

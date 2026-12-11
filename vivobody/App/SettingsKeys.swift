@@ -120,6 +120,67 @@ nonisolated enum SettingsDefaults {
     static let proUnlockedCache = false
 }
 
+/// Typed reads and writes for the keys above, so call sites outside
+/// @AppStorage share one decoding and one default per preference.
+nonisolated extension UserDefaults {
+    var hapticsEnabled: Bool {
+        object(forKey: SettingsKey.hapticsEnabled) as? Bool ?? SettingsDefaults.hapticsEnabled
+    }
+
+    var soundsEnabled: Bool {
+        object(forKey: SettingsKey.soundsEnabled) as? Bool ?? SettingsDefaults.soundsEnabled
+    }
+
+    var defaultRestSeconds: Int {
+        object(forKey: SettingsKey.defaultRestSeconds) as? Int ?? SettingsDefaults.defaultRestSeconds
+    }
+
+    /// Nil until the user or the legacy-permission migration stores a
+    /// choice, which callers treat differently from an explicit off.
+    var restNotificationsPreference: Bool? {
+        get { object(forKey: SettingsKey.restNotificationsEnabled) as? Bool }
+        set { set(newValue, forKey: SettingsKey.restNotificationsEnabled) }
+    }
+
+    var weightUnit: WeightUnit {
+        WeightUnit(rawValue: string(forKey: SettingsKey.weightUnit) ?? SettingsDefaults.weightUnit) ?? .lb
+    }
+
+    var appearance: AppAppearance {
+        AppAppearance(rawValue: string(forKey: SettingsKey.appearance) ?? SettingsDefaults.appearance) ?? .system
+    }
+
+    var cloudRestoreChecked: Bool {
+        get { bool(forKey: SettingsKey.cloudRestoreChecked) }
+        set { set(newValue, forKey: SettingsKey.cloudRestoreChecked) }
+    }
+
+    var hasRequestedAppReview: Bool {
+        get { bool(forKey: SettingsKey.hasRequestedAppReview) }
+        set { set(newValue, forKey: SettingsKey.hasRequestedAppReview) }
+    }
+
+    var proUnlockedCache: Bool {
+        get { bool(forKey: SettingsKey.proUnlockedCache) }
+        set { set(newValue, forKey: SettingsKey.proUnlockedCache) }
+    }
+
+    var spotlightReindexFingerprint: String? {
+        get { string(forKey: SettingsKey.spotlightReindexFingerprint) }
+        set { set(newValue, forKey: SettingsKey.spotlightReindexFingerprint) }
+    }
+
+    var widgetDatasetRevision: Int {
+        get { integer(forKey: SettingsKey.widgetDatasetRevision) }
+        set { set(newValue, forKey: SettingsKey.widgetDatasetRevision) }
+    }
+
+    var widgetSnapshotFingerprint: String? {
+        get { string(forKey: SettingsKey.widgetSnapshotFingerprint) }
+        set { set(newValue, forKey: SettingsKey.widgetSnapshotFingerprint) }
+    }
+}
+
 /// One-time defaults fixes for installs that predate a default change.
 @MainActor
 enum LegacySettingsMigration {

@@ -65,6 +65,18 @@ enum SessionSideEffects {
         await notification?.value
     }
 
+    /// The scene returned to the foreground, where the in-app rest timer
+    /// covers the countdown, so a pending lock-screen chime is dropped.
+    static func sceneDidBecomeActive() {
+        RestNotificationController.cancelPending()
+    }
+
+    /// The scene left the foreground during a workout. A running rest
+    /// schedules its chime because the in-app timer can no longer sound.
+    static func sceneDidLeaveActive(during session: WorkoutSession) {
+        RestNotificationController.scheduleIfResting(for: session)
+    }
+
     static func handle(
         _ event: SessionEvent,
         session: WorkoutSession,

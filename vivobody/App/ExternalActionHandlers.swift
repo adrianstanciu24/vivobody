@@ -3,26 +3,24 @@
 //  vivobody
 //
 //  The shell's external entry points: URL scheme opens, Handoff continues,
-//  and Spotlight taps become IncomingAction values for
-//  WorkoutSessionController.handle(_:). Also advertises the running workout
-//  as a Handoff activity so another device can continue it.
+//  and Spotlight taps become IncomingAction values routed through
+//  AppIntentRouter, which holds them until the active workout is restored.
+//  Also advertises the running workout as a Handoff activity so another
+//  device can continue it.
 //
 
 import CoreSpotlight
 import Intents
-import SwiftData
 import SwiftUI
 
 struct ExternalActionHandlers: ViewModifier {
     let workout: WorkoutSessionController
-    @Environment(\.modelContext) private var modelContext
+    let router: AppIntentRouter
 
     func body(content: Content) -> some View {
         content
             .onOpenURL { url in
-                if let action = IncomingActionParser.from(url: url) {
-                    workout.handle(action)
-                }
+                perform(IncomingActionParser.from(url: url))
             }
             .userActivity(
                 ContinueWorkoutActivity.activityType,
@@ -32,21 +30,19 @@ struct ExternalActionHandlers: ViewModifier {
                 advertise(session, in: activity)
             }
             .onContinueUserActivity(ContinueWorkoutActivity.activityType) { activity in
-                handle(IncomingActionParser.fromContinueActivity(activity))
+                perform(IncomingActionParser.fromContinueActivity(activity))
             }
             .onContinueUserActivity(CSSearchableItemActionType) { activity in
-                handle(IncomingActionParser.fromSpotlightActivity(activity))
+                perform(IncomingActionParser.fromSpotlightActivity(activity))
             }
     }
 
-    /// A continue can arrive before the shell's first appear wires the
-    /// controller's context.
-    private func handle(_ action: IncomingAction?) {
-        if workout.modelContext == nil {
-            workout.modelContext = modelContext
-        }
+    /// A cold launch can deliver an action before the shell's first appear
+    /// wires the store and restores the draft, or while onboarding or
+    /// catalog preparation still covers the tabs.
+    private func perform(_ action: IncomingAction?) {
         if let action {
-            workout.handle(action)
+            router.perform(action)
         }
     }
 

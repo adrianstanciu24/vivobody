@@ -275,9 +275,7 @@ struct SettingsScreen: View {
 
     private func refreshRestNotificationAuthorization() async {
         let status = await RestNotificationController.authorizationStatus()
-        let hasStoredPreference = UserDefaults.standard.object(
-            forKey: SettingsKey.restNotificationsEnabled
-        ) != nil
+        let hasStoredPreference = UserDefaults.standard.restNotificationsPreference != nil
         restNotificationAuthorization = status
         if status == .authorized, !hasStoredPreference {
             // Preserve alerts for users who accepted the former automatic

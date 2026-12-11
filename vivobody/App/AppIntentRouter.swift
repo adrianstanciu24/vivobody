@@ -2,11 +2,11 @@
 //  AppIntentRouter.swift
 //  vivobody
 //
-//  The single app-process entry point for App Intents. Foreground actions
-//  (start today, start a template, open a template or exercise) wait in memory
-//  until AppRoot attaches, so a cold launch still restores the active
-//  workout before it acts. Background Complete Set does not wait for a
-//  scene: it wires the shared main context itself, completes the set
+//  The single app-process entry point for App Intents, URL opens, Handoff,
+//  and Spotlight taps. Foreground actions wait in memory until AppRoot
+//  attaches, so a cold launch still restores the active workout before it
+//  acts. Background Complete Set does not wait for a
+//  scene: it connects the shared main context itself, completes the set
 //  without presenting the workout, and awaits external presentation.
 //
 
@@ -66,12 +66,9 @@ final class AppIntentRouter {
     func completeActiveSetInBackground() async {
         guard let container else { return }
         let workout = appState.workout
-        if workout.modelContext == nil {
-            // AppRoot's environment context is this same main context, so a
-            // scene that connects later adopts the restored session as is.
-            workout.modelContext = container.mainContext
-            workout.restoreActiveWorkoutIfNeeded()
-        }
+        // AppRoot's environment context is this same main context, so a
+        // scene that connects later adopts the restored session as is.
+        workout.connect(to: container.mainContext)
         workout.handle(.completeActiveSet)
         guard let context = workout.modelContext else { return }
         await SessionSideEffects.flushExternalPresentation(

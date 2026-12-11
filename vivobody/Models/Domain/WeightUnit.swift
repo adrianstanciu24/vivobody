@@ -15,28 +15,17 @@
 //    • Math (volume, PR comparisons, e1RM) operates on uniform
 //      canonical values without unit-aware arithmetic.
 //
-//  Per-unit metadata (scrubber step, scrubber range, default
-//  fractional precision, gym-natural bar weight) lives here so the
-//  whole app branches on this one enum.
+//  The enum, its symbol, and the conversion factor live in VivoKit so
+//  widgets share them. Per-unit metadata the app alone needs (scrubber
+//  step, scrubber range, gym-natural plates) is added here.
 //
 
 import Foundation
+import VivoKit
 
-nonisolated enum WeightUnit: String, Hashable, CaseIterable, Identifiable {
-    case lb, kg
+typealias WeightUnit = WidgetWeightUnit
 
-    var id: String {
-        rawValue
-    }
-
-    /// Short symbol shown next to displayed weight values.
-    var symbol: String {
-        switch self {
-        case .lb: "lb"
-        case .kg: "kg"
-        }
-    }
-
+nonisolated extension WeightUnit {
     /// Long-form name for accessibility + the Preferences chip.
     var displayName: String {
         switch self {
@@ -119,17 +108,6 @@ nonisolated enum WeightUnit: String, Hashable, CaseIterable, Identifiable {
         }
     }
 
-    /// Default fractional precision for free-form displays.
-    /// Strength weights in lb are usually whole numbers (135, 225);
-    /// kg often involves 2.5 jumps (60.0, 62.5, 65.0). For deltas
-    /// and body weight, callers can override to 1 explicitly.
-    var defaultFractionDigits: Int {
-        switch self {
-        case .lb: 0
-        case .kg: 1
-        }
-    }
-
     /// Fraction digits a scrubber should render for a given step +
     /// value: the larger of what the step needs (1.25 → 2) and what
     /// the value needs, so off-grid residue (27.5 scrubbed with ±1)
@@ -163,15 +141,6 @@ nonisolated enum WeightUnit: String, Hashable, CaseIterable, Identifiable {
     }
 }
 
-// MARK: - Conversion constants
-
-/// Conversion uses the international avoirdupois pound: exactly
-/// 0.45359237 kg. Apple's HealthKit uses the same constant.
-nonisolated extension WeightUnit {
-    static let lbPerKg: Double = 1.0 / 0.45359237 // ≈ 2.20462262
-    static let kgPerLb: Double = 0.45359237
-}
-
 // MARK: - Current preference
 
 nonisolated extension WeightUnit {
@@ -180,8 +149,6 @@ nonisolated extension WeightUnit {
     /// catalog default) that can't reach @AppStorage. View code
     /// should keep using @AppStorage so it re-renders on change.
     static var current: WeightUnit {
-        let raw = UserDefaults.standard.string(forKey: SettingsKey.weightUnit)
-            ?? SettingsDefaults.weightUnit
-        return WeightUnit(rawValue: raw) ?? .lb
+        UserDefaults.standard.weightUnit
     }
 }

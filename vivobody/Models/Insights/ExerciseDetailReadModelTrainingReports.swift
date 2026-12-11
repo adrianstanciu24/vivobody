@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import VivoKit
 
 extension ExerciseDetailReadModel {
     @MainActor

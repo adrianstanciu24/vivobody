@@ -125,7 +125,7 @@ final class ProStore {
     #endif
 
     init() {
-        let cachedUnlocked = UserDefaults.standard.bool(forKey: SettingsKey.proUnlockedCache)
+        let cachedUnlocked = UserDefaults.standard.proUnlockedCache
         #if DEBUG
             status = ProGate.launchStatus(
                 cachedUnlocked: cachedUnlocked,
@@ -201,7 +201,7 @@ final class ProStore {
         #endif
         let changed = status != new
         status = new
-        UserDefaults.standard.set(new == .pro, forKey: SettingsKey.proUnlockedCache)
+        UserDefaults.standard.proUnlockedCache = new == .pro
         WidgetSnapshotWriter.publishProEntitlement(new == .pro, reload: changed)
     }
 

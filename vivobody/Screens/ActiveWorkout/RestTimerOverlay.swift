@@ -117,10 +117,7 @@ struct RestTimerOverlay: View {
     private func refreshNotificationAuthorization() async {
         let status = await RestNotificationController.authorizationStatus()
         notificationAuthorization = status
-        let defaults = UserDefaults.standard
-        if status == .authorized,
-           defaults.object(forKey: SettingsKey.restNotificationsEnabled) == nil
-        {
+        if status == .authorized, UserDefaults.standard.restNotificationsPreference == nil {
             // Migrate users who accepted the former automatic request.
             restNotificationsEnabled = true
         } else if status != .authorized {

@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import VivoKit
 
 nonisolated enum MePresentation: Hashable {
     case loading

@@ -221,31 +221,17 @@ enum WidgetSnapshotWriter {
     // MARK: - Revision
 
     private static var datasetRevision: Int {
-        UserDefaults.standard.integer(
-            forKey: SettingsKey.widgetDatasetRevision
-        )
+        UserDefaults.standard.widgetDatasetRevision
     }
 
     private static var lastSnapshotFingerprint: String? {
-        get {
-            UserDefaults.standard.string(
-                forKey: SettingsKey.widgetSnapshotFingerprint
-            )
-        }
-        set {
-            UserDefaults.standard.set(
-                newValue,
-                forKey: SettingsKey.widgetSnapshotFingerprint
-            )
-        }
+        get { UserDefaults.standard.widgetSnapshotFingerprint }
+        set { UserDefaults.standard.widgetSnapshotFingerprint = newValue }
     }
 
     private static func advanceDatasetRevision() -> Int {
         let revision = datasetRevision &+ 1
-        UserDefaults.standard.set(
-            revision,
-            forKey: SettingsKey.widgetDatasetRevision
-        )
+        UserDefaults.standard.widgetDatasetRevision = revision
         return revision
     }
 

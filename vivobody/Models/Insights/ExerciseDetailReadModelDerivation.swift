@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import VivoKit
 
 // MARK: - Derived report construction
 

@@ -163,7 +163,7 @@ final class CloudSyncMonitor {
     // MARK: - First-import restore
 
     private func beginRestoreIfNeeded() {
-        guard !UserDefaults.standard.bool(forKey: SettingsKey.cloudRestoreChecked),
+        guard !UserDefaults.standard.cloudRestoreChecked,
               let archivedWorkoutCount, archivedWorkoutCount() == 0
         else { return }
         isAwaitingRestore = true
@@ -198,7 +198,7 @@ final class CloudSyncMonitor {
         guard isAwaitingRestore, let archivedWorkoutCount else { return }
         isAwaitingRestore = false
         restoreTask?.cancel()
-        UserDefaults.standard.set(true, forKey: SettingsKey.cloudRestoreChecked)
+        UserDefaults.standard.cloudRestoreChecked = true
         let count = archivedWorkoutCount()
         AppDiagnostics.cloudRestoreFinished(restoredAny: count > 0)
         guard count > 0 else {
