@@ -23,7 +23,8 @@ struct TodayBodySection: View {
             StagedBodyModel(
                 renderHeight: height,
                 channels: state.nodeChannels,
-                warmth: warmth
+                warmth: warmth,
+                showsLampMatrix: true
             )
             .padding(.horizontal, -Space.gutter)
             .accessibilityElement()

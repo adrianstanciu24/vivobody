@@ -18,7 +18,8 @@
 //      the same screen-print vocabulary as the panel legends. The dial
 //      names which aspect of the figure is turned toward you, so the
 //      brackets frame a readout rather than decorating a picture.
-//    • StagedBodyModel — the composition Today mounts. The live
+//    • StagedBodyModel — the composition Today mounts, with the lamp
+//      matrix (LampMatrix.swift) lit behind it on request. The live
 //      rotation state lives HERE so per-frame rotation updates
 //      re-render only this small subtree, never the whole Today screen
 //      (a full-screen body re-eval per frame is what once made the
@@ -272,6 +273,10 @@ struct StagedBodyModel: View {
     var channels: [String: MuscleMapChannels]
     var warmth: Double
 
+    /// Lights the lamp matrix behind the figure. Today's hero has the
+    /// room for it; the smaller mounts keep a bare stage.
+    var showsLampMatrix = false
+
     @State private var rotation: Double = 0
 
     /// The turntable's width as a share of the render height. A host
@@ -299,6 +304,16 @@ struct StagedBodyModel: View {
             SpecimenStage(rotation: rotation, warmth: warmth)
                 .frame(width: stageWidth, height: stageHeight)
                 .offset(y: feetLine * renderHeight - stageHeight / 2)
+        }
+        .background {
+            if showsLampMatrix {
+                LampMatrix(
+                    renderHeight: renderHeight,
+                    warmth: warmth,
+                    rotation: rotation,
+                    channels: channels
+                )
+            }
         }
         .overlay { SilkscreenGraticule(rotation: rotation) }
     }

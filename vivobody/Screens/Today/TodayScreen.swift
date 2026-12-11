@@ -140,6 +140,10 @@ struct TodayScreen: View {
             // first archived workout.
             VStack(alignment: .leading, spacing: Space.section) {
                 bodySection
+                    // One layer for the figure and its backdrop: the fade
+                    // below then dims them together, where separate layers
+                    // would let the backdrop show through the figure.
+                    .compositingGroup()
                     // Depth: the figure settles back into the stage as
                     // you scroll past it. Driven by .scrollTransition
                     // (render-thread) rather than a scroll-offset
