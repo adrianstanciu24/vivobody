@@ -175,10 +175,11 @@ struct LibraryScreen: View {
             }
         }
         .screenBackground()
-        // The always-visible search drawer floats over scrolled rows; an
-        // opaque bar keeps row text from showing through the field.
+        // The always-visible search drawer floats over scrolled rows; the
+        // screen color behind the bar keeps row text from showing through
+        // the field. Its visibility stays automatic: a bar forced visible
+        // lays out as scrolled and never draws the large title.
         .toolbarBackground(Surface.background, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
         .navigationTitle("Library")
         .navigationBarTitleDisplayMode(.large)
         .searchable(
