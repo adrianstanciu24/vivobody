@@ -48,24 +48,27 @@
     },
     {
       "wait": {
-        "identifier": "exercisePickerFilterCore",
+        "identifier": "exercisePickerFilterFavorites",
         "value": "Not selected"
       }
     }
   ],
   "required": [
     {
-      "identifier": "exercisePickerFilterAll",
-      "value": "Selected"
+      "identifier": "exercisePickerFilterFavorites",
+      "value": "Not selected"
     },
     {
-      "identifier": "exercisePickerFilterCore",
+      "identifier": "exercisePickerFilterChest",
       "value": "Not selected"
     }
   ],
   "forbidden": [
     {
       "label": "Barbell Bench Press, Barbell · Horizontal Push"
+    },
+    {
+      "identifier": "exercisePickerFilterClear"
     }
   ]
 }

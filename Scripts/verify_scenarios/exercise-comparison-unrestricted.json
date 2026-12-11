@@ -47,18 +47,18 @@
     },
     {
       "wait": {
-        "identifier": "exercisePickerFilterCore"
+        "identifier": "exercisePickerFilterFavorites"
       }
     },
     {
       "assert": {
         "required": [
           {
-            "identifier": "exercisePickerFilterAll",
-            "value": "Selected"
+            "identifier": "exercisePickerFilterFavorites",
+            "value": "Not selected"
           },
           {
-            "identifier": "exercisePickerFilterCore"
+            "identifier": "exercisePickerFilterChest"
           }
         ],
         "forbidden": [

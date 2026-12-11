@@ -17,9 +17,9 @@ import VivoKit
 /// Exercises segment — browsable catalog. Tap an exercise row to
 /// open its detail screen (no commit CTA in this context). Long-
 /// press for Favorite / Edit / Duplicate / Delete via context menu. The filter
-/// strip offers training-role and equipment scopes plus prominent
-/// Favorites and Core shortcuts; favorited rows carry a star next
-/// to the name.
+/// strip combines a Favorites toggle with one choice per facet (body
+/// part, movement, direction, equipment, type, sides); favorited rows
+/// carry a star next to the name.
 struct LibraryExercisesContent: View {
     let browser: ExerciseCatalogBrowserSnapshot
     let actions: ExerciseCatalogBrowserActions
@@ -52,11 +52,12 @@ struct LibraryExercisesContent: View {
 
     /// Favorites is always offered — selecting it with no stars set
     /// lands on an empty state that teaches the long-press gesture.
+    /// Facet chips that would lead to no exercises are hidden.
     @ViewBuilder
     private func catalogFilterStrip(_ browser: ExerciseCatalogBrowserSnapshot) -> some View {
         if browser.hasEligibleItems {
             ExerciseCatalogFilterStrip(
-                options: browser.filterOptions(includingCore: true),
+                groups: browser.filterGroups(for: exerciseFilter),
                 selection: $exerciseFilter,
                 accessibilityPrefix: "libraryExerciseFilter",
                 spacing: Space.md,
@@ -343,7 +344,7 @@ struct LibraryExercisesContent: View {
             ExerciseSearchHiddenMatchesState(
                 filter: exerciseFilter,
                 matchCount: browser.hiddenMatchCount,
-                onShowAll: { exerciseFilter = .all }
+                onClearFilters: { exerciseFilter = .all }
             )
         } else {
             emptyState
@@ -357,12 +358,25 @@ struct LibraryExercisesContent: View {
     @ViewBuilder
     private var emptyState: some View {
         if searchText.trimmingCharacters(in: .whitespaces).isEmpty,
-           exerciseFilter == .favorites
+           exerciseFilter.favoritesOnly,
+           !browser.hasFavorites
         {
             ContentUnavailableView {
                 Label("No favorite exercises yet", systemImage: "dumbbell")
             } description: {
                 Text("Long-press an exercise to favorite it.")
+            }
+        } else if !exerciseFilter.isEmpty {
+            ContentUnavailableView {
+                Label(emptyMessage, systemImage: "dumbbell")
+            } actions: {
+                Button {
+                    Haptics.selection()
+                    exerciseFilter = .all
+                } label: {
+                    Text("Clear filters")
+                }
+                .primaryButtonStyle()
             }
         } else {
             ContentUnavailableView {
@@ -383,15 +397,8 @@ struct LibraryExercisesContent: View {
         if !trimmed.isEmpty {
             return "No exercises match \"\(trimmed)\"."
         }
-        switch exerciseFilter {
-        case .all, .favorites:
-            return "Your catalog is empty."
-        case .core:
-            return "No Core exercises."
-        case let .trainingRole(role):
-            return "No \(role.displayName) exercises."
-        case .equipment:
-            return "No exercises for that equipment."
-        }
+        return exerciseFilter.isEmpty
+            ? "Your catalog is empty."
+            : "No exercises in \(exerciseFilter.summary)."
     }
 }

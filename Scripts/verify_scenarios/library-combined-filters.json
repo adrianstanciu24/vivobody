@@ -1,0 +1,172 @@
+{
+  "name": "library-combined-filters",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "label": "Exercises",
+        "value": "Selected"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "libraryExerciseFilterFavorites",
+            "value": "Not selected"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "libraryExerciseFilterClear"
+          }
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterLegs"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryExerciseFilterLegs"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterSquat"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryExerciseFilterSquat"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterBarbell"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryExerciseFilterBarbell"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "libraryExerciseFilterBarbell",
+            "value": "Selected"
+          },
+          {
+            "labelContains": "Barbell Back Squat"
+          },
+          {
+            "labelContains": "Barbell Front Squat"
+          }
+        ],
+        "forbidden": [
+          {
+            "labelContains": "Conventional Barbell Deadlift"
+          },
+          {
+            "labelContains": "Horizontal Leg Press"
+          },
+          {
+            "labelContains": "Flat Dumbbell Fly"
+          },
+          {
+            "identifier": "libraryExerciseFilterHorizontal"
+          },
+          {
+            "identifier": "libraryExerciseFilterIsolation"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryExerciseFilterBarbell"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "libraryExerciseFilterBarbell",
+            "value": "Not selected"
+          },
+          {
+            "identifier": "libraryExerciseFilterSquat",
+            "value": "Selected"
+          }
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterClear"
+        },
+        "direction": "right",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 10
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryExerciseFilterClear"
+      }
+    },
+    {
+      "waitAbsent": {
+        "identifier": "libraryExerciseFilterClear"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "libraryExerciseFilterFavorites",
+      "value": "Not selected"
+    },
+    {
+      "labelContains": "Flat Dumbbell Fly"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "libraryExerciseFilterClear"
+    }
+  ]
+}

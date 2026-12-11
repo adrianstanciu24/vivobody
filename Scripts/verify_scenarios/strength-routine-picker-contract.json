@@ -3,7 +3,9 @@
   "launch": {
     "reset": true,
     "tab": "library",
-    "arguments": ["--ui-test-strength-routine-builder"]
+    "arguments": [
+      "--ui-test-strength-routine-builder"
+    ]
   },
   "steps": [
     {
@@ -40,13 +42,21 @@
       "wait": {
         "label": "Include Exercise"
       }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercisePickerFilterBodyweight"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "exercisePickerFilter"
+        },
+        "maxSwipes": 8
+      }
     }
   ],
   "required": [
-    {
-      "identifier": "exercisePickerFilterAll",
-      "value": "Selected"
-    },
     {
       "identifier": "exercisePickerFilterBodyweight",
       "value": "Not selected"
@@ -55,6 +65,9 @@
   "forbidden": [
     {
       "identifier": "exercisePickerFilterBarbell"
+    },
+    {
+      "identifier": "exercisePickerFilterClear"
     },
     {
       "label": "Create custom exercise"

@@ -19,6 +19,18 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterPull"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
       "tap": {
         "identifier": "libraryExerciseFilterPull"
       }
@@ -99,6 +111,18 @@
       "wait": {
         "label": "Exercises",
         "value": "Selected"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterPull"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
       }
     },
     {

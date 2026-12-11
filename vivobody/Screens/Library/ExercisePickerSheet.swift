@@ -26,9 +26,9 @@
 //  active the sections collapse into a flat, relevance-ranked list
 //  (see ExerciseSearchIndex) so "pull" surfaces "Pull-Up" first instead
 //  of respecting muscle-group enum order. Search uses
-//  .searchable(placement: .toolbar) + .searchToolbarBehavior(.minimize)
-//  — the field lives in the bottom toolbar and collapses on scroll,
-//  matching Library's house style.
+//  .searchable(placement: .toolbar) without .minimize: the sheet has no
+//  other bottom toolbar items, so a minimized search button would float
+//  alone in the center. The full-width field stays thumb-reachable.
 //
 //  ExerciseCatalogBrowserHost owns the shared catalog/history projection and
 //  persisted row actions; this file owns purpose-specific selection and layout.
@@ -55,8 +55,8 @@ struct ExercisePickerSheet: View {
     @State private var query: String = ""
     @State private var editorTarget: CatalogEditorTarget?
 
-    /// Catalog scope chosen in the chip strip — All, Favorites, a training
-    /// role, purpose-appropriate Core, or one equipment.
+    /// Catalog scope chosen in the chip strip: a Favorites toggle plus
+    /// at most one chip per facet.
     @State private var filter: ExerciseCatalogFilter = .all
 
     var body: some View {
@@ -77,7 +77,6 @@ struct ExercisePickerSheet: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbarContent }
                 .searchable(text: $query, placement: .toolbar, prompt: Text("Search exercises"))
-                .searchToolbarBehavior(.minimize)
                 .sheet(item: $editorTarget) { target in
                     CustomExerciseEditorSheet(target: target)
                 }
@@ -104,7 +103,7 @@ struct ExercisePickerSheet: View {
                         )
                     }
                     if browser.sections.isEmpty {
-                        emptyState
+                        emptyState(browser)
                     }
                 }
             }
@@ -134,14 +133,14 @@ struct ExercisePickerSheet: View {
 
     // MARK: - Catalog filter strip
 
-    /// Horizontal chip strip at the top of the picker. Equipment choices come
-    /// from purpose-eligible items, so routine constraints never expose a chip
+    /// Horizontal chip strip at the top of the picker. Chips come from
+    /// purpose-eligible items, so routine constraints never expose a chip
     /// that can only lead to an empty result.
     @ViewBuilder
     private func equipmentFilterStrip(_ browser: ExerciseCatalogBrowserSnapshot) -> some View {
         if browser.hasEligibleItems {
             ExerciseCatalogFilterStrip(
-                options: browser.filterOptions(includingCore: purpose.includesCoreFilter),
+                groups: browser.filterGroups(for: filter),
                 selection: $filter,
                 accessibilityPrefix: "exercisePickerFilter",
                 spacing: 8,
@@ -173,10 +172,10 @@ struct ExercisePickerSheet: View {
             ExerciseSearchHiddenMatchesState(
                 filter: filter,
                 matchCount: browser.hiddenMatchCount,
-                onShowAll: { filter = .all }
+                onClearFilters: { filter = .all }
             )
         } else if browser.searchResults.isEmpty {
-            emptyState
+            emptyState(browser)
         } else {
             VStack(spacing: 0) {
                 if let note = browser.searchNote {
@@ -348,8 +347,11 @@ struct ExercisePickerSheet: View {
     /// smaller description, no CTA) — creating a new exercise
     /// wouldn't fill it; starring an existing one would.
     @ViewBuilder
-    private var emptyState: some View {
-        if query.trimmingCharacters(in: .whitespaces).isEmpty, filter == .favorites {
+    private func emptyState(_ browser: ExerciseCatalogBrowserSnapshot) -> some View {
+        if query.trimmingCharacters(in: .whitespaces).isEmpty,
+           filter.favoritesOnly,
+           !browser.hasFavorites
+        {
             if purpose.allowsCatalogEditing {
                 ContentUnavailableView {
                     Label("No favorite exercises yet", systemImage: "dumbbell")
@@ -361,6 +363,18 @@ struct ExercisePickerSheet: View {
                     "No favorite exercises available",
                     systemImage: "dumbbell"
                 )
+            }
+        } else if !filter.isEmpty {
+            ContentUnavailableView {
+                Label(emptyStateMessage, systemImage: "dumbbell")
+            } actions: {
+                Button {
+                    Haptics.selection()
+                    filter = .all
+                } label: {
+                    Text("Clear filters")
+                }
+                .primaryButtonStyle()
             }
         } else if purpose.allowsCatalogEditing {
             ContentUnavailableView {
@@ -383,19 +397,11 @@ struct ExercisePickerSheet: View {
         if !trimmed.isEmpty {
             return "No exercises match \"\(trimmed)\"."
         }
-        switch filter {
-        case .all:
-            return purpose.isRoutinePurpose
-                ? "No compatible exercises."
-                : "Your catalog is empty.\nTap below to add an exercise."
-        case .favorites:
-            return "No favorite exercises available."
-        case .core:
-            return "No Core exercises."
-        case let .trainingRole(role):
-            return "No \(role.displayName) exercises."
-        case .equipment:
-            return "No exercises for that equipment."
+        if !filter.isEmpty {
+            return "No exercises in \(filter.summary)."
         }
+        return purpose.isRoutinePurpose
+            ? "No compatible exercises."
+            : "Your catalog is empty.\nTap below to add an exercise."
     }
 }

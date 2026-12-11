@@ -7,6 +7,7 @@
   },
   "steps": [
     {"wait": {"label": "Exercises", "value": "Selected"}},
+    {"scrollTo": {"selector": {"identifier": "libraryExerciseFilterCore"}, "direction": "left", "lane": {"identifierContains": "libraryExerciseFilter"}, "maxSwipes": 8}},
     {"tap": {"identifier": "libraryExerciseFilterCore"}},
     {"scrollTo": {"selector": {"labelRegex": "^Swiss-Ball Stir the Pot,"}, "direction": "up", "maxSwipes": 100}},
     {"tap": {"labelRegex": "^Swiss-Ball Stir the Pot,"}},

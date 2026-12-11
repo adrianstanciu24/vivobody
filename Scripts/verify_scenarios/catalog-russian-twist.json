@@ -17,6 +17,18 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterCore"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
       "tap": {
         "identifier": "libraryExerciseFilterCore"
       }

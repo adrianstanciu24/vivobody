@@ -3,6 +3,7 @@
   "launch": {"reset": true, "tab": "library", "arguments": ["--static-body", "-settings.appearance", "light", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]},
   "steps": [
     {"wait": {"label": "Exercises", "value": "Selected"}},
+    {"scrollTo": {"selector": {"identifier": "libraryExerciseFilterPush"}, "direction": "left", "lane": {"identifierContains": "libraryExerciseFilter"}, "maxSwipes": 8}},
     {"tap": {"identifier": "libraryExerciseFilterPush"}},
     {"scrollTo": {"selector": {"labelRegex": "^TRX Triceps Press,"}, "direction": "up", "maxSwipes": 80}},
     {"tap": {"labelRegex": "^TRX Triceps Press,"}},

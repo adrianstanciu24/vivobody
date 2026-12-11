@@ -19,6 +19,18 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterPush"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
       "tap": {
         "identifier": "libraryExerciseFilterPush"
       }
@@ -54,7 +66,7 @@
         "required": [
           {
             "role": "AXButton",
-            "labelRegex": "^Show [0-9]+ Match(es)? in All$"
+            "labelRegex": "^Clear Filters and Show [0-9]+ Match(es)?$"
           }
         ],
         "forbidden": [
@@ -68,7 +80,7 @@
     {
       "tap": {
         "role": "AXButton",
-        "labelRegex": "^Show [0-9]+ Match(es)? in All$"
+        "labelRegex": "^Clear Filters and Show [0-9]+ Match(es)?$"
       }
     },
     {
@@ -79,8 +91,8 @@
             "labelContains": "Single-Leg"
           },
           {
-            "identifier": "libraryExerciseFilterAll",
-            "value": "Selected"
+            "identifier": "libraryExerciseFilterFavorites",
+            "value": "Not selected"
           }
         ],
         "forbidden": [

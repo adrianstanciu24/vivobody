@@ -39,7 +39,19 @@
     },
     {
       "wait": {
-        "identifier": "exercisePickerFilterPush"
+        "identifier": "exercisePickerFilterFavorites"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercisePickerFilterPush"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "exercisePickerFilter"
+        },
+        "maxSwipes": 8
       }
     },
     {
@@ -65,21 +77,62 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercisePickerFilterPull"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "exercisePickerFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
       "tap": {
         "identifier": "exercisePickerFilterPull"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "exercisePickerFilterPull",
+            "value": "Selected"
+          },
+          {
+            "labelContains": "Barbell Pullover"
+          }
+        ],
+        "forbidden": [
+          {
+            "labelContains": "Flat Dumbbell Fly"
+          }
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Standing Band Scapular Depression"
+        },
+        "direction": "up",
+        "maxSwipes": 8
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Lat Pulldown"
+        },
+        "direction": "up",
+        "maxSwipes": 12
       }
     }
   ],
   "required": [
     {
-      "identifier": "exercisePickerFilterPull",
-      "value": "Selected"
-    },
-    {
       "labelContains": "Lat Pulldown"
-    },
-    {
-      "labelContains": "Standing Band Scapular Depression"
     }
   ],
   "forbidden": [

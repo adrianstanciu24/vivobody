@@ -27,7 +27,11 @@
         var body: some View {
             VStack(alignment: .leading, spacing: Space.xl) {
                 ExerciseCatalogFilterStrip(
-                    options: [.all, .favorites, .trainingRole(.push), .equipment(.barbell)],
+                    groups: [
+                        ExerciseCatalogFilterGroup(facet: .bodyPart, options: [.bodyPart(.chest), .bodyPart(.legs)]),
+                        ExerciseCatalogFilterGroup(facet: .movement, options: [.movement(.push), .movement(.squat)]),
+                        ExerciseCatalogFilterGroup(facet: .equipment, options: [.equipment(.barbell)]),
+                    ],
                     selection: $filter,
                     accessibilityPrefix: "galleryExerciseFilter",
                     spacing: Space.md,
@@ -46,14 +50,20 @@
                     .padding(.horizontal, Space.gutter)
 
                 ExerciseSearchHiddenMatchesState(
-                    filter: filter == .all ? .trainingRole(.push) : filter,
+                    filter: filter.isEmpty ? Self.pushFilter : filter,
                     matchCount: 15,
-                    onShowAll: { filter = .all }
+                    onClearFilters: { filter = .all }
                 )
             }
             .padding(.vertical, Space.xl)
             .screenBackground()
         }
+
+        private static let pushFilter: ExerciseCatalogFilter = {
+            var filter = ExerciseCatalogFilter.all
+            filter.toggle(.movement(.push))
+            return filter
+        }()
 
         private var actions: ExerciseCatalogBrowserActions {
             ExerciseCatalogBrowserActions(

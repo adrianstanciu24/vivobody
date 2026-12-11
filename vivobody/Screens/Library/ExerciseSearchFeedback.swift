@@ -4,8 +4,8 @@
 //
 //  Shared search feedback for Library and exercise pickers. The note
 //  above the results names a typo-corrected query, or says the results
-//  are closest matches, so neither change is silent. The hidden-matches card says when the selected filter
-//  hides every match and offers one action that selects All. It is a
+//  are closest matches, so neither change is silent. The hidden-matches card says when the selected filters
+//  hide every match and offers one action that clears them. It is a
 //  compact card below the filters, not a centered empty state, because
 //  at large text sizes the keyboard would cover a centered button.
 //
@@ -30,19 +30,19 @@ struct ExerciseSearchNote: View {
 struct ExerciseSearchHiddenMatchesState: View {
     let filter: ExerciseCatalogFilter
     let matchCount: Int
-    let onShowAll: () -> Void
+    let onClearFilters: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text("No matches in \(filter.displayName)")
+            Text("No matches in \(filter.summary)")
                 .font(Typography.sectionHeading)
                 .foregroundStyle(Ink.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 Haptics.selection()
-                onShowAll()
+                onClearFilters()
             } label: {
-                Text(matchCount == 1 ? "Show 1 Match in All" : "Show \(matchCount) Matches in All")
+                Text(matchCount == 1 ? "Clear Filters and Show 1 Match" : "Clear Filters and Show \(matchCount) Matches")
             }
             .primaryButtonStyle(compact: true)
         }

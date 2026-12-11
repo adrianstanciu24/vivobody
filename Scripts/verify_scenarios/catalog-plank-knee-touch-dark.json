@@ -7,6 +7,7 @@
   },
   "steps": [
     {"wait": {"label": "Exercises", "value": "Selected"}},
+    {"scrollTo": {"selector": {"identifier": "libraryExerciseFilterCore"}, "direction": "left", "lane": {"identifierContains": "libraryExerciseFilter"}, "maxSwipes": 8}},
     {"tap": {"identifier": "libraryExerciseFilterCore"}},
     {"scrollTo": {"selector": {"labelRegex": "^High-Plank Opposite-Knee Touch,"}, "direction": "up", "maxSwipes": 100}},
     {"tap": {"labelRegex": "^High-Plank Opposite-Knee Touch,"}},

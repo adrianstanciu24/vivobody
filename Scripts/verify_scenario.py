@@ -192,6 +192,10 @@ def framebuffer_point(
     return y, width - x
 
 
+SWIPE_DIRECTIONS = {"up", "down", "left", "right"}
+HORIZONTAL_SWIPE_DIRECTIONS = {"left", "right"}
+
+
 def swipe_points(
     root: Mapping[str, Any],
     direction: str,
@@ -201,11 +205,25 @@ def swipe_points(
 
     Baguette reports a flat list of leaf elements, so a pane is named by any
     visible element in it. The vertical span always comes from the screen.
+    A horizontal swipe ("left" moves content left, revealing what is to the
+    right) runs along the lane's horizontal center line, so it scrolls a
+    row such as a chip strip instead of the page.
     """
     root_frame = node_frame(root)
     if root_frame is None:
         raise ScenarioFailure("Application accessibility root has no usable frame.")
     x, y, width, height = root_frame
+    if direction in HORIZONTAL_SWIPE_DIRECTIONS:
+        if lane is None:
+            raise ScenarioFailure("A left or right swipe needs a lane selector.")
+        area = visible_intersection(lane, root)
+        if area is None:
+            raise ScenarioFailure("Swipe lane has no visible on-screen frame.")
+        _, lane_y, _, lane_height = area
+        center_y = lane_y + lane_height * 0.5
+        if direction == "left":
+            return x + width * 0.8, center_y, x + width * 0.3, center_y
+        return x + width * 0.3, center_y, x + width * 0.8, center_y
     center_x = x + width * 0.5
     if lane is not None:
         area = visible_intersection(lane, root)
@@ -217,17 +235,22 @@ def swipe_points(
         return center_x, y + height * 0.68, center_x, y + height * 0.32
     if direction == "down":
         return center_x, y + height * 0.32, center_x, y + height * 0.68
-    raise ScenarioFailure("scrollTo.direction must be 'up' or 'down'.")
+    raise ScenarioFailure("Swipe direction must be 'up', 'down', 'left', or 'right'.")
 
 
 def swipe_lane(
     tree: Mapping[str, Any],
     selector: Mapping[str, Any] | None,
+    direction: str = "up",
 ) -> Mapping[str, Any] | None:
     if selector is None:
         return None
     matches = find_matches(tree, selector)
     if len(matches) == 1:
+        return matches[0].node
+    # A horizontal swipe uses only the lane's row, and the elements of a
+    # scrolling row come and go, so any visible match in the row will do.
+    if matches and direction in HORIZONTAL_SWIPE_DIRECTIONS:
         return matches[0].node
     rendered = json.dumps(selector, sort_keys=True)
     if not matches:
@@ -859,7 +882,7 @@ class ScenarioRunner:
                 return
             if attempt == max_swipes:
                 break
-            points = swipe_points(tree, direction, swipe_lane(tree, lane))
+            points = swipe_points(tree, direction, swipe_lane(tree, lane, direction))
             self.log(
                 f"SWIPE {direction} toward {json.dumps(selector, sort_keys=True)} "
                 f"({attempt + 1}/{max_swipes})"
@@ -873,8 +896,8 @@ class ScenarioRunner:
 
     def swipe(self, configuration: Mapping[str, Any]) -> None:
         direction = configuration.get("direction", "up")
-        if direction not in {"up", "down"}:
-            raise ScenarioFailure("swipe.direction must be 'up' or 'down'.")
+        if direction not in SWIPE_DIRECTIONS:
+            raise ScenarioFailure("swipe.direction must be 'up', 'down', 'left', or 'right'.")
         count = configuration.get("count", 1)
         if not isinstance(count, int) or isinstance(count, bool) or count < 1:
             raise ScenarioFailure("swipe.count must be a positive integer.")
@@ -882,7 +905,7 @@ class ScenarioRunner:
 
         for iteration in range(count):
             tree = self.describe_tree()
-            points = swipe_points(tree, direction, swipe_lane(tree, lane))
+            points = swipe_points(tree, direction, swipe_lane(tree, lane, direction))
             self.log(f"SWIPE {direction} ({iteration + 1}/{count})")
             self.send_swipe(tree, points)
             time.sleep(POLL_INTERVAL)
@@ -1243,8 +1266,12 @@ def validate_scenario_definition(scenario: Mapping[str, Any]) -> None:
             if not isinstance(selector, Mapping):
                 raise ScenarioFailure(f"Step {index} scrollTo.selector must be an object.")
             validate_selector(selector)
-            if payload.get("direction", "up") not in {"up", "down"}:
-                raise ScenarioFailure(f"Step {index} scrollTo.direction must be 'up' or 'down'.")
+            if payload.get("direction", "up") not in SWIPE_DIRECTIONS:
+                raise ScenarioFailure(
+                    f"Step {index} scrollTo.direction must be 'up', 'down', 'left', or 'right'."
+                )
+            if payload.get("direction") in HORIZONTAL_SWIPE_DIRECTIONS and "lane" not in payload:
+                raise ScenarioFailure(f"Step {index} scrollTo left or right needs a lane.")
             max_swipes = payload.get("maxSwipes", 6)
             if not isinstance(max_swipes, int) or isinstance(max_swipes, bool) or max_swipes < 1:
                 raise ScenarioFailure(f"Step {index} scrollTo.maxSwipes must be a positive integer.")
@@ -1258,8 +1285,12 @@ def validate_scenario_definition(scenario: Mapping[str, Any]) -> None:
                     f"Step {index} swipe has unsupported field(s): "
                     f"{', '.join(sorted(unknown_swipe))}."
                 )
-            if payload.get("direction", "up") not in {"up", "down"}:
-                raise ScenarioFailure(f"Step {index} swipe.direction must be 'up' or 'down'.")
+            if payload.get("direction", "up") not in SWIPE_DIRECTIONS:
+                raise ScenarioFailure(
+                    f"Step {index} swipe.direction must be 'up', 'down', 'left', or 'right'."
+                )
+            if payload.get("direction") in HORIZONTAL_SWIPE_DIRECTIONS and "lane" not in payload:
+                raise ScenarioFailure(f"Step {index} swipe left or right needs a lane.")
             swipe_count = payload.get("count", 1)
             if not isinstance(swipe_count, int) or isinstance(swipe_count, bool) or swipe_count < 1:
                 raise ScenarioFailure(f"Step {index} swipe.count must be a positive integer.")

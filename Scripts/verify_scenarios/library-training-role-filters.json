@@ -12,6 +12,18 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterPush"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
       "tap": {
         "identifier": "libraryExerciseFilterPush"
       }
@@ -34,6 +46,18 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "libraryExerciseFilterPull"
+        },
+        "direction": "left",
+        "lane": {
+          "identifierContains": "libraryExerciseFilter"
+        },
+        "maxSwipes": 8
+      }
+    },
+    {
       "tap": {
         "identifier": "libraryExerciseFilterPull"
       }
@@ -42,10 +66,11 @@
       "assert": {
         "required": [
           {
-            "labelContains": "Lat Pulldown"
+            "identifier": "libraryExerciseFilterPull",
+            "value": "Selected"
           },
           {
-            "labelContains": "Standing Band Scapular Depression"
+            "labelContains": "Barbell Pullover"
           }
         ],
         "forbidden": [
@@ -54,18 +79,29 @@
           }
         ]
       }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Standing Band Scapular Depression"
+        },
+        "direction": "up",
+        "maxSwipes": 8
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Lat Pulldown"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
     }
   ],
   "required": [
     {
-      "identifier": "libraryExerciseFilterPull",
-      "value": "Selected"
-    },
-    {
       "labelContains": "Lat Pulldown"
-    },
-    {
-      "labelContains": "Standing Band Scapular Depression"
     }
   ],
   "forbidden": [
