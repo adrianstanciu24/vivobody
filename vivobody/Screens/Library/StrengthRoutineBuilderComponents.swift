@@ -60,43 +60,47 @@ struct StrengthRoutineDaySelector: View {
         ScrollView(.horizontal) {
             HStack(spacing: Space.sm) {
                 ForEach(days) { day in
-                    let selected = day.id == selection
-                    Button {
-                        selection = day.id
-                        Haptics.selection()
-                    } label: {
-                        VStack(spacing: 2) {
-                            Text(day.shortLabel)
-                                .font(Typography.headline)
-                            if let detail = day.detail {
-                                Text(detail)
-                                    .font(Typography.micro)
-                                    .monospacedDigit()
-                            }
-                        }
-                        .foregroundStyle(selected ? Tint.onAccent : Ink.secondary)
-                        .padding(.horizontal, Space.lg)
-                        .frame(minWidth: 84, minHeight: Space.tapMin)
-                        .background {
-                            if selected {
-                                Color.clear
-                                    .coloredGlassControl(cornerRadius: Radius.pill, fill: Tint.inProgress)
-                            } else {
-                                Capsule(style: .continuous)
-                                    .fill(Surface.cardTint)
-                            }
-                        }
-                        .contentShape(Capsule(style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(day.fullLabel)
-                    .accessibilityValue(selected ? "Selected" : "Not selected")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .accessibilityIdentifier("strengthRoutineDay\(day.id)")
+                    dayButton(day)
                 }
             }
         }
         .scrollIndicators(.hidden)
+    }
+
+    private func dayButton(_ day: StrengthRoutineDayChoice) -> some View {
+        let selected = day.id == selection
+        return Button {
+            selection = day.id
+            Haptics.selection()
+        } label: {
+            VStack(spacing: 2) {
+                Text(day.shortLabel)
+                    .font(Typography.headline)
+                if let detail = day.detail {
+                    Text(detail)
+                        .font(Typography.micro)
+                        .monospacedDigit()
+                }
+            }
+            .foregroundStyle(selected ? Tint.onAccent : Ink.secondary)
+            .padding(.horizontal, Space.lg)
+            .frame(minWidth: 84, minHeight: Space.tapMin)
+            .background {
+                if selected {
+                    Color.clear
+                        .coloredGlassControl(cornerRadius: Radius.pill, fill: Tint.inProgress)
+                } else {
+                    Capsule(style: .continuous)
+                        .fill(Surface.cardTint)
+                }
+            }
+            .contentShape(Capsule(style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(day.fullLabel)
+        .accessibilityValue(selected ? "Selected" : "Not selected")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("strengthRoutineDay\(day.id)")
     }
 }
 

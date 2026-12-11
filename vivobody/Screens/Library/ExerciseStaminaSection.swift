@@ -66,26 +66,30 @@ struct ExerciseStaminaInstrument: View {
                     Text("No series available for the overall average yet.")
                         .font(Typography.caption).foregroundStyle(Ink.secondary)
                 }
-                NavigationLink {
-                    InsightsDrilloutScreen(title: "Set series") {
-                        LazyVStack(alignment: .leading, spacing: Space.lg) {
-                            ForEach(report.series.reversed()) { series in
-                                seriesLink(series)
-                            }
-                        }
-                    }
-                } label: {
-                    HStack {
-                        Text("View set series")
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                    }
-                    .font(Typography.body).frame(minHeight: 44)
-                }
-                .accessibilityIdentifier("exerciseStaminaSeriesLink")
+                allSeriesLink
             }
             .padding(Space.xl).contentCard()
         }
+    }
+
+    private var allSeriesLink: some View {
+        NavigationLink {
+            InsightsDrilloutScreen(title: "Set series") {
+                LazyVStack(alignment: .leading, spacing: Space.lg) {
+                    ForEach(report.series.reversed()) { series in
+                        seriesLink(series)
+                    }
+                }
+            }
+        } label: {
+            HStack {
+                Text("View set series")
+                Spacer()
+                Image(systemName: "chevron.right")
+            }
+            .font(Typography.body).frame(minHeight: 44)
+        }
+        .accessibilityIdentifier("exerciseStaminaSeriesLink")
     }
 
     private var selectedSeries: StaminaSeries? {
@@ -200,15 +204,7 @@ struct ExerciseStaminaInstrument: View {
                 AxisGridLine().foregroundStyle(Surface.edge)
                 AxisValueLabel(anchor: value.as(Date.self) == report.includedSeries.first?.date ? .topLeading : .topTrailing) {
                     if let date = value.as(Date.self) {
-                        VStack(spacing: 0) {
-                            Text(date, format: .dateTime.month(.abbreviated).day())
-                            if trendSpansYears {
-                                Text(date, format: .dateTime.year())
-                            }
-                        }
-                        .font(Typography.metricMicro).foregroundStyle(Ink.secondary)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .fixedSize()
+                        trendAxisLabel(date)
                     }
                 }
             }
@@ -220,6 +216,18 @@ struct ExerciseStaminaInstrument: View {
         .accessibilityLabel("Set-series history. All time. Each point is one series: last-set reps as a share of first-set reps. Weight and set count may vary. " + report.includedSeries.map {
             "\($0.date.formatted(date: .abbreviated, time: .omitted)), \(Int(($0.retention * 100).rounded())) percent of first-set reps"
         }.joined(separator: ". "))
+    }
+
+    private func trendAxisLabel(_ date: Date) -> some View {
+        VStack(spacing: 0) {
+            Text(date, format: .dateTime.month(.abbreviated).day())
+            if trendSpansYears {
+                Text(date, format: .dateTime.year())
+            }
+        }
+        .font(Typography.metricMicro).foregroundStyle(Ink.secondary)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .fixedSize()
     }
 
     private var trendSpansYears: Bool {

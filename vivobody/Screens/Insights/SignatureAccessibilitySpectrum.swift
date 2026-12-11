@@ -29,66 +29,7 @@ struct SignatureAccessibilitySpectrum: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             ForEach(signature.petals) { petal in
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                        Text(petal.group.displayName)
-                            .font(Typography.sectionHeading)
-                            .foregroundStyle(
-                                petal.group == signature.dominantGroup
-                                    ? Tint.primary
-                                    : Ink.primary
-                            )
-                        Spacer(minLength: Space.sm)
-                        Text(signatureShareLabel(petal.volumeShare))
-                            .font(Typography.metricInline)
-                            .foregroundStyle(Ink.primary)
-                            .monospacedDigit()
-                    }
-
-                    GeometryReader { proxy in
-                        let scaleMaximum = 0.5
-                        let fill = max(0, min(1, petal.volumeShare / scaleMaximum))
-                        let marker = SignatureEmblemTuning.equalShare / scaleMaximum
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(Surface.cardTint)
-                            Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [Tint.primary, Tint.primary.opacity(0.36)],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                                .frame(
-                                    width: petal.volumeShare > 0
-                                        ? max(3, proxy.size.width * CGFloat(fill))
-                                        : 0
-                                )
-                                .shadow(color: Tint.primary.opacity(0.34), radius: 6)
-                            Path { path in
-                                let x = proxy.size.width * CGFloat(marker)
-                                path.move(to: CGPoint(x: x, y: 0))
-                                path.addLine(
-                                    to: CGPoint(
-                                        x: x,
-                                        y: InstrumentBarHeight.standard
-                                    )
-                                )
-                            }
-                            .stroke(
-                                Ink.primary.opacity(0.42),
-                                style: StrokeStyle(lineWidth: 1, dash: [2, 2])
-                            )
-                        }
-                    }
-                    .frame(height: InstrumentBarHeight.standard)
-                    .accessibilityHidden(true)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(
-                    "\(petal.group.displayName), \(signatureShareSpokenLabel(petal.volumeShare)) of all completed strength work"
-                )
+                petalRail(petal)
             }
 
             Text("The dashed marker is an even six-way share.")
@@ -97,5 +38,72 @@ struct SignatureAccessibilitySpectrum: View {
         }
         .padding(Space.xl)
         .contentCard()
+    }
+
+    private func petalRail(_ petal: SignaturePetal) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                Text(petal.group.displayName)
+                    .font(Typography.sectionHeading)
+                    .foregroundStyle(
+                        petal.group == signature.dominantGroup
+                            ? Tint.primary
+                            : Ink.primary
+                    )
+                Spacer(minLength: Space.sm)
+                Text(signatureShareLabel(petal.volumeShare))
+                    .font(Typography.metricInline)
+                    .foregroundStyle(Ink.primary)
+                    .monospacedDigit()
+            }
+
+            shareBar(petal)
+                .frame(height: InstrumentBarHeight.standard)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            "\(petal.group.displayName), \(signatureShareSpokenLabel(petal.volumeShare)) of all completed strength work"
+        )
+    }
+
+    private func shareBar(_ petal: SignaturePetal) -> some View {
+        GeometryReader { proxy in
+            let scaleMaximum = 0.5
+            let fill = max(0, min(1, petal.volumeShare / scaleMaximum))
+            let marker = SignatureEmblemTuning.equalShare / scaleMaximum
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Surface.cardTint)
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [Tint.primary, Tint.primary.opacity(0.36)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(
+                        width: petal.volumeShare > 0
+                            ? max(3, proxy.size.width * CGFloat(fill))
+                            : 0
+                    )
+                    .shadow(color: Tint.primary.opacity(0.34), radius: 6)
+                Path { path in
+                    let x = proxy.size.width * CGFloat(marker)
+                    path.move(to: CGPoint(x: x, y: 0))
+                    path.addLine(
+                        to: CGPoint(
+                            x: x,
+                            y: InstrumentBarHeight.standard
+                        )
+                    )
+                }
+                .stroke(
+                    Ink.primary.opacity(0.42),
+                    style: StrokeStyle(lineWidth: 1, dash: [2, 2])
+                )
+            }
+        }
     }
 }

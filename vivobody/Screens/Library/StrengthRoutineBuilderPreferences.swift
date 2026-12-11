@@ -91,27 +91,7 @@ struct StrengthRoutineBuilderPreferences: View {
                         if index > 0 {
                             SectionDivider()
                         }
-                        HStack(spacing: Space.md) {
-                            Text(item.name)
-                                .font(Typography.body)
-                                .foregroundStyle(Ink.primary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Button {
-                                guard let catalogID = item.catalogID else { return }
-                                onRemove(catalogID)
-                                Haptics.soft()
-                            } label: {
-                                Image(systemName: "xmark")
-                                    .font(Typography.caption)
-                                    .foregroundStyle(Ink.tertiary)
-                                    .frame(width: Space.tapMin, height: Space.tapMin)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Remove \(item.name)")
-                        }
-                        .padding(.leading, Space.lg)
-                        .padding(.trailing, Space.sm)
+                        preferenceRow(item, onRemove: onRemove)
                     }
                 }
                 .contentCard()
@@ -125,6 +105,33 @@ struct StrengthRoutineBuilderPreferences: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    private func preferenceRow(
+        _ item: ExerciseCatalogItem,
+        onRemove: @escaping (String) -> Void
+    ) -> some View {
+        HStack(spacing: Space.md) {
+            Text(item.name)
+                .font(Typography.body)
+                .foregroundStyle(Ink.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                guard let catalogID = item.catalogID else { return }
+                onRemove(catalogID)
+                Haptics.soft()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.tertiary)
+                    .frame(width: Space.tapMin, height: Space.tapMin)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove \(item.name)")
+        }
+        .padding(.leading, Space.lg)
+        .padding(.trailing, Space.sm)
     }
 }
 

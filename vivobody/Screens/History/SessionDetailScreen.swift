@@ -80,28 +80,32 @@ struct SessionDetailScreen: View {
         .toolbar {
             if onEdit != nil || onDelete != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if let onEdit {
-                            Button(action: onEdit) {
-                                Label("Edit workout", systemImage: "pencil")
-                                if !canEdit {
-                                    Text("Finish your current workout first")
-                                }
-                            }
-                            .disabled(!canEdit)
-                        }
-                        if let onDelete {
-                            Button(role: .destructive, action: onDelete) {
-                                Label("Delete workout", systemImage: "trash")
-                            }
-                        }
-                    } label: {
-                        Label("Workout options", systemImage: "ellipsis")
-                    }
-                    .accessibilityIdentifier("sessionDetailOptions")
+                    optionsMenu
                 }
             }
         }
+    }
+
+    private var optionsMenu: some View {
+        Menu {
+            if let onEdit {
+                Button(action: onEdit) {
+                    Label("Edit workout", systemImage: "pencil")
+                    if !canEdit {
+                        Text("Finish your current workout first")
+                    }
+                }
+                .disabled(!canEdit)
+            }
+            if let onDelete {
+                Button(role: .destructive, action: onDelete) {
+                    Label("Delete workout", systemImage: "trash")
+                }
+            }
+        } label: {
+            Label("Workout options", systemImage: "ellipsis")
+        }
+        .accessibilityIdentifier("sessionDetailOptions")
     }
 
     // MARK: - Session hero

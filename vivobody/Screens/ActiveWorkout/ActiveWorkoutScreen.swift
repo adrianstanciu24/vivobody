@@ -327,11 +327,7 @@ struct ActiveWorkoutScreen: View {
                             Spacer(minLength: Space.sm)
                             addButton
                             exerciseOptionsButton
-                            if isEditingArchive {
-                                editDoneButton
-                            } else if onDiscard != nil {
-                                discardButton
-                            }
+                            sessionActionButton
                         }
                     }
                 }
@@ -346,11 +342,7 @@ struct ActiveWorkoutScreen: View {
                         addButton
                     }
                     exerciseOptionsButton
-                    if isEditingArchive {
-                        editDoneButton
-                    } else if onDiscard != nil {
-                        discardButton
-                    }
+                    sessionActionButton
                 }
             }
         }
@@ -359,6 +351,15 @@ struct ActiveWorkoutScreen: View {
         .padding(.leading, Space.md)
         .padding(.trailing, Space.gutter)
         .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private var sessionActionButton: some View {
+        if isEditingArchive {
+            editDoneButton
+        } else if onDiscard != nil {
+            discardButton
+        }
     }
 
     private var workoutTitle: some View {

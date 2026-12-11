@@ -71,54 +71,63 @@ struct ExercisePickerSheet: View {
             NavigationStack {
                 ZStack {
                     Surface.background.ignoresSafeArea()
-
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: Space.section) {
-                            equipmentFilterStrip(browser)
-                            if browser.isSearching {
-                                searchResultsList(browser, actions: actions)
-                            } else {
-                                ForEach(browser.sections, id: \.group) { section in
-                                    groupSection(
-                                        group: section.group,
-                                        items: section.items,
-                                        browser: browser,
-                                        actions: actions
-                                    )
-                                }
-                                if browser.sections.isEmpty {
-                                    emptyState
-                                }
-                            }
-                        }
-                        .padding(.top, Space.md)
-                        .padding(.bottom, Space.xxl)
-                    }
-                    .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-                    .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+                    catalogList(browser, actions: actions)
                 }
                 .navigationTitle(purpose.navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
-                    }
-                    ToolbarItem(placement: .primaryAction) {
-                        if purpose.allowsCatalogEditing {
-                            Button {
-                                editorTarget = .create
-                            } label: {
-                                Image(systemName: "plus")
-                            }
-                            .accessibilityLabel("Create custom exercise")
-                        }
-                    }
-                }
+                .toolbar { toolbarContent }
                 .searchable(text: $query, placement: .toolbar, prompt: Text("Search exercises"))
                 .searchToolbarBehavior(.minimize)
                 .sheet(item: $editorTarget) { target in
                     CustomExerciseEditorSheet(target: target)
                 }
+            }
+        }
+    }
+
+    private func catalogList(
+        _ browser: ExerciseCatalogBrowserSnapshot,
+        actions: ExerciseCatalogBrowserActions
+    ) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Space.section) {
+                equipmentFilterStrip(browser)
+                if browser.isSearching {
+                    searchResultsList(browser, actions: actions)
+                } else {
+                    ForEach(browser.sections, id: \.group) { section in
+                        groupSection(
+                            group: section.group,
+                            items: section.items,
+                            browser: browser,
+                            actions: actions
+                        )
+                    }
+                    if browser.sections.isEmpty {
+                        emptyState
+                    }
+                }
+            }
+            .padding(.top, Space.md)
+            .padding(.bottom, Space.xxl)
+        }
+        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
+        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button("Cancel") { dismiss() }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            if purpose.allowsCatalogEditing {
+                Button {
+                    editorTarget = .create
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel("Create custom exercise")
             }
         }
     }

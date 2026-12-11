@@ -201,35 +201,7 @@ struct ConfigureExerciseSheet: View {
 
                     SectionDivider()
 
-                    switch mode {
-                    case .reps:
-                        EditorValueRow(label: "Target reps") {
-                            BareScrubber(
-                                value: repsBinding,
-                                range: RepCount.range,
-                                step: 1,
-                                pointsPerStep: 16,
-                                fontSize: 56,
-                                numberColor: Ink.primary,
-                                accessibilityLabel: "Target reps",
-                                showsScrubHint: true
-                            )
-                        }
-                    case .duration:
-                        EditorValueRow(label: modality.durationLabel) {
-                            BareScrubber(
-                                value: durationBinding,
-                                range: DurationFormatter.scrubRange,
-                                step: DurationFormatter.scrubStep,
-                                pointsPerStep: 10,
-                                fontSize: 56,
-                                numberColor: Ink.primary,
-                                formatter: { DurationFormatter.string($0) },
-                                accessibilityLabel: modality.durationLabel,
-                                showsScrubHint: true
-                            )
-                        }
-                    }
+                    targetRow
 
                     if tracksResistance {
                         SectionDivider()
@@ -257,6 +229,39 @@ struct ConfigureExerciseSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(hasChanges ? .hidden : .visible)
         .interactiveDismissDisabled(hasChanges)
+    }
+
+    @ViewBuilder
+    private var targetRow: some View {
+        switch mode {
+        case .reps:
+            EditorValueRow(label: "Target reps") {
+                BareScrubber(
+                    value: repsBinding,
+                    range: RepCount.range,
+                    step: 1,
+                    pointsPerStep: 16,
+                    fontSize: 56,
+                    numberColor: Ink.primary,
+                    accessibilityLabel: "Target reps",
+                    showsScrubHint: true
+                )
+            }
+        case .duration:
+            EditorValueRow(label: modality.durationLabel) {
+                BareScrubber(
+                    value: durationBinding,
+                    range: DurationFormatter.scrubRange,
+                    step: DurationFormatter.scrubStep,
+                    pointsPerStep: 10,
+                    fontSize: 56,
+                    numberColor: Ink.primary,
+                    formatter: { DurationFormatter.string($0) },
+                    accessibilityLabel: modality.durationLabel,
+                    showsScrubHint: true
+                )
+            }
+        }
     }
 
     // MARK: - Header

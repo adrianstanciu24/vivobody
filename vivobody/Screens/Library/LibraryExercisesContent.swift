@@ -126,23 +126,30 @@ struct LibraryExercisesContent: View {
                     if let note = browser.searchNote {
                         ExerciseSearchNote(text: note)
                     }
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(Array(browser.searchResults.enumerated()), id: \.element.id) { idx, item in
-                            if idx > 0 {
-                                insetRowDivider
-                            }
-                            row(item, browser: browser, actions: actions)
-                                .settleIn(idx)
-                        }
-                    }
-                    .contentCard()
-                    .padding(.bottom, Space.xxl + Space.xs)
+                    searchResultsCard(browser, actions: actions)
+                        .padding(.bottom, Space.xxl + Space.xs)
                 }
             }
         }
         .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
         .scrollBounceBehavior(.basedOnSize, axes: .vertical)
         .scrollEdgeEffectStyle(.soft, for: .bottom)
+    }
+
+    private func searchResultsCard(
+        _ browser: ExerciseCatalogBrowserSnapshot,
+        actions: ExerciseCatalogBrowserActions
+    ) -> some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(browser.searchResults.enumerated()), id: \.element.id) { idx, item in
+                if idx > 0 {
+                    insetRowDivider
+                }
+                row(item, browser: browser, actions: actions)
+                    .settleIn(idx)
+            }
+        }
+        .contentCard()
     }
 
     /// One muscle group as a ledger block, mirroring History's date

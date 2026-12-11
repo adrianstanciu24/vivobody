@@ -151,21 +151,7 @@ struct CustomExerciseEditorSheet: View {
             ScrollViewReader { scrollProxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.section) {
-                        if isBundledEdit {
-                            bundledIdentitySummary
-                            if draft.showsLoggingDefaults {
-                                CustomExerciseDefaultsRow(
-                                    draft: $draft,
-                                    steps: $scrubSteps,
-                                    unit: unit
-                                )
-                            }
-                        } else {
-                            if let source = duplicateSource {
-                                duplicateOriginNote(source: source)
-                            }
-                            editorFields
-                        }
+                        editorContent
                     }
                     .padding(.top, Space.md)
                     .padding(.bottom, Space.xxl)
@@ -225,6 +211,25 @@ struct CustomExerciseEditorSheet: View {
         }
         .saveErrorAlert($saveError)
         .interactiveDismissDisabled(hasChanges)
+    }
+
+    @ViewBuilder
+    private var editorContent: some View {
+        if isBundledEdit {
+            bundledIdentitySummary
+            if draft.showsLoggingDefaults {
+                CustomExerciseDefaultsRow(
+                    draft: $draft,
+                    steps: $scrubSteps,
+                    unit: unit
+                )
+            }
+        } else {
+            if let source = duplicateSource {
+                duplicateOriginNote(source: source)
+            }
+            editorFields
+        }
     }
 
     @ViewBuilder

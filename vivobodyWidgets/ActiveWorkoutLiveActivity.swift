@@ -44,29 +44,8 @@ struct ActiveWorkoutLiveActivity: Widget {
                     .environment(\.colorScheme, .dark)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text(context.state.exerciseName)
-                            .font(Typography.headline)
-                            .lineLimit(1)
-                        Text("Set \(context.state.setNumber)/\(context.state.plannedSets)")
-                            .font(Typography.metricUnit)
-                            .foregroundStyle(Ink.secondary)
-                        if !showsRest {
-                            if context.state.isExerciseComplete {
-                                Label("Done", systemImage: "checkmark")
-                                    .font(Typography.caption)
-                                    .foregroundStyle(Tint.primaryText)
-                            } else {
-                                Button(intent: CompleteActiveSetIntent()) {
-                                    Text("Complete")
-                                        .font(Typography.caption)
-                                }
-                                .buttonStyle(.glass)
-                                .tint(Tint.primary)
-                            }
-                        }
-                    }
-                    .environment(\.colorScheme, .dark)
+                    expandedTrailing(context.state, showsRest: showsRest)
+                        .environment(\.colorScheme, .dark)
                 }
             } compactLeading: {
                 Text("SET \(context.state.setNumber)/\(context.state.plannedSets)")
@@ -114,6 +93,34 @@ struct ActiveWorkoutLiveActivity: Widget {
             return island
                 .contentMargins(.leading, Space.lg, for: .compactLeading)
                 .contentMargins(.trailing, Space.lg, for: .compactTrailing)
+        }
+    }
+
+    private func expandedTrailing(
+        _ state: WorkoutActivityAttributes.ContentState,
+        showsRest: Bool
+    ) -> some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            Text(state.exerciseName)
+                .font(Typography.headline)
+                .lineLimit(1)
+            Text("Set \(state.setNumber)/\(state.plannedSets)")
+                .font(Typography.metricUnit)
+                .foregroundStyle(Ink.secondary)
+            if !showsRest {
+                if state.isExerciseComplete {
+                    Label("Done", systemImage: "checkmark")
+                        .font(Typography.caption)
+                        .foregroundStyle(Tint.primaryText)
+                } else {
+                    Button(intent: CompleteActiveSetIntent()) {
+                        Text("Complete")
+                            .font(Typography.caption)
+                    }
+                    .buttonStyle(.glass)
+                    .tint(Tint.primary)
+                }
+            }
         }
     }
 

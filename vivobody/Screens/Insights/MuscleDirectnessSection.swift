@@ -135,32 +135,40 @@ private struct MuscleDirectnessDetail: View {
                         roleLabel: "supporting work"
                     )
                 }
-                VStack(alignment: .leading, spacing: Space.md) {
-                    Text("Targeted exercise examples").font(Typography.title)
-                        .accessibilityIdentifier("musclePrimaryExamples").accessibilityAddTraits(.isHeader)
-                    if row.examples.isEmpty {
-                        Text("No primary-target example in the catalog.")
-                            .font(Typography.body).foregroundStyle(Ink.secondary)
-                    }
-                    ForEach(row.examples) { example in
-                        NavigationLink {
-                            InsightsCatalogExerciseDestination(catalogID: example.id)
-                        } label: {
-                            HStack(spacing: Space.md) {
-                                VStack(alignment: .leading, spacing: Space.xs) {
-                                    Text(example.name).font(Typography.headline).foregroundStyle(Ink.primary)
-                                    Text(example.equipment.displayName).font(Typography.caption).foregroundStyle(Ink.secondary)
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right").foregroundStyle(Ink.tertiary)
-                            }
-                            .frame(minHeight: 44).padding(Space.lg).contentCard()
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                examplesSection
             }
         }
+    }
+
+    private var examplesSection: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            Text("Targeted exercise examples").font(Typography.title)
+                .accessibilityIdentifier("musclePrimaryExamples").accessibilityAddTraits(.isHeader)
+            if row.examples.isEmpty {
+                Text("No primary-target example in the catalog.")
+                    .font(Typography.body).foregroundStyle(Ink.secondary)
+            }
+            ForEach(row.examples) { example in
+                exampleLink(example)
+            }
+        }
+    }
+
+    private func exampleLink(_ example: MuscleDirectness.Example) -> some View {
+        NavigationLink {
+            InsightsCatalogExerciseDestination(catalogID: example.id)
+        } label: {
+            HStack(spacing: Space.md) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(example.name).font(Typography.headline).foregroundStyle(Ink.primary)
+                    Text(example.equipment.displayName).font(Typography.caption).foregroundStyle(Ink.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").foregroundStyle(Ink.tertiary)
+            }
+            .frame(minHeight: 44).padding(Space.lg).contentCard()
+        }
+        .buttonStyle(.plain)
     }
 
     private var supportingPercentage: Int {
