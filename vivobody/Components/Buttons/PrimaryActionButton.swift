@@ -30,6 +30,7 @@ import SwiftUI
 import VivoKit
 
 struct PrimaryActionButton: View {
+    var instrument = false
     let title: String
     var subtitle: Text? = nil
     var icon: String? = "arrow.right"
@@ -49,8 +50,18 @@ struct PrimaryActionButton: View {
     /// much vertically for a subtitle to fit in `Space.actionMin`.
     private static let systemInset = EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10)
 
+    @ViewBuilder
+    private func styled(_ button: some View) -> some View {
+        if instrument {
+            button.buttonStyle(.plain)
+                .background { InstrumentActionFace() }
+        } else {
+            button.primaryButtonStyle(accent: accent, controlSize: .small)
+        }
+    }
+
     var body: some View {
-        Button {
+        styled(Button {
             action()
             if let feedback {
                 feedback()
@@ -71,7 +82,8 @@ struct PrimaryActionButton: View {
                             .lineLimit(1)
                     }
                     Text(title)
-                        .font(Typography.title)
+                        .font(instrument ? .system(.title3, weight: .semibold) : Typography.title)
+                        .tracking(instrument ? -0.5 : 0)
                         .foregroundStyle(Tint.onAccent)
                 }
 
@@ -84,10 +96,10 @@ struct PrimaryActionButton: View {
                         .accessibilityHidden(true)
                 }
             }
-            .padding(.horizontal, Space.gutter - Self.systemInset.leading)
-            .frame(maxWidth: .infinity, minHeight: Space.actionMin - Self.systemInset.top - Self.systemInset.bottom)
-        }
-        .primaryButtonStyle(accent: accent, controlSize: .small)
+            .padding(.horizontal, instrument ? 22 : Space.gutter - Self.systemInset.leading)
+            .frame(maxWidth: .infinity, minHeight: instrument ? Space.actionMin : Space.actionMin - Self.systemInset.top - Self.systemInset.bottom)
+            .contentShape(Rectangle())
+        })
         .accessibilityLabel(title)
         .accessibilityValue(subtitle ?? Text(verbatim: ""))
         .accessibilityInputLabels((inputLabels ?? [title]).map { Text($0) })

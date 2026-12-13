@@ -273,10 +273,6 @@ struct StagedBodyModel: View {
     var channels: [String: MuscleMapChannels]
     var warmth: Double
 
-    /// Lights the lamp matrix behind the figure. Today's hero has the
-    /// room for it; the smaller mounts keep a bare stage.
-    var showsLampMatrix = false
-
     @State private var rotation: Double = 0
 
     /// The turntable's width as a share of the render height. A host
@@ -304,16 +300,6 @@ struct StagedBodyModel: View {
             SpecimenStage(rotation: rotation, warmth: warmth)
                 .frame(width: stageWidth, height: stageHeight)
                 .offset(y: feetLine * renderHeight - stageHeight / 2)
-        }
-        .background {
-            if showsLampMatrix {
-                LampMatrix(
-                    renderHeight: renderHeight,
-                    warmth: warmth,
-                    rotation: rotation,
-                    channels: channels
-                )
-            }
         }
         .overlay { SilkscreenGraticule(rotation: rotation) }
     }

@@ -18,6 +18,7 @@ import VivoKit
 
 struct RIRSelector: View {
     @Binding var value: Int?
+    var instrument = false
 
     private let options = Array(0 ... 5)
 
@@ -38,22 +39,27 @@ struct RIRSelector: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                Text("Reps")
-                    .panelLegendType()
-                    .foregroundStyle(Ink.secondary)
-                Text("left in the tank")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
-            }
+            if instrument {
+                Text("Reps left in the tank").font(.system(.callout, weight: .medium))
+                scale
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                    Text("Reps")
+                        .panelLegendType()
+                        .foregroundStyle(Ink.secondary)
+                    Text("left in the tank")
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
+                }
 
-            SegmentedPicker(
-                selection: $value,
-                options: options,
-                feedback: { Self.effortFeedback(for: $0) },
-                feedbackOnReselection: true,
-                label: { Self.displayLabel($0) }
-            )
+                SegmentedPicker(
+                    selection: $value,
+                    options: options,
+                    feedback: { Self.effortFeedback(for: $0) },
+                    feedbackOnReselection: true,
+                    label: { Self.displayLabel($0) }
+                )
+            }
         }
         // This control is already compact. Preserve its ideal vertical
         // footprint when a long exercise name makes the fixed workout
@@ -68,6 +74,38 @@ struct RIRSelector: View {
             }
             .accessibilityValue(accessibilityValue)
             .accessibilityHint("Swipe up or down to change")
+        }
+    }
+
+    private var scale: some View {
+        HStack(spacing: 0) {
+            ForEach(options, id: \.self) { option in
+                if option != 0 {
+                    Rectangle()
+                        .fill(Ink.tertiary.opacity(0.35))
+                        .frame(height: 0.75)
+                }
+                Button {
+                    value = option
+                    Self.effortFeedback(for: option)
+                } label: {
+                    Text(Self.displayLabel(option))
+                        .font(.system(.body, weight: value == option ? .semibold : .regular))
+                        .foregroundStyle(value == option ? Ink.primary : Ink.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                        .frame(width: Space.tapMin, height: Space.tapMin)
+                        .contentShape(Rectangle())
+                        .background {
+                            if value == option {
+                                Circle().strokeBorder(Tint.primary, lineWidth: 1)
+                                    .shadow(color: Tint.primary.opacity(0.36), radius: 5)
+                                    .overlay(alignment: .top) { InstrumentLamp(size: 5).offset(y: -2) }
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 

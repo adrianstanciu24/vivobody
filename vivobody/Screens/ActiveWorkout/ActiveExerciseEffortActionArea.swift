@@ -16,7 +16,7 @@ struct ActiveExerciseEffortSection: View {
 
     var body: some View {
         if input.showsRIRControl {
-            RIRSelector(value: $rir)
+            RIRSelector(value: $rir, instrument: true)
         }
     }
 }

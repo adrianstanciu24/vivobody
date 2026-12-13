@@ -14,6 +14,9 @@ extension ActiveExerciseCard {
     var nameRow: some View {
         ActiveExerciseNameSection(
             input: cardInput.identity,
+            position: exerciseIndex + 1,
+            count: session.orderedExercises.count,
+            group: exercise.group.displayName,
             dynamicTypeSize: dynamicTypeSize,
             density: density
         ) {
@@ -104,31 +107,8 @@ extension ActiveExerciseCard {
         )
     }
 
-    var heroBlock: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            configurationSection
-
-            SectionDivider()
-                .padding(.vertical, Space.sm)
-
-            metricBlock
-        }
-    }
-
-    private var metricBlock: some View {
-        metricInstrument
-            .background {
-                Ellipse()
-                    .fill(Tint.primary.opacity(0.10))
-                    .padding(.horizontal, Space.xl)
-                    .blur(radius: Space.xxl)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-    }
-
     @ViewBuilder
-    private var metricInstrument: some View {
+    var metricInstrument: some View {
         switch cardInput.metric {
         case .empty:
             ActiveExerciseEmptyInstrument()
@@ -154,37 +134,12 @@ extension ActiveExerciseCard {
         }
     }
 
-    func instrumentArea(
-        expandsVertically: Bool,
-        includesConfiguration: Bool = true
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if includesConfiguration {
-                    heroBlock
-                } else {
-                    metricBlock
-                }
-            }
-            .powerOn(2, animated: isActive)
-
-            if showsRIRControl {
-                SectionDivider()
-                    .padding(.vertical, density.effortDividerPadding)
-                ActiveExerciseEffortSection(
-                    input: cardInput.effortAction,
-                    rir: rirBinding
-                )
+    @ViewBuilder
+    var effortSection: some View {
+        if showsRIRControl {
+            ActiveExerciseEffortSection(input: cardInput.effortAction, rir: rirBinding)
                 .powerOn(3, animated: isActive)
-            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, density.instrumentPadding)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: expandsVertically ? .infinity : nil,
-            alignment: .center
-        )
     }
 
     /// Identity and setup in the leading lane, aligned to the top; the set
@@ -217,7 +172,15 @@ extension ActiveExerciseCard {
                 if let ledger = cardInput.ledger {
                     ledgerList(ledger, scrolls: !scrolls)
                 } else {
-                    instrumentArea(expandsVertically: !scrolls, includesConfiguration: false)
+                    metricInstrument
+                        .padding(.vertical, density.instrumentPadding)
+                        .frame(maxHeight: scrolls ? nil : .infinity)
+                        .background {
+                            if isActive, let exposure {
+                                ExerciseExposure(owner: exposure, group: exercise.group, involvement: exercise.muscleInvolvement, weight: displayedWeight)
+                            }
+                        }
+                    effortSection
                 }
                 actionArea
                     .padding(.top, Space.md)

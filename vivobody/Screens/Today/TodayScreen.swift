@@ -16,7 +16,6 @@ import VivoKit
 
 struct TodayScreen: View {
     @Bindable var appState: AppState
-    @Environment(\.colorScheme) var colorScheme
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.appDisplayLayout) private var displayLayout
@@ -105,7 +104,8 @@ struct TodayScreen: View {
         // faceplate. The body-model stage carries the hero's
         // training-driven warmth without continuously animating
         // the entire screen background.
-        .screenBackground()
+        .background(Surface.instrument.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
         .onAppear { Haptics.prepare() }
         .workoutStartFlow(
             isRequested: $isStartRequested,
@@ -164,9 +164,7 @@ struct TodayScreen: View {
                 if barSession == nil {
                     upNextSection(upNext)
                 }
-                SectionDivider()
                 consistencySection
-                SectionDivider()
                 lastWorkoutSection
             }
             .padding(.top, Space.xs)
@@ -182,6 +180,9 @@ struct TodayScreen: View {
         // content beneath it.
         .safeAreaBar(edge: .bottom, spacing: 0) {
             pinnedStartBar
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                    heroSizing.acceptPinnedBar(size)
+                }
         }
         // The figure scrolls away as the title collapses here, so the
         // reading leaves out the top inset.
@@ -203,7 +204,6 @@ struct TodayScreen: View {
             height: heroSizing.heroHeight(accessibility: usesAccessibilityLayout),
             state: appState.analytics.development,
             warmth: appState.analytics.forgeWarmth,
-            colorScheme: colorScheme,
             usesAccessibilityLayout: usesAccessibilityLayout
         ) {
             showMuscleMapDetails = true

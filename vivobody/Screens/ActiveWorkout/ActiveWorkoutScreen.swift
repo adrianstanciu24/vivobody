@@ -17,6 +17,7 @@ import SwiftUI
 import VivoKit
 
 struct ActiveWorkoutScreen: View {
+    @State private var exposure = ExposureScene()
     @State var session: WorkoutSession
 
     /// True when an archived workout is open for changes: no rest timer,
@@ -194,7 +195,7 @@ struct ActiveWorkoutScreen: View {
 
     private func content(lanes: ActiveWorkoutLanes?) -> some View {
         ZStack {
-            Surface.background.ignoresSafeArea()
+            Surface.instrument.ignoresSafeArea()
 
             if !isEmpty {
                 // On a wide window the rest scrim leaves the leading lane open
@@ -204,7 +205,7 @@ struct ActiveWorkoutScreen: View {
                 pager(lanes: lanes?.page)
                     .clipShape(PagerSideClip())
                     .safeAreaBar(edge: .top, spacing: 8) { topBar }
-                    .safeAreaBar(edge: .bottom, spacing: Space.md) {
+                    .safeAreaBar(edge: .bottom, spacing: Space.xs) {
                         bottomBar.horizontallyPlaced(in: lanes?.viewportTrailing)
                     }
                     .accessibilityHidden(isBlockingOverlayPresented)
@@ -213,6 +214,7 @@ struct ActiveWorkoutScreen: View {
             if session.isResting {
                 RestTimerOverlay(
                     session: session,
+                    onMinimize: onMinimize,
                     onSessionUpdate: onSessionUpdate,
                     contentExtent: lanes?.viewportTrailing,
                     scrimLeadingEdge: lanes?.viewportSeam
@@ -332,7 +334,7 @@ struct ActiveWorkoutScreen: View {
                     }
                 }
             } else {
-                HStack(spacing: Space.sm) {
+                HStack(spacing: Space.xs) {
                     if onMinimize != nil {
                         minimizeButton
                     }
@@ -362,36 +364,45 @@ struct ActiveWorkoutScreen: View {
         }
     }
 
+    @ViewBuilder
     private var workoutTitle: some View {
-        Text(isEditingArchive ? "Editing workout" : "Active workout")
-            .sectionLabelStyle(Opacity.medium)
-            .accessibilityAddTraits(.isHeader)
+        if isEditingArchive {
+            Text("Editing workout")
+                .sectionLabelStyle(Opacity.medium)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            HStack(spacing: Space.sm) {
+                InstrumentLamp()
+                Text("ACTIVE")
+                    .instrumentCaption()
+                    .textCase(nil)
+                    .accessibilityLabel("Active workout")
+                    .accessibilityAddTraits(.isHeader)
+                Text(timerInterval: min(session.startedAt, .now) ... Date.distantFuture, countsDown: false)
+                    .font(.system(.footnote, design: .monospaced))
+                    .foregroundStyle(Ink.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? 130 : 76, alignment: .leading)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
     }
 
-    /// Explicitly-labelled chip so this action cannot be mistaken for
-    /// the set-count plus inside an exercise card. Neutral (not orange)
-    /// so it doesn't compete with the per-set in-progress accent below.
     private var addButton: some View {
         Button {
             Haptics.soft()
             showAddExercisePicker = true
         } label: {
-            Label("Exercise", systemImage: "plus")
-                .font(Typography.caption)
+            Image(systemName: "plus")
                 .foregroundStyle(Ink.secondary)
-                .padding(.horizontal, Space.md)
-                .frame(height: 32)
-                .coloredGlassControl(cornerRadius: Radius.pill)
-                .frame(minHeight: Space.tapMin)
+                .frame(width: Space.tapMin, height: Space.tapMin)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Add an exercise")
     }
 
-    /// Exercise-scoped secondary actions sit with the workout chrome rather
-    /// than competing with the exercise name. The neutral glass pill matches
-    /// Add Exercise and preserves the existing 44pt semantic target.
     @ViewBuilder
     private var exerciseOptionsButton: some View {
         if let exercise = activeExercise {
@@ -496,12 +507,13 @@ struct ActiveWorkoutScreen: View {
         return SwipePager(
             selection: $session.activeExerciseIndex,
             count: exercises.count + 1,
-            peekWidth: Self.pagerPeekWidth,
-            spacing: Self.pagerSpacing
+            peekWidth: lanes == nil ? 0 : Self.pagerPeekWidth,
+            spacing: lanes == nil ? 0 : Self.pagerSpacing
         ) { i in
             if i < exercises.count {
                 ActiveExerciseCard(
                     exercise: exercises[i],
+                    exposure: exposure,
                     session: session,
                     onImmediateUpdate: onSessionUpdate,
                     onScrubEnded: onScrubEnded,

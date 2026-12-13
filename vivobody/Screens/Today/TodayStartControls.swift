@@ -16,8 +16,9 @@ extension TodayScreen {
     /// owns scheduled, Repeat, Fresh, and saved-template decisions.
     var startCTA: some View {
         PrimaryActionButton(
+            instrument: true,
             title: startsFreshDirectly ? "Start fresh workout" : "Start workout",
-            icon: startsFreshDirectly ? "plus" : "chevron.up",
+            icon: "arrow.right",
             inputLabels: startsFreshDirectly
                 ? ["Start fresh workout", "Start fresh", "New workout"]
                 : ["Start workout", "Start", "Begin"],
@@ -42,9 +43,10 @@ extension TodayScreen {
     /// timer text, so they tick without re-rendering the Today screen.
     func activeWorkoutCTA(_ session: WorkoutSession) -> some View {
         PrimaryActionButton(
+            instrument: true,
             title: session.isAllComplete ? "Finish workout" : "Resume workout",
             subtitle: activeWorkoutStatus(session),
-            icon: "chevron.up",
+            icon: "arrow.right",
             inputLabels: session.isAllComplete
                 ? ["Finish workout", "Finish", "Workout"]
                 : ["Resume workout", "Resume", "Workout"]
@@ -119,12 +121,12 @@ extension TodayScreen {
         .background {
             VStack(spacing: 0) {
                 LinearGradient(
-                    colors: [Surface.background.opacity(0), Surface.background],
+                    colors: [Surface.instrument.opacity(0), Surface.instrument],
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 .frame(height: Space.lg)
-                Surface.background
+                Surface.instrument
             }
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)

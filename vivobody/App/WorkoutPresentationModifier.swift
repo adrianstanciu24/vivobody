@@ -35,7 +35,7 @@ struct WorkoutPresentationModifier: ViewModifier {
                 onDismiss: { workout.finalizePendingDiscard() }
             ) {
                 if let session = workout.activeSession {
-                    activeWorkoutScreen(session, onMinimize: nil)
+                    activeWorkoutScreen(session, onMinimize: { workout.minimizeWorkout() })
                         .environment(
                             \.appDisplayLayout,
                             ActiveWorkoutPresentation.sheet.contentLayout(for: displayLayout)

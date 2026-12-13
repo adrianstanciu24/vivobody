@@ -51,6 +51,7 @@ struct BareScrubber: View {
     var cardLabel: String? = nil
     var cardVerticalPadding: CGFloat = 28
     /// Opts in to tap-to-type exact entry; drag stays the primary gesture.
+    var readoutRole: InstrumentReadout.Role? = nil
     var typedEntry: TypedEntry? = nil
     /// Flushes coalesced state after a drag or its coast fully settles.
     var onScrubEnded: () -> Void = {}
@@ -238,9 +239,42 @@ struct BareScrubber: View {
 
     /// Native Text can shrink itself, but range-based fitting keeps the
     /// active instrument's font size stable across live detents.
+    private func instrumentRow(_ role: InstrumentReadout.Role) -> some View {
+        HStack(spacing: Space.sm) {
+            if !compactPrefix.isEmpty {
+                Text(compactPrefix)
+                    .font(.system(size: 34, weight: .light))
+                    .foregroundStyle(Ink.secondary)
+            }
+            HStack(alignment: .bottom, spacing: Space.md) {
+                InstrumentReadout(value: formattedValue, role: role, height: fontSize,
+                                  limit: role == .count ? 118 : role == .timer ? 280 : 214)
+                    .foregroundStyle(Ink.primary)
+                if !unit.isEmpty {
+                    Text(unit)
+                        .font(.system(.title3))
+                        .foregroundStyle(Ink.primary)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .layoutPriority(1)
+                }
+            }
+        }
+        .padding(.leading, 26)
+        .frame(maxWidth: .infinity, minHeight: fontSize * 1.38, alignment: .leading)
+        .overlay(alignment: .leading) {
+            ScrubGraduationRail(value: value, step: step, spacing: pointsPerStep, visible: true,
+                                engaged: isDragging || isCoasting, instrument: true)
+                .scaleEffect(x: -1)
+                .offset(x: -Space.gutter)
+        }
+    }
+
     @ViewBuilder
     private var heroLayout: some View {
-        if fitsWidth {
+        if let readoutRole {
+            instrumentRow(readoutRole)
+        } else if fitsWidth {
             let liveSize = rowSize(for: formattedValue)
             let templateSize = rowSize(for: templateFormat(range.upperBound))
             let hintWidth: CGFloat = (showsScrubHint && !hasScrubbed && !keepsRailVisible) ? (Space.sm + 16) : 0

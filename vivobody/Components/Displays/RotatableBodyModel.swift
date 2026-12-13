@@ -107,6 +107,9 @@ struct RotatableBodyModel: UIViewRepresentable {
     /// development or temporary exercise anatomy.
     var channels: [String: MuscleMapChannels] = [:]
 
+    var initialAngle: Float = 0
+    var inspecting: Bool? = nil
+
     /// Reports the pivot's live Y rotation (radians) on every change —
     /// drag and coast alike. The specimen stage's degree ticks ride
     /// this so figure and turntable rotate as one piece. Called at
@@ -138,6 +141,21 @@ struct RotatableBodyModel: UIViewRepresentable {
     private static func theme(for context: Context) -> BodyModelTheme {
         context.environment.colorScheme == .dark ? .dark : .light
     }
+
+    private static let sculptedLight = """
+    #pragma body
+    float3 n = normalize(float3(_surface.normal));
+    float key = saturate(dot(n, normalize(float3(-.72,.92,.54))));
+    float fill = saturate(dot(n, normalize(float3(.9,.38,.22))));
+    float side = saturate(dot(n, normalize(float3(-.73,.25,-.50))));
+    float rim = pow(1.-saturate(n.z),3.);
+    float spec = pow(saturate(dot(n,normalize(float3(-.4,.42,.91)))),32.);
+    float stripe = pow(saturate(dot(n,normalize(float3(.68,.42,.56)))),14.);
+    float3 metal = sqrt(float3(_surface.diffuse.rgb))*(.23+1.1*key+.45*fill);
+    metal += float3(.92,.97,1.)*(.42*spec+.59*side+.33*stripe+.35*rim);
+    float3 lit = mix(float3(_output.color.rgb), metal*metal, .65);
+    _output.color.rgb = lit;
+    """
 
     func makeUIView(context: Context) -> UIView {
         let interval = GraphicsPerformanceSignposts.begin("RotatableBodyModel.makeUIView")
@@ -183,6 +201,13 @@ struct RotatableBodyModel: UIViewRepresentable {
             withName: "bodyPivot",
             recursively: true
         )
+        if inspecting != nil {
+            context.coordinator.pivot?.enumerateChildNodes { node, _ in
+                node.geometry?.firstMaterial?.shaderModifiers = [.fragment: Self.sculptedLight]
+            }
+        }
+        context.coordinator.pivot?.eulerAngles.y = initialAngle
+        context.coordinator.focus(inspecting, animated: false)
         context.coordinator.beginIdleDrift()
 
         return container
@@ -192,6 +217,7 @@ struct RotatableBodyModel: UIViewRepresentable {
         context.coordinator.heightConstraint?.constant = renderHeight
         context.coordinator.onRotation = onRotation
         context.coordinator.setDriftSpeed(driftSpeed)
+        context.coordinator.focus(inspecting, animated: !context.environment.accessibilityReduceMotion)
 
         // Re-tint in place when the development map changes (e.g. a
         // workout was just archived) or the resolved colour scheme
@@ -230,6 +256,19 @@ struct RotatableBodyModel: UIViewRepresentable {
         var driftSpeed: BodyDriftSpeed = .low
         weak var scnView: SCNView?
         weak var pivot: SCNNode?
+        private var focused: Bool?
+
+        func focus(_ inspecting: Bool?, animated: Bool) {
+            guard let inspecting, focused != inspecting, let eye = scnView?.pointOfView else { return }
+            focused = inspecting
+            SCNTransaction.begin()
+            SCNTransaction.animationDuration = animated ? 0.44 : 0
+            SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            eye.position = SCNVector3(0, inspecting ? 1.38 : 0.878, 3.70)
+            eye.camera?.fieldOfView = inspecting ? 15.1 : 31.7
+            SCNTransaction.commit()
+        }
+
         private var lastX: CGFloat = 0
 
         // Self-motion: one display link drives both the flywheel coast

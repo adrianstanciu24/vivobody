@@ -17,6 +17,7 @@ import VivoKit
 
 struct RestTimerOverlay: View {
     @Bindable var session: WorkoutSession
+    var onMinimize: (() -> Void)? = nil
     var onSessionUpdate: (() -> Void)? = nil
     /// The horizontal extent the timer sits in on a wide window, clear of
     /// the fold. The scrim still covers the whole window.
@@ -40,6 +41,7 @@ struct RestTimerOverlay: View {
     @State private var instanceID: Int = 0
 
     var body: some View {
+        let next = upcoming
         ZStack {
             // A lane is measured inside the horizontal safe area, so a
             // partial scrim keeps the leading inset.
@@ -50,7 +52,10 @@ struct RestTimerOverlay: View {
             BreathingTimer(
                 duration: max(1, session.restRemaining),
                 totalDuration: session.restDuration,
-                nextSetLabel: nextSetLabel,
+                nextSetLabel: next?.name,
+                nextPosition: next?.position,
+                prescription: next?.prescription,
+                onMinimize: onMinimize,
                 onComplete: {
                     session.skipRest()
                     saveRestState()
@@ -71,6 +76,7 @@ struct RestTimerOverlay: View {
                         onNotNow: dismissNotificationPrimer,
                         onTurnOn: enableRestNotifications
                     )
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, Space.gutter)
                 }
             }
@@ -125,27 +131,41 @@ struct RestTimerOverlay: View {
         }
     }
 
-    private var nextSetLabel: String? {
+    @AppStorage(SettingsKey.weightUnit) private var unitRaw = SettingsDefaults.weightUnit
+
+    private struct Next {
+        let name: String
+        var position: String?
+        var prescription: String?
+    }
+
+    private var upcoming: Next? {
         let exercises = session.orderedExercises
-        guard session.activeExerciseIndex < exercises.count else { return nil }
+        guard exercises.indices.contains(session.activeExerciseIndex) else { return nil }
         let exercise = exercises[session.activeExerciseIndex]
-
-        // Supersets count in rounds, not sets — the completion flow
-        // parks the pager on the next round's first station before
-        // this overlay's label is read.
         let members = session.supersetMembers(of: exercise)
+        guard let index = session.activeSetIndex(for: exercise) else {
+            return Next(name: members.count >= 2 ? "Superset complete" : "Exercise complete")
+        }
         if members.count >= 2 {
-            guard let nextIndex = session.activeSetIndex(for: exercise) else {
-                return "Superset complete"
-            }
-            let names = members.map(\.name).joined(separator: " + ")
-            return "Round \(nextIndex + 1) of \(session.supersetRoundCount(of: exercise)) · \(names)"
+            return Next(name: members.map(\.name).joined(separator: " + "),
+                        position: "Round \(index + 1) of \(session.supersetRoundCount(of: exercise))")
         }
-
-        guard let nextIndex = session.activeSetIndex(for: exercise) else {
-            return "Exercise complete"
+        let sets = exercise.orderedSets
+        let set = sets[index]
+        let weight = exercise.trackedWeight(set.weight)
+        let unit = WeightUnit(rawValue: unitRaw) ?? .lb
+        let load = exercise.loadMode.loggedLoadLabel(weight, unit: unit, includeUnit: true)
+        let prescription: String
+        switch exercise.trackingMode {
+        case .reps:
+            let reps = CountLabel.string(set.reps, "rep")
+            prescription = load.map { "\($0) × \(reps)" } ?? reps
+        case .duration:
+            let time = DurationFormatter.compact(set.duration)
+            prescription = weight > 0 ? load.map { "\($0) × \(time)" } ?? time : time
         }
-        return "Set \(nextIndex + 1) of \(exercise.orderedSets.count) · \(exercise.name)"
+        return Next(name: exercise.name, position: "Set \(index + 1) of \(sets.count)", prescription: prescription)
     }
 
     private func saveRestState() {

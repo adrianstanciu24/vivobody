@@ -2,10 +2,7 @@
 //  ActiveExerciseIdentitySection.swift
 //  vivobody
 //
-//  Focused identity, set-timeline, set-count stepper, and step-increment
-//  menu for the active exercise instrument. In the timeline a logged set is a
-//  glass chip showing its values; the current and pending sets are lamps. It
-//  consumes immutable values and emits UUID actions.
+//  The set rail and increment controls emit edits by ID so paging cannot retarget a set.
 //
 
 import SwiftUI
@@ -27,23 +24,36 @@ struct ActiveExerciseConfigurationActions {
 
 struct ActiveExerciseNameSection<MenuContent: View>: View {
     let input: ActiveExerciseIdentityInput
+    let position: Int
+    let count: Int
+    let group: String
+    @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 38
     let dynamicTypeSize: DynamicTypeSize
     var density: ActiveExerciseCardDensity = .regular
     let menu: () -> MenuContent
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(spacing: Space.md) {
+                Text(String(format: "%02d / %02d", position, count))
+                Rectangle().fill(Ink.tertiary).frame(width: 20, height: 1)
+                Text(group)
+            }
+            .instrumentCaption()
+            .padding(.bottom, density == .compact ? 0 : Space.sm)
             if let tag = input.supersetTag {
                 Text("Superset · \(tag)")
                     .panelLegendType()
                     .foregroundStyle(Tint.primaryText)
                     .accessibilityLabel("Superset, position \(tag)")
             }
-            Text(input.name)
-                .font(Typography.display)
+            Text(input.name.replacingOccurrences(of: "-", with: "‑"))
+                .accessibilityLabel(input.name)
+                .font(.system(size: density == .compact ? min(nameSize, 30) : nameSize, weight: .regular))
+                .tracking(-1.2)
                 .foregroundStyle(Ink.primary)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : density.nameLineLimit)
-                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.7 : density.nameMinimumScaleFactor)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.7 : 0.62)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -61,64 +71,75 @@ struct ActiveSetStatusSection: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
-            : AnyLayout(HStackLayout(spacing: Space.lg))
-        layout {
-            if let current = input.sets.first(where: { $0.status == .current }) {
-                Text("Set \(current.number) of \(input.sets.count)")
-                    .font(Typography.sectionLabel)
-                    .monospacedDigit()
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .layoutPriority(1)
+        VStack(alignment: .leading, spacing: 0) {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+                : AnyLayout(HStackLayout(spacing: Space.sm))
+            layout {
+                if let current = input.sets.first(where: { $0.status == .current }) {
+                    let label = "Set \(current.number) of \(input.sets.count)"
+                    Text(label.uppercased())
+                        .accessibilityLabel(label)
+                        .foregroundStyle(Ink.primary)
+                        .layoutPriority(1)
+                }
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 0)
+                }
+                if let last = input.sets.last(where: { $0.status == .completed })?.completedValue {
+                    Text("Last \(last)".uppercased())
+                        .foregroundStyle(Ink.secondary)
+                        .minimumScaleFactor(0.75)
+                }
             }
+            .font(.system(.caption, design: .monospaced, weight: .medium))
+            .tracking(0.8)
             timeline
         }
     }
-
-    private static let edgeFade: CGFloat = Space.md
 
     private var currentSetID: UUID? {
         input.sets.first(where: { $0.status == .current })?.id
     }
 
-    /// Logged-set chips are wide, so a long exercise overflows the row. The
-    /// strip then keeps the current set in view instead of the oldest chips.
     private var timeline: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.xs) {
-                    ForEach(input.sets) { set in
-                        indicator(set)
-                            .id(set.id)
+        GeometryReader { proxy in
+            let count = CGFloat(max(1, input.sets.count))
+            let width = max(Space.tapMin, (proxy.size.width + 6) / count - 6)
+            ScrollViewReader { reader in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(input.sets) { set in
+                            indicator(set)
+                                .frame(width: width)
+                                .id(set.id)
+                        }
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: currentSetID, initial: true) { _, current in
+                    guard let current else { return }
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+                        reader.scrollTo(current, anchor: .trailing)
                     }
                 }
             }
-            .contentMargins(.leading, Self.edgeFade, for: .scrollContent)
-            .mask {
-                HStack(spacing: 0) {
-                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: Self.edgeFade)
-                    Color.black
-                }
-            }
-            // The fade sits in the gap before the strip, so unscrolled chips
-            // keep their place and only a scrolled-off chip fades out.
-            .padding(.leading, -Self.edgeFade)
-            .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-            .scrollBounceBehavior(.basedOnSize)
-            .onAppear {
-                guard let currentSetID else { return }
-                proxy.scrollTo(currentSetID, anchor: .trailing)
-            }
-            .onChange(of: currentSetID) { _, current in
-                guard let current else { return }
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
-                    proxy.scrollTo(current, anchor: .trailing)
-                }
-            }
         }
+        .frame(height: Space.tapMin)
+    }
+
+    private func segment(_ set: ActiveSetIndicatorInput) -> some View {
+        let current = set.status == .current
+        return Rectangle()
+            .fill(current ? Tint.primary : Ink.secondary.opacity(set.status == .completed ? 1 : 0.27))
+            .frame(height: 2)
+            .overlay {
+                if current {
+                    InstrumentLamp(size: 8)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: Space.tapMin)
+            .contentShape(Rectangle())
     }
 
     @ViewBuilder
@@ -127,16 +148,11 @@ struct ActiveSetStatusSection: View {
         case .completed:
             completedChip(set)
         case .current, .pending:
-            let lamp = LEDLamp(
-                state: set.status == .current ? .armed : .off,
-                shape: .segment
-            )
-            .frame(minWidth: Space.tapMin, minHeight: Space.tapMin)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Set \(set.number)")
-            .accessibilityValue(set.accessibilityValue)
-            .accessibilityAddTraits(set.status == .current ? .isSelected : [])
+            let lamp = segment(set)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Set \(set.number)")
+                .accessibilityValue(set.accessibilityValue)
+                .accessibilityAddTraits(set.status == .current ? .isSelected : [])
             if set.canRemove {
                 lamp
                     .contextMenu {
@@ -155,23 +171,13 @@ struct ActiveSetStatusSection: View {
         }
     }
 
-    /// A logged set is a control in the same glass as the set stepper, so it
-    /// reads as tappable and shows what it will open.
     private func completedChip(_ set: ActiveSetIndicatorInput) -> some View {
         Button {
             actions.tapCompleted(set.id)
         } label: {
-            Text(set.completedValue ?? "")
-                .font(Typography.sectionLabel)
-                .monospacedDigit()
-                .lineLimit(1)
-                .foregroundStyle(Ink.primary)
-                .padding(.horizontal, Space.md)
-                .frame(minWidth: Space.tapMin, minHeight: Space.tapMin)
-                .contentShape(Capsule())
+            segment(set)
         }
         .buttonStyle(.plain)
-        .coloredGlassControl(cornerRadius: Radius.pill)
         .contextMenu {
             Button {
                 actions.edit(set.id)
@@ -198,27 +204,21 @@ struct ActiveSetStatusSection: View {
 }
 
 struct ActiveExerciseConfigurationSection: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let input: ActiveExerciseConfigurationInput
     let actions: ActiveExerciseConfigurationActions
 
     var body: some View {
-        HStack(alignment: .top, spacing: Space.lg) {
-            VStack(alignment: .leading, spacing: Space.sm) {
-                Text(input.setLegend)
-                    .panelLegendType()
-                    .foregroundStyle(Ink.secondary)
-                    .accessibilityHidden(true)
-                setCountControls
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(spacing: Space.sm))
+        layout {
+            setCountControls
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
             }
-
             if let increment = input.stepIncrement {
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    Text("STEP")
-                        .panelLegendType()
-                        .foregroundStyle(Ink.secondary)
-                        .accessibilityHidden(true)
-                    stepButton(increment)
-                }
+                stepButton(increment)
             }
         }
     }
@@ -227,15 +227,14 @@ struct ActiveExerciseConfigurationSection: View {
         HStack(spacing: 0) {
             setCountButton("minus", action: removeSetAction)
 
-            Text("\(input.setCount)")
-                .font(Typography.metricUnit)
+            Text("\(input.setCount) \(input.setLegend)")
+                .instrumentCaption()
                 .monospacedDigit()
                 .foregroundStyle(Ink.secondary)
                 .frame(minWidth: 22)
 
             setCountButton("plus", action: actions.addSet)
         }
-        .coloredGlassControl(cornerRadius: Radius.pill)
         .fixedSize(horizontal: true, vertical: false)
         // The native Stepper's segments are shorter than 44pt, so it serves
         // only as the accessibility element over the 44pt visual buttons.
@@ -298,18 +297,19 @@ struct ActiveExerciseConfigurationSection: View {
             }
             .pickerStyle(.inline)
         } label: {
-            Text(increment.label)
-                .font(Typography.metricUnit)
-                .monospacedDigit()
-                .foregroundStyle(Ink.secondary)
-                .padding(.horizontal, Space.md)
-                .frame(minWidth: setStepperWidth, minHeight: Space.tapMin)
-                .contentShape(Capsule())
+            HStack(spacing: Space.sm) {
+                Text("Step").instrumentCaption()
+                Text(increment.label)
+                    .font(.system(.footnote, design: .monospaced, weight: .medium))
+                Image(systemName: "chevron.down").font(.caption)
+            }
+            .foregroundStyle(Ink.primary)
+            .frame(minWidth: setStepperWidth, minHeight: Space.tapMin)
+            .contentShape(Rectangle())
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
-        .coloredGlassControl(cornerRadius: Radius.pill)
         .accessibilityLabel(increment.accessibilityLabel)
         .accessibilityValue(increment.accessibilityValue)
         .accessibilityHint("Shows the available increments")

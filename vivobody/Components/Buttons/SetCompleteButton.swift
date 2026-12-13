@@ -76,7 +76,11 @@ struct SetCompleteButton: View {
     var body: some View {
         Button(action: fire) {
             ZStack {
-                background
+                if title == nil {
+                    background
+                } else {
+                    InstrumentActionFace()
+                }
                 ripple
                 content
             }
@@ -86,8 +90,8 @@ struct SetCompleteButton: View {
             // text can grow in the accessibility layout's scrolling viewport.
             .frame(
                 minHeight: dynamicTypeSize.isAccessibilitySize || title == nil ? 96 : 64,
-                idealHeight: dynamicTypeSize.isAccessibilitySize ? nil : (title == nil ? 96 : 72),
-                maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : (title == nil ? 96 : 72)
+                idealHeight: dynamicTypeSize.isAccessibilitySize ? nil : (title == nil ? 96 : 64),
+                maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : (title == nil ? 96 : 64)
             )
             .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         }
@@ -144,21 +148,20 @@ struct SetCompleteButton: View {
     @ViewBuilder
     private var content: some View {
         if let title {
-            ZStack(alignment: .trailing) {
+            HStack {
                 Text(title)
-                    .font(Typography.title)
-                    .tracking(0.4)
+                    .font(.system(.title3, weight: .semibold))
+                    .tracking(-0.5)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                    .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.55 : 0.7)
-                    .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Tint.onAccent)
-                    .padding(.horizontal, Space.tapMin)
-                    .frame(maxWidth: .infinity)
-                statusIndicator
+                    .minimumScaleFactor(0.65)
+                Spacer()
+                Image(systemName: "checkmark")
+                    .font(.title3.weight(.medium))
+                    .padding(8)
+                    .background(Tint.onAccent.opacity(isComplete ? 0.14 : 0), in: Circle())
             }
-            .padding(.horizontal, Space.xxl)
-            .padding(.vertical, Space.xl)
+            .foregroundStyle(Tint.onAccent)
+            .padding(.horizontal, 22)
             .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85), value: isComplete)
         } else {
             HStack(alignment: .center, spacing: 0) {

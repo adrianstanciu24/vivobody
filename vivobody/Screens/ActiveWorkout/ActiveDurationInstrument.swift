@@ -28,7 +28,7 @@ struct ActiveDurationInstrument: View {
                 range: DurationFormatter.loggedScrubRange,
                 step: input.instrument.durationStep,
                 pointsPerStep: 10,
-                fontSize: density.heroFontSize(104),
+                fontSize: density.heroFontSize(99),
                 numberColor: Ink.primary,
                 formatter: { DurationFormatter.string($0) },
                 accessibilityLabel: input.instrument.modality.durationLabel,
@@ -39,6 +39,7 @@ struct ActiveDurationInstrument: View {
                 showsRail: true,
                 keepsRailVisible: true,
                 cancellationID: input.instrument.scrubCancellationID,
+                readoutRole: .timer,
                 typedEntry: .duration,
                 onScrubEnded: onScrubEnded
             )

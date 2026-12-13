@@ -19,6 +19,10 @@ struct ScrubGraduationRail: View {
     let spacing: CGFloat
     let visible: Bool
     var engaged: Bool = false
+    var instrument = false
+    private var width: CGFloat {
+        instrument ? 30 : Self.width
+    }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
@@ -33,10 +37,11 @@ struct ScrubGraduationRail: View {
             // The index outspans every graduation, so its shape still marks
             // the value when the accent color is not perceived.
             Capsule()
-                .fill(engaged ? Tint.primaryText : Ink.tertiary)
-                .frame(width: Self.width, height: engaged ? 2 : 1.5)
+                .fill(instrument ? Tint.primary : engaged ? Tint.primaryText : Ink.tertiary)
+                .frame(width: width, height: engaged || instrument ? 2 : 1.5)
+                .shadow(color: instrument ? Tint.primary.opacity(0.6) : .clear, radius: 5)
         }
-        .frame(width: Self.width)
+        .frame(width: width)
         .opacity(visible ? 1 : 0)
         .animation(stateAnimation, value: visible)
         .animation(stateAnimation, value: engaged)
@@ -49,7 +54,7 @@ struct ScrubGraduationRail: View {
     }
 
     private var restingScaleOpacity: Double {
-        contrast == .increased ? 0.8 : 0.5
+        contrast == .increased || instrument ? 0.9 : 0.5
     }
 
     private func drawGraduations(in context: inout GraphicsContext, size: CGSize) {
@@ -71,14 +76,15 @@ struct ScrubGraduationRail: View {
             let normalized = distance / midY
             guard abs(normalized) < 1 else { continue }
             // Sine spacing compresses marks toward the ends, as on a drum.
-            let y = midY + sin(normalized * .pi / 2) * midY
+            let y = midY + (instrument ? distance : sin(normalized * .pi / 2) * midY)
             let mark = Mark(index: baseIndex + offset, subdivisions: subdivisions)
             let edgeFade = pow(cos(normalized * .pi / 2), 1.4)
             // Marks pass beneath the index instead of doubling it.
             let indexClearance = min(1, abs(y - midY) / 3)
             let opacity = mark.strength(increasedContrast: increasedContrast) * edgeFade * indexClearance
             guard opacity > 0.01 else { continue }
-            let rect = CGRect(x: size.width - mark.length, y: y - 0.5, width: mark.length, height: 1)
+            let length = mark.length * (instrument ? 1.7 : 1)
+            let rect = CGRect(x: size.width - length, y: y - 0.5, width: length, height: 1)
             context.fill(Path(rect), with: .color(Ink.primary.opacity(opacity)))
         }
     }

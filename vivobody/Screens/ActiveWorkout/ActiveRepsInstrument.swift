@@ -43,7 +43,7 @@ struct ActiveRepsInstrument: View {
                     range: input.instrument.unit.strengthRange,
                     step: input.instrument.weightStep,
                     pointsPerStep: 8,
-                    fontSize: density.heroFontSize(input.instrument.loadMode == .nonComparable ? 80 : 104),
+                    fontSize: density.heroFontSize(input.instrument.loadMode == .nonComparable ? 80 : 99),
                     unit: input.instrument.loadUnit(for: weight),
                     unitFontSize: 18,
                     numberColor: Ink.primary,
@@ -59,6 +59,7 @@ struct ActiveRepsInstrument: View {
                     keepsRailVisible: true,
                     railEdge: .leading,
                     cancellationID: input.instrument.scrubCancellationID,
+                    readoutRole: .load,
                     typedEntry: .decimal,
                     onScrubEnded: onScrubEnded
                 )
@@ -126,7 +127,7 @@ struct ActiveRepsInstrument: View {
                 range: RepCount.range,
                 step: 1,
                 pointsPerStep: 16,
-                fontSize: density.heroFontSize(104),
+                fontSize: density.heroFontSize(99),
                 unit: "reps",
                 unitFontSize: 18,
                 numberColor: Ink.primary,
@@ -140,6 +141,7 @@ struct ActiveRepsInstrument: View {
                 keepsRailVisible: true,
                 railEdge: .leading,
                 cancellationID: input.instrument.scrubCancellationID,
+                readoutRole: .load,
                 typedEntry: .integer,
                 onScrubEnded: onScrubEnded
             )
@@ -153,7 +155,7 @@ struct ActiveRepsInstrument: View {
                 range: RepCount.range,
                 step: 1,
                 pointsPerStep: 16,
-                fontSize: 46,
+                fontSize: density.heroFontSize(62),
                 unit: "reps",
                 unitFontSize: 14,
                 numberColor: Ink.primary.opacity(Opacity.strong),
@@ -161,11 +163,12 @@ struct ActiveRepsInstrument: View {
                 compactPrefix: "×",
                 accessibilityLabel: "Reps",
                 showsScrubHint: input.instrument.isActivePage,
-                hitSlop: 18,
+                hitSlop: 6,
                 showsRail: true,
                 keepsRailVisible: true,
                 railEdge: .leading,
                 cancellationID: input.instrument.scrubCancellationID,
+                readoutRole: .count,
                 typedEntry: .integer,
                 onScrubEnded: onScrubEnded
             )

@@ -213,6 +213,7 @@ struct StatStrip: View {
     /// sits over the first value, the trailing note over the last.
     /// Default stays fully centred so existing strips are unchanged.
     var edgeAligned: Bool = false
+    var journalDigitHeight: CGFloat? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -286,17 +287,23 @@ struct StatStrip: View {
 
     private func cell(_ stat: Stat, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: Space.xs + 2) {
-            HStack(alignment: .lastTextBaseline, spacing: 3) {
-                Text(stat.value ?? Self.placeholderValue)
-                    .font(valueFont)
-                    .foregroundStyle(valueColor(for: stat))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+            HStack(alignment: journalDigitHeight == nil ? .lastTextBaseline : .bottom, spacing: 3) {
+                if let journalDigitHeight, let value = stat.value {
+                    InstrumentReadout(value: value, role: .journal, height: journalDigitHeight, limit: 138)
+                        .foregroundStyle(valueColor(for: stat))
+                } else {
+                    Text(stat.value ?? Self.placeholderValue)
+                        .font(valueFont)
+                        .foregroundStyle(valueColor(for: stat))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
                 if let unit = stat.unit {
                     Text(unit)
-                        .font(Typography.metricUnit)
+                        .font(journalDigitHeight == nil ? Typography.metricUnit : .footnote)
                         .foregroundStyle(Ink.tertiary)
+                        .layoutPriority(journalDigitHeight == nil ? 0 : 1)
                 }
             }
             Text(stat.label)

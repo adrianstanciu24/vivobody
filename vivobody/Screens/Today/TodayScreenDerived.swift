@@ -122,7 +122,7 @@ extension TodayScreen {
             metadata: lastWorkoutMeta(for: session),
             durationMinutes: Int(session.duration / 60),
             receiptStat: lastWorkoutReceiptStat(for: session),
-            totalSets: session.totalSets
+            setsByExercise: session.orderedExercises.map { $0.sets.count(where: \.isCompleted) }
         )
     }
 

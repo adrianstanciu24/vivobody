@@ -2,44 +2,7 @@
 //  ActiveExerciseCard.swift
 //  vivobody
 //
-//  One page in the SwipePager — an exercise instrument built to be
-//  read from arm's length in half a second. Identity, progress, and
-//  adjustable working-set controls share an open, adaptive instrument field.
-//
-//  First-principles layout (top → bottom):
-//    • Exercise name (the page's identity).
-//    • Set position plus the set timeline, never mistakable for the
-//      pager's page dots. Each logged set is a glass chip carrying its
-//      "60 × 8" (tap to edit, long-press to mark not done or delete);
-//      the current and pending sets are lamps.
-//    • Configuration, the working weight/reps hero, and effort share
-//      one aligned field, separated by quiet hairlines rather than a
-//      container. Soft focus behind the working values gives them depth;
-//      persistent rails sit directly beside each readout.
-//    • A compact full-width verb button — "Complete set" / "Finish
-//      exercise" — keeps the action clear without outweighing the values.
-//      A flexible middle stage centers the available controls between
-//      the fixed identity and thumb-reachable primary action, so an
-//      omitted capability rebalances space instead of leaving a hole.
-//
-//  An exercise with no set left to do shows a ledger instead: a status
-//  line, one full-width button per logged set (tap to edit), an Add set
-//  row, and a Continue button that pages to the next unfinished exercise,
-//  or to the summary when every set in the workout is logged.
-//
-//  On a wide window the column cuts once, between the configuration and
-//  the working values: identity, set progress, and configuration lead;
-//  the working values, effort, and the action trail, so effort stays with
-//  the completion tap. A finished exercise leads with its identity and
-//  status and trails with its sets and the Continue button.
-//
-//  Progress uses a filled chip versus outlined lamps as well as the shared
-//  accent, so pending, current, and completed sets do not depend on hue
-//  alone.
-//
-//  The card owns instrument presentation and tap-time scrub flushing. Set
-//  completion crosses a typed coordinator boundary; analytics, persistence,
-//  and pager routing remain with the parent screen and session controller.
+//  Each pager page owns its scrub and edit state; the session controller owns completion.
 //
 
 import SwiftUI
@@ -47,6 +10,7 @@ import VivoKit
 
 struct ActiveExerciseCard: View {
     let exercise: Exercise
+    var exposure: ExposureScene? = nil
     @Bindable var session: WorkoutSession
 
     /// Production persistence routes through the session-lifetime controller.
@@ -109,7 +73,7 @@ struct ActiveExerciseCard: View {
         Group {
             if let lanes {
                 splitContent(lanes)
-            } else if dynamicTypeSize.isAccessibilitySize {
+            } else if dynamicTypeSize.isAccessibilitySize || dynamicTypeSize >= .xxLarge || (pageHeight > 0 && pageHeight < 510) {
                 ScrollView(.vertical, showsIndicators: false) {
                     cardContent(expandsVertically: false)
                         .padding(.vertical, Space.sm)
@@ -166,24 +130,43 @@ struct ActiveExerciseCard: View {
     /// principles.
     private func cardContent(expandsVertically: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            nameRow
-                .powerOn(0, animated: isActive)
-
             if let ledger = cardInput.ledger {
+                nameRow
                 ledgerArea(ledger, scrolls: expandsVertically)
             } else {
-                setPips
-                    .padding(.top, Space.sm)
-                    .powerOn(1, animated: isActive)
+                VStack(alignment: .leading, spacing: 0) {
+                    nameRow
+                        .powerOn(0, animated: isActive)
+                    metricInstrument
+                        .padding(.vertical, density.instrumentPadding)
+                        .frame(maxHeight: expandsVertically ? .infinity : nil)
+                        .powerOn(1, animated: isActive)
+                    if !sets.isEmpty {
+                        configurationSection
+                    }
+                }
+                .background {
+                    if isActive, !sets.isEmpty, let exposure {
+                        ExerciseExposure(owner: exposure, group: exercise.group, involvement: exercise.muscleInvolvement,
+                                         weight: displayedWeight)
+                            .padding(.horizontal, -Space.gutter)
+                    }
+                }
 
-                instrumentArea(expandsVertically: expandsVertically)
+                if !sets.isEmpty {
+                    Divider()
+                    setPips
+                        .padding(.top, density == .compact ? Space.xs : Space.md)
+                        .powerOn(2, animated: isActive)
+                }
+                effortSection
             }
 
             actionArea
                 .padding(.top, Space.md)
                 .powerOn(showsRIRControl ? 4 : 3, animated: isActive)
         }
-        .padding(.horizontal, Space.gutter)
+        .padding(.horizontal, Space.xxl)
         .frame(
             maxWidth: .infinity,
             maxHeight: expandsVertically ? .infinity : nil,

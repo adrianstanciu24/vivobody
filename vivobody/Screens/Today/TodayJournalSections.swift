@@ -30,28 +30,22 @@ struct TodayConsistencySection<Destination: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            SectionHeader(title: "Consistency", trailing: streakText)
+        VStack(alignment: .leading, spacing: Space.xl) {
+            JournalHeading(title: "Consistency", trailing: streakText)
             ConsistencyStrip(workoutDates: workoutDates, prDates: prDates)
-                .padding(Space.xl)
-                .contentCard()
             NavigationLink {
                 destination
             } label: {
                 HStack {
                     Text("View detail")
-                        .font(Typography.sectionLabel)
-                        .foregroundStyle(Ink.secondary)
+                        .font(.system(.callout, weight: .medium))
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.quaternary)
+                    Image(systemName: "arrow.up.right")
                         .accessibilityHidden(true)
                 }
-                .padding(.horizontal, Space.lg)
-                .padding(.vertical, Space.md)
+                .foregroundStyle(Ink.primary)
                 .frame(minHeight: Space.tapMin)
-                .contentChip()
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint("Opens your consistency details")
@@ -64,7 +58,10 @@ struct TodayLastWorkoutSection: View {
         let metadata: String
         let durationMinutes: Int
         let receiptStat: Stat
-        let totalSets: Int
+        let setsByExercise: [Int]
+        var totalSets: Int {
+            setsByExercise.reduce(0, +)
+        }
     }
 
     /// Nil before the first archived workout.
@@ -75,15 +72,17 @@ struct TodayLastWorkoutSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: "Last workout", trailing: summary?.metadata ?? "None yet")
+            JournalHeading(title: "Last workout", trailing: summary?.metadata ?? "None yet")
             if let summary {
                 strip([
                     Stat(value: "\(summary.durationMinutes)", unit: "min", label: "Duration"),
                     summary.receiptStat,
                     Stat(value: "\(summary.totalSets)", label: "Sets"),
                 ])
-                .padding(Space.xl)
-                .contentCard()
+                .padding(.vertical, Space.md)
+                if summary.totalSets > 0 {
+                    JournalSetTape(groups: summary.setsByExercise)
+                }
             } else {
                 placeholder
             }
@@ -94,7 +93,8 @@ struct TodayLastWorkoutSection: View {
         StatStrip(
             stats: stats,
             valueFont: Typography.statValue,
-            columnWeights: [3, 4, 3]
+            columnWeights: [3, 4, 3],
+            journalDigitHeight: 32
         )
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -114,8 +114,7 @@ struct TodayLastWorkoutSection: View {
                 .foregroundStyle(Ink.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(Space.xl)
-        .contentCard()
+        .padding(.top, Space.sm)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("No workouts yet. \(Self.placeholderCaption)")
         .accessibilityIdentifier("todayLastWorkoutPlaceholder")
@@ -127,11 +126,9 @@ struct TodayLastWorkoutSection: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
                 TodayUpNextPlaceholder {}
-                SectionDivider()
                 TodayConsistencySection(workoutDates: [], prDates: [], streakText: nil) {
                     Text("Consistency")
                 }
-                SectionDivider()
                 TodayLastWorkoutSection(summary: nil, unit: .lb)
             }
             .padding(.horizontal, Space.gutter)

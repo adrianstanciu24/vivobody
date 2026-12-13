@@ -4,7 +4,7 @@
 //
 //  How tightly the phone column packs an exercise page. A short page, such
 //  as the folded iPhone Duo display, cannot hold the standard column, so the
-//  name takes one line, the gaps close, and the working value shrinks. The
+//  name shrinks, the gaps close, and the working value shrinks. The
 //  page then fits without a scroll, and no content goes under the bars.
 //
 
@@ -26,22 +26,9 @@ nonisolated enum ActiveExerciseCardDensity: Equatable {
         self = isShort ? .compact : .regular
     }
 
-    var nameLineLimit: Int {
-        self == .compact ? 1 : 2
-    }
-
-    var nameMinimumScaleFactor: CGFloat {
-        self == .compact ? 0.6 : 0.82
-    }
-
     /// The space above and below the configuration, values, and effort.
     var instrumentPadding: CGFloat {
         self == .compact ? Space.xs : Space.md
-    }
-
-    /// The space around the divider above effort.
-    var effortDividerPadding: CGFloat {
-        self == .compact ? Space.sm : Space.md
     }
 
     /// The working-value size for a regular-density size.

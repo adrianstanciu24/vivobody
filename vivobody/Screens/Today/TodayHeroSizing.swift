@@ -4,8 +4,8 @@
 //
 //  The height of Today's trained-body figure. It latches the scroll container
 //  that holds the figure, so transient layout passes do not re-scale the
-//  model, and caps the height so the turntable fits a narrow pane. In the
-//  wide body pane the figure takes the height left above the measured bar.
+//  model, and caps the height so the turntable fits a narrow pane. In both
+//  layouts the figure takes the height left above the measured bar.
 //
 
 import CoreGraphics
@@ -25,8 +25,7 @@ struct TodayHeroSizing {
     private var largestReach: CGFloat = 0
     /// The largest top inset seen at `containerWidth`.
     private var largestTopInset: CGFloat = 0
-    /// The last size of the pinned bar inside the container. Only the wide
-    /// body pane reports it.
+    /// The last size of the pinned bar inside the container. Both layouts report it.
     private var pinnedBar: CGSize = .zero
 
     /// The latched container height the figure is sized from.
@@ -72,39 +71,10 @@ struct TodayHeroSizing {
         pinnedBar = size
     }
 
-    /// Zero until the container reports a size. With a measured bar, normal
-    /// text sizes fill the height left above the bar and the legend. Without
-    /// one, the figure overfills the room above the fixed bar clearance so
-    /// its lower legs and the legend start below the fold. Accessibility sizes keep the
-    /// figure to half the container so the text arrives sooner, and never
-    /// past the height left above a measured bar.
     func heroHeight(accessibility: Bool) -> CGFloat {
         guard containerHeight > 0 else { return 0 }
-        let height = switch (accessibility, heightAbovePinnedBar) {
-        case let (true, aboveBar?):
-            min(containerHeight * 0.5, 420, aboveBar)
-        case (true, nil):
-            min(containerHeight * 0.5, 420)
-        case let (false, aboveBar?):
-            aboveBar
-        case (false, nil):
-            (containerHeight - Self.pinnedStartBarClearance) / Self.visibleFigureFraction
-        }
-        return max(0, min(height, containerWidth / StagedBodyModel.stageWidthRatio))
+        let bar = pinnedBar.width == containerWidth ? pinnedBar.height : 88
+        let available = containerHeight - bar - 160
+        return max(220, min(accessibility ? 360 : available, containerWidth * 1.28))
     }
-
-    private var heightAbovePinnedBar: CGFloat? {
-        guard pinnedBar.width == containerWidth else { return nil }
-        return containerHeight - pinnedBar.height - Self.paneLegendClearance
-    }
-
-    /// The share of the render height, from the top, that fits above the
-    /// pinned bar in the single column. The figure's knees sit near 0.70
-    /// (feet at 0.962), so the first screen shows it from just below the
-    /// knee up and the turntable and legend wait below the fold.
-    private static let visibleFigureFraction: CGFloat = 0.76
-    private static let pinnedStartBarClearance: CGFloat = 104
-    /// The body pane's 4pt top padding, the 32pt section spacing, and the
-    /// legend at its tallest, 96pt, where its Dynamic Type limit stops it.
-    private static let paneLegendClearance: CGFloat = 132
 }

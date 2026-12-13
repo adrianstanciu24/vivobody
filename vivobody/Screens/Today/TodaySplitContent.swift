@@ -59,10 +59,8 @@ extension TodayScreen {
                 // Consistency to divide from.
                 if barSession == nil {
                     upNextSection(upNext)
-                    SectionDivider()
                 }
                 consistencySection
-                SectionDivider()
                 lastWorkoutSection
             }
             .padding(.top, Space.xs)
