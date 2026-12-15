@@ -2,7 +2,7 @@
 //  SpecimenStage.swift
 //  vivobody
 //
-//  The instrument mount for the Today figure. Physical devices never
+//  The instrument mount for Library figures. Physical devices never
 //  float their display object — a specimen sits on a stage, a gauge
 //  needle rides a printed scale. This file grounds the anatomical
 //  model with three quiet layers, all behavior and hairlines, never
@@ -18,12 +18,8 @@
 //      the same screen-print vocabulary as the panel legends. The dial
 //      names which aspect of the figure is turned toward you, so the
 //      brackets frame a readout rather than decorating a picture.
-//    • StagedBodyModel — the composition Today mounts, with the lamp
-//      matrix (LampMatrix.swift) lit behind it on request. The live
-//      rotation state lives HERE so per-frame rotation updates
-//      re-render only this small subtree, never the whole Today screen
-//      (a full-screen body re-eval per frame is what once made the
-//      hero scroll feel like slow motion).
+//    • StagedBodyModel — the live rotation state lives here so
+//      per-frame rotation updates re-render only this small subtree.
 //
 
 import SwiftUI

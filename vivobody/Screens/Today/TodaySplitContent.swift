@@ -15,7 +15,7 @@ import VivoKit
 extension TodayScreen {
     func splitContent(upNext: UpNext) -> some View {
         ArrangementView {
-            bodyPane
+            bodyPane(upNext)
         } secondary: {
             detailsPane(upNext: upNext)
         }
@@ -24,9 +24,9 @@ extension TodayScreen {
 
     /// No scroll transition here: the figure keeps one frame while either
     /// pane scrolls. The start bar is the only one on the screen.
-    private var bodyPane: some View {
+    private func bodyPane(_ upNext: UpNext) -> some View {
         ScrollView {
-            bodySection
+            bodySection(upNext)
                 .padding(.top, Space.xs)
                 .padding(.bottom, Space.xxl)
         }

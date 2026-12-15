@@ -26,7 +26,7 @@
       "assert": {
         "required": [
           {
-            "label": "Current training development body model",
+            "label": "Interactive body model",
             "role": "AXButton"
           },
           {
@@ -73,7 +73,7 @@
       "assert": {
         "required": [
           {
-            "role": "AXStaticText",
+            "role": "AXHeading",
             "label": "Scheduled Test"
           }
         ],
@@ -82,7 +82,7 @@
             "identifier": "todayStartWorkoutButton"
           },
           {
-            "label": "Current training development body model"
+            "label": "Interactive body model"
           }
         ]
       }
@@ -102,8 +102,7 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Last workout",
-          "role": "AXHeading"
+          "label": "12 Sets"
         },
         "direction": "up",
         "maxSwipes": 3,
@@ -116,7 +115,7 @@
       "assert": {
         "required": [
           {
-            "label": "Current training development body model",
+            "label": "Interactive body model",
             "role": "AXButton"
           },
           {
@@ -125,6 +124,10 @@
           {
             "identifier": "todayStartWorkoutButton",
             "label": "Start workout"
+          },
+          {
+            "label": "Last workout",
+            "role": "AXHeading"
           },
           {
             "label": "12 Sets"
@@ -155,7 +158,7 @@
             "identifier": "todayStartWorkoutButton"
           },
           {
-            "label": "Current training development body model"
+            "label": "Interactive body model"
           },
           {
             "identifier": "todayConsistencyOverview"
@@ -258,7 +261,7 @@
       "role": "AXButton"
     },
     {
-      "label": "Current training development body model",
+      "label": "Interactive body model",
       "role": "AXButton"
     },
     {

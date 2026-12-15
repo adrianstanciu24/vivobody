@@ -10,6 +10,7 @@ import VivoKit
 
 struct RestResonance: View {
     let remaining: Double
+    let finalSeconds: Bool
     let pull: CGFloat
     let impulse: Date?
     @Environment(\.scenePhase) private var phase
@@ -30,8 +31,8 @@ struct RestResonance: View {
                 context.scaleBy(x: scale, y: scale)
                 Self.dial(&context, amount: remaining)
                 context.blendMode = light ? .multiply : .plusLighter
-                Self.threads(&context, t: t, shift: shift, light: light)
-                Self.specks(&context, t: t, shift: shift, light: light)
+                Self.threads(&context, t: t, shift: shift, light: light, finalSeconds: finalSeconds)
+                Self.specks(&context, t: t, shift: shift)
             }
         }
         .accessibilityHidden(true)
@@ -64,7 +65,7 @@ struct RestResonance: View {
         let harmonic: Double
     }
 
-    private static func threads(_ context: inout GraphicsContext, t: Double, shift: Double, light: Bool) {
+    private static func threads(_ context: inout GraphicsContext, t: Double, shift: Double, light: Bool, finalSeconds: Bool) {
         // All filaments share the same angular samples and breathing envelope.
         let tau = 2 * Double.pi
         let samples: [Sample] = (0 ..< 350).map { index in
@@ -73,26 +74,28 @@ struct RestResonance: View {
             return Sample(angle: a, x: cos(a), y: sin(a), base: base, warp: 3 * a + t * 0.22, harmonic: 5 * a + t * 0.37)
         }
         var points = [CGPoint](repeating: .zero, count: samples.count)
-        for j in 0 ..< 86 {
-            let q = Double(j) * tau / 85
+        for j in 0 ..< 64 {
+            let q = Double(j) * tau / 63
             let k = 0.5 + 0.5 * cos(q + t * 0.35)
             for (i, sample) in samples.enumerated() {
                 let v = sample.angle + 0.19 * sin(sample.warp + q * 0.37)
                 let wave = 17 * cos(2 * v + q + 0.51 * t) + 9 * sin(q - 4 * v + 0.29 * t)
-                let radius = min(179, max(98, sample.base + wave + 7 * cos(q + sample.harmonic)))
+                let radius = min(179, max(104, sample.base + wave + 7 * cos(q + sample.harmonic)))
                 points[i] = CGPoint(x: sample.x * radius, y: sample.y * radius)
             }
             var path = Path()
             path.addLines(points)
             path.closeSubpath()
+            let filament = j.isMultiple(of: 9)
             let ink = light
                 ? Color(red: 0.675, green: 0.22, blue: 0.027, opacity: 0.22 + k * 0.28)
-                : Color(red: 1, green: (62 + 66 * k) / 255, blue: (12 + 37 * k) / 255, opacity: 0.18 + 0.33 * k)
-            context.stroke(path, with: .color(ink), lineWidth: 0.4 + 0.36 * k)
+                : Color(red: 1, green: 0.2 + 0.34 * k, blue: 0.05, opacity: 0.23 + 0.33 * k)
+            let highlight = finalSeconds ? Tint.primaryText : Ink.training.opacity(0.42)
+            context.stroke(path, with: .color(filament ? highlight : ink), lineWidth: filament ? 0.95 : 0.4 + 0.36 * k)
         }
     }
 
-    private static func specks(_ context: inout GraphicsContext, t: Double, shift: Double, light _: Bool) {
+    private static func specks(_ context: inout GraphicsContext, t: Double, shift: Double) {
         var dust = Path()
         for i in 0 ..< 1300 {
             let a = 2 * Double.pi * Double(i) / 1300

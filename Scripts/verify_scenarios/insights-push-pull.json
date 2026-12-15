@@ -3,25 +3,23 @@
   "launch": {
     "reset": true,
     "tab": "insights",
-    "arguments": ["--ui-test-insights-showcase"]
+    "arguments": [
+      "--ui-test-insights-showcase"
+    ]
   },
   "steps": [
-    {
-      "wait": {
-        "identifier": "insightsShapeInstrument",
-        "role": "AXHeading"
-      }
-    },
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsBalanceInstrument",
-          "role": "AXHeading"
+          "identifier": "insightsJumpAnatomy"
         },
         "direction": "up",
-        "maxSwipes": 40
+        "maxSwipes": 12
       }
     },
+    { "tap": { "identifier": "insightsJumpBalance" } },
     {
       "scrollTo": {
         "selector": {
@@ -30,11 +28,7 @@
         "direction": "up"
       }
     },
-    {
-      "tap": {
-        "identifier": "insightsBalanceAllLink"
-      }
-    },
+    { "tap": { "identifier": "insightsBalanceAllLink" } },
     {
       "wait": {
         "identifier": "insightsBalanceAllInstrument",

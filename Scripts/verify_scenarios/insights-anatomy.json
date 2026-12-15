@@ -1,0 +1,43 @@
+{
+  "name": "insights-anatomy",
+  "launch": {
+    "reset": true,
+    "tab": "insights",
+    "arguments": ["--ui-test-insights-showcase"]
+  },
+  "steps": [
+    { "wait": { "identifier": "insightsTimeline" } },
+    { "tapIn": {
+      "selector": { "identifier": "insightsAnatomy" },
+      "xFraction": 0.535, "yFraction": 0.255
+    } },
+    { "wait": { "identifier": "insightsAnatomy", "valueRegex": "Mid / Lower Chest, Low, 8[.,]3 effective sets in 14 days$" } },
+    { "tapIn": {
+      "selector": { "identifier": "insightsTimeline" },
+      "xFraction": 0.173, "yFraction": 0.5
+    } },
+    { "wait": { "identifier": "insightsAnatomy", "value": "Mid / Lower Chest, No history, 0 effective sets in 14 days" } },
+    { "swipe": { "direction": "left", "lane": { "identifier": "insightsAnatomy" } } },
+    { "wait": { "identifier": "insightsAnatomy", "value": "No muscle history yet" } },
+    { "wait": { "label": "0 Workouts" } },
+    { "tap": { "label": "Next day" } },
+    { "wait": { "identifier": "insightsSelectedDay", "valueRegex": "11[.,]5 effective sets on this day$" } },
+    { "wait": { "labelRegex": "^11[.,]5 Effective sets$" } },
+    { "wait": { "label": "1 Workout" } },
+    { "wait": { "identifier": "insightsAnatomy", "valueContains": "Training attention through" } },
+    { "tap": { "label": "Previous day" } },
+    { "wait": { "identifier": "insightsAnatomy", "value": "No muscle history yet" } },
+    { "swipe": { "direction": "right", "lane": { "identifier": "insightsTimeline" } } },
+    { "wait": { "label": "4 Workouts" } },
+    { "wait": { "label": "Return to today", "enabled": true } },
+    { "tap": { "label": "Return to today" } }
+  ],
+  "required": [
+    { "identifier": "insightsAnatomy", "valueContains": "Training attention through" },
+    { "identifier": "insightsSelectedDay", "valueContains": "0 effective sets on this day" },
+    { "labelRegex": "^41[.,]2 Effective sets$" },
+    { "label": "4 Workouts" },
+    { "label": "Return to today", "enabled": false }
+  ],
+  "forbidden": [{ "identifier": "proLockedCover" }]
+}

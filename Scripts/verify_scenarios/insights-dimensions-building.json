@@ -16,7 +16,7 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsMovementCoverageCard"
+          "identifier": "insightsMuscleDirectnessLink"
         },
         "direction": "up",
         "maxSwipes": 30
@@ -26,8 +26,8 @@
       "assert": {
         "required": [
           {
-            "identifier": "insightsMovementCoverageCard",
-            "labelContains": "No classified hard sets"
+            "identifier": "insightsMuscleDirectnessLink",
+            "labelContains": "No muscle work recorded"
           }
         ]
       }
@@ -54,7 +54,7 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsMuscleDirectnessLink"
+          "identifier": "insightsMovementCoverageCard"
         },
         "direction": "up",
         "maxSwipes": 30
@@ -64,8 +64,8 @@
       "assert": {
         "required": [
           {
-            "identifier": "insightsMuscleDirectnessLink",
-            "labelContains": "No secondary muscle work"
+            "identifier": "insightsMovementCoverageCard",
+            "labelContains": "No classified hard sets"
           }
         ]
       }
@@ -73,7 +73,8 @@
   ],
   "required": [
     {
-      "identifier": "insightsMuscleDirectnessLink"
+      "identifier": "insightsMovementCoverageCard",
+      "labelContains": "No classified hard sets"
     }
   ],
   "forbidden": [

@@ -9,24 +9,22 @@
     ]
   },
   "steps": [
-    {
-      "wait": {
-        "identifier": "insightsShapeInstrument"
-      }
-    },
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsBalanceInstrument"
+          "identifier": "insightsJumpAnatomy"
         },
         "direction": "up",
-        "maxSwipes": 40
+        "maxSwipes": 12
       }
     },
+    { "tap": { "identifier": "insightsJumpBalance" } },
     {
-      "swipe": {
-        "direction": "up",
-        "count": 1
+      "wait": {
+        "identifier": "insightsJumpBalance",
+        "value": "Current chapter"
       }
     }
   ],

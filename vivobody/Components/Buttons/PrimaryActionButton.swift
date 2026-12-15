@@ -50,11 +50,15 @@ struct PrimaryActionButton: View {
     /// much vertically for a subtitle to fit in `Space.actionMin`.
     private static let systemInset = EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10)
 
+    private var foreground: Color {
+        instrument ? Surface.instrument : Tint.onAccent
+    }
+
     @ViewBuilder
     private func styled(_ button: some View) -> some View {
         if instrument {
             button.buttonStyle(.plain)
-                .background { InstrumentActionFace() }
+                .background(accent, in: RoundedRectangle(cornerRadius: Radius.chip, style: .continuous))
         } else {
             button.primaryButtonStyle(accent: accent, controlSize: .small)
         }
@@ -74,7 +78,7 @@ struct PrimaryActionButton: View {
                     if let subtitle {
                         subtitle
                             .font(Typography.caption)
-                            .foregroundStyle(Tint.onAccent.opacity(Opacity.medium))
+                            .foregroundStyle(foreground.opacity(Opacity.medium))
                             // Subtitles carry live clocks (elapsed
                             // time, rest countdowns), which must not
                             // reflow the button as digits change.
@@ -84,7 +88,7 @@ struct PrimaryActionButton: View {
                     Text(title)
                         .font(instrument ? .system(.title3, weight: .semibold) : Typography.title)
                         .tracking(instrument ? -0.5 : 0)
-                        .foregroundStyle(Tint.onAccent)
+                        .foregroundStyle(foreground)
                 }
 
                 Spacer()
@@ -92,7 +96,7 @@ struct PrimaryActionButton: View {
                 if let icon {
                     Image(systemName: icon)
                         .font(Typography.sectionHeading)
-                        .foregroundStyle(Tint.onAccent.opacity(Opacity.strong))
+                        .foregroundStyle(foreground.opacity(Opacity.strong))
                         .accessibilityHidden(true)
                 }
             }

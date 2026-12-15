@@ -192,17 +192,7 @@ nonisolated enum MuscleDevelopment {
             // A report evaluated at `now` must not learn from a
             // scheduled or accidentally future-dated session.
             guard session.date <= now else { continue }
-            advance(&state, to: session.date)
-            var stimulus: [Muscle: Double] = [:]
-            for exercise in session.exercises {
-                guard !isCancelled() else { return state }
-                for (muscle, sets) in exercise.byMuscle {
-                    guard !isCancelled() else { return state }
-                    stimulus[muscle, default: 0] += sets
-                }
-            }
-            guard !isCancelled() else { return state }
-            applyStimulus(stimulus, at: session.date, to: &state)
+            apply(session, to: &state, isCancelled: isCancelled)
         }
 
         // Fade from the last logged session up to the present moment.
@@ -264,4 +254,23 @@ nonisolated enum MuscleDevelopment {
     }
 
     // MARK: - Stimulus from a session
+
+    @discardableResult
+    static func apply(
+        _ session: AnalyticsSessionReplay,
+        to state: inout State,
+        isCancelled: @Sendable () -> Bool
+    ) -> [Muscle: Double] {
+        advance(&state, to: session.date)
+        var stimulus: [Muscle: Double] = [:]
+        for exercise in session.exercises {
+            guard !isCancelled() else { return [:] }
+            for (muscle, sets) in exercise.byMuscle {
+                guard !isCancelled() else { return [:] }
+                stimulus[muscle, default: 0] += sets
+            }
+        }
+        applyStimulus(stimulus, at: session.date, to: &state)
+        return stimulus
+    }
 }

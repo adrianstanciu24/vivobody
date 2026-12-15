@@ -49,9 +49,10 @@ struct ActiveExerciseNameSection<MenuContent: View>: View {
             }
             Text(input.name.replacingOccurrences(of: "-", with: "‑"))
                 .accessibilityLabel(input.name)
-                .font(.system(size: density == .compact ? min(nameSize, 30) : nameSize, weight: .regular))
+                .font(.system(size: density == .compact ? min(nameSize, 30) : nameSize,
+                              weight: .semibold, design: .rounded))
                 .tracking(-1.2)
-                .foregroundStyle(Ink.primary)
+                .foregroundStyle(Ink.training)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.7 : 0.62)
                 .fixedSize(horizontal: false, vertical: true)

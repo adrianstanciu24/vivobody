@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 249.
+Scenario files: 256.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -189,18 +189,22 @@ Scenario files: 249.
 | [history-edit-workout-light](history-edit-workout-light.json) | history | `--seed-history --static-body -settings.weightUnit lb -settings.appearance light` |
 | [history-edit-add-exercise](history-edit-add-exercise.json) | history | `--seed-history --static-body -settings.weightUnit lb -settings.appearance dark` |
 | [insights-accessibility](insights-accessibility.json) | insights | `--ui-test-insights-showcase -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
+| [insights-anatomy](insights-anatomy.json) | insights | `--ui-test-insights-showcase` |
+| [insights-anatomy-zoom](insights-anatomy-zoom.json) | insights | `--ui-test-insights-showcase --static-body` |
 | [insights-balance-shares](insights-balance-shares.json) | insights | `--ui-test-insights-showcase --static-body` |
+| [insights-chapters](insights-chapters.json) | insights | `--ui-test-insights-showcase` |
 | [insights-dimensions-building](insights-dimensions-building.json) | insights | `--ui-test-insights-empty-instruments` |
 | [insights-empty](insights-empty.json) | history | None declared |
 | [insights-hard-sets](insights-hard-sets.json) | insights | `--ui-test-insights-hard-sets` |
 | [insights-load-rep-drivers](insights-load-rep-drivers.json) | insights | `--ui-test-insights-showcase` |
-| [insights-locked](insights-locked.json) | insights | `--ui-test-insights-showcase` (free) |
+| [insights-locked](insights-locked.json) | insights | `--ui-test-insights-showcase --ui-test-lock-insights` (free) |
 | [insights-movement-coverage-accessibility](insights-movement-coverage-accessibility.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
 | [insights-movement-coverage-light](insights-movement-coverage-light.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light` |
 | [insights-movement-coverage](insights-movement-coverage.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-muscle-directness-accessibility](insights-muscle-directness-accessibility.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
 | [insights-muscle-directness-light](insights-muscle-directness-light.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light` |
 | [insights-muscle-directness](insights-muscle-directness.json) | insights | `--ui-test-insights-dimensions --static-body` |
+| [insights-muscle-focus](insights-muscle-focus.json) | insights | `--ui-test-insights-showcase` (free) |
 | [insights-muscle-primary](insights-muscle-primary.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-push-pull](insights-push-pull.json) | insights | `--ui-test-insights-showcase` |
 | [insights-rhythm-cadence](insights-rhythm-cadence.json) | insights | `--ui-test-insights-dimensions --static-body` |

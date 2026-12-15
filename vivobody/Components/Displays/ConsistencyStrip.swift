@@ -2,7 +2,7 @@
 //  ConsistencyStrip.swift
 //  vivobody
 //
-//  Attendance has equal weight on every trained day. Rings mark records;
+//  Attendance has equal weight on every trained day. Trophies mark records;
 //  VoiceOver reads one chronological summary instead of fourteen cells.
 //
 
@@ -64,52 +64,56 @@ struct ConsistencyStrip: View {
     }
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var lit = false
+    @ScaledMetric(relativeTo: .largeTitle) private var countSize: CGFloat = 50
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.xl) {
-            HStack(alignment: .bottom, spacing: Space.md) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.sm))
+        let weeksLayout = typeSize.isAccessibilitySize || weeks > 2
+            ? AnyLayout(VStackLayout(spacing: Space.lg))
+            : AnyLayout(HStackLayout(spacing: Space.sm))
+        VStack(alignment: .leading, spacing: Space.lg) {
+            layout {
                 if typeSize.isAccessibilitySize {
-                    Text(CountLabel.string(sessionCount, "workout")).font(.title2)
+                    Text(CountLabel.string(sessionCount, "workout"))
+                        .font(.system(.title2, design: .rounded, weight: .semibold))
                 } else {
-                    InstrumentReadout(value: "\(sessionCount)", role: .journal, height: 42, limit: 100)
-                        .foregroundStyle(Ink.primary)
-                        .fixedSize()
+                    Text("\(sessionCount)")
+                        .font(.system(size: countSize, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
                     Text(sessionCount == 1 ? "workout" : "workouts")
                         .font(.title3)
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
                 Text("Last \(days) days")
                     .instrumentCaption()
             }
-            if typeSize.isAccessibilitySize || weeks > 2 {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, week in
-                    trace(week, offset: index * 7)
+            .foregroundStyle(Ink.primary)
+            weeksLayout {
+                ForEach(rows, id: \.self) { week in
+                    trace(week)
                 }
-            } else {
-                trace(rows.flatMap(\.self), offset: 0)
             }
         }
-        .onAppear { lit = true }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Training consistency")
         .accessibilityValue(accessibilitySummary)
         .accessibilityIdentifier("todayConsistencyOverview")
     }
 
-    private func trace(_ dates: [Date], offset: Int) -> some View {
+    private func trace(_ dates: [Date]) -> some View {
         let trained = workoutDays
         let records = prDays
         return HStack(spacing: 0) {
-            ForEach(Array(dates.enumerated()), id: \.element) { index, day in
+            ForEach(dates, id: \.self) { day in
                 let isToday = day == todayStart
                 VStack(spacing: Space.sm) {
                     Text(weekdayInitial(day))
                         .foregroundStyle(Ink.tertiary)
                     AttendanceSignal(trained: trained.contains(day), record: records.contains(day))
-                        .opacity(lit || reduceMotion ? 1 : 0)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.32).delay(Double(index + offset) * 0.024), value: lit)
                     Text(day, format: .dateTime.day())
                         .foregroundStyle(isToday ? Tint.primaryText : Ink.secondary)
                         .overlay(alignment: .bottom) {
@@ -152,54 +156,39 @@ struct ConsistencyStrip: View {
 private struct AttendanceSignal: View {
     let trained: Bool
     let record: Bool
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        let dark = scheme == .dark
-        let highContrast = contrast == .increased
         Canvas { context, size in
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let axis = highContrast ? 0.6 : 0.25
-            context.fill(Path(CGRect(x: 0, y: center.y, width: size.width, height: 0.6)),
-                         with: .color(Ink.tertiary.opacity(axis)))
-            for row in -8 ... 8 {
-                let y = center.y + CGFloat(row) * 4
-                context.fill(Path(ellipseIn: CGRect(x: center.x - 0.7, y: y - 0.7, width: 1.4, height: 1.4)),
-                             with: .color(Ink.tertiary.opacity(axis)))
+            let width = min(18, size.width * 0.72)
+            let x = (size.width - width) / 2
+            let pitch = size.height / 12
+            let floor = contrast == .increased ? 0.6 : 0.18
+            for step in 0 ..< 12 {
+                let y = CGFloat(step) * pitch
+                let heat = Double(step) / 11
+                let color = trained
+                    ? Tint.primaryText.opacity(floor + (1 - floor) * heat)
+                    : Ink.tertiary.opacity(floor)
+                let tickWidth = trained || step == 11 ? width : 1.5
+                let mark = CGRect(x: (size.width - tickWidth) / 2, y: y,
+                                  width: tickWidth, height: trained ? pitch - 1 : 1.5)
+                context.fill(Path(mark), with: .color(color))
             }
-            guard trained else {
-                context.fill(Path(CGRect(x: center.x - 3, y: center.y - 0.7, width: 6, height: 1.4)),
-                             with: .color(Ink.tertiary))
-                return
+            if trained {
+                let edge = CGRect(x: x, y: size.height - 2, width: width, height: 2)
+                context.fill(Path(edge), with: .color(Tint.primaryText))
             }
-
-            let glow = Gradient(colors: [.clear, Tint.primary.opacity(0.24), .clear])
-            context.fill(Path(CGRect(origin: .zero, size: size)),
-                         with: .linearGradient(glow, startPoint: .init(x: 0, y: 0), endPoint: .init(x: 0, y: size.height)))
-            let pitch = min(4, size.width / 6)
-            for row in -8 ... 8 {
-                for column in -2 ... 2 {
-                    let energy = max(0, 1 - hypot(Double(row) / 9, Double(column) / 3))
-                    let radius = (0.38 + energy * 1.62) * pitch / 4
-                    let x = center.x + CGFloat(column) * pitch
-                    let y = center.y + CGFloat(row) * 4
-                    let ink = dark
-                        ? Color(red: 1, green: 0.23 + energy * 0.47, blue: 0.06 + energy * 0.18)
-                        : Color(red: 0.88 - energy * 0.15, green: 0.29, blue: 0.02)
-                    context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
-                                 with: .color(ink.opacity(0.48 + energy * 0.52)))
-                }
-            }
-            if record {
-                let ring = Path(ellipseIn: CGRect(x: center.x - 6, y: center.y - 6, width: 12, height: 12))
-                context.fill(ring, with: .color(Surface.instrument))
-                context.stroke(ring, with: .color(Tint.primaryText), lineWidth: 1)
-            }
-            context.fill(Path(ellipseIn: CGRect(x: center.x - 2.5, y: center.y - 2.5, width: 5, height: 5)),
-                         with: .color(record ? Ink.primary : Tint.primary))
         }
-        .frame(height: 74)
+        .frame(height: 48)
+        .padding(.top, 15)
+        .overlay(alignment: .top) {
+            if trained, record {
+                Image(systemName: "trophy.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Ink.primary)
+            }
+        }
     }
 }
 

@@ -4,7 +4,7 @@
 //
 //  The height of Today's trained-body figure. It latches the scroll container
 //  that holds the figure, so transient layout passes do not re-scale the
-//  model, and caps the height so the turntable fits a narrow pane. In both
+//  model, and caps the height so the full body fits a narrow pane. In both
 //  layouts the figure takes the height left above the measured bar.
 //
 
@@ -74,7 +74,8 @@ struct TodayHeroSizing {
     func heroHeight(accessibility: Bool) -> CGFloat {
         guard containerHeight > 0 else { return 0 }
         let bar = pinnedBar.width == containerWidth ? pinnedBar.height : 88
-        let available = containerHeight - bar - 160
-        return max(220, min(accessibility ? 360 : available, containerWidth * 1.28))
+        let available = containerHeight - bar - 12
+        let height = accessibility ? min(440, available) : available
+        return max(220, min(height, containerWidth * 1.58))
     }
 }

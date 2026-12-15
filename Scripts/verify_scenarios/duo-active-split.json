@@ -52,7 +52,7 @@
           },
           {
             "label": "Sets",
-            "role": "AXSlider",
+            "role": "AXIncrementor",
             "value": "2"
           },
           {

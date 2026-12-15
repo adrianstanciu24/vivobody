@@ -3,11 +3,11 @@
 //  vivobody
 //
 //  SwiftUI wrapper around the anatomical body model. Hosts a single
-//  `SCNView` (transparent background, so the black screen shows
+//  SceneKit surface (transparent background, so the screen shows
 //  through) and adds a horizontal drag-to-rotate gesture that spins
 //  only the "bodyPivot" node about its vertical axis.
 //
-//  At rest the figure idles on its turntable — a slow constant drift
+//  Today holds its camera mark. Library idles on a turntable with a slow drift
 //  so the hero never reads as a screenshot. How fast it drifts is a
 //  user preference (`BodyDriftSpeed`, set in Settings, Low by
 //  default); the rest of the tuning lives in the `Drift` enum. The
@@ -92,10 +92,10 @@ struct RotatableBodyModel: UIViewRepresentable {
         static let hapticMargin: Float = 1.15
     }
 
-    /// Height, in points, the SCNView is pinned to via an explicit
+    /// Height, in points, the viewport is pinned to via an explicit
     /// constraint. The figure's scale is bound to this drawable
     /// height, so it MUST stay constant for the model to hold a fixed
-    /// size. We deliberately do NOT let the SCNView track its
+    /// size. We deliberately do NOT let the viewport track its
     /// SwiftUI container: inside a ScrollView the container's height
     /// flexes (safe-area / large-title collapse), and a SwiftUI
     /// `.frame(height:)` on a representable doesn't reliably pin the
@@ -107,8 +107,11 @@ struct RotatableBodyModel: UIViewRepresentable {
     /// development or temporary exercise anatomy.
     var channels: [String: MuscleMapChannels] = [:]
 
-    var initialAngle: Float = 0
-    var inspecting: Bool? = nil
+    var thermal: ThermalFocus?
+    var thermalVisible = true
+    var workoutSculpture: WorkoutSculpture?
+    var onPick: ((ThermalFocus.Pick?) -> Void)?
+    var anatomyZoom: Binding<AnatomyZoom>?
 
     /// Reports the pivot's live Y rotation (radians) on every change —
     /// drag and coast alike. The specimen stage's degree ticks ride
@@ -142,21 +145,6 @@ struct RotatableBodyModel: UIViewRepresentable {
         context.environment.colorScheme == .dark ? .dark : .light
     }
 
-    private static let sculptedLight = """
-    #pragma body
-    float3 n = normalize(float3(_surface.normal));
-    float key = saturate(dot(n, normalize(float3(-.72,.92,.54))));
-    float fill = saturate(dot(n, normalize(float3(.9,.38,.22))));
-    float side = saturate(dot(n, normalize(float3(-.73,.25,-.50))));
-    float rim = pow(1.-saturate(n.z),3.);
-    float spec = pow(saturate(dot(n,normalize(float3(-.4,.42,.91)))),32.);
-    float stripe = pow(saturate(dot(n,normalize(float3(.68,.42,.56)))),14.);
-    float3 metal = sqrt(float3(_surface.diffuse.rgb))*(.23+1.1*key+.45*fill);
-    metal += float3(.92,.97,1.)*(.42*spec+.59*side+.33*stripe+.35*rim);
-    float3 lit = mix(float3(_output.color.rgb), metal*metal, .65);
-    _output.color.rgb = lit;
-    """
-
     func makeUIView(context: Context) -> UIView {
         let interval = GraphicsPerformanceSignposts.begin("RotatableBodyModel.makeUIView")
         defer { GraphicsPerformanceSignposts.end("RotatableBodyModel.makeUIView", interval) }
@@ -166,58 +154,101 @@ struct RotatableBodyModel: UIViewRepresentable {
         container.clipsToBounds = false
 
         let theme = Self.theme(for: context)
-        let scnView = SCNView()
-        scnView.backgroundColor = .clear
-        scnView.allowsCameraControl = false
-        scnView.antialiasingMode = .multisampling4X
-        scnView.autoenablesDefaultLighting = false
-        scnView.scene = BodyModelScene.make(channels: channels, theme: theme)
-        scnView.preferredFramesPerSecond = 30
+        let scene: SCNScene?
+        if let workoutSculpture {
+            scene = workoutSculpture.scene
+            context.coordinator.workoutSculpture = workoutSculpture
+            container.isUserInteractionEnabled = false
+        } else {
+            scene = BodyModelScene.make(channels: channels, theme: theme, thermal: thermal != nil)
+        }
+        let viewport: UIView
+        if thermal != nil {
+            viewport = ThermalViewport(scene: scene)
+        } else {
+            let scnView = SCNView()
+            scnView.allowsCameraControl = false
+            scnView.antialiasingMode = .multisampling4X
+            scnView.autoenablesDefaultLighting = false
+            scnView.scene = scene
+            scnView.preferredFramesPerSecond = 30
+            scnView.pointOfView = scene?.rootNode.childNodes.first { $0.camera != nil }
+            viewport = scnView
+        }
         context.coordinator.appliedChannels = channels
         context.coordinator.appliedTheme = theme
-        scnView.pointOfView = scnView.scene?.rootNode.childNodes.first { $0.camera != nil }
-        scnView.translatesAutoresizingMaskIntoConstraints = false
-        scnView.tag = Self.viewTag
-        container.addSubview(scnView)
+        viewport.backgroundColor = .clear
+        viewport.translatesAutoresizingMaskIntoConstraints = false
+        viewport.tag = Self.viewTag
+        container.addSubview(viewport)
 
-        let heightConstraint = scnView.heightAnchor.constraint(equalToConstant: renderHeight)
+        let heightConstraint = viewport.heightAnchor.constraint(equalToConstant: renderHeight)
         context.coordinator.heightConstraint = heightConstraint
         NSLayoutConstraint.activate([
-            scnView.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            scnView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            scnView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            viewport.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            viewport.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            viewport.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             heightConstraint
         ])
 
-        let pan = HorizontalPanGesture(
-            target: context.coordinator,
-            action: #selector(Coordinator.handlePan(_:))
-        )
-        container.addGestureRecognizer(pan)
+        if workoutSculpture == nil {
+            let turn = HorizontalPanGesture(
+                target: context.coordinator, action: #selector(Coordinator.handlePan(_:))
+            )
+            if anatomyZoom != nil {
+                turn.maximumNumberOfTouches = 1
+                container.isMultipleTouchEnabled = true
+                let gesture = AnatomyGesture(target: context.coordinator, action: #selector(Coordinator.handleZoom(_:)))
+                container.addGestureRecognizer(gesture)
+                context.coordinator.zoomGesture = gesture
+            }
+            container.addGestureRecognizer(turn)
+        }
         context.coordinator.onRotation = onRotation
         context.coordinator.driftSpeed = driftSpeed
-        context.coordinator.scnView = scnView
-        context.coordinator.pivot = scnView.scene?.rootNode.childNode(
+        context.coordinator.viewport = viewport
+        context.coordinator.pivot = scene?.rootNode.childNode(
             withName: "bodyPivot",
             recursively: true
         )
-        if inspecting != nil {
-            context.coordinator.pivot?.enumerateChildNodes { node, _ in
-                node.geometry?.firstMaterial?.shaderModifiers = [.fragment: Self.sculptedLight]
+        if let thermal {
+            context.coordinator.onPick = onPick
+            if onPick != nil {
+                container.addGestureRecognizer(UITapGestureRecognizer(
+                    target: context.coordinator, action: #selector(Coordinator.handleTap(_:))
+                ))
             }
+            updateThermal(thermal, context: context)
+        } else {
+            context.coordinator.beginIdleDrift()
         }
-        context.coordinator.pivot?.eulerAngles.y = initialAngle
-        context.coordinator.focus(inspecting, animated: false)
-        context.coordinator.beginIdleDrift()
 
         return container
+    }
+
+    private func updateThermal(_ focus: ThermalFocus, context: Context) {
+        context.coordinator.anatomyZoom = anatomyZoom
+        var focus = focus
+        if let gesture = context.coordinator.zoomGesture {
+            gesture.isEnabled = focus.pick == nil
+            if gesture.state == .began || gesture.state == .changed {
+                focus.pose = gesture.zoom.pose
+            }
+        }
+        let motion = !context.environment.accessibilityReduceMotion && !Self.isStaticBodyForced
+        let live = thermalVisible && context.environment.scenePhase == .active
+        context.coordinator.frame(focus, channels: channels, animated: motion, visible: live)
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {
         context.coordinator.heightConstraint?.constant = renderHeight
         context.coordinator.onRotation = onRotation
         context.coordinator.setDriftSpeed(driftSpeed)
-        context.coordinator.focus(inspecting, animated: !context.environment.accessibilityReduceMotion)
+        context.coordinator.onPick = onPick
+        if let thermal {
+            updateThermal(thermal, context: context)
+            return
+        }
 
         // Re-tint in place when the development map changes (e.g. a
         // workout was just archived) or the resolved colour scheme
@@ -254,19 +285,149 @@ struct RotatableBodyModel: UIViewRepresentable {
         var appliedTheme: BodyModelTheme = .dark
         var onRotation: ((Double) -> Void)?
         var driftSpeed: BodyDriftSpeed = .low
-        weak var scnView: SCNView?
+        weak var viewport: UIView?
         weak var pivot: SCNNode?
-        private var focused: Bool?
+        var workoutSculpture: WorkoutSculpture?
+        var onPick: ((ThermalFocus.Pick?) -> Void)?
+        var anatomyZoom: Binding<AnatomyZoom>?
+        weak var zoomGesture: AnatomyGesture?
+        private var focus: ThermalFocus?
+        private var move: ThermalMove?
+        private var history: ThermalSculpture.History?
+        private var breathing = false
 
-        func focus(_ inspecting: Bool?, animated: Bool) {
-            guard let inspecting, focused != inspecting, let eye = scnView?.pointOfView else { return }
-            focused = inspecting
-            SCNTransaction.begin()
-            SCNTransaction.animationDuration = animated ? 0.44 : 0
-            SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            eye.position = SCNVector3(0, inspecting ? 1.38 : 0.878, 3.70)
-            eye.camera?.fieldOfView = inspecting ? 15.1 : 31.7
-            SCNTransaction.commit()
+        func frame(_ next: ThermalFocus, channels: [String: MuscleMapChannels], animated: Bool, visible: Bool) {
+            guard let view = viewport as? ThermalViewport, let scene = view.renderer.scene,
+                  let eye = view.renderer.pointOfView, let pivot else { return }
+            let shouldBreathe = workoutSculpture == nil && animated && visible && !next.history && next.pick == nil
+                && next.framing.y > 1 && !ProcessInfo.processInfo.isLowPowerModeEnabled
+            if breathing != shouldBreathe {
+                breathing = shouldBreathe
+                ThermalSculpture.breathe(in: scene, enabled: breathing)
+                view.setNeedsDisplay()
+            }
+            defer {
+                if breathing || (visible && (move != nil || history?.active == true)) {
+                    startMotionLink()
+                } else if motionLink != nil {
+                    stopMotion()
+                }
+            }
+            let liveHistory = animated && visible && focus != nil && !ProcessInfo.processInfo.isLowPowerModeEnabled
+            if !liveHistory, history?.active == true {
+                history?.finish()
+                view.setNeedsDisplay()
+            }
+            // SwiftUI can create the scene before the scroll pane is attached.
+            // Hold the first mark until visibility is confirmed.
+            if next == focus, appliedChannels == channels {
+                guard let move else { return }
+                if !animated || (!visible && motionLink != nil) || (next.timeline && !liveHistory) {
+                    move.apply(1, eye: eye, pivot: pivot)
+                    self.move = nil
+                    view.setNeedsDisplay()
+                }
+                return
+            }
+            let previous = focus ?? workoutSculpture?.lastFocus
+            let opening = workoutSculpture == nil && focus == nil && next.pick == nil && !next.history && animated
+            let reveal = workoutSculpture?.didReveal == false && next.exerciseID == nil
+            // A sheet may first propose zero height. Follow layout changes
+            // immediately; only travel between distinct workout pages.
+            let changesPage = previous != nil && previous?.exerciseID != next.exerciseID
+            let animate = next.timeline ? liveHistory : animated && (opening || visible && (workoutSculpture == nil || changesPage))
+            let sweeps: [ThermalSculpture.Sweep]
+            if next.timeline {
+                if history == nil {
+                    history = ThermalSculpture.History(pivot: pivot)
+                }
+                let isolationChanged = next.pick?.muscle != focus?.pick?.muscle
+                if focus == nil || isolationChanged || appliedChannels != channels {
+                    let duration = isolationChanged || next.pose.angle != focus?.pose.angle ? 0.36 : 0.14
+                    history?.retarget(channels, pick: next.pick, duration: animate ? duration : 0)
+                    appliedChannels = channels
+                }
+                if next == focus {
+                    if !animate {
+                        move?.apply(1, eye: eye, pivot: pivot)
+                        move = nil
+                        view.setNeedsDisplay()
+                    }
+                    return
+                }
+                sweeps = []
+            } else {
+                sweeps = ThermalSculpture.transition(in: scene, channels: channels, focus: next,
+                                                     opening: opening, duration: animate ? 0.38 : 0)
+            }
+            let path = ThermalMove(eye: eye, pivot: pivot, previous: previous, next: next,
+                                   opening: opening, reveal: reveal && animate, sweeps: sweeps)
+            workoutSculpture?.lastFocus = next
+            if reveal {
+                workoutSculpture?.didReveal = true
+            }
+            appliedChannels = channels
+            focus = next
+            lastQuadrant = nil
+            if animate {
+                move = path
+                path.apply(0, eye: eye, pivot: pivot)
+            } else {
+                move = nil
+                path.apply(1, eye: eye, pivot: pivot)
+            }
+            view.setNeedsDisplay()
+        }
+
+        @objc func handleZoom(_ gesture: AnatomyGesture) {
+            guard let anatomyZoom, let view = viewport as? ThermalViewport,
+                  let eye = view.renderer.pointOfView else { return }
+            switch gesture.state {
+            case .began:
+                var start = anatomyZoom.wrappedValue
+                if move != nil, let field = eye.camera?.fieldOfView {
+                    start = AnatomyZoom(position: eye.position, field: field)
+                    focus?.pose = start.pose
+                    move = nil
+                    if history?.active != true {
+                        stopMotion()
+                    }
+                }
+                gesture.begin(at: start, in: view)
+            case .changed:
+                gesture.update(in: view)
+                let pose = gesture.zoom.pose
+                guard focus?.pose != pose else { return }
+                focus?.pose = pose
+                SCNTransaction.begin()
+                SCNTransaction.disableActions = true
+                eye.position = SCNVector3(pose.x, pose.y, Float(ThermalMove.cameraZ))
+                eye.camera?.fieldOfView = pose.field
+                SCNTransaction.commit()
+                view.setNeedsDisplay()
+                // Only the chrome needs updating mid-gesture. Don't rebuild
+                // the history report or re-tint every mesh for every touch.
+                if gesture.zoom.enlarged != anatomyZoom.wrappedValue.enlarged {
+                    anatomyZoom.wrappedValue = gesture.zoom
+                }
+            case .ended, .cancelled:
+                anatomyZoom.wrappedValue = gesture.zoom
+            default:
+                break
+            }
+        }
+
+        @objc func handleTap(_ gesture: UITapGestureRecognizer) {
+            guard let view = viewport as? ThermalViewport else { return }
+            guard let hit = view.pick(at: gesture.location(in: view)),
+                  let name = hit.node.name,
+                  let muscle = Muscle.allCases.first(where: { $0.nodeNames.contains(name) })
+            else {
+                onPick?(nil)
+                return
+            }
+            let p = hit.worldCoordinates
+            onPick?(ThermalFocus.Pick(muscle: muscle, point: SIMD3(p.x, p.y, p.z)))
         }
 
         private var lastX: CGFloat = 0
@@ -295,19 +456,38 @@ struct RotatableBodyModel: UIViewRepresentable {
             let translation = gesture.translation(in: container)
             switch gesture.state {
             case .began:
-                stopMotion()
-            case .changed:
-                let delta = Float(translation.x - lastX)
-                pivot.eulerAngles.y += delta * RotatableBodyModel.sensitivity
-                lastX = translation.x
-                report(pivot, withHaptics: true)
-            case .ended:
+                if focus == nil {
+                    stopMotion()
+                } else {
+                    move?.takeControl()
+                    report(pivot, withHaptics: false)
+                }
+                if focus?.pick != nil {
+                    onPick?(nil)
+                }
+            case .ended where focus == nil:
                 lastX = 0
                 release(
                     flick: Float(gesture.velocity(in: container).x) * RotatableBodyModel.sensitivity
                 )
+            case .changed, .ended:
+                let delta = Float(translation.x - lastX)
+                if focus != nil {
+                    // The paused viewport won't draw an implicit animation to
+                    // completion. Present the exact drag angle, including lift.
+                    SCNTransaction.begin()
+                    SCNTransaction.disableActions = true
+                    pivot.eulerAngles.y += delta * RotatableBodyModel.sensitivity
+                    SCNTransaction.commit()
+                    viewport?.setNeedsDisplay()
+                } else {
+                    pivot.eulerAngles.y += delta * RotatableBodyModel.sensitivity
+                }
+                lastX = gesture.state == .ended ? 0 : translation.x
+                report(pivot, withHaptics: true)
             case .cancelled, .failed:
                 lastX = 0
+                guard focus == nil else { return }
                 scheduleDriftResume()
             default:
                 break
@@ -331,7 +511,7 @@ struct RotatableBodyModel: UIViewRepresentable {
         /// setting must never take the model back from a finger that
         /// is holding it, or cut short a park's grace period.
         func setDriftSpeed(_ speed: BodyDriftSpeed) {
-            guard speed != driftSpeed else { return }
+            guard focus == nil, speed != driftSpeed else { return }
             driftSpeed = speed
             guard motionLink != nil else { return }
             beginIdleDrift()
@@ -375,9 +555,20 @@ struct RotatableBodyModel: UIViewRepresentable {
                 stopMotion()
                 return
             }
-            // Hold position while off-window (e.g. another tab is up):
-            // no motion the user can't see, no SceneKit re-renders.
-            guard scnView?.window != nil else { return }
+            guard let viewport, viewport.window != nil, !viewport.bounds.isEmpty else { return }
+            if let view = viewport as? ThermalViewport {
+                history?.advance(at: link.targetTimestamp)
+                if let eye = view.renderer.pointOfView,
+                   move?.advance(at: link.timestamp, eye: eye, pivot: pivot) == true
+                {
+                    move = nil
+                }
+                view.setNeedsDisplay()
+                if move == nil, !breathing, history?.active != true {
+                    stopMotion()
+                }
+                return
+            }
             let dt = Float(link.targetTimestamp - link.timestamp)
             velocity = targetVelocity + (velocity - targetVelocity) * exp(-Drift.approachRate * dt)
             pivot.eulerAngles.y += velocity * dt
@@ -390,6 +581,7 @@ struct RotatableBodyModel: UIViewRepresentable {
             resumeTask = nil
             motionLink?.invalidate()
             motionLink = nil
+            move = nil
             velocity = 0
         }
 
@@ -400,7 +592,11 @@ struct RotatableBodyModel: UIViewRepresentable {
             onRotation?(angle)
             let quadrant = Int((angle / (.pi / 2)).rounded(.down))
             if withHaptics, let last = lastQuadrant, quadrant != last {
-                Haptics.tick(playsSound: false)
+                if focus != nil {
+                    Haptics.selection(playsSound: false)
+                } else {
+                    Haptics.tick(playsSound: false)
+                }
             }
             lastQuadrant = quadrant
         }

@@ -5,7 +5,8 @@
     "tab": "insights",
     "free": true,
     "arguments": [
-      "--ui-test-insights-showcase"
+      "--ui-test-insights-showcase",
+      "--ui-test-lock-insights"
     ]
   },
   "steps": [
@@ -28,6 +29,8 @@
     }
   ],
   "forbidden": [
+    { "identifier": "insightsAnatomy" },
+    { "identifier": "insightsTimeline" },
     {
       "identifier": "insightsExerciseMixLink"
     },

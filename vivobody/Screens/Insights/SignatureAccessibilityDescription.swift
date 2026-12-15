@@ -2,8 +2,8 @@
 //  SignatureAccessibilityDescription.swift
 //  vivobody
 //
-//  Adapts a Training Signature into the exact spoken equivalent of the
-//  Canvas instrument. A pure input keeps empty, populated, and defensive
+//  Adapts a Training Signature into the spoken equivalent of the
+//  share rails. A pure input keeps empty, populated, and defensive
 //  no-volume wording deterministic without coupling semantics to drawing.
 //
 
@@ -47,6 +47,6 @@ enum SignatureAccessibilityDescription {
         } else {
             "No completed muscle-targeted strength work yet."
         }
-        return "Training shape. \(volume) \(input.identityLine). Dashed outlines show an even six-way split."
+        return "Training shape. \(volume) \(input.identityLine). Dashed markers show an even six-way split."
     }
 }

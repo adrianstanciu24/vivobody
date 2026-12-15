@@ -60,6 +60,7 @@ struct ExerciseMixLink: View {
                 SectionHeader(title: "Exercise mix", trailing: "last 4 weeks", showsDisclosure: true)
                 exerciseCard
             }
+            .contentShape(Rectangle())
             .multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
@@ -72,27 +73,25 @@ struct ExerciseMixLink: View {
 
     private var exerciseCard: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            if let top = board.top {
-                mixSummary(
-                    name: top.name,
-                    share: top.share,
-                    stacked: dynamicTypeSize.isAccessibilitySize
-                )
-                mixShareBar(leadingShare: top.share)
-                Text("Your most-trained exercise's share of your working sets.")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if board.hasAny {
+                ForEach(board.stats.prefix(3)) { stat in
+                    let layout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading))
+                        : AnyLayout(HStackLayout())
+                    layout {
+                        Text(stat.name)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text("\(stat.sets) of \(board.totalSets) sets")
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundStyle(Ink.secondary)
+                    }
+                    .frame(minHeight: Space.tapMin)
+                    Divider()
+                }
             } else {
-                Text("No recent strength sets")
-                    .font(Typography.body)
-                    .foregroundStyle(Ink.secondary)
+                Text("No recent strength sets").foregroundStyle(Ink.secondary)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(Space.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
     }
 
     private var exerciseAccessibilityLabel: String {
@@ -120,6 +119,7 @@ struct RepMixLink: View {
                 SectionHeader(title: "Rep mix", trailing: "last 12 weeks", showsDisclosure: true)
                 repCard
             }
+            .contentShape(Rectangle())
             .multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
@@ -131,28 +131,25 @@ struct RepMixLink: View {
     }
 
     private var repCard: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
+        VStack(alignment: .leading, spacing: Space.lg) {
             if let dominant = mix.dominant {
-                mixSummary(
-                    name: dominant.label,
-                    share: mix.share(dominant),
-                    stacked: dynamicTypeSize.isAccessibilitySize
-                )
-                mixShareBar(leadingShare: mix.share(dominant))
-                Text("Your most common rep range's share of your sets.")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                GeometryReader { proxy in
+                    HStack(spacing: 0) {
+                        ForEach(IntensityZone.allCases, id: \.self) { zone in
+                            Rectangle()
+                                .fill(zone == dominant ? Tint.primary : zone == .endurance ? Ink.tertiary : Ink.studio)
+                                .frame(width: proxy.size.width * mix.share(zone))
+                        }
+                    }
+                }
+                .frame(height: 10)
+                StatStrip(stats: IntensityZone.allCases.map { zone in
+                    Stat(value: signatureShareLabel(mix.share(zone)), label: "\(zone.repRange) reps")
+                }, edgeAligned: true)
             } else {
-                Text("No recent rep-tracked sets")
-                    .font(Typography.body)
-                    .foregroundStyle(Ink.secondary)
+                Text("No recent rep-tracked sets").foregroundStyle(Ink.secondary)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(Space.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
     }
 
     private var repAccessibilityLabel: String {
@@ -168,73 +165,35 @@ private struct InsightsDrilloutRow: View {
     let title: String
     let value: String
     let accessibilityIdentifier: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: Space.lg) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm))
+            : AnyLayout(HStackLayout(spacing: Space.lg))
+        layout {
             Text(title)
                 .font(Typography.title)
                 .foregroundStyle(Ink.primary)
-            Spacer(minLength: Space.sm)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(value)
                 .font(Typography.statValueCompact)
                 .foregroundStyle(Tint.primaryText)
                 .monospacedDigit()
-            Image(systemName: "chevron.right")
-                .font(Typography.sectionHeading)
-                .foregroundStyle(Ink.tertiary)
-                .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: "chevron.right")
+                    .font(Typography.sectionHeading)
+                    .foregroundStyle(Ink.tertiary)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(minHeight: Space.rowMin)
-        .padding(.horizontal, Space.xl)
-        .contentCard()
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier(accessibilityIdentifier)
         .accessibilityLabel("\(title), \(value)")
         .accessibilityHint("Opens the full comparison board")
     }
-}
-
-private func mixSummary(name: String, share: Double, stacked: Bool) -> some View {
-    let layout = stacked
-        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
-        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.md))
-
-    return layout {
-        Text(name)
-            .font(Typography.title)
-            .foregroundStyle(Ink.primary)
-            .fixedSize(horizontal: false, vertical: true)
-        if !stacked {
-            Spacer(minLength: Space.sm)
-        }
-        Text(percent(share))
-            .font(Typography.statValue)
-            .foregroundStyle(Tint.primaryText)
-            .monospacedDigit()
-            .fixedSize()
-    }
-}
-
-private func mixShareBar(leadingShare: Double) -> some View {
-    let leadingShare = min(1, max(0, leadingShare))
-    let hasRemainder = leadingShare < 1
-    let gap = hasRemainder ? Space.xs : 0
-    return GeometryReader { proxy in
-        let availableWidth = max(0, proxy.size.width - gap)
-        HStack(spacing: gap) {
-            Capsule()
-                .fill(Tint.primary)
-                .frame(width: availableWidth * leadingShare)
-
-            if hasRemainder {
-                Capsule()
-                    .fill(Surface.edgeBright)
-                    .frame(width: availableWidth * (1 - leadingShare))
-            }
-        }
-    }
-    .frame(height: InstrumentBarHeight.standard)
-    .accessibilityHidden(true)
 }
 
 private func percent(_ share: Double) -> String {

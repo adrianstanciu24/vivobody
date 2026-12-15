@@ -13,104 +13,44 @@
     ]
   },
   "steps": [
-    {
-      "wait": {
-        "identifier": "insightsShapeInstrument",
-        "role": "AXHeading"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "identifier": "insightsExerciseMixLink",
-            "role": "AXButton"
-          }
-        ],
-        "forbidden": [
-          {
-            "identifier": "insightsEmptyState"
-          },
-          {
-            "identifier": "insightsLoadInstrument"
-          }
-        ]
-      }
-    },
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsLoadInstrument",
-          "role": "AXHeading"
+          "identifier": "insightsJumpAnatomy"
         },
         "direction": "up",
-        "maxSwipes": 30
+        "maxSwipes": 12
       }
     },
+    { "tap": { "identifier": "insightsJumpAnatomy" } },
+    { "wait": { "identifier": "insightsMuscleDirectnessLink" } },
+    { "tap": { "identifier": "insightsJumpPerformance" } },
+    { "wait": { "identifier": "insightsLoadInstrument" } },
+    { "tap": { "identifier": "insightsJumpRhythm" } },
+    { "wait": { "identifier": "insightsRhythmInstrument" } },
+    { "tap": { "identifier": "insightsJumpBalance" } },
+    { "wait": { "identifier": "insightsBalanceInstrument" } },
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsBalanceInstrument",
-          "role": "AXHeading"
+          "identifier": "insightsBalanceAllLink"
         },
         "direction": "up",
-        "maxSwipes": 30
+        "maxSwipes": 12
       }
     },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "insightsBalanceAllLink",
-          "role": "AXButton"
-        },
-        "direction": "up",
-        "maxSwipes": 30
-      }
-    },
-    {
-      "tap": {
-        "identifier": "insightsBalanceAllLink",
-        "role": "AXButton"
-      }
-    },
-    {
-      "wait": {
-        "identifier": "insightsBalanceAllInstrument",
-        "role": "AXHeading"
-      }
-    },
+    { "tap": { "identifier": "insightsBalanceAllLink" } },
+    { "wait": { "identifier": "insightsBalanceAllInstrument" } },
     {
       "tapAt": {
         "xFraction": 0.948,
         "yFraction": 0.221
       }
     },
-    {
-      "wait": {
-        "identifier": "insightsBalanceAllLink",
-        "role": "AXButton"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "insightsRhythmInstrument",
-          "role": "AXHeading"
-        },
-        "direction": "up",
-        "maxSwipes": 30
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "insightsMuscleDirectnessLink",
-          "role": "AXButton"
-        },
-        "direction": "up",
-        "maxSwipes": 30
-      }
-    }
+    { "wait": { "identifier": "insightsBalanceAllLink" } },
+    { "tap": { "identifier": "insightsJumpAnatomy" } }
   ],
   "required": [
     {

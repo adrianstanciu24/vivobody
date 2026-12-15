@@ -128,7 +128,7 @@ nonisolated struct TodayUpNextPresentation: Equatable {
         templateName = source.templateName
         scheduleText = Self.scheduleText(daysUntil: source.daysUntil)
         durationEstimate = Self.durationEstimate(
-            exercises: source.exercises,
+            sets: source.exercises.reduce(0) { $0 + $1.effectiveSetCount },
             defaultRestSeconds: defaultRestSeconds
         )
         metadata = Self.metadata(
@@ -186,11 +186,10 @@ nonisolated struct TodayUpNextPresentation: Equatable {
         }
     }
 
-    private static func durationEstimate(
-        exercises: [Source.Exercise],
+    static func durationEstimate(
+        sets: Int,
         defaultRestSeconds: Int
     ) -> String? {
-        let sets = exercises.reduce(0) { $0 + $1.effectiveSetCount }
         guard sets > 0 else { return nil }
         let rest = defaultRestSeconds > 0
             ? defaultRestSeconds

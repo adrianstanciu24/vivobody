@@ -10,6 +10,7 @@ import VivoKit
 
 struct MovementCoverageSection: View {
     let report: MovementCoverage
+    @State private var selected: MovementPlane?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -28,7 +29,13 @@ struct MovementCoverageSection: View {
                 .fixedSize(horizontal: false, vertical: true)
             if report.hasData {
                 ForEach(MovementPlane.allCases, id: \.self) { plane in
-                    planeRow(plane)
+                    Button {
+                        selected = selected == plane ? nil : plane
+                    } label: {
+                        planeRow(plane).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .multilineTextAlignment(.leading)
                 }
             } else {
                 Text("No classified hard sets yet")
@@ -39,12 +46,24 @@ struct MovementCoverageSection: View {
                     .font(Typography.caption).foregroundStyle(Ink.secondary)
             }
         }
-        .padding(Space.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("insightsMovementCoverageCard")
         .accessibilityLabel(accessibilityLabel)
+        .accessibilityActions {
+            if report.hasData {
+                ForEach(MovementPlane.allCases, id: \.self) { plane in
+                    Button(plane.displayName) { selected = selected == plane ? nil : plane }
+                }
+            }
+        }
+        .accessibilityValue(selected.map(detail) ?? "")
+        .insightDetents(selected)
+    }
+
+    private func detail(_ plane: MovementPlane) -> String {
+        let amount = InsightsFormat.setsLabel(report.setsByPlane[plane, default: 0])
+        return "\(plane.displayName): \(amount) of \(InsightsFormat.setsLabel(report.classifiedSets)) classified hard sets. Multi-plane exercises split credit equally."
     }
 
     private static let caption = "Which directions your hard sets (working sets close to failure) move in."
@@ -81,6 +100,12 @@ struct MovementCoverageSection: View {
                     .font(Typography.caption).foregroundStyle(Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 FractionBar(value: report.share(plane), track: Surface.edge, fill: Tint.primary, height: InstrumentBarHeight.micro)
+                if plane == selected {
+                    Text(detail(plane))
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .accessibilityElement(children: .ignore)

@@ -28,7 +28,7 @@
       "assert": {
         "required": [
           {
-            "label": "Current training development body model",
+            "label": "Interactive body model",
             "role": "AXButton"
           },
           {
@@ -77,7 +77,7 @@
             "role": "AXButton"
           },
           {
-            "label": "Current training development body model",
+            "label": "Interactive body model",
             "role": "AXButton"
           }
         ]

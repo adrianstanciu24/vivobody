@@ -19,6 +19,7 @@ extension TodayScreen {
             instrument: true,
             title: startsFreshDirectly ? "Start fresh workout" : "Start workout",
             icon: "arrow.right",
+            accent: Ink.studio,
             inputLabels: startsFreshDirectly
                 ? ["Start fresh workout", "Start fresh", "New workout"]
                 : ["Start workout", "Start", "Begin"],
@@ -47,6 +48,7 @@ extension TodayScreen {
             title: session.isAllComplete ? "Finish workout" : "Resume workout",
             subtitle: activeWorkoutStatus(session),
             icon: "arrow.right",
+            accent: Ink.studio,
             inputLabels: session.isAllComplete
                 ? ["Finish workout", "Finish", "Workout"]
                 : ["Resume workout", "Resume", "Workout"]

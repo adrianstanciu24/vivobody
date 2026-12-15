@@ -175,11 +175,6 @@ extension ActiveExerciseCard {
                     metricInstrument
                         .padding(.vertical, density.instrumentPadding)
                         .frame(maxHeight: scrolls ? nil : .infinity)
-                        .background {
-                            if isActive, let exposure {
-                                ExerciseExposure(owner: exposure, group: exercise.group, involvement: exercise.muscleInvolvement, weight: displayedWeight)
-                            }
-                        }
                     effortSection
                 }
                 actionArea

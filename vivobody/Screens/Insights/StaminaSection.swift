@@ -22,6 +22,7 @@ struct StaminaSection: View {
                 SectionHeader(title: "Set-series stamina", trailing: "all time", showsDisclosure: true)
                 card
             }
+            .contentShape(Rectangle())
             .multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
@@ -50,9 +51,7 @@ struct StaminaSection: View {
                 }
             }
         }
-        .padding(Space.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
     }
 
     private var emptyCaption: String {

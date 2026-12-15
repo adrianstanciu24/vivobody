@@ -1,0 +1,123 @@
+{
+  "name": "insights-chapters",
+  "launch": {
+    "reset": true,
+    "tab": "insights",
+    "arguments": [
+      "--ui-test-insights-showcase"
+    ]
+  },
+  "steps": [
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsJumpAnatomy"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    },
+    { "tap": { "identifier": "insightsJumpAnatomy" } },
+    {
+      "wait": {
+        "identifier": "insightsJumpAnatomy",
+        "value": "Current chapter"
+      }
+    },
+    { "tap": { "identifier": "insightsRegion-back" } },
+    {
+      "wait": {
+        "identifier": "insightsRegionPortrait",
+        "labelContains": "Back, 21 percent"
+      }
+    },
+    { "tap": { "identifier": "insightsJumpPerformance" } },
+    {
+      "wait": {
+        "identifier": "insightsJumpPerformance",
+        "value": "Current chapter"
+      }
+    },
+    { "wait": { "identifier": "insightsLoadReading" } },
+    {
+      "tapIn": {
+        "selector": { "label": "Training load trend" },
+        "xFraction": 0.14,
+        "yFraction": 0.50
+      }
+    },
+    { "wait": { "identifier": "insightsLoadReading", "labelContains": "A personal range needs" } },
+    { "swipe": { "direction": "right", "lane": { "label": "Training load trend" } } },
+    { "wait": { "identifier": "insightsLoadReading", "labelContains": "Personal range:" } },
+    { "tap": { "identifier": "insightsJumpRhythm" } },
+    {
+      "wait": {
+        "identifier": "insightsJumpRhythm",
+        "value": "Current chapter"
+      }
+    },
+    { "wait": { "identifier": "insightsCalendarReading" } },
+    {
+      "tapIn": {
+        "selector": {
+          "identifier": "insightsCalendar"
+        },
+        "xFraction": 0.5,
+        "yFraction": 0.46
+      }
+    },
+    { "wait": { "identifier": "insightsCalendarReading", "labelContains": "No sets" } },
+    { "swipe": { "direction": "right", "lane": { "identifier": "insightsCalendar" } } },
+    { "wait": { "identifier": "insightsCalendar", "valueContains": "Selected" } },
+    {
+      "tapIn": {
+        "selector": { "label": "Completed sets per week over the last six months" },
+        "xFraction": 0.2,
+        "yFraction": 0.15
+      }
+    },
+    { "wait": { "identifier": "insightsWeeklyReading", "labelContains": "0 sets" } },
+    { "tap": { "identifier": "insightsJumpBalance" } },
+    {
+      "wait": {
+        "identifier": "insightsJumpBalance",
+        "value": "Current chapter"
+      }
+    },
+    { "tap": { "identifier": "insightsBalance-vertical-push-pull" } },
+    {
+      "wait": {
+        "identifier": "insightsBalanceProfile",
+        "labelContains": "Vertical Push"
+      }
+    },
+    { "tap": { "identifier": "insightsJumpAnatomy" } },
+    {
+      "wait": {
+        "identifier": "insightsJumpAnatomy",
+        "value": "Current chapter"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "down",
+        "count": 3
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "insightsShapeInstrument"
+    },
+    {
+      "identifier": "insightsAnatomy"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "insightsJumpAnatomy"
+    }
+  ]
+}

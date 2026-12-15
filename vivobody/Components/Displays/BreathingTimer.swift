@@ -154,11 +154,18 @@ struct BreathingTimer: View {
             let side = min(proxy.size.width, proxy.size.height)
             let seconds = Self.wholeSeconds(remaining)
             ZStack {
-                RestResonance(remaining: 1 - progress, pull: dragOffset, impulse: lastExtension)
+                RestResonance(remaining: 1 - progress, finalSeconds: seconds <= 10,
+                              pull: dragOffset, impulse: lastExtension)
                 VStack(spacing: min(14, side * 0.035)) {
-                    InstrumentReadout(value: formatted(Double(seconds)), role: .timer,
-                                      height: min(90, side * 0.177), limit: side * 0.424)
-                        .foregroundStyle(seconds <= 10 ? Tint.primaryText : Ink.primary)
+                    Text(formatted(Double(seconds)))
+                        .font(.system(size: min(96, side * 0.206), weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .tracking(-side * 0.008)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.35)
+                        .frame(width: side * 0.45)
+                        .foregroundStyle(seconds <= 10 ? Tint.primaryText : Ink.training)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.32), value: seconds <= 10)
                     Text("Of \(formatted(totalDuration))")
                         .instrumentCaption()
                         .lineLimit(1)
@@ -198,7 +205,7 @@ struct BreathingTimer: View {
             .instrumentCaption()
             .padding(.bottom, Space.sm)
             Text(name)
-                .font(.system(size: nextSize, weight: .medium))
+                .font(.system(size: nextSize, weight: .semibold, design: .rounded))
                 .tracking(-0.65)
                 .foregroundStyle(Ink.primary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -217,7 +224,7 @@ struct BreathingTimer: View {
                     .padding(.horizontal, Space.xl)
                     .frame(minWidth: 132, minHeight: Space.actionMin)
                     .contentShape(Rectangle())
-                    .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(pastExtendThreshold ? Tint.primary : Ink.tertiary.opacity(0.4)) }
+                    .overlay { RoundedRectangle(cornerRadius: Radius.chip).strokeBorder(pastExtendThreshold ? Tint.primary : Ink.tertiary.opacity(0.4)) }
             }
             .accessibilityLabel("Add 30 seconds")
             .accessibilityIdentifier("restExtendButton")
@@ -229,7 +236,7 @@ struct BreathingTimer: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: Space.actionMin)
                 .foregroundStyle(Surface.instrument)
-                .background(pastSkipThreshold ? Tint.primaryText : Ink.primary, in: RoundedRectangle(cornerRadius: Radius.card))
+                .background(pastSkipThreshold ? Tint.primaryText : Ink.training, in: RoundedRectangle(cornerRadius: Radius.chip))
             }
             .accessibilityLabel(skipAccessibilityLabel)
             .accessibilityIdentifier("restSkipButton")

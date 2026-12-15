@@ -1,0 +1,299 @@
+//
+//  ThermalSculpture.swift
+//  vivobody
+//
+//  Today's surface data belongs to the archived vertex order, not to
+//  a camera angle or the shared exercise comparison palette.
+//
+
+import SceneKit
+import UIKit
+
+enum ThermalSculpture {
+    private static let travelKey = "fiberTravel"
+    private static let lightKey = "studioLight"
+    private static let originKey = "fiberOrigin"
+    private static let scaleKey = "fiberScale"
+    private static let breathKey = "breathAmplitude"
+
+    static func install(in scene: SCNScene) {
+        guard let pivot = scene.rootNode.childNode(withName: "bodyPivot", recursively: true) else { return }
+        let flows = Bundle.main.url(forResource: "ThermalFlow", withExtension: "bin")
+            .flatMap { try? Data(contentsOf: $0) }
+            .flatMap { try? PropertyListDecoder().decode([String: Data].self, from: $0) } ?? [:]
+        let filaments = UIImage(named: "ThermalFilaments")
+        pivot.enumerateChildNodes { node, _ in
+            guard let name = node.name, let geometry = node.geometry else { return }
+            let material = SCNMaterial()
+            material.lightingModel = .blinn
+            material.shaderModifiers = [.geometry: respiration, .fragment: studio]
+            material.diffuse.contents = UIColor.black
+            material.setValue(Float(0), forKey: travelKey)
+            material.setValue(Float(1), forKey: lightKey)
+            material.setValue(Float(0), forKey: breathKey)
+            if let flow = flows[name], let filaments, let mapped = mappedGeometry(geometry, flow: flow) {
+                // Each mesh occupies a different, sometimes negative, interval
+                // of the repeating U axis. Normalize travel, not the weave.
+                let bounds = flow.withUnsafeBytes { bytes in
+                    let values = bytes.bindMemory(to: Float.self)
+                    var low = values[0], high = values[0]
+                    for i in stride(from: 0, to: values.count, by: 6) {
+                        low = min(low, values[i])
+                        high = max(high, values[i])
+                    }
+                    return (low, high)
+                }
+                material.setValue(bounds.0, forKey: originKey)
+                material.setValue(1 / max(0.001, bounds.1 - bounds.0), forKey: scaleKey)
+                node.geometry = mapped
+                material.emission.contents = filaments
+                material.emission.wrapS = .repeat
+                material.emission.wrapT = .repeat
+                material.emission.mipFilter = .linear
+                material.emission.maxAnisotropy = 4
+            } else {
+                material.setValue(Float(0), forKey: originKey)
+                material.setValue(Float(0), forKey: scaleKey)
+                material.emission.contents = UIColor(white: 0.46, alpha: 1)
+            }
+            node.geometry?.materials = [material]
+        }
+    }
+
+    /// Silver flow UVs and the tendon fade share a 24-byte vertex record from
+    /// export_thermal.py. Keep the original positions, normals and index buffers.
+    private static func mappedGeometry(_ geometry: SCNGeometry, flow: Data) -> SCNGeometry? {
+        guard let vertices = geometry.sources(for: .vertex).first,
+              flow.count == vertices.vectorCount * 24 else { return nil }
+        let uv = SCNGeometrySource(data: flow, semantic: .texcoord, vectorCount: vertices.vectorCount,
+                                   usesFloatComponents: true, componentsPerVector: 2,
+                                   bytesPerComponent: 4, dataOffset: 0, dataStride: 24)
+        let fade = SCNGeometrySource(data: flow, semantic: .color, vectorCount: vertices.vectorCount,
+                                     usesFloatComponents: true, componentsPerVector: 4,
+                                     bytesPerComponent: 4, dataOffset: 8, dataStride: 24)
+        return SCNGeometry(sources: [vertices, uv, fade] + geometry.sources(for: .normal),
+                           elements: geometry.elements)
+    }
+
+    static func breathe(in scene: SCNScene, enabled: Bool) {
+        scene.rootNode.enumerateChildNodes { node, _ in
+            node.geometry?.firstMaterial?.setValue(Float(enabled ? 1 : 0), forKey: breathKey)
+        }
+    }
+
+    struct Sweep {
+        let material: SCNMaterial
+        let start: Float
+        let end: Float
+        let key: String
+
+        func apply(heat: Float, light: Float) {
+            let fraction = key == lightKey ? light : heat
+            material.setValue(start + (end - start) * fraction, forKey: key)
+        }
+    }
+
+    static func transition(in scene: SCNScene, channels: [String: MuscleMapChannels],
+                           focus: ThermalFocus, opening: Bool, duration: TimeInterval) -> [Sweep]
+    {
+        let selection = Set(focus.pick?.muscle.nodeNames ?? [])
+        var sweeps: [Sweep] = []
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = duration
+        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        scene.rootNode.enumerateChildNodes { node, _ in
+            guard let name = node.name, let material = node.geometry?.firstMaterial else { return }
+            // A tap can replace the entrance mid-turn. Carry the current
+            // lighting into the new move even on meshes with no thermal data.
+            let light: Float = opening ? 0 : material.value(forKey: lightKey) as? Float ?? 1
+            if light < 1 {
+                sweeps.append(Sweep(material: material, start: light, end: 1, key: lightKey))
+            }
+            let color: UIColor? = if selection.contains(name) {
+                UIColor(red: 1, green: 0.73, blue: 0.24, alpha: 1)
+            } else if !selection.isEmpty || channels[name]?.baseline != .trained {
+                nil
+            } else if !focus.history, let channel = channels[name], channel.intensity < 1 {
+                channel.intensity >= MuscleRole.secondary.anatomyIntensity
+                    ? UIColor(red: 0.64, green: 0.19, blue: 0.046, alpha: 1)
+                    : UIColor(red: 0.35, green: 0.12, blue: 0.04, alpha: 1)
+            } else {
+                heat(channels[name]?.intensity ?? 0)
+            }
+            // Keep the outgoing color until the front has receded. A second
+            // swipe starts at the current front, not the last destination.
+            let start = material.value(forKey: travelKey) as? Float ?? 0
+            let end: Float = color == nil ? 0 : 1
+            if let color {
+                SCNTransaction.disableActions = start == 0 || duration == 0
+                material.diffuse.contents = color
+            }
+            if start != end {
+                sweeps.append(Sweep(material: material, start: start, end: end, key: travelKey))
+            }
+        }
+        SCNTransaction.commit()
+        return sweeps
+    }
+
+    private static func heat(_ intensity: Double) -> UIColor {
+        // A small ember distinguishes faded history from untouched graphite.
+        let t = CGFloat(sqrt(min(1, max(0, intensity))))
+        return UIColor(red: 0.13 + 0.87 * t, green: 0.032 + 0.43 * t,
+                       blue: 0.012 + 0.095 * t, alpha: 1)
+    }
+
+    /// The date cursor can reverse several times within one camera move.
+    /// Retarget from the last drawn values, not the last requested day.
+    @MainActor
+    final class History {
+        private struct Fiber {
+            let name: String
+            let material: SCNMaterial
+            var travel: Float = 0
+            var intensity: Double?
+            var target: Double?
+        }
+
+        private var fibers: [Fiber] = []
+        private var changing: [Int] = []
+        private var lastFrame: CFTimeInterval = 0
+        private var remaining: TimeInterval = 0
+
+        var active: Bool {
+            !changing.isEmpty
+        }
+
+        init(pivot: SCNNode) {
+            pivot.enumerateChildNodes { node, _ in
+                if let name = node.name, let material = node.geometry?.firstMaterial {
+                    self.fibers.append(Fiber(name: name, material: material))
+                }
+            }
+        }
+
+        func retarget(_ channels: [String: MuscleMapChannels], pick: ThermalFocus.Pick?, duration: TimeInterval) {
+            let selected = pick?.muscle.nodeNames
+            changing.removeAll(keepingCapacity: true)
+            for i in fibers.indices {
+                let name = fibers[i].name
+                let channel = channels[name]
+                let trained = channel?.baseline == .trained && (selected?.contains(name) ?? true)
+                let target = trained ? channel?.intensity : nil
+                fibers[i].target = target
+                if fibers[i].intensity != target || fibers[i].travel != (trained ? 1 : 0) {
+                    changing.append(i)
+                }
+            }
+            if remaining == 0 {
+                lastFrame = CACurrentMediaTime()
+            }
+            remaining = active ? duration : 0
+            if duration == 0 {
+                finish()
+            }
+        }
+
+        func advance(at time: CFTimeInterval) {
+            guard active, time > lastFrame else { return }
+            let dt = time - lastFrame
+            lastFrame = time
+            guard dt < remaining else { return finish() }
+            let rest = 1 - dt / remaining
+            remaining -= dt
+            apply(1 - rest * rest)
+        }
+
+        func finish() {
+            if active {
+                apply(1)
+            }
+            changing.removeAll(keepingCapacity: true)
+            remaining = 0
+        }
+
+        private func apply(_ fraction: Double) {
+            SCNTransaction.begin()
+            SCNTransaction.disableActions = true
+            for i in changing {
+                let fiber = fibers[i]
+                if let target = fiber.target, target != fiber.intensity {
+                    let from = fiber.intensity ?? target
+                    let value = fraction == 1 ? target : from + (target - from) * fraction
+                    fiber.material.diffuse.contents = heat(value)
+                    fibers[i].intensity = value
+                }
+                let end: Float = fiber.target == nil ? 0 : 1
+                if fiber.travel != end {
+                    let value = fraction == 1 ? end : fiber.travel + (end - fiber.travel) * Float(fraction)
+                    fiber.material.setValue(value, forKey: travelKey)
+                    fibers[i].travel = value
+                }
+                if fraction == 1 {
+                    fibers[i].intensity = fiber.target
+                }
+            }
+            SCNTransaction.commit()
+        }
+    }
+
+    /// All meshes share the archive's coordinates. One continuous deformation
+    /// across mesh boundaries keeps the rib cage and shoulders together.
+    private static let respiration = """
+    #pragma arguments
+    float breathAmplitude;
+    #pragma body
+    float3 p = _geometry.position.xyz;
+    float chest = smoothstep(1.00, 1.36, p.y) * (1.0 - smoothstep(1.44, 1.64, p.y));
+    chest *= 1.0 - smoothstep(0.20, 0.41, abs(p.x));
+    float rise = 0.5 - 0.5 * cos(scn_frame.time * 1.08);
+    _geometry.position.xyz += float3(0.012 * p.x, 0.0034, 0.038 * (p.z + 0.05))
+                            * (breathAmplitude * chest * rise);
+    """
+
+    /// Studio cards stay in view space while the filament map turns with the
+    /// mesh. Emission holds the grayscale weave, not a light on the skeleton.
+    private static let studio = """
+    #pragma arguments
+    float fiberTravel;
+    float studioLight;
+    float fiberOrigin;
+    float fiberScale;
+    #pragma body
+    float3 n = normalize(float3(_surface.normal));
+    float3 viewDir = normalize(-float3(_surface.position));
+    float3 ray = reflect(-viewDir, n);
+    float edge = pow(1.0 - saturate(dot(n, viewDir)), 2.4);
+    float key = saturate(dot(n, normalize(float3(-0.57, 0.76, 0.31))));
+    float canopy = pow(saturate(dot(ray, normalize(float3(-0.35, 0.93, 0.23)))), 8.0);
+    float blade = exp(-44.0 * (ray.x - 0.83) * (ray.x - 0.83))
+                * smoothstep(-0.62, 0.28, ray.y) * (1.0 - smoothstep(-0.2, 0.9, ray.z));
+    float strip = exp(-84.0 * (ray.x + 0.92) * (ray.x + 0.92))
+                * smoothstep(-0.65, 0.45, ray.y);
+    float rim = edge * edge * saturate(0.29 + 0.8 * n.y + 0.44 * n.x);
+    float crown = pow(saturate(dot(n, normalize(float3(0.66, 0.74, 0.14)))), 28.0);
+    float fiber = sqrt(saturate(float(_surface.emission.r)));
+    float satin = 0.54 + 1.1 * fiber * fiber;
+    float3 graphite = float3(0.0015, 0.0015, 0.0018) + 0.005 * key * key;
+    float3 silver = float3(0.9, 0.94, 1.0) * (0.075 * blade + 0.57 * rim + 0.22 * crown);
+    silver += float3(1.0, 0.94, 0.89) * (0.054 * strip + 0.041 * canopy);
+    float3 heat = float3(_surface.diffuse.rgb);
+    if (fiberTravel < 1.0) {
+        float2 uv = float2(_surface.emissionTexcoord);
+        float along = fiberScale > 0.0 ? saturate((uv.x - fiberOrigin) * fiberScale) : 0.5;
+        float stagger = 0.05 * sin(uv.y * 143.0) + 0.08 * (0.5 - fiber);
+        float front = 1.60 * fiberTravel - 0.30 - along - stagger;
+        float lit = smoothstep(-0.18, 0.18, front);
+        heat *= lit;
+        heat.g *= 1.0 + 1.4 * (1.0 - lit);
+    }
+    float energy = (0.07 + 5.9 * fiber * fiber) * (0.67 + 0.63 * key) + 2.5 * edge;
+    float3 fire = heat * energy;
+    fire.g *= 0.46 + 0.36 * energy;
+    fire.b *= 0.43 + 0.54 * energy;
+    float3 reflection = mix(silver * satin, silver * float3(2.8, 1.3, 0.44), heat.r);
+    float3 outline = float3(0.84, 0.91, 1.0) * (0.38 * rim + 0.026 * crown);
+    float3 silhouette = outline + 0.06 * graphite + 0.018 * silver;
+    _output.color.rgb = mix(silhouette, graphite + reflection, studioLight) + fire;
+    """
+}

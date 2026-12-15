@@ -3,15 +3,23 @@
   "launch": {
     "reset": true,
     "tab": "insights",
-    "arguments": ["--ui-test-insights-showcase"]
+    "arguments": [
+      "--ui-test-insights-showcase"
+    ]
   },
   "steps": [
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
     {
-      "wait": {
-        "identifier": "insightsShapeInstrument",
-        "role": "AXHeading"
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsJumpAnatomy"
+        },
+        "direction": "up",
+        "maxSwipes": 12
       }
     },
+    { "tap": { "identifier": "insightsJumpBalance" } },
     {
       "scrollTo": {
         "selector": {

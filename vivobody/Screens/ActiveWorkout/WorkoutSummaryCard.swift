@@ -20,8 +20,8 @@
 //      the cached archive average, separated from the receipt metrics.
 //    • The exercise list as type rows divided by hairlines, each with
 //      its honest work metric and the same gold/dim set pips used on the pages.
-//    • Words for verbs: "Add exercise" and a gold "Finish workout"
-//      verb button (finishing the session is a completion).
+//    • The live completion view pulls back to the whole sculpture.
+//      On phones the finish action stays outside the scrolling receipt.
 //
 //  Two modes share the layout: in-progress (swiped here mid-workout;
 //  "Finish early" opens the end-workout confirmation) and complete
@@ -39,6 +39,7 @@ struct WorkoutSummaryCard: View {
     @Bindable var session: WorkoutSession
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @AppStorage(SettingsKey.weightUnit)
     private var unitRaw: String = SettingsDefaults.weightUnit
@@ -48,7 +49,7 @@ struct WorkoutSummaryCard: View {
     }
 
     /// Optional dismiss callback from the parent shell. When provided
-    /// and the workout is complete, the gold finish verb appears.
+    /// and the workout is complete, the finish verb appears.
     var onDone: (() -> Void)? = nil
 
     /// Opens the parent's end-workout confirmation. When provided and the
@@ -74,6 +75,11 @@ struct WorkoutSummaryCard: View {
 
     /// The page's two lanes on a wide window; nil keeps the phone column.
     var lanes: DashboardLanes? = nil
+    var sculpture: WorkoutSculpture?
+
+    private var showsReveal: Bool {
+        sculpture != nil && !isHistorical && !isEditing && isComplete
+    }
 
     /// Duration count-up state lives on `session` (not @State) so it
     /// survives view remounts — e.g. minimizing to the MiniBar and
@@ -113,10 +119,19 @@ struct WorkoutSummaryCard: View {
                         .padding(.bottom, Space.xl)
                 }
             } else {
-                column
+                VStack(spacing: Space.sm) {
+                    column
+                    if showsReveal, let onDone {
+                        doneButton(onDone: onDone)
+                            .padding(.horizontal, Space.gutter)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // The pager slides in the already-mounted receipt. Don't crossfade
+        // its previous partial totals over the completed ones during the slide.
+        .animation(nil, value: showsReveal)
         .onChange(of: session.activeExerciseIndex, initial: true) { _, newIndex in
             if !isHistorical, newIndex == session.orderedExercises.count {
                 playEntrance()
@@ -151,8 +166,12 @@ struct WorkoutSummaryCard: View {
                 .padding(.top, Space.xs)
                 .powerOn(0)
 
+            if showsReveal, let sculpture {
+                WorkoutReveal(session: session, sculpture: sculpture)
+            }
+
             heroMetric
-                .padding(.top, Space.xl)
+                .padding(.top, showsReveal ? Space.xs : Space.xl)
                 .powerOn(1)
 
             statBand
@@ -216,8 +235,8 @@ struct WorkoutSummaryCard: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
                 Text(receiptMetric.value)
-                    .font(Typography.metricHero)
-                    .foregroundStyle(Ink.primary)
+                    .font(showsReveal ? .system(.largeTitle, design: .rounded, weight: .bold) : Typography.metricHero)
+                    .foregroundStyle(Ink.training)
                     .monospacedDigit()
                 if let qualifier = receiptMetric.qualifier {
                     Text(qualifier)
@@ -314,7 +333,10 @@ struct WorkoutSummaryCard: View {
         let exerciseSets = exercise.orderedSets
         let completedSetCount = exerciseSets.filter(\.isCompleted).count
 
-        return HStack(alignment: .center, spacing: Space.md) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm))
+            : AnyLayout(HStackLayout(spacing: Space.md))
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.group.displayName)
                     .font(Typography.caption)
@@ -337,20 +359,23 @@ struct WorkoutSummaryCard: View {
                     Text(exercise.name)
                         .font(Typography.sectionHeading)
                         .foregroundStyle(Ink.primary)
-                        .lineLimit(2)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .layoutPriority(1)
 
-            Spacer(minLength: Space.sm)
+            if !typeSize.isAccessibilitySize {
+                Spacer(minLength: Space.sm)
+            }
 
             Text(exerciseTotalLabel(for: exercise))
                 .font(Typography.metricUnit)
                 .foregroundStyle(Ink.secondary)
                 .monospacedDigit()
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
 
             summaryPips(for: exerciseSets)
         }
@@ -393,10 +418,10 @@ struct WorkoutSummaryCard: View {
             if !isHistorical, let onAddExercise {
                 addExerciseButton(onAddExercise: onAddExercise)
             }
-            if isEditing, let onDone {
-                doneButton(onDone: onDone)
-            } else if isComplete, let onDone {
-                doneButton(onDone: onDone)
+            if isEditing || isComplete, let onDone {
+                if lanes != nil || !showsReveal {
+                    doneButton(onDone: onDone)
+                }
             } else if !isHistorical, let onFinishEarly {
                 finishEarlyButton(onFinishEarly: onFinishEarly)
             }
@@ -424,36 +449,14 @@ struct WorkoutSummaryCard: View {
         .accessibilityLabel("Add another exercise")
     }
 
-    /// The finish action — completing the whole session, so it wears
-    /// the completion accent (gold) and the same verb shape as the
-    /// per-set button.
     private func doneButton(onDone: @escaping () -> Void) -> some View {
-        Button {
-            if isEditing {
-                Haptics.soft()
-            } else {
-                Haptics.finale()
-            }
-            onDone()
-        } label: {
-            HStack(alignment: .center, spacing: 0) {
-                Text(isEditing ? "Done editing" : "Finish workout")
-                    .font(Typography.title)
-                    .tracking(0.4)
-                    .foregroundStyle(Tint.onAccent)
-                Spacer(minLength: 8)
-                Image(systemName: "checkmark")
-                    .font(Typography.headline)
-                    .foregroundStyle(Tint.onAccent)
-            }
-            .padding(.horizontal, Space.xxl)
-            .padding(.vertical, Space.xl)
-            .frame(maxWidth: .infinity)
-            .coloredGlassControl(cornerRadius: Radius.card, fill: Tint.complete, interactive: true)
-            .shadow(color: Tint.complete.opacity(0.40), radius: 22, y: 9)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        PrimaryActionButton(
+            instrument: true,
+            title: isEditing ? "Done editing" : "Finish workout",
+            icon: "checkmark", accent: Ink.training,
+            feedback: { isEditing ? Haptics.soft() : Haptics.finale() },
+            action: onDone
+        )
         .accessibilityLabel(isEditing ? "Done editing" : "Finish workout and return to home")
     }
 

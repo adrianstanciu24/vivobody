@@ -104,6 +104,17 @@ struct AppRoot: View {
         AppAppearance(rawValue: appearanceRaw) ?? .system
     }
 
+    /// The status bar takes its contrast from the window, not the stage's environment.
+    private var windowScheme: ColorScheme? {
+        if onboardingCompleted, catalogPreparationState == .ready,
+           appState.selectedTab == .today || appState.selectedTab == .insights,
+           !appState.workout.isWorkoutExpanded
+        {
+            return .dark
+        }
+        return appearance.colorScheme
+    }
+
     /// First-launch gate. Onboarding is the window's root until this flips,
     /// so the main tab hierarchy cannot paint behind a later modal presentation.
     @AppStorage(SettingsKey.onboardingCompleted)
@@ -124,7 +135,7 @@ struct AppRoot: View {
                 }
             }
         }
-        .preferredColorScheme(appearance.colorScheme)
+        .preferredColorScheme(windowScheme)
         .tint(Tint.primaryText)
         .environment(\.sessionAnalytics, appState.analytics)
         .environment(appState.pro)

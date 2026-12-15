@@ -18,6 +18,8 @@ import VivoKit
 struct ConsistencySection: View {
     let report: ConsistencyReport
     let allTimeSessionsPerWeek: Double
+    var lanes: DashboardLanes?
+    @State private var selection: Date?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let settledRhythmWorkouts = 4
@@ -30,6 +32,7 @@ struct ConsistencySection: View {
                 trailingIsInProgress: isBuilding,
                 accessibilityIdentifier: "insightsRhythmInstrument"
             )
+            .horizontallyPlaced(in: lanes?.leading)
 
             if !report.hasActivity {
                 VStack(alignment: .leading, spacing: Space.lg) {
@@ -47,8 +50,7 @@ struct ConsistencySection: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityHidden(true)
                 }
-                .padding(Space.xl)
-                .contentCard()
+                .horizontallyPlaced(in: lanes?.leading)
             } else {
                 calendarCard
             }
@@ -75,7 +77,7 @@ struct ConsistencySection: View {
     // MARK: - Calendar card
 
     private var calendarCard: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
+        InsightsColumns(lanes: lanes, spacing: Space.lg) {
             Text("Workouts / week").panelLegend()
             let cadenceLayout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.lg))
@@ -84,9 +86,7 @@ struct ConsistencySection: View {
                 MetricView(
                     label: "Last 4 weeks",
                     value: InsightsFormat.perWeekLabel(report.sessionsPerWeek),
-                    valueFont: Typography.metricLg,
-                    accent: true,
-                    accentColor: Tint.primaryText
+                    valueFont: .system(size: 62, weight: .semibold, design: .rounded)
                 )
                 .accessibilityLabel("\(InsightsFormat.perWeekLabel(report.sessionsPerWeek)) workouts per week, last 4 weeks")
                 .accessibilityIdentifier("insightsRecentCadence")
@@ -102,24 +102,36 @@ struct ConsistencySection: View {
 
             ConsistencyHeatmap(
                 weeks: report.weeks,
-                daysTrained: report.daysTrainedInWindow
+                daysTrained: report.daysTrainedInWindow,
+                selection: selectedDay?.date,
+                select: { selection = $0 }
             )
+            .insightDetents(selection)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
+            if let day = selectedDay {
+                readingLayout {
+                    Text(day.date.formatted(.dateTime.weekday().month().day()))
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer()
+                    }
+                    Text(day.sets > 0 ? setLabel(day.sets) : "No sets")
+                        .foregroundStyle(Tint.primaryText)
+                }
+                .font(Typography.headline)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("insightsCalendarReading")
+            }
             heatmapLegend
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
-            Text("Each square is one day in the last 6 months. Darker squares mean more sets.")
+            Text("Each dot is one day. Larger, brighter dots mean more sets. Tap or drag across days to see counts.")
                 .font(Typography.caption)
                 .foregroundStyle(Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Rectangle()
-                .fill(Surface.edge)
-                .frame(height: 0.5)
-
+        } trailing: {
             weeklyVolumeSpark
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
             Rectangle()
                 .fill(Surface.edge)
@@ -144,8 +156,25 @@ struct ConsistencySection: View {
             )
             .padding(.vertical, Space.xs)
         }
-        .padding(Space.xl)
-        .contentCard()
+    }
+
+    private var selectedDay: ConsistencyDay? {
+        let days = report.weeks.flatMap(\.self).filter(\.isInRange)
+        return days.first { $0.date == selection } ?? days.last(where: { $0.sets > 0 }) ?? days.last
+    }
+
+    private var readingLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout())
+    }
+
+    private func selectWeek(_ index: Int) {
+        guard index >= 0, index < report.weeks.count - 1 else { return }
+        let days = report.weeks[index].filter(\.isInRange)
+        if let date = days.last(where: { $0.sets > 0 })?.date ?? days.last?.date, date != selectedDay?.date {
+            selection = date
+        }
     }
 
     // MARK: - Sets-per-week sparkline
@@ -161,6 +190,9 @@ struct ConsistencySection: View {
                 sets: column.filter(\.isInRange).reduce(0) { $0 + $1.sets }
             )
         }
+        let date = selectedDay?.date
+        let highlight = report.weeks.firstIndex { column in column.contains { $0.date == date } }
+        let index = highlight.flatMap { weekly.indices.contains($0) ? $0 : nil } ?? weekly.indices.last
         return VStack(alignment: .leading, spacing: Space.sm) {
             ViewThatFits(in: .horizontal) {
                 HStack {
@@ -180,30 +212,54 @@ struct ConsistencySection: View {
                 }
             }
             Chart(weekly) { point in
-                AreaMark(
-                    x: .value("Week", point.week),
-                    y: .value("Sets", point.sets)
+                RectangleMark(
+                    xStart: .value("Week start", Double(point.week) - 0.29),
+                    xEnd: .value("Week end", Double(point.week) + 0.29),
+                    yStart: .value("Baseline", 0),
+                    yEnd: .value("Sets", point.sets)
                 )
-                .interpolationMethod(.monotone)
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [Tint.primary.opacity(0.28), Tint.primary.opacity(0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                LineMark(
-                    x: .value("Week", point.week),
-                    y: .value("Sets", point.sets)
-                )
-                .interpolationMethod(.monotone)
-                .foregroundStyle(Tint.primary.opacity(Opacity.strong))
+                .foregroundStyle(point.week == index ? Tint.primary : Ink.secondary)
+                .accessibilityLabel("Week \(point.week + 1)")
+                .accessibilityValue(setLabel(point.sets))
             }
+            .chartXScale(domain: -0.5 ... max(0.5, Double(weekly.count) - 0.5))
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
-            .frame(height: InsightChartCanvas.compact)
+            .frame(height: 130)
+            .insightTrace()
+            .overlay {
+                GeometryReader { proxy in
+                    TimelineTouch { point in
+                        guard !weekly.isEmpty, proxy.size.width > 0 else { return }
+                        selectWeek(min(weekly.count - 1, max(0, Int(point.x / proxy.size.width * CGFloat(weekly.count)))))
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
             .accessibilityLabel(Text("Completed sets per week over the last six months"))
             .accessibilityValue(weeklySparkAccessibilityValue(weekly))
+            if let index, let start = report.weeks[index].first(where: \.isInRange)?.date,
+               let end = report.weeks[index].last(where: \.isInRange)?.date
+            {
+                readingLayout {
+                    Text(start.formatted(.dateTime.month().day()) + " – " + end.formatted(.dateTime.month().day()))
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Spacer()
+                    }
+                    Text(setLabel(weekly[index].sets)).foregroundStyle(Tint.primaryText)
+                }
+                .font(Typography.headline)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("insightsWeeklyReading")
+                .accessibilityActions {
+                    if index > 0 {
+                        Button("Previous week") { selectWeek(index - 1) }
+                    }
+                    if index < weekly.count - 1 {
+                        Button("Next week") { selectWeek(index + 1) }
+                    }
+                }
+            }
         }
     }
 
@@ -241,9 +297,9 @@ struct ConsistencySection: View {
                 .font(Typography.caption)
                 .foregroundStyle(Ink.tertiary)
             ForEach(0 ... 4, id: \.self) { level in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                Circle()
                     .fill(heatmapFill(level: level))
-                    .frame(width: 10, height: 10)
+                    .frame(width: CGFloat(4 + 2 * level), height: 12)
             }
             Text("More")
                 .font(Typography.caption)
@@ -271,7 +327,7 @@ private func heatmapFill(level: Int) -> Color {
     case 2: Tint.primary.opacity(0.55)
     case 3: Tint.primary.opacity(0.78)
     case 4: Tint.primary
-    default: Surface.cardTint
+    default: Ink.primary.opacity(0.21)
     }
 }
 
@@ -284,6 +340,8 @@ private func heatmapFill(level: Int) -> Color {
 private struct ConsistencyHeatmap: View {
     let weeks: [[ConsistencyDay]]
     let daysTrained: Int
+    let selection: Date?
+    let select: (Date) -> Void
 
     private let spacing: CGFloat = 3
     private let weekdayGutter: CGFloat = 14
@@ -296,25 +354,39 @@ private struct ConsistencyHeatmap: View {
         max(weeks.count, 1)
     }
 
-    private var columns: [GridItem] {
-        Array(
-            repeating: GridItem(.flexible(minimum: 2), spacing: spacing),
-            count: columnCount
-        )
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             monthAnchorRow
 
-            LazyVGrid(columns: columns, spacing: spacing) {
-                ForEach(0 ..< rowCount, id: \.self) { dayIndex in
-                    ForEach(weeks.indices, id: \.self) { weekIndex in
-                        if weeks[weekIndex].indices.contains(dayIndex) {
-                            dayCell(weeks[weekIndex][dayIndex])
-                        } else {
-                            Color.clear
-                                .aspectRatio(1, contentMode: .fit)
+            Canvas { context, size in
+                let step = (size.width + spacing) / CGFloat(columnCount)
+                for (col, week) in weeks.enumerated() {
+                    for (row, day) in week.enumerated() {
+                        let x = (CGFloat(col) + 0.5) * step - spacing / 2
+                        let y = CGFloat(row) * 19 + 6.5
+                        let radius = min(step * 0.43, CGFloat(2 + day.level))
+                        let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                        let color = heatmapFill(level: day.level).opacity(day.isInRange ? 1 : 0.22)
+                        context.fill(Path(ellipseIn: rect), with: .color(color))
+                        if day.date == selection || day.isToday {
+                            let ring = CGRect(x: x - 6.5, y: y - 6.5, width: 13, height: 13)
+                            context.stroke(Path(ellipseIn: ring), with: .color(day.date == selection ? Ink.studio : Ink.secondary), lineWidth: 1)
+                        }
+                    }
+                }
+            }
+            .frame(height: CGFloat(rowCount) * 19 - 6)
+            .insightTrace()
+            .overlay {
+                GeometryReader { geometry in
+                    TimelineTouch { point in
+                        let step = (geometry.size.width + spacing) / CGFloat(columnCount)
+                        let col = min(columnCount - 1, max(0, Int((point.x + spacing / 2) / step)))
+                        let row = min(rowCount - 1, max(0, Int((point.y + 3) / 19)))
+                        guard weeks.indices.contains(col), weeks[col].indices.contains(row) else { return }
+                        let day = weeks[col][row]
+                        if day.isInRange, day.date != selection {
+                            select(day.date)
                         }
                     }
                 }
@@ -328,6 +400,18 @@ private struct ConsistencyHeatmap: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Training calendar")
         .accessibilityValue(accessibilitySummary)
+        .accessibilityIdentifier("insightsCalendar")
+        .accessibilityAction(named: "Previous day") { shift(-1) }
+        .accessibilityAction(named: "Next day") { shift(1) }
+    }
+
+    private func shift(_ offset: Int) {
+        let days = weeks.flatMap(\.self).filter(\.isInRange)
+        let current = days.firstIndex { $0.date == selection } ?? days.lastIndex { $0.sets > 0 } ?? days.count - 1
+        let target = current + offset
+        if days.indices.contains(target) {
+            select(days[target].date)
+        }
     }
 
     private var monthAnchorRow: some View {
@@ -356,20 +440,13 @@ private struct ConsistencyHeatmap: View {
     }
 
     private var weekdayAnchorOverlay: some View {
-        GeometryReader { proxy in
-            let gridWidth = max(0, proxy.size.width - weekdayGutter - anchorGap)
-            let cell = max(
-                2,
-                (gridWidth - spacing * CGFloat(columnCount - 1))
-                    / CGFloat(columnCount)
-            )
-
+        GeometryReader { _ in
             ForEach(0 ..< rowCount, id: \.self) { index in
                 Text(weekdayLabel(at: index))
-                    .font(.system(size: 8, weight: .medium, design: .monospaced))
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(Ink.tertiary)
-                    .frame(width: weekdayGutter, height: cell)
-                    .offset(y: CGFloat(index) * (cell + spacing))
+                    .frame(width: weekdayGutter, height: 13)
+                    .offset(y: CGFloat(index) * 19)
             }
         }
         .accessibilityHidden(true)
@@ -428,20 +505,10 @@ private struct ConsistencyHeatmap: View {
                 "Most recent, \(latest.date.formatted(date: .long, time: .omitted)), \(latest.sets) \(latest.sets == 1 ? "set" : "sets")"
             )
         }
+        if let day = weeks.joined().first(where: { $0.date == selection }) {
+            parts.append("Selected \(day.date.formatted(date: .long, time: .omitted)), \(CountLabel.string(day.sets, "set"))")
+        }
         return parts.joined(separator: ". ") + "."
-    }
-
-    private func dayCell(_ day: ConsistencyDay) -> some View {
-        RoundedRectangle(cornerRadius: 2, style: .continuous)
-            .fill(heatmapFill(level: day.level))
-            .aspectRatio(1, contentMode: .fit)
-            .opacity(day.isInRange ? 1 : 0.3)
-            .overlay {
-                if day.isToday {
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .stroke(Ink.secondary, lineWidth: 1.5)
-                }
-            }
     }
 }
 

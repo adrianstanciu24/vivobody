@@ -18,9 +18,8 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "workoutLoadComparisonChart",
-          "label": "Workout load comparison",
-          "valueContains": "across 10 comparable workouts"
+          "labelRegex": "^Chest, Barbell Bench Press, 3[^0-9]?995 lb$",
+          "value": "4 of 4 sets completed"
         },
         "direction": "up",
         "maxSwipes": 20
@@ -28,6 +27,10 @@
     }
   ],
   "required": [
+    {
+      "identifier": "workoutLoadComparisonChart",
+      "valueContains": "across 8 comparable workouts"
+    },
     {
       "identifier": "workoutLoadComparisonChart",
       "label": "Workout load comparison",

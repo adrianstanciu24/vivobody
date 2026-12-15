@@ -10,15 +10,17 @@
 //  (TodaySplitContent.swift); every other window scrolls them in one column.
 //
 
+import Combine
 import SwiftData
 import SwiftUI
 import VivoKit
 
 struct TodayScreen: View {
     @Bindable var appState: AppState
-    @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.appDisplayLayout) private var displayLayout
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var today = Calendar.current.startOfDay(for: .now)
 
     @AppStorage(SettingsKey.weightUnit)
     private var unitRaw: String = SettingsDefaults.weightUnit
@@ -33,7 +35,7 @@ struct TodayScreen: View {
     /// Recent archived sessions (a ~45-day window), most-recent
     /// first. Drives the consistency strip, its session count, and
     /// the Up Next trained-today check. Deliberately windowed —
-    /// lifetime aggregates (streak, PR sessions, stage warmth) come
+    /// lifetime aggregates (streak, PR sessions) come
     /// from the shared analytics cache, so Today never has to fault
     /// the whole archive. SwiftUI re-renders this screen automatically
     /// when a new session is inserted into the context.
@@ -77,7 +79,7 @@ struct TodayScreen: View {
         _latestSessions = Query(latest)
     }
 
-    /// The figure's latched container reading. Sizing the SCNView from the
+    /// The figure's latched container reading. Sizing the viewport from the
     /// live scroll container made the model visibly re-scale ("zoom") on
     /// every layout pass; the latch changes only for a new width or a
     /// larger reading.
@@ -91,7 +93,8 @@ struct TodayScreen: View {
         let upNext = UpNext.compute(
             templates: templates,
             sessions: recentSessions,
-            load: appState.analytics.load
+            load: appState.analytics.load,
+            now: today
         )
         Group {
             if displayLayout.showsDashboardColumns, #available(iOS 27.1, *) {
@@ -100,13 +103,18 @@ struct TodayScreen: View {
                 singleColumnContent(upNext: upNext)
             }
         }
-        // Keep the content on the app's static, edge-to-edge
-        // faceplate. The body-model stage carries the hero's
-        // training-driven warmth without continuously animating
-        // the entire screen background.
         .background(Surface.instrument.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { Haptics.prepare() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            today = Calendar.current.startOfDay(for: .now)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                today = Calendar.current.startOfDay(for: .now)
+            }
+        }
         .workoutStartFlow(
             isRequested: $isStartRequested,
             workout: appState.workout,
@@ -129,8 +137,7 @@ struct TodayScreen: View {
     // MARK: - Sections
 
     private func singleColumnContent(upNext: UpNext) -> some View {
-        let shouldReduceMotion = reduceMotion
-        return ScrollView {
+        ScrollView {
             // The body leads — your trained figure is the hero
             // and the readout's subject. Up Next then names the
             // scheduled plan with its last logged reference;
@@ -139,25 +146,7 @@ struct TodayScreen: View {
             // workout always follow, as placeholders before the
             // first archived workout.
             VStack(alignment: .leading, spacing: Space.section) {
-                bodySection
-                    // One layer for the figure and its backdrop: the fade
-                    // below then dims them together, where separate layers
-                    // would let the backdrop show through the figure.
-                    .compositingGroup()
-                    // Depth: the figure settles back into the stage as
-                    // you scroll past it. Driven by .scrollTransition
-                    // (render-thread) rather than a scroll-offset
-                    // @State, so it never re-runs the body model's
-                    // channel computation per frame — that was what
-                    // made scrolling feel like slow motion.
-                    .scrollTransition(.interactive, axis: .vertical) { content, phase in
-                        content
-                            .scaleEffect(
-                                shouldReduceMotion ? 1 : 1 - abs(phase.value) * 0.07,
-                                anchor: .top
-                            )
-                            .opacity(shouldReduceMotion ? 1 : 1 - abs(phase.value) * 0.30)
-                    }
+                bodySection(upNext)
 
                 // An active workout owns the next step, so Up next
                 // steps aside entirely rather than showing a placeholder.
@@ -191,20 +180,15 @@ struct TodayScreen: View {
         }
     }
 
-    /// The figure and its caption read as one unit: the portrait, then the
-    /// line decoding its colours just beneath the feet (over the plain
-    /// background, not over the model — the muscle detail made an overlaid
-    /// caption unreadable).
-    ///
-    /// The development model is replayed once per data change (memoised in
-    /// SessionAnalytics on AppState) and every consumer (figure, readiness
-    /// card, the drill-down boards) derives from this single state.
-    var bodySection: some View {
+    func bodySection(_ upNext: UpNext) -> some View {
         TodayBodySection(
             height: heroSizing.heroHeight(accessibility: usesAccessibilityLayout),
-            state: appState.analytics.development,
-            warmth: appState.analytics.forgeWarmth,
-            usesAccessibilityLayout: usesAccessibilityLayout
+            visible: appState.selectedTab == .today && !appState.workout.isWorkoutExpanded
+                && !showMuscleMapDetails && !isStartRequested,
+            workout: TodayBodyWorkout(
+                upNext: upNext, active: barSession, latest: latestSession, restSeconds: defaultRestSeconds
+            ),
+            state: appState.analytics.development
         ) {
             showMuscleMapDetails = true
         }

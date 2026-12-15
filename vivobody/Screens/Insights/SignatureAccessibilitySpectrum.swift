@@ -2,8 +2,7 @@
 //  SignatureAccessibilitySpectrum.swift
 //  vivobody
 //
-//  Large-type counterpart to the Insights training-shape bloom. It preserves
-//  the same six-way visual signal with rails whose labels can wrap naturally.
+//  Six aligned rails describe the all-time regional distribution.
 //
 
 import SwiftUI
@@ -25,84 +24,51 @@ func signatureShareSpokenLabel(_ share: Double) -> String {
 
 struct SignatureAccessibilitySpectrum: View {
     let signature: TrainingSignature
+    let selected: MuscleGroup
+    let select: (MuscleGroup) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
+        let maximum = max(0.30, signature.petals.map(\.volumeShare).max() ?? 0)
+        VStack(spacing: 0) {
             ForEach(signature.petals) { petal in
-                petalRail(petal)
-            }
-
-            Text("The dashed marker is an even six-way share.")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
-        }
-        .padding(Space.xl)
-        .contentCard()
-    }
-
-    private func petalRail(_ petal: SignaturePetal) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                Text(petal.group.displayName)
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(
-                        petal.group == signature.dominantGroup
-                            ? Tint.primary
-                            : Ink.primary
-                    )
-                Spacer(minLength: Space.sm)
-                Text(signatureShareLabel(petal.volumeShare))
-                    .font(Typography.metricInline)
-                    .foregroundStyle(Ink.primary)
-                    .monospacedDigit()
-            }
-
-            shareBar(petal)
-                .frame(height: InstrumentBarHeight.standard)
-                .accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            "\(petal.group.displayName), \(signatureShareSpokenLabel(petal.volumeShare)) of all completed strength work"
-        )
-    }
-
-    private func shareBar(_ petal: SignaturePetal) -> some View {
-        GeometryReader { proxy in
-            let scaleMaximum = 0.5
-            let fill = max(0, min(1, petal.volumeShare / scaleMaximum))
-            let marker = SignatureEmblemTuning.equalShare / scaleMaximum
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(Surface.cardTint)
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            colors: [Tint.primary, Tint.primary.opacity(0.36)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(
-                        width: petal.volumeShare > 0
-                            ? max(3, proxy.size.width * CGFloat(fill))
-                            : 0
-                    )
-                    .shadow(color: Tint.primary.opacity(0.34), radius: 6)
-                Path { path in
-                    let x = proxy.size.width * CGFloat(marker)
-                    path.move(to: CGPoint(x: x, y: 0))
-                    path.addLine(
-                        to: CGPoint(
-                            x: x,
-                            y: InstrumentBarHeight.standard
-                        )
-                    )
+                let active = petal.group == selected
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                Button {
+                    select(petal.group)
+                } label: {
+                    layout {
+                        Text(petal.group.displayName)
+                            .font(Typography.headline)
+                            .frame(width: typeSize.isAccessibilitySize ? nil : 90, alignment: .leading)
+                        Canvas { context, size in
+                            let fill = size.width * petal.volumeShare / maximum
+                            for x in stride(from: CGFloat.zero, to: size.width, by: 4) {
+                                let color = x < fill ? (active ? Tint.primary : Ink.studio) : Ink.studio.opacity(0.15)
+                                context.fill(Path(CGRect(x: x, y: 6, width: 2, height: 15)), with: .color(color))
+                            }
+                            let x = size.width * SignatureEmblemTuning.equalShare / maximum
+                            var rule = Path()
+                            rule.move(to: CGPoint(x: x, y: 0))
+                            rule.addLine(to: CGPoint(x: x, y: size.height))
+                            context.stroke(rule, with: .color(Ink.studio), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                        }
+                        .frame(height: 27)
+                        .insightTrace()
+                        Text(signatureShareLabel(petal.volumeShare))
+                            .font(Typography.metricInline)
+                            .monospacedDigit()
+                            .frame(minWidth: 42, alignment: .trailing)
+                    }
+                    .foregroundStyle(active ? Tint.primaryText : Ink.studio)
+                    .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .stroke(
-                    Ink.primary.opacity(0.42),
-                    style: StrokeStyle(lineWidth: 1, dash: [2, 2])
-                )
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("insightsRegion-\(petal.group.rawValue)")
+                .accessibilityLabel("\(petal.group.displayName), \(signatureShareSpokenLabel(petal.volumeShare))")
+                .accessibilityAddTraits(active ? .isSelected : [])
+                Divider()
             }
         }
     }

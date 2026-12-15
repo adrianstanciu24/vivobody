@@ -60,25 +60,56 @@ struct SymmetrySection: View {
         presentedPairs.count - meaningfulPairs.count
     }
 
-    private var focusCard: some View {
-        VStack(spacing: Space.section) {
-            Text("How your sets split between opposing movements. There's no single right ratio.")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
+    @State private var selectedID: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-            ForEach(meaningfulPairs) { pair in
-                BalanceShareRow(pair: pair)
+    private var focusCard: some View {
+        let current = meaningfulPairs.first { $0.id == selectedID } ?? meaningfulPairs.first
+        return VStack(alignment: .leading, spacing: Space.lg) {
+            if let current {
+                BalanceProfile(pair: current)
+            }
+            VStack(spacing: 0) {
+                ForEach(meaningfulPairs) { pair in
+                    let left = Int((pair.leftShare * 100).rounded())
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm))
+                        : AnyLayout(HStackLayout(spacing: Space.md))
+                    Button {
+                        guard current?.id != pair.id else { return }
+                        Haptics.selection(playsSound: false)
+                        selectedID = pair.id
+                    } label: {
+                        layout {
+                            Text(pair.leftLabel.replacingOccurrences(of: " Push", with: ""))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            FractionBar(value: pair.leftShare, track: Ink.secondary, fill: Tint.primary, height: 4)
+                                .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 95)
+                            Text("\(left) / \(100 - left)")
+                                .font(.system(.footnote, design: .monospaced))
+                                .fixedSize()
+                        }
+                        .foregroundStyle(current?.id == pair.id ? Tint.primaryText : Ink.primary)
+                        .padding(.vertical, typeSize.isAccessibilitySize ? Space.sm : 0)
+                        .frame(minHeight: Space.tapMin)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("insightsBalance-\(pair.id)")
+                    .accessibilityLabel("\(pair.leftLabel), \(left) percent; \(pair.rightLabel), \(100 - left) percent. Share of the pair's effective sets, all time.")
+                    .accessibilityAddTraits(current?.id == pair.id ? .isSelected : [])
+                    Divider()
+                }
             }
 
+            Text("Each pair has its own effective-set total. There’s no single right ratio.")
+                .font(Typography.caption)
+                .foregroundStyle(Ink.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             if buildingCount > 0 {
-                SectionDivider()
                 buildingRail
             }
         }
-        .padding(Space.xl)
-        .contentCard()
     }
 
     private var fullBoardCard: some View {
@@ -351,5 +382,46 @@ private struct BalanceShareRow: View {
             .foregroundStyle(isLeft ? Tint.primaryText : Ink.secondary)
             .monospacedDigit()
             .lineLimit(1)
+    }
+}
+
+private struct BalanceProfile: View {
+    let pair: AntagonistPair
+
+    var body: some View {
+        let left = Int((pair.leftShare * 100).rounded())
+        VStack(spacing: Space.sm) {
+            HStack {
+                Text("\(left)%").foregroundStyle(Tint.primaryText)
+                Spacer()
+                Text("\(100 - left)%")
+            }
+            .font(.system(size: 58, weight: .semibold, design: .rounded))
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
+            Canvas { context, size in
+                let step = (size.width - 4) / 100
+                for i in 0 ..< 100 {
+                    let leading = i < left
+                    let fraction = leading ? (Double(i) + 0.5) / Double(left) : (99.5 - Double(i)) / Double(100 - left)
+                    let height = size.height * (0.08 + 0.92 * pow(fraction, 1.65))
+                    let x = step * CGFloat(i) + (leading ? 0 : 4)
+                    let bar = CGRect(x: x, y: size.height - height, width: step * 0.67, height: height)
+                    context.fill(Path(bar), with: .color((leading ? Tint.primary : Ink.studio).opacity(0.44 + fraction * 0.56)))
+                }
+            }
+            .frame(height: 138)
+            .insightTrace()
+            HStack(alignment: .top) {
+                Text(pair.leftLabel).foregroundStyle(Tint.primaryText)
+                Spacer()
+                Text(pair.rightLabel).multilineTextAlignment(.trailing)
+            }
+            .font(.system(.caption, design: .monospaced, weight: .medium))
+            .textCase(.uppercase)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("insightsBalanceProfile")
+        .accessibilityLabel("\(pair.leftLabel) \(left)%, \(pair.rightLabel) \(100 - left)%")
     }
 }

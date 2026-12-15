@@ -19,11 +19,8 @@
 //
 //  Complete → idle (undo): Haptics.soft() and the same path in reverse.
 //
-//  The surface is Liquid Glass (.glassEffect) with the accent as its
-//  tint — not an opaque fill. The system material owns the specular
-//  highlights, rim lighting, and accessibility fallbacks (Reduce
-//  Transparency / Increase Contrast), so no hand-drawn sheens,
-//  darkening overlays, or stroke gradients are needed.
+//  Numeric buttons use tinted glass. Verb-only buttons share the flat
+//  instrument finish so the working muscles carry the color.
 //
 
 import SwiftUI
@@ -79,7 +76,8 @@ struct SetCompleteButton: View {
                 if title == nil {
                     background
                 } else {
-                    InstrumentActionFace()
+                    RoundedRectangle(cornerRadius: Radius.chip, style: .continuous)
+                        .fill(Ink.training)
                 }
                 ripple
                 content
@@ -93,7 +91,7 @@ struct SetCompleteButton: View {
                 idealHeight: dynamicTypeSize.isAccessibilitySize ? nil : (title == nil ? 96 : 64),
                 maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : (title == nil ? 96 : 64)
             )
-            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: title == nil ? Radius.card : Radius.chip, style: .continuous))
         }
         .buttonStyle(SetCompletePressStyle(reduceMotion: reduceMotion))
         // The Button already merges its label into one accessibility
@@ -137,7 +135,7 @@ struct SetCompleteButton: View {
     }
 
     private var ripple: some View {
-        Ripple(triggerId: rippleId, color: .white, reduceMotion: reduceMotion)
+        Ripple(triggerId: rippleId, color: title == nil ? .white : Tint.primary, reduceMotion: reduceMotion)
             // Fill the button so the clip below bounds the expanding ring
             // to the card rather than to the ring's own 60pt frame.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -158,9 +156,9 @@ struct SetCompleteButton: View {
                 Image(systemName: "checkmark")
                     .font(.title3.weight(.medium))
                     .padding(8)
-                    .background(Tint.onAccent.opacity(isComplete ? 0.14 : 0), in: Circle())
+                    .background(Surface.instrument.opacity(isComplete ? 0.14 : 0), in: Circle())
             }
-            .foregroundStyle(Tint.onAccent)
+            .foregroundStyle(Surface.instrument)
             .padding(.horizontal, 22)
             .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85), value: isComplete)
         } else {

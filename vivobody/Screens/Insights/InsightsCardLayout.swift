@@ -2,7 +2,7 @@
 //  InsightsCardLayout.swift
 //  vivobody
 //
-//  The wide Insights composition: one vertical scroll whose cards sit in a
+//  The detailed stamina board lays out its patterns in a
 //  leading and a trailing lane, with both lanes kept clear of the display's
 //  fold.
 //
@@ -73,45 +73,5 @@ struct InsightsLaneLayout: Layout {
             ).height
         }
         return InsightsCardPlan(heights: heights, assignments: assignments, lanes: lanes, spacing: spacing)
-    }
-}
-
-/// Every card in one scroll, in two lanes on either side of the fold.
-@available(iOS 27.1, *)
-struct InsightsCardLanes: View {
-    let reports: SessionAnalytics.InsightsReports
-    /// Non-nil freezes the lanes beneath the free version's locked preview.
-    var onUnlock: (() -> Void)? = nil
-
-    var body: some View {
-        // Read outside the scroll: the fold stays put while the cards move.
-        GeometryReader { viewport in
-            let lanes = DashboardLanes(
-                width: viewport.size.width,
-                divisions: viewport.reservedRegions(kind: .division).map(\.frame)
-            )
-            ScrollView(.vertical) {
-                InsightsLaneLayout(
-                    lanes: lanes,
-                    assignments: InsightsCardID.allCases.map(\.wideLane),
-                    spacing: Space.section
-                ) {
-                    ForEach(Array(InsightsCardID.allCases.enumerated()), id: \.element) { index, id in
-                        InsightsCard(id: id, reports: reports)
-                            .accessibilityElement(children: .contain)
-                            .accessibilityIdentifier("insightsCard-\(id.rawValue)")
-                            // VoiceOver would otherwise read across the lanes
-                            // by position; this keeps the reading order.
-                            .accessibilitySortPriority(Double(InsightsCardID.allCases.count - index))
-                    }
-                }
-                .proLocked(onUnlock != nil, title: "Insights", onUnlock: onUnlock)
-                .padding(.top, Space.lg)
-                .padding(.bottom, Space.xxl)
-            }
-            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
-            .accessibilityIdentifier("insightsScroll")
-        }
     }
 }

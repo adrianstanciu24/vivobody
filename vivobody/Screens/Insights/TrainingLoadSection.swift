@@ -18,6 +18,12 @@ import VivoKit
 
 struct TrainingLoadSection: View {
     let report: TrainingLoadReport
+    @State private var selectedDate: Date?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var reading: LoadPoint? {
+        report.points.first { $0.date == selectedDate } ?? report.points.last
+    }
 
     @AppStorage(SettingsKey.weightUnit)
     private var unitRaw: String = SettingsDefaults.weightUnit
@@ -52,21 +58,38 @@ struct TrainingLoadSection: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityHidden(true)
                 }
-                .padding(Space.xl)
-                .contentCard()
             } else {
                 VStack(alignment: .leading, spacing: Space.lg) {
                     loadReadout
 
-                    Text("Your last 7 days of lifting compared with your personal range from recent weeks.")
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    chart
 
                     InsightChartLegend(items: legendItems)
 
-                    chart
+                    if let reading {
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text("7 days through \(reading.date.formatted(date: .abbreviated, time: .omitted))")
+                                .font(Typography.headline)
+                            Text(readingCaption(reading))
+                                .font(Typography.caption)
+                                .foregroundStyle(Ink.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("insightsLoadReading")
+                        .accessibilityActions {
+                            if let index = report.points.firstIndex(where: { $0.date == reading.date }) {
+                                if index > 0 {
+                                    Button("Previous day") { selectedDate = report.points[index - 1].date }
+                                }
+                                if index < report.points.count - 1 {
+                                    Button("Next day") { selectedDate = report.points[index + 1].date }
+                                    Button("Latest load") { selectedDate = nil }
+                                }
+                            }
+                        }
+                    }
 
+                    SectionHeader(title: "Last 7 days", trailing: "Through today")
                     if let loadCoverageNote {
                         Text(loadCoverageNote)
                             .font(Typography.caption)
@@ -80,8 +103,6 @@ struct TrainingLoadSection: View {
 
                     driverStrip
                 }
-                .padding(Space.xl)
-                .contentCard()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -90,18 +111,20 @@ struct TrainingLoadSection: View {
     // MARK: - Current read
 
     private var loadReadout: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .bottom, spacing: Space.xl) {
-                currentMetric
-                Spacer(minLength: Space.sm)
-                verdictReadout
-            }
-
-            VStack(alignment: .leading, spacing: Space.lg) {
-                currentMetric
-                verdictReadout
-            }
+        // Switching layouts based on the current number moves the plot
+        // out from under a finger as it crosses the first baseline.
+        let stacked = typeSize >= .xLarge || report.measure == .hardSets
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.lg))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: Space.sm))
+        return layout {
+            currentMetric
+                .frame(maxWidth: .infinity, alignment: .leading)
+            verdictReadout
+                .frame(maxWidth: .infinity, alignment: stacked ? .leading : .trailing)
         }
+        .lineLimit(stacked ? nil : 1)
+        .minimumScaleFactor(0.70)
         .accessibilityElement(children: .combine)
     }
 
@@ -110,9 +133,7 @@ struct TrainingLoadSection: View {
             label: currentMetricLabel,
             value: currentMetricValue,
             unit: currentMetricUnit,
-            valueFont: Typography.metricLg,
-            accent: true,
-            accentColor: Tint.primaryText
+            valueFont: .system(size: 58, weight: .semibold, design: .rounded)
         )
     }
 
@@ -124,7 +145,7 @@ struct TrainingLoadSection: View {
     }
 
     private var currentMetricValue: String {
-        formatMeasure(report.currentLoad)
+        formatMeasure(reading?.load ?? report.currentLoad)
     }
 
     private var currentMetricUnit: String? {
@@ -134,20 +155,27 @@ struct TrainingLoadSection: View {
     private var verdictReadout: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(verdictTitle)
-                .font(Typography.title)
-                .foregroundStyle(verdictTextColor)
-            Text(report.hasEnoughHistory ? "vs personal range" : "personal range forming")
+                .font(Typography.headline)
+            Text(reading?.rangeLower != nil ? "vs personal range" : "personal range forming")
                 .panelLegend()
         }
     }
 
     private var verdictTitle: String {
-        switch report.verdict {
-        case .low: "Below range"
-        case .productive: "Within range"
-        case .high: "Above range"
-        case .insufficient: "Baseline building"
+        guard let reading, let low = reading.rangeLower, let high = reading.rangeUpper else { return "Baseline building" }
+        if reading.load < low {
+            return "Below range"
         }
+        return reading.load > high ? "Above range" : "Within range"
+    }
+
+    private func readingCaption(_ point: LoadPoint) -> String {
+        let amount = spokenMeasure(point.load)
+        guard let low = point.rangeLower, let high = point.rangeUpper else {
+            return "\(amount). A personal range needs \(TrainingLoadReport.baselineMinimumDays) days and \(TrainingLoadReport.requiredActiveBaselineWeeks) active weeks."
+        }
+        let range = "\(formatMeasure(low))–\(formatMeasure(high))"
+        return "\(amount). Personal range: \(range) \(currentMetricUnit ?? "hard sets"), based on the four preceding weeks."
     }
 
     // MARK: - Baseline (dormant) state
@@ -183,9 +211,9 @@ struct TrainingLoadSection: View {
 
     private var legendItems: [InsightChartLegend.Item] {
         var items = [InsightChartLegend.Item(label: "7-day load", color: Tint.primary)]
-        if report.hasEnoughHistory {
+        if report.points.contains(where: { $0.rangeLower != nil }) {
             items.append(
-                InsightChartLegend.Item(label: "Recent range", color: Tint.primary.opacity(0.22))
+                InsightChartLegend.Item(label: "Recent range", color: Ink.secondary)
             )
         }
         return items
@@ -202,8 +230,12 @@ struct TrainingLoadSection: View {
                         yStart: .value("Range lower", chartValue(lower)),
                         yEnd: .value("Range upper", chartValue(upper))
                     )
-                    .foregroundStyle(Tint.primary.opacity(0.14))
+                    .foregroundStyle(Ink.studio.opacity(0.14))
                 }
+
+                BarMark(x: .value("Date", point.date), y: .value(chartValueLabel, chartValue(point.load)), width: 1)
+                    .foregroundStyle(Tint.primary.opacity(0.38))
+                    .accessibilityHidden(true)
 
                 LineMark(
                     x: .value("Date", point.date),
@@ -213,12 +245,15 @@ struct TrainingLoadSection: View {
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             }
 
-            if let latest = report.points.last {
+            if let latest = reading {
+                RuleMark(x: .value("Selected date", latest.date))
+                    .foregroundStyle(Ink.studio.opacity(0.6))
+                    .accessibilityHidden(true)
                 PointMark(
-                    x: .value("Latest date", latest.date),
-                    y: .value("Latest \(chartValueLabel)", chartValue(latest.load))
+                    x: .value("Selected date", latest.date),
+                    y: .value("Selected \(chartValueLabel)", chartValue(latest.load))
                 )
-                .foregroundStyle(verdictColor)
+                .foregroundStyle(Ink.studio)
                 .symbolSize(46)
             }
         }
@@ -230,7 +265,29 @@ struct TrainingLoadSection: View {
         }
         .chartXScale(range: .plotDimension(startPadding: 6, endPadding: 18))
         .chartYAxis { InsightChartAxis.values(format: formatChartValue) }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                if let frame = proxy.plotFrame {
+                    let rect = geometry[frame]
+                    TimelineTouch { point in
+                        guard let date: Date = proxy.value(atX: max(0, min(rect.width, point.x - rect.minX))) else { return }
+                        let nearest = report.points.min {
+                            abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date))
+                        }?.date
+                        if nearest != reading?.date {
+                            selectedDate = nearest
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+        }
         .frame(height: InsightChartCanvas.hero)
+        // Swift Charts centers the outermost tick labels on the plot edge.
+        .padding(.vertical, Space.md)
+        .insightTrace()
+        .padding(.vertical, -Space.md)
+        .insightDetents(selectedDate)
         // Keep Swift Charts' per-point accessibility representation so
         // VoiceOver users can inspect the trend instead of receiving a
         // single flattened summary.
@@ -344,24 +401,6 @@ struct TrainingLoadSection: View {
             return "Some sets have no comparable load, so this reading includes only known load."
         case .unavailable:
             return "Current sets have no comparable load, so this week's known subtotal is \(WeightFormatter.volumeString(0, unit: unit))."
-        }
-    }
-
-    private var verdictColor: Color {
-        switch report.verdict {
-        case .productive: Tint.primary
-        case .high: Ink.primary
-        case .low: Ink.secondary
-        case .insufficient: Ink.primary
-        }
-    }
-
-    private var verdictTextColor: Color {
-        switch report.verdict {
-        case .productive: Tint.primaryText
-        case .high: Ink.primary
-        case .low: Ink.secondary
-        case .insufficient: Ink.primary
         }
     }
 }

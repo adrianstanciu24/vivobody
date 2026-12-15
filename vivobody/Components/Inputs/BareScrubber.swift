@@ -237,8 +237,6 @@ struct BareScrubber: View {
         }
     }
 
-    /// Native Text can shrink itself, but range-based fitting keeps the
-    /// active instrument's font size stable across live detents.
     private func instrumentRow(_ role: InstrumentReadout.Role) -> some View {
         HStack(spacing: Space.sm) {
             if !compactPrefix.isEmpty {
@@ -246,19 +244,24 @@ struct BareScrubber: View {
                     .font(.system(size: 34, weight: .light))
                     .foregroundStyle(Ink.secondary)
             }
-            HStack(alignment: .bottom, spacing: Space.md) {
-                InstrumentReadout(value: formattedValue, role: role, height: fontSize,
-                                  limit: role == .count ? 118 : role == .timer ? 280 : 214)
-                    .foregroundStyle(Ink.primary)
+            HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                Text(formattedValue)
+                    .font(.system(size: fontSize * 1.12, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .tracking(-fontSize * 0.045)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.32)
+                    .foregroundStyle(Ink.training)
                 if !unit.isEmpty {
                     Text(unit)
-                        .font(.system(.title3))
-                        .foregroundStyle(Ink.primary)
+                        .font(.system(.headline, design: .monospaced))
+                        .foregroundStyle(Ink.training)
                         .lineLimit(1)
                         .fixedSize()
                         .layoutPriority(1)
                 }
             }
+            .frame(maxWidth: role == .count ? 186 : role == .timer ? 280 : 250, alignment: .leading)
         }
         .padding(.leading, 26)
         .frame(maxWidth: .infinity, minHeight: fontSize * 1.38, alignment: .leading)

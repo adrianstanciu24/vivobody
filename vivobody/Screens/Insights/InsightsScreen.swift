@@ -42,30 +42,25 @@ struct InsightsScreen: View {
 
     // MARK: - Instrument shell
 
+    private var unlockAction: (() -> Void)? {
+        #if DEBUG
+            guard CommandLine.arguments.contains("--ui-test-lock-insights") else { return nil }
+        #endif
+        let pro = appState.pro
+        return pro.isUnlocked ? nil : { pro.requestUnlock() }
+    }
+
     private func instrumentShell(
         reports: SessionAnalytics.InsightsReports
     ) -> some View {
-        let pro = appState.pro
-        let onUnlock: (() -> Void)? = pro.isUnlocked ? nil : { pro.requestUnlock() }
-        return Group {
-            if displayLayout.showsDashboardColumns, #available(iOS 27.1, *) {
-                InsightsCardLanes(reports: reports, onUnlock: onUnlock)
-            } else {
-                ScrollView(.vertical) {
-                    InsightsCardColumn(reports: reports)
-                        .proLocked(onUnlock != nil, title: "Insights", onUnlock: onUnlock)
-                        .padding(.top, Space.lg)
-                        .padding(.bottom, Space.xxl)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-                .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-                .scrollEdgeEffectStyle(.soft, for: .bottom)
-            }
+        let onUnlock = unlockAction
+        return DashboardLanesReader { lanes in
+            InsightsReport(reports: reports, lanes: lanes, onUnlock: onUnlock)
         }
+        .toolbar(onUnlock == nil ? .hidden : .visible, for: .navigationBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let onUnlock {
-                ProUnlockButton(price: pro.displayPrice, action: onUnlock)
+                ProUnlockButton(price: appState.pro.displayPrice, action: onUnlock)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Space.sm)
             }

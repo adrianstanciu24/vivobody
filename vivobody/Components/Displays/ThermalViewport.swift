@@ -1,0 +1,92 @@
+//
+//  ThermalViewport.swift
+//  vivobody
+//
+//  Present the live SceneKit surface with its surrounding SwiftUI content
+//  instead of waiting for SCNView's first display tick.
+//
+
+import MetalKit
+import SceneKit
+
+/// The workout pager and its scrolling receipt take turns displaying one
+/// scene. Keep the last camera mark across the change of viewport.
+@MainActor
+final class WorkoutSculpture {
+    lazy var scene = BodyModelScene.make(theme: .dark, thermal: true)
+    var lastFocus: ThermalFocus?
+    var didReveal = false
+}
+
+final class ThermalViewport: MTKView {
+    let renderer: SCNRenderer
+    private let queue: MTLCommandQueue?
+    private var presentedSize: CGSize = .zero
+
+    init(scene: SCNScene?) {
+        let device = MTLCreateSystemDefaultDevice()
+        renderer = SCNRenderer(device: device, options: nil)
+        queue = device?.makeCommandQueue()
+        super.init(frame: .zero, device: device)
+        isPaused = true
+        enableSetNeedsDisplay = true
+        isOpaque = false
+        clearColor = MTLClearColorMake(0, 0, 0, 0)
+        colorPixelFormat = .bgra8Unorm_srgb
+        depthStencilPixelFormat = .depth32Float_stencil8
+        clearDepth = renderer.usesReverseZ ? 0 : 1
+        sampleCount = 4
+        renderer.autoenablesDefaultLighting = false
+        renderer.scene = scene
+        renderer.pointOfView = scene?.rootNode.childNodes.first { $0.camera != nil }
+    }
+
+    @available(*, unavailable)
+    required init(coder _: NSCoder) {
+        fatalError()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        presentedSize = .zero
+        if window != nil {
+            setNeedsDisplay()
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if presentedSize != drawableSize {
+            setNeedsDisplay()
+        }
+    }
+
+    override func draw(_: CGRect) {
+        guard window != nil, !bounds.isEmpty, drawableSize.width > 0, drawableSize.height > 0 else { return }
+        let firstFrame = presentedSize != drawableSize
+        presentsWithTransaction = firstFrame
+        guard let buffer = queue?.makeCommandBuffer(), let pass = currentRenderPassDescriptor,
+              let drawable = currentDrawable else { return }
+        renderer.render(atTime: CACurrentMediaTime(), viewport: CGRect(origin: .zero, size: drawableSize),
+                        commandBuffer: buffer, passDescriptor: pass)
+        if firstFrame {
+            // Transactional presentation must be submitted on the UI thread
+            // after scheduling, not by the command buffer's completion handler.
+            buffer.commit()
+            buffer.waitUntilScheduled()
+            drawable.present()
+            presentedSize = drawableSize
+        } else {
+            buffer.present(drawable)
+            buffer.commit()
+        }
+    }
+
+    func pick(at location: CGPoint) -> SCNHitTestResult? {
+        guard !bounds.isEmpty else { return nil }
+        // SCNRenderer uses bottom-left pixels, UIKit uses top-left points.
+        let pixel = CGPoint(x: (location.x - bounds.minX) * drawableSize.width / bounds.width,
+                            y: (bounds.maxY - location.y) * drawableSize.height / bounds.height)
+        return renderer.hitTest(pixel, options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first
+    }
+}

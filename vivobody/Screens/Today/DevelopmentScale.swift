@@ -2,7 +2,7 @@
 //  DevelopmentScale.swift
 //  vivobody
 //
-//  A reference scale below the model and a spectrum of the logged muscles in its detail sheet.
+//  The reference scale and distribution of logged muscles in the training map sheet.
 //
 
 import SwiftUI

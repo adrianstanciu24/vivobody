@@ -2,9 +2,8 @@
 //  TodayBodySection.swift
 //  vivobody
 //
-//  Today's trained-body hero and its compact development legend. The section
-//  receives rendered development input and one details action; it owns no
-//  analytics lookup or presentation state.
+//  The masthead shares the figure's canvas. The transparent scene, not a
+//  cutout or a second render, occludes the lettering as the figure turns.
 //
 
 import SwiftUI
@@ -12,57 +11,79 @@ import VivoKit
 
 struct TodayBodySection: View {
     let height: CGFloat
+    let visible: Bool
+    let workout: TodayBodyWorkout
     let state: MuscleDevelopment.State
-    let warmth: Double
-    let usesAccessibilityLayout: Bool
     let onShowDetails: () -> Void
 
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 37
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        VStack(spacing: 10) {
-            HStack(alignment: .lastTextBaseline) {
-                Text("Today")
-                    .font(.system(size: titleSize, weight: .medium))
-                    .tracking(-1.2)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                TimelineView(.everyMinute) { time in
-                    Text(time.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-                        .instrumentCaption()
-                }
+        GeometryReader { proxy in
+            let scale = min(proxy.size.width, max(1, height) * 0.89)
+            let inset = min(height, scale * 0.13)
+            ZStack(alignment: .top) {
+                masthead(scale: scale)
+                ThermalStage(height: height - inset, visible: visible, workout: workout,
+                             development: state, onShowDetails: onShowDetails)
+                    .padding(.top, inset)
+                dateStamp(scale: scale)
+                    .padding(.top, scale * 0.32)
+                    .allowsHitTesting(false)
             }
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            Divider()
-            LampMatrix(height: height, channels: state.nodeChannels, warmth: warmth, onShowDetails: onShowDetails)
-            developmentLegend
+            .frame(maxWidth: .infinity, alignment: .top)
         }
+        .frame(height: height)
+        .background {
+            GeometryReader { proxy in
+                Rectangle()
+                    .fill(.white)
+                    .colorEffect(ShaderLibrary.graphite(.float2(proxy.size), .float(displayScale)))
+            }
+            .padding(.top, -140)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+        .padding(.horizontal, -Space.gutter)
     }
 
-    private var developmentLegend: some View {
-        Button(action: onShowDetails) {
-            VStack(spacing: Space.sm) {
-                HStack(spacing: Space.sm) {
-                    Text("Training development")
-                        .instrumentCaption()
-                    Spacer(minLength: 0)
-                    Text("Details")
-                        .font(.system(.footnote, weight: .medium))
-                    Image(systemName: "arrow.up.right")
-                        .font(.footnote)
-                }
-                .foregroundStyle(Ink.primary)
+    private func masthead(scale: CGFloat) -> some View {
+        // Negative tracking on the final glyph clips the rounded tip of the Y.
+        var title = AttributedString("TODAY")
+        let last = title.characters.index(before: title.endIndex)
+        title[..<last].tracking = -scale * 0.017
+        return Text(title)
+            .font(.system(size: scale * 0.35, weight: .semibold, design: .rounded))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(maxWidth: .infinity)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: scale * 0.24)
+            .foregroundStyle(Ink.studio)
+            .accessibilityLabel("Today")
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, Space.gutter)
+            .frame(width: scale)
+    }
 
-                DevelopmentScale(usesAccessibilityLayout: usesAccessibilityLayout)
+    private func dateStamp(scale: CGFloat) -> some View {
+        TimelineView(.everyMinute) { time in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(time.date, format: .dateTime.weekday(.wide))
+                Text(time.date, format: .dateTime.day().month(.abbreviated))
             }
-            .frame(maxWidth: .infinity, minHeight: Space.tapMin)
-            .contentShape(Rectangle())
+            .font(.system(.caption, design: .monospaced, weight: .medium))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .textCase(.uppercase)
+            .tracking(0.7)
+            .foregroundStyle(Ink.studio)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(width: scale * 0.235, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityLabel(
-            "Current training development legend. No history, low, building, consistent, and high"
-        )
-        .accessibilityHint("Opens muscle details")
+        .shadow(color: .black.opacity(0.9), radius: 2)
+        .padding(.horizontal, Space.gutter)
+        .frame(width: scale, alignment: .leading)
     }
 }

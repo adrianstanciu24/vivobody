@@ -9,8 +9,8 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsLoadInstrument",
-          "role": "AXHeading"
+          "labelContains": "Estimated hard sets · 7 days",
+          "role": "AXGenericElement"
         },
         "direction": "up",
         "maxSwipes": 16

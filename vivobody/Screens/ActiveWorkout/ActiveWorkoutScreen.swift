@@ -17,7 +17,7 @@ import SwiftUI
 import VivoKit
 
 struct ActiveWorkoutScreen: View {
-    @State private var exposure = ExposureScene()
+    @State private var sculpture = WorkoutSculpture()
     @State var session: WorkoutSession
 
     /// True when an archived workout is open for changes: no rest timer,
@@ -203,6 +203,17 @@ struct ActiveWorkoutScreen: View {
                 // page's own outer setting would override hiding only the
                 // covered lane.
                 pager(lanes: lanes?.page)
+                    .background {
+                        if let exercise = activeExercise, !exercise.sets.isEmpty {
+                            ExerciseExposure(
+                                sculpture: sculpture, exercise: exercise,
+                                visible: !isBlockingOverlayPresented,
+                                finished: session.activeSet(for: exercise) == nil
+                            )
+                            .horizontallyPlaced(in: lanes?.viewportTrailing)
+                            .transition(.identity)
+                        }
+                    }
                     .clipShape(PagerSideClip())
                     .safeAreaBar(edge: .top, spacing: 8) { topBar }
                     .safeAreaBar(edge: .bottom, spacing: Space.xs) {
@@ -513,7 +524,6 @@ struct ActiveWorkoutScreen: View {
             if i < exercises.count {
                 ActiveExerciseCard(
                     exercise: exercises[i],
-                    exposure: exposure,
                     session: session,
                     onImmediateUpdate: onSessionUpdate,
                     onScrubEnded: onScrubEnded,
@@ -542,7 +552,8 @@ struct ActiveWorkoutScreen: View {
                     onAddExercise: { showAddExercisePicker = true },
                     isEditing: isEditingArchive,
                     loadComparison: summaryLoadComparison,
-                    lanes: lanes
+                    lanes: lanes,
+                    sculpture: isEditingArchive ? nil : sculpture
                 )
             }
         }

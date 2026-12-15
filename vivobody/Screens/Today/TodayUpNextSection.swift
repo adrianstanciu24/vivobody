@@ -28,30 +28,25 @@ struct TodayUpNextSection<Destination: View>: View {
         let preview = presentation.preview(accessibilityLayout: usesAccessibilityLayout)
         VStack(alignment: .leading, spacing: Space.lg) {
             JournalHeading(title: "Up next", trailing: presentation.scheduleText)
-            VStack(alignment: .leading, spacing: Space.lg) {
-                NavigationLink { destination } label: { heading }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(presentation.templateName), \(presentation.metadata)")
-                    .accessibilityHint("Opens this workout template")
-                    .accessibilityIdentifier("todayUpNextPreview")
+            NavigationLink { destination } label: { heading }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(presentation.templateName), \(presentation.metadata)")
+                .accessibilityHint("Opens this workout template")
+                .accessibilityIdentifier("todayUpNextPreview")
 
-                VStack(spacing: 0) {
-                    ForEach(Array(preview.rows.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 {
-                            hairline
-                        }
-                        TodayUpNextExerciseRow(number: index + 1, row: row, usesAccessibilityLayout: usesAccessibilityLayout)
-                            .padding(.vertical, Space.md)
-                    }
-                    if preview.remainingCount > 0 {
-                        hairline
-                        moreRow(count: preview.remainingCount)
-                    }
+            VStack(spacing: 0) {
+                ForEach(Array(preview.rows.enumerated()), id: \.element.id) { index, row in
+                    hairline
+                    TodayUpNextExerciseRow(number: index + 1, row: row, usesAccessibilityLayout: usesAccessibilityLayout)
+                        .padding(.vertical, Space.md)
                 }
-
+                if preview.remainingCount > 0 {
+                    hairline
+                    moreRow(count: preview.remainingCount)
+                }
                 hairline
-                lastTime
             }
+            lastTime
         }
     }
 
@@ -62,36 +57,25 @@ struct TodayUpNextSection<Destination: View>: View {
             .accessibilityHidden(true)
     }
 
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 38
-
     private var heading: some View {
-        HStack(spacing: Space.md) {
-            VStack(alignment: .leading, spacing: Space.sm) {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                 Text(presentation.templateName)
-                    .font(.system(size: titleSize, weight: .regular))
-                    .tracking(-1)
-                    .foregroundStyle(Ink.primary)
+                    .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                    .tracking(-1.2)
+                    .foregroundStyle(Ink.studio)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(presentation.metadata)
-                    .instrumentCaption()
-                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right")
+                    .font(.title2.weight(.medium))
+                    .foregroundStyle(Tint.primaryText)
+                    .accessibilityHidden(true)
             }
-            .shadow(color: Surface.instrument, radius: 3)
-            Spacer(minLength: 0)
-            Image(systemName: "arrow.up.right")
-                .font(.headline)
-                .foregroundStyle(Ink.primary)
-                .frame(width: 34, height: 34)
-                .background(Surface.instrument, in: Circle())
-                .overlay { Circle().strokeBorder(Ink.tertiary.opacity(0.5), lineWidth: 0.7) }
-                .accessibilityHidden(true)
+            Text(presentation.metadata)
+                .instrumentCaption()
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, minHeight: 94, alignment: .leading)
-        .background(alignment: .trailing) {
-            if !usesAccessibilityLayout {
-                JournalFibers().containerRelativeFrame(.horizontal) { width, _ in width * 0.55 }
-            }
-        }
+        .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
         .contentShape(Rectangle())
     }
 
@@ -130,9 +114,9 @@ struct TodayUpNextSection<Destination: View>: View {
                             accessibilityLabel: column.accessibilityLabel
                         )
                     },
-                    valueFont: Typography.statValueCompact,
-                    columnWeights: presentation.lastTime.columns.count == 3 ? [3, 3, 4] : nil,
-                    journalDigitHeight: 24
+                    valueFont: .system(.title2, design: .rounded, weight: .semibold),
+                    columnWeights: presentation.lastTime.columns.count == 3 ? [2, 3, 5] : nil,
+                    edgeAligned: true
                 )
                 .padding(.top, Space.xs)
             }
@@ -159,25 +143,22 @@ struct TodayUpNextPlaceholder: View {
                 HStack(alignment: .center, spacing: Space.md) {
                     VStack(alignment: .leading, spacing: Space.sm) {
                         Text("No workout planned")
-                            .font(.title2.weight(.medium))
-                            .foregroundStyle(Ink.secondary)
+                            .font(.system(.title, design: .rounded, weight: .semibold))
+                            .tracking(-0.8)
+                            .foregroundStyle(Ink.studio)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(Self.caption)
-                            .font(Typography.caption)
-                            .foregroundStyle(Ink.tertiary)
+                            .font(.subheadline)
+                            .foregroundStyle(Ink.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: Space.sm)
-                    Image(systemName: "chevron.right")
-                        .font(Typography.headline)
-                        .foregroundStyle(Ink.tertiary)
+                    Image(systemName: "arrow.up.right")
+                        .font(.title2.weight(.medium))
+                        .foregroundStyle(Tint.primaryText)
                         .accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-                .padding(.vertical, Space.md)
-                .background(alignment: .trailing) {
-                    JournalFibers().frame(width: 136).opacity(0.24)
-                }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -193,23 +174,22 @@ private struct TodayUpNextExerciseRow: View {
     let row: TodayUpNextPresentation.ExerciseRow
     let usesAccessibilityLayout: Bool
 
-    @ScaledMetric(relativeTo: .headline) private var digitHeight: CGFloat = 20
-
     var body: some View {
-        HStack(spacing: Space.md) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
             Text(String(format: "%02d", number))
                 .font(.system(.caption, design: .monospaced, weight: .medium))
                 .foregroundStyle(Tint.primaryText)
             VStack(alignment: .leading, spacing: Space.xs) {
+                Text(row.name)
+                    .font(.system(.body, weight: .semibold))
+                    .tracking(-0.25)
+                    .foregroundStyle(Ink.studio)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(row.groupName)
                     .instrumentCaption()
-                Text(row.name)
-                    .font(.system(.body, weight: .medium))
-                    .tracking(-0.25)
-                    .foregroundStyle(Ink.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 if usesAccessibilityLayout {
-                    Text(row.scheme).foregroundStyle(Ink.secondary)
+                    scheme
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -223,23 +203,12 @@ private struct TodayUpNextExerciseRow: View {
         .accessibilityLabel(row.accessibilityLabel)
     }
 
-    @ViewBuilder
     private var scheme: some View {
-        let parts = row.scheme.components(separatedBy: " × ")
-        if parts.count == 2, parts.allSatisfy({ !$0.isEmpty && $0.count <= 3 && $0.allSatisfy(\.isNumber) }) {
-            HStack(spacing: 6) {
-                InstrumentReadout(value: parts[0], role: .journal, height: digitHeight, limit: 46)
-                Text("×").font(.body).foregroundStyle(Ink.tertiary)
-                InstrumentReadout(value: parts[1], role: .journal, height: digitHeight, limit: 46)
-            }
-            .foregroundStyle(Ink.primary)
-            .fixedSize()
-        } else {
-            Text(row.scheme)
-                .font(.system(.callout, design: .monospaced))
-                .foregroundStyle(Ink.primary)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        Text(row.scheme)
+            .font(.system(.headline, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(Ink.studio)
+            .multilineTextAlignment(usesAccessibilityLayout ? .leading : .trailing)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

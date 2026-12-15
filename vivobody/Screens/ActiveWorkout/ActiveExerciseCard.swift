@@ -10,7 +10,6 @@ import VivoKit
 
 struct ActiveExerciseCard: View {
     let exercise: Exercise
-    var exposure: ExposureScene? = nil
     @Bindable var session: WorkoutSession
 
     /// Production persistence routes through the session-lifetime controller.
@@ -134,26 +133,14 @@ struct ActiveExerciseCard: View {
                 nameRow
                 ledgerArea(ledger, scrolls: expandsVertically)
             } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    nameRow
-                        .powerOn(0, animated: isActive)
-                    metricInstrument
-                        .padding(.vertical, density.instrumentPadding)
-                        .frame(maxHeight: expandsVertically ? .infinity : nil)
-                        .powerOn(1, animated: isActive)
-                    if !sets.isEmpty {
-                        configurationSection
-                    }
-                }
-                .background {
-                    if isActive, !sets.isEmpty, let exposure {
-                        ExerciseExposure(owner: exposure, group: exercise.group, involvement: exercise.muscleInvolvement,
-                                         weight: displayedWeight)
-                            .padding(.horizontal, -Space.gutter)
-                    }
-                }
-
+                nameRow
+                    .powerOn(0, animated: isActive)
+                metricInstrument
+                    .padding(.vertical, density.instrumentPadding)
+                    .frame(maxHeight: expandsVertically ? .infinity : nil)
+                    .powerOn(1, animated: isActive)
                 if !sets.isEmpty {
+                    configurationSection
                     Divider()
                     setPips
                         .padding(.top, density == .compact ? Space.xs : Space.md)

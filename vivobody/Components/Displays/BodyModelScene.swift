@@ -6,22 +6,10 @@
 //  the hero on the Today screen. The geometry ships as a single baked
 //  archive — `BodyModel.scn` — assembled from ~240 per-muscle meshes
 //  under a node named "bodyPivot" (the rotation anchor). This type
-//  loads that archive, then layers on the things that are cheap to
-//  keep in code rather than bake into the file: a camera, a 3-light
-//  rig, and per-part PBR materials.
+//  loads that archive and adds the camera and surface treatment.
 //
-//  Muscles are coloured through `MuscleColor`: Today supplies chronic
-//  development, while Exercise Detail supplies temporary anatomy-role
-//  intensity. The input is a generic channel map keyed by node name.
-//  The skeleton and connective tissue keep fixed anatomical tones per
-//  theme; absent nodes render at the neutral no-data baseline.
-//
-//  Everything is themed (see `BodyModelTheme`): on the dark stage the
-//  figure separates by being LIGHTER than black — bright rim lights
-//  carving the silhouette, a flush that glows hotter. On the light
-//  page it separates by being DARKER than the page — deeper tones,
-//  rims dialled way down (bright edges would erase the silhouette
-//  into the page), and a flush that deepens to a burnt ember.
+//  Today uses the thermal studio. Library and workout views keep
+//  their themed lighting and exercise-specific MuscleColor ramps.
 //
 
 import SceneKit
@@ -35,7 +23,8 @@ enum BodyModelScene {
     /// (a build-packaging error, not a runtime condition).
     static func make(
         channels: [String: MuscleMapChannels] = [:],
-        theme: BodyModelTheme
+        theme: BodyModelTheme,
+        thermal: Bool = false
     ) -> SCNScene? {
         let interval = GraphicsPerformanceSignposts.begin("BodyModelScene.make")
         defer { GraphicsPerformanceSignposts.end("BodyModelScene.make", interval) }
@@ -49,7 +38,11 @@ enum BodyModelScene {
         GraphicsPerformanceSignposts.end("BodyModelScene.loadArchive", loadInterval)
         guard let scene else { return nil }
 
-        apply(channels: channels, theme: theme, to: scene)
+        if thermal {
+            ThermalSculpture.install(in: scene)
+        } else {
+            apply(channels: channels, theme: theme, to: scene)
+        }
         configureCamera(scene: scene)
         return scene
     }

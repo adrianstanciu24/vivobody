@@ -29,7 +29,7 @@
   "required": [
     {
       "identifier": "workoutLoadComparisonChart",
-      "valueContains": "across 10 comparable workouts"
+      "valueContains": "across 8 comparable workouts"
     }
   ],
   "forbidden": [],

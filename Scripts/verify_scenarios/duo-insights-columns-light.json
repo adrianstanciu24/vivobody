@@ -11,73 +11,49 @@
     ]
   },
   "steps": [
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsJumpAnatomy"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    },
+    { "tap": { "identifier": "insightsJumpAnatomy" } },
+    { "wait": { "identifier": "insightsMuscleDirectnessLink" } },
+    { "tap": { "identifier": "insightsJumpPerformance" } },
+    { "wait": { "identifier": "insightsLoadInstrument" } },
+    { "tap": { "identifier": "insightsJumpRhythm" } },
+    { "wait": { "identifier": "insightsRhythmInstrument" } },
+    { "tap": { "identifier": "insightsJumpBalance" } },
+    { "wait": { "identifier": "insightsBalanceInstrument" } },
+    { "wait": { "identifier": "insightsMovementCoverageCard" } },
     {
       "wait": {
-        "identifier": "insightsShapeInstrument",
-        "role": "AXHeading"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "labelContains": "Training signature",
-            "role": "AXGenericElement"
-          },
-          {
-            "identifier": "insightsExerciseMixLink",
-            "labelContains": "Other exercises",
-            "role": "AXButton"
-          },
-          {
-            "identifier": "insightsMovementCoverageCard"
-          }
-        ],
-        "forbidden": [
-          {
-            "identifier": "insightsEmptyState"
-          },
-          {
-            "identifier": "insightsLoadInstrument"
-          }
-        ]
-      }
-    },
-    {
-      "tap": {
         "identifier": "insightsExerciseMixLink",
+        "labelContains": "Other exercises",
         "role": "AXButton"
       }
     },
-    {
-      "wait": {
-        "identifier": "insightsExerciseMixInstrument",
-        "role": "AXHeading"
-      }
-    },
+    { "tap": { "identifier": "insightsExerciseMixLink" } },
+    { "wait": { "identifier": "insightsExerciseMixInstrument" } },
     {
       "tapAt": {
         "xFraction": 0.948,
         "yFraction": 0.221
       }
     },
-    {
-      "wait": {
-        "identifier": "insightsExerciseMixLink",
-        "role": "AXButton"
-      }
-    },
+    { "wait": { "identifier": "insightsExerciseMixLink" } },
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsBalanceAllLink",
-          "role": "AXButton"
+          "identifier": "insightsBalanceAllLink"
         },
         "direction": "up",
-        "maxSwipes": 6,
-        "lane": {
-          "identifier": "insightsRepMixLink"
-        }
+        "maxSwipes": 12
       }
     }
   ],

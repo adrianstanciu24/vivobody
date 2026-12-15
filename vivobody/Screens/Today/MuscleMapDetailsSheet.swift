@@ -43,6 +43,8 @@ struct MuscleMapDetailsSheet: View {
         NavigationStack {
             ScrollView(.vertical) {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: typeSize.isAccessibilitySize ? [] : [.sectionHeaders]) {
+                    DevelopmentScale(usesAccessibilityLayout: typeSize.isAccessibilitySize)
+                        .padding(.bottom, Space.lg)
                     if groups.isEmpty {
                         ProgressView()
                             .frame(maxWidth: .infinity)

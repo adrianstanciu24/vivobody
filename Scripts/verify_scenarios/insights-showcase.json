@@ -8,23 +8,24 @@
     ]
   },
   "steps": [
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
     {
-      "wait": {
-        "identifier": "insightsShapeInstrument",
-        "role": "AXHeading"
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsJumpAnatomy"
+        },
+        "direction": "up",
+        "maxSwipes": 12
       }
     },
+    { "tap": { "identifier": "insightsJumpAnatomy" } },
     {
       "assert": {
         "required": [
           {
-            "label": "Training shape. All-time volume split: Chest 14 percent, Back 21 percent, Shoulders 18 percent, Legs 20 percent, Arms 24 percent, Core 3 percent. Balance 94 percent, with 6 of 6 regions represented. Arms-led \u00b7 all 6 regions. Dashed outlines show an even six-way split.",
+            "label": "Training shape. All-time volume split: Chest 14 percent, Back 21 percent, Shoulders 18 percent, Legs 20 percent, Arms 24 percent, Core 3 percent. Balance 94 percent, with 6 of 6 regions represented. Arms-led · all 6 regions. Dashed markers show an even six-way split.",
             "role": "AXGenericElement"
-          },
-          {
-            "identifier": "insightsExerciseMixLink",
-            "labelContains": "Other exercises",
-            "role": "AXButton"
           }
         ],
         "forbidden": [
@@ -37,12 +38,50 @@
         ]
       }
     },
+    { "tap": { "identifier": "insightsJumpPerformance" } },
+    {
+      "wait": {
+        "identifier": "insightsLoadInstrument",
+        "role": "AXHeading"
+      }
+    },
+    { "tap": { "identifier": "insightsJumpRhythm" } },
+    {
+      "wait": {
+        "identifier": "insightsRhythmInstrument",
+        "role": "AXHeading"
+      }
+    },
+    { "tap": { "identifier": "insightsJumpBalance" } },
+    {
+      "wait": {
+        "identifier": "insightsBalanceInstrument",
+        "role": "AXHeading"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsExerciseMixLink"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    },
+    {
+      "wait": {
+        "identifier": "insightsExerciseMixLink",
+        "labelContains": "Other exercises",
+        "role": "AXButton"
+      }
+    },
     {
       "scrollTo": {
         "selector": {
           "identifier": "insightsRepMixLink"
         },
-        "direction": "up"
+        "direction": "up",
+        "maxSwipes": 12
       }
     },
     {
@@ -55,60 +94,12 @@
           }
         ]
       }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "insightsLoadInstrument",
-          "role": "AXHeading"
-        },
-        "direction": "up",
-        "maxSwipes": 16
-      }
-    },
-    {
-      "wait": {
-        "identifier": "insightsLoadInstrument",
-        "role": "AXHeading"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "insightsRhythmInstrument",
-          "role": "AXHeading"
-        },
-        "direction": "up",
-        "maxSwipes": 16
-      }
-    },
-    {
-      "wait": {
-        "identifier": "insightsRhythmInstrument",
-        "role": "AXHeading"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "insightsBalanceInstrument",
-          "role": "AXHeading"
-        },
-        "direction": "up",
-        "maxSwipes": 16
-      }
-    },
-    {
-      "wait": {
-        "identifier": "insightsBalanceInstrument",
-        "role": "AXHeading"
-      }
     }
   ],
   "required": [
     {
-      "identifier": "insightsBalanceInstrument",
-      "role": "AXHeading"
+      "identifier": "insightsJumpBalance",
+      "value": "Current chapter"
     }
   ],
   "forbidden": [

@@ -47,8 +47,10 @@ struct ActiveExerciseActionArea: View {
             // Paging is not a logged action, so it keeps a quiet tick
             // instead of the button's crescendo.
             PrimaryActionButton(
+                instrument: true,
                 title: continuation.title,
                 subtitle: Text(continuation.caption),
+                accent: Ink.training,
                 inputLabels: [continuation.title, "Next"],
                 feedback: { Haptics.selection() },
                 action: { continueWorkout(continuation.pageIndex) }
@@ -58,19 +60,11 @@ struct ActiveExerciseActionArea: View {
     }
 
     private var addFirstSetAction: some View {
-        Button(action: addSet) {
-            HStack(spacing: Space.md) {
-                Text("Add set")
-                Spacer()
-                Image(systemName: "plus")
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .primaryButtonStyle()
-        .accessibilityLabel("Add a set")
-        .accessibilityHint("Creates the first set using this exercise's planned values")
-        .accessibilityIdentifier("addFirstSetButton")
+        PrimaryActionButton(instrument: true, title: "Add set", icon: "plus",
+                            accent: Ink.training, feedback: {}, action: addSet)
+            .accessibilityLabel("Add a set")
+            .accessibilityHint("Creates the first set using this exercise's planned values")
+            .accessibilityIdentifier("addFirstSetButton")
     }
 }
 

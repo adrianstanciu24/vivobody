@@ -57,7 +57,8 @@
     },
     {
       "wait": {
-        "labelContains": "Barbell Bench Press, 2 \u00d7 8 \u00b7 Fixed:"
+        "role": "AXButton",
+        "label": "Barbell Bench Press, Chest"
       }
     },
     {

@@ -22,8 +22,7 @@ extension TodayScreen {
         Set(recentSessions.map(\.date))
     }
 
-    /// Calendar days on which a PR was set. Passed to ConsistencyStrip
-    /// so PR dots can pulsate. PR-session membership is the cached
+    /// Calendar days on which a PR was set. PR-session membership is the cached
     /// archive walk (see `ArchiveOverview.prSessionIDs`), joined to
     /// the recent window here.
     var prDates: Set<Date> {

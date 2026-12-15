@@ -33,7 +33,9 @@
           }
         ]
       }
-    }
+    },
+    { "wait": { "identifier": "insightsJumpPerformance", "value": "Current chapter" } },
+    { "tap": { "identifier": "insightsJumpPerformance" } }
   ],
   "required": [
     {

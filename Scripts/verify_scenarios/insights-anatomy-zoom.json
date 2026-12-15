@@ -1,0 +1,38 @@
+{
+  "name": "insights-anatomy-zoom",
+  "launch": {
+    "reset": true, "tab": "insights",
+    "arguments": ["--ui-test-insights-showcase", "--static-body"]
+  },
+  "steps": [
+    { "wait": { "identifier": "insightsZoomIn" } },
+    { "tap": { "identifier": "insightsZoomIn" } },
+    { "wait": { "identifier": "insightsResetZoom", "label": "Reset zoom" } },
+    { "tapIn": {
+      "selector": { "identifier": "insightsAnatomy" },
+      "xFraction": 0.57, "yFraction": 0.37
+    } },
+    { "wait": { "identifier": "insightsMuscleName", "label": "Mid / Lower Chest" } },
+    { "tap": { "label": "Previous day" } },
+    { "tap": { "identifier": "insightsCloseMuscle" } },
+    { "wait": { "identifier": "insightsResetZoom" } },
+    { "tapIn": {
+      "selector": { "identifier": "insightsAnatomy" },
+      "xFraction": 0.57, "yFraction": 0.37
+    } },
+    { "wait": { "identifier": "insightsMuscleName", "label": "Mid / Lower Chest" } },
+    { "tap": { "identifier": "insightsCloseMuscle" } },
+    { "tap": { "identifier": "insightsZoomIn" } },
+    { "wait": { "identifier": "insightsZoomIn", "enabled": false } },
+    { "tap": { "identifier": "insightsResetZoom" } }
+  ],
+  "required": [
+    { "identifier": "insightsShapeInstrument" },
+    { "identifier": "insightsZoomIn", "enabled": true },
+    { "identifier": "insightsTimeline", "value": "82" }
+  ],
+  "forbidden": [
+    { "identifier": "insightsResetZoom" },
+    { "identifier": "insightsCloseMuscle" }
+  ]
+}

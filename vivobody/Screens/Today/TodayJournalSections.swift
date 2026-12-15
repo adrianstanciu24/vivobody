@@ -30,17 +30,18 @@ struct TodayConsistencySection<Destination: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.xl) {
+        VStack(alignment: .leading, spacing: Space.md) {
             JournalHeading(title: "Consistency", trailing: streakText)
             ConsistencyStrip(workoutDates: workoutDates, prDates: prDates)
             NavigationLink {
                 destination
             } label: {
                 HStack {
+                    Spacer(minLength: 0)
                     Text("View detail")
                         .font(.system(.callout, weight: .medium))
-                    Spacer()
                     Image(systemName: "arrow.up.right")
+                        .foregroundStyle(Tint.primaryText)
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(Ink.primary)
@@ -79,7 +80,7 @@ struct TodayLastWorkoutSection: View {
                     summary.receiptStat,
                     Stat(value: "\(summary.totalSets)", label: "Sets"),
                 ])
-                .padding(.vertical, Space.md)
+                .padding(.vertical, Space.sm)
                 if summary.totalSets > 0 {
                     JournalSetTape(groups: summary.setsByExercise)
                 }
@@ -92,9 +93,9 @@ struct TodayLastWorkoutSection: View {
     private func strip(_ stats: [Stat]) -> some View {
         StatStrip(
             stats: stats,
-            valueFont: Typography.statValue,
-            columnWeights: [3, 4, 3],
-            journalDigitHeight: 32
+            valueFont: .system(.largeTitle, design: .rounded, weight: .semibold),
+            columnWeights: [3, 4.5, 2.5],
+            edgeAligned: true
         )
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -23,6 +23,7 @@ struct MuscleDirectnessSection: View {
                 SectionHeader(title: "How muscles are trained", trailing: "all time", showsDisclosure: true)
                 card
             }
+            .contentShape(Rectangle())
             .multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
@@ -40,7 +41,7 @@ struct MuscleDirectnessSection: View {
                 .fixedSize(horizontal: false, vertical: true)
             let rows = Array(report.ranked.prefix(dynamicTypeSize.isAccessibilitySize ? 1 : 3))
             if !rows.isEmpty {
-                VStack(alignment: .leading, spacing: Space.section) {
+                VStack(alignment: .leading, spacing: Space.lg) {
                     ForEach(rows) { row in
                         MuscleRoleBeam(row: row)
                     }
@@ -50,9 +51,7 @@ struct MuscleDirectnessSection: View {
                     .font(Typography.body).foregroundStyle(Ink.secondary)
             }
         }
-        .padding(Space.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
     }
 
     private var accessibilityLabel: String {
@@ -299,16 +298,16 @@ private struct MuscleRoleBeam: View {
                     let width = max(0, proxy.size.width - gap)
                     HStack(spacing: gap) {
                         if share > 0 {
-                            Capsule().fill(Tint.primary.gradient)
+                            Rectangle().fill(Tint.primary)
                                 .frame(width: width * share)
                         }
                         if share < 1 {
-                            Capsule().fill(Ink.tertiary.opacity(Opacity.soft))
+                            Rectangle().fill(Ink.tertiary.opacity(Opacity.soft))
                                 .frame(width: width * (1 - share))
                         }
                     }
                 }
-                .frame(height: InstrumentBarHeight.standard)
+                .frame(height: 8)
             } else {
                 Text("No recorded work").font(Typography.caption).foregroundStyle(Ink.secondary)
             }
