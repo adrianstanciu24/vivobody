@@ -50,7 +50,7 @@ Scenario files: 235.
 | [catalog-everyday-landmine-press](catalog-everyday-landmine-press.json) | library | `--static-body` |
 | [catalog-exercise-consolidation-dark](catalog-exercise-consolidation-dark.json) | library | `--static-body` |
 | [catalog-exercise-consolidation](catalog-exercise-consolidation.json) | library | `--static-body` |
-| [catalog-forearm-development](catalog-forearm-development.json) | today | `--ui-test-forearm-development --static-body` |
+| [catalog-forearm-development](catalog-forearm-development.json) | insights | `--ui-test-forearm-development --static-body` |
 | [catalog-forearm-stabilizers](catalog-forearm-stabilizers.json) | library | `--static-body` |
 | [catalog-goblet-squat-to-press](catalog-goblet-squat-to-press.json) | library | `--static-body` |
 | [catalog-high-plank-dark-accessibility](catalog-high-plank-dark-accessibility.json) | library | `--static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
@@ -106,7 +106,7 @@ Scenario files: 235.
 | [catalog-six-leg-press-calf-raise](catalog-six-leg-press-calf-raise.json) | library | `--static-body` |
 | [catalog-six-standing-dumbbell-calf-raise](catalog-six-standing-dumbbell-calf-raise.json) | library | `--static-body` |
 | [catalog-swiss-ball-stir-the-pot](catalog-swiss-ball-stir-the-pot.json) | library | `--static-body` |
-| [catalog-tfl-compound-development](catalog-tfl-compound-development.json) | today | `--ui-test-tfl-development --static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryL` |
+| [catalog-tfl-compound-development](catalog-tfl-compound-development.json) | insights | `--ui-test-tfl-development --static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryL` |
 | [catalog-tfl-coverage](catalog-tfl-coverage.json) | library | `--static-body` |
 | [catalog-trap-bar-squat](catalog-trap-bar-squat.json) | library | `--static-body` |
 | [catalog-triceps-consolidation-accessibility](catalog-triceps-consolidation-accessibility.json) | library | `--static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
@@ -240,6 +240,8 @@ Scenario files: 235.
 | [template-starting-loads-today](template-starting-loads-today.json) | today | `--ui-test-template-starting-loads --ui-test-remembered-template-load --static-body -settings.weightUnit lb` |
 | [template-starting-loads](template-starting-loads.json) | today | `--static-body --ui-test-template-starting-loads -settings.weightUnit lb` |
 | [today-actions](today-actions.json) | today | `--static-body` |
+| [today-hero-completed](today-hero-completed.json) | today | `--ui-test-scheduled-template --seed-history --static-body` |
+| [today-hero-exercise-pager](today-hero-exercise-pager.json) | today | `--ui-test-scheduled-template --static-body` |
 | [today-journal-accessibility](today-journal-accessibility.json) | today | `--seed-history --static-body` |
 | [today-up-next](today-up-next.json) | today | `--ui-test-scheduled-template --static-body` |
 | [widget-start-handoff](widget-start-handoff.json) | today | `--ui-test-scheduled-template --ui-test-widget-start-request` |

@@ -92,7 +92,6 @@ struct TodayScreen: View {
 
     /// Opens the shared start flow: the fresh exercise picker or the chooser.
     @State var isStartRequested = false
-    @State var showMuscleMapDetails = false
 
     var body: some View {
         let upNext = UpNext.compute(
@@ -126,9 +125,6 @@ struct TodayScreen: View {
             templates: sortedTemplates,
             scheduledTemplate: scheduledTemplate(in: upNext)
         )
-        .sheet(isPresented: $showMuscleMapDetails) {
-            MuscleMapDetailsSheet(report: appState.analytics.muscleMap)
-        }
     }
 
     /// At accessibility text sizes the body remains useful context,
@@ -146,15 +142,14 @@ struct TodayScreen: View {
             // and the readout's subject. Up Next then names the
             // scheduled plan with its last logged reference;
             // the pinned primary action remains the biggest,
-            // first-thing-you-reach target. Consistency and Last
-            // workout always follow, as placeholders before the
-            // first archived workout.
+            // first-thing-you-reach target. Consistency always
+            // follows, as an empty strip before the first archived
+            // workout.
             VStack(alignment: .leading, spacing: Space.section) {
                 bodySection(upNext)
 
                 workoutPlans(upNext)
                 consistencySection
-                lastWorkoutSection
             }
             .padding(.top, Space.xs)
             .padding(.bottom, Space.xxl)
@@ -187,14 +182,11 @@ struct TodayScreen: View {
         return TodayBodySection(
             height: max(220, available),
             visible: appState.selectedTab == .today && !appState.workout.isWorkoutExpanded
-                && !showMuscleMapDetails && !isStartRequested,
+                && !isStartRequested,
             workout: TodayBodyWorkout(
                 upNext: upNext, active: barSession, latest: latestSession, restSeconds: defaultRestSeconds
-            ),
-            state: appState.analytics.development
-        ) {
-            showMuscleMapDetails = true
-        }
+            )
+        )
     }
 
     @ViewBuilder
@@ -230,13 +222,6 @@ struct TodayScreen: View {
         ) {
             ConsistencyScreen()
         }
-    }
-
-    var lastWorkoutSection: some View {
-        TodayLastWorkoutSection(
-            summary: latestSession.map { lastWorkoutSummary(for: $0) },
-            unit: unit
-        )
     }
 }
 

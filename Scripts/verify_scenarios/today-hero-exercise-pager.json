@@ -1,0 +1,45 @@
+{
+  "name": "today-hero-exercise-pager",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-scheduled-template",
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "todayExercisePreview",
+        "labelContains": "Up next, Scheduled Test"
+      }
+    },
+    {
+      "assert": {
+        "forbidden": [
+          {
+            "label": "Current training development legend. No history, low, building, consistent, and high"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayExercisePreview"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "todayExercisePreview",
+        "label": "Scheduled Test · 01 / 01, Barbell Bench Press, 2 planned sets"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "todayExercisePreview",
+      "labelContains": "Scheduled Test · 01 / 01"
+    }
+  ]
+}

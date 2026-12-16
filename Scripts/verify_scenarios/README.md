@@ -166,8 +166,8 @@ and proves the scheduled start through set completion.
 - Empty, unscheduled Today exposes one `Start fresh workout` action that opens
   the exercise picker directly, with no redundant chooser or scheduled or
   active action. The Routines link opens weekly planning
-  and never starts a workout; Last workout stays a non-interactive
-  placeholder, and Consistency shows an empty two-week strip.
+  and never starts a workout; Consistency shows an empty two-week strip,
+  and Today has no Last workout section.
 - History without templates restores `Start workout`; its chooser offers both
   `Repeat last workout` and `Start fresh`.
 - A due template keeps the same single `Start workout` action. Its chooser

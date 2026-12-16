@@ -1,0 +1,37 @@
+{
+  "name": "today-hero-completed",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-scheduled-template",
+      "--seed-history",
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "todayExercisePreview",
+        "labelContains": "Completed, Scheduled Test"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "todayExercisePreview",
+      "labelContains": "Completed, Scheduled Test"
+    }
+  ],
+  "forbidden": [
+    {
+      "labelContains": "Workout logged"
+    },
+    {
+      "labelContains": "Completed today"
+    },
+    {
+      "label": "Show full body"
+    }
+  ]
+}

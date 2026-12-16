@@ -3,8 +3,8 @@
 //  vivobody
 //
 //  Today on a wide, regular-width window: the trained body and its one start
-//  action fill the leading pane, and Up next, Consistency, and Last workout
-//  scroll on their own in the trailing pane. The enclosing NavigationStack
+//  action fill the leading pane, and Up next and Consistency scroll on
+//  their own in the trailing pane. The enclosing NavigationStack
 //  still owns both panes, so their drill-outs push over the whole tab.
 //
 
@@ -57,7 +57,6 @@ extension TodayScreen {
             VStack(alignment: .leading, spacing: Space.section) {
                 workoutPlans(upNext)
                 consistencySection
-                lastWorkoutSection
             }
             .padding(.top, Space.xs)
             .padding(.bottom, Space.xxl)

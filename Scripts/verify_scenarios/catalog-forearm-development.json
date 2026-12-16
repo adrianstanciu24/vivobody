@@ -2,7 +2,7 @@
   "name": "catalog-forearm-development",
   "launch": {
     "reset": false,
-    "tab": "today",
+    "tab": "insights",
     "arguments": [
       "--ui-test-forearm-development",
       "--static-body"
@@ -11,46 +11,52 @@
   "steps": [
     {
       "wait": {
-        "label": "Interactive body model"
+        "identifier": "insightsShapeInstrument"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsMuscleDirectnessLink"
+        },
+        "direction": "up",
+        "maxSwipes": 40
       }
     },
     {
       "tap": {
-        "label": "Current training development legend. No history, low, building, consistent, and high"
+        "identifier": "insightsMuscleDirectnessLink"
       }
     },
     {
       "wait": {
-        "label": "Training development"
+        "identifier": "muscleDirectnessRoster"
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "labelRegex": "^Flexor Carpi Radialis, (Low|Building|Consistent|High)"
+          "identifier": "muscleDirectness-flexorCarpiRadialis"
         },
         "direction": "up",
-        "maxSwipes": 12
+        "maxSwipes": 40
       }
     },
     {
-      "assert": {
-        "required": [
-          {
-            "labelRegex": "^Flexor Carpi Radialis, (Low|Building|Consistent|High)\\..*effective sets in 14 days.*Pull-Up"
-          }
-        ],
-        "forbidden": [
-          {
-            "labelRegex": "^Flexor Carpi (Radialis|Ulnaris), No history"
-          }
-        ]
+      "tap": {
+        "identifier": "muscleDirectness-flexorCarpiRadialis"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXHeading",
+        "label": "Flexor Carpi Radialis"
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "labelRegex": "^Flexor Carpi Ulnaris, (Low|Building|Consistent|High)"
+          "labelRegex": "^Pull-Up, \\d+ percent of (targeted|supporting) work$"
         },
         "direction": "up",
         "maxSwipes": 6
@@ -60,34 +66,55 @@
       "assert": {
         "required": [
           {
-            "labelRegex": "^Flexor Carpi Ulnaris, (Low|Building|Consistent|High)\\..*effective sets in 14 days.*Pull-Up"
-          }
-        ],
-        "forbidden": [
-          {
-            "labelRegex": "^Flexor Carpi Ulnaris, No history"
+            "labelRegex": "^Pull-Up, \\d+ percent of (targeted|supporting) work$"
           }
         ]
       }
     },
     {
       "tap": {
-        "label": "Done",
-        "role": "AXButton"
+        "identifier": "BackButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "muscleDirectness-flexorCarpiUlnaris"
+        },
+        "direction": "up",
+        "maxSwipes": 40
+      }
+    },
+    {
+      "tap": {
+        "identifier": "muscleDirectness-flexorCarpiUlnaris"
       }
     },
     {
       "wait": {
-        "label": "Interactive body model"
+        "role": "AXHeading",
+        "label": "Flexor Carpi Ulnaris"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^Pull-Up, \\d+ percent of (targeted|supporting) work$"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     }
   ],
   "required": [
     {
-      "label": "Interactive body model"
+      "role": "AXHeading",
+      "label": "Flexor Carpi Ulnaris"
+    },
+    {
+      "labelRegex": "^Pull-Up, \\d+ percent of (targeted|supporting) work$"
     }
   ],
-  "forbidden": [],
   "forbiddenLogs": [
     "event=storage.open outcome=fallback_memory"
   ]

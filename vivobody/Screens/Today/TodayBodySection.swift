@@ -13,8 +13,6 @@ struct TodayBodySection: View {
     let height: CGFloat
     let visible: Bool
     let workout: TodayBodyWorkout
-    let state: MuscleDevelopment.State
-    let onShowDetails: () -> Void
 
     @Environment(\.displayScale) private var displayScale
 
@@ -24,8 +22,7 @@ struct TodayBodySection: View {
             let inset = min(height, scale * 0.13)
             ZStack(alignment: .top) {
                 masthead(scale: scale)
-                ThermalStage(height: height - inset, visible: visible, workout: workout,
-                             development: state, onShowDetails: onShowDetails)
+                ThermalStage(height: height - inset, visible: visible, workout: workout)
                     .padding(.top, inset)
                 dateStamp(scale: scale)
                     .padding(.top, scale * 0.32)

@@ -26,11 +26,10 @@
       "assert": {
         "required": [
           {
-            "label": "Interactive body model",
-            "role": "AXButton"
+            "label": "Interactive body model"
           },
           {
-            "labelContains": "Current training development legend"
+            "identifier": "todayExercisePreview"
           },
           {
             "label": "Up next",
@@ -75,8 +74,7 @@
             "role": "AXButton"
           },
           {
-            "label": "Interactive body model",
-            "role": "AXButton"
+            "label": "Interactive body model"
           }
         ]
       }

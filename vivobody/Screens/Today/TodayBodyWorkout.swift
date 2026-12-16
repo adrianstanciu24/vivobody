@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  One read-only workout for the live figure. Archived sessions have no
-//  template link, so their titles and muscle roles come from logged rows.
+//  template link, so their muscle roles come from logged rows.
 //
 
 import Foundation
@@ -12,8 +12,7 @@ struct TodayBodyWorkout {
     enum Phase: String {
         case planned = "Up next"
         case active = "In progress"
-        case completed = "Completed today"
-        case previous = "Last trained"
+        case completed = "Completed"
         case rest = "Rest day"
         case empty = "Today"
     }
@@ -32,7 +31,7 @@ struct TodayBodyWorkout {
     var current: Int?
 
     var logged: Bool {
-        phase == .completed || phase == .previous
+        phase == .completed
     }
 
     func involvement(at index: Int?) -> Muscle.Involvement {
@@ -56,9 +55,14 @@ struct TodayBodyWorkout {
         }
 
         // The pinned plan stays startable even when the portrait switches
-        // to today's receipt. Never infer that the plan itself was completed.
+        // to today's receipt. The routine only names the receipt when most
+        // of its lifts were logged; the muscles always come from the log.
         if let latest, Calendar.current.isDateInToday(latest.date) {
-            self = Self(archive: latest, phase: .completed)
+            var routine: String?
+            if case let .scheduled(template, _, _) = upNext.kind, Self.follows(latest, template) {
+                routine = template.name
+            }
+            self = Self(archive: latest, routine: routine)
             return
         }
         switch upNext.kind {
@@ -79,25 +83,30 @@ struct TodayBodyWorkout {
                 estimate = "\(TodayUpNextPresentation.scheduleText(daysUntil: days)) · \(next.name)"
             }
         case .unscheduled:
-            if let latest {
-                self = Self(archive: latest, phase: .previous)
-            } else {
-                phase = .empty
-                name = "Training map"
-                movements = []
-            }
+            phase = .empty
+            name = "No routine today"
+            movements = []
         }
     }
 
-    private init(archive: WorkoutSession, phase: Phase) {
-        self.phase = phase
+    private init(archive: WorkoutSession, routine: String?) {
+        phase = .completed
         movements = archive.orderedExercises.compactMap { exercise in
             let count = exercise.sets.count(where: \.isCompleted)
             guard count > 0 else { return nil }
             return Movement(id: exercise.id, name: exercise.name, sets: count, involvement: exercise.muscleInvolvement)
         }
-        name = phase == .previous
-            ? archive.date.formatted(.dateTime.month(.abbreviated).day().year())
-            : "Workout logged"
+        name = routine ?? "Workout logged"
+    }
+
+    /// Sessions keep no link to the template they started from, so the
+    /// match compares lifts: at least half of the routine must be logged.
+    private static func follows(_ session: WorkoutSession, _ template: WorkoutTemplate) -> Bool {
+        let planned = template.orderedExercises.map { $0.catalogID ?? $0.name }
+        guard !planned.isEmpty else { return false }
+        let logged = Set(session.orderedExercises
+            .filter { $0.sets.contains(where: \.isCompleted) }
+            .map { $0.catalogID ?? $0.name })
+        return planned.count(where: logged.contains) * 2 >= planned.count
     }
 }

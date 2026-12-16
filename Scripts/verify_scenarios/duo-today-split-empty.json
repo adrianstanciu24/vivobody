@@ -22,11 +22,10 @@
       "assert": {
         "required": [
           {
-            "label": "Interactive body model",
-            "role": "AXButton"
+            "label": "Interactive body model"
           },
           {
-            "labelContains": "Current training development legend"
+            "label": "No routine today"
           },
           {
             "identifier": "todayTemplates",
@@ -51,7 +50,7 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "todayLastWorkoutPlaceholder"
+          "identifier": "todayConsistencyOverview"
         },
         "direction": "up",
         "maxSwipes": 3,
@@ -70,18 +69,12 @@
             "value": "0 workouts in the last 14 days"
           },
           {
-            "identifier": "todayLastWorkoutPlaceholder",
-            "label": "No workouts yet. Finish a workout to see its time, volume, and sets.",
-            "role": "AXGenericElement"
-          },
-          {
             "identifier": "todayStartWorkoutButton",
             "label": "Start fresh workout",
             "role": "AXButton"
           },
           {
-            "label": "Interactive body model",
-            "role": "AXButton"
+            "label": "Interactive body model"
           }
         ]
       }
@@ -123,19 +116,12 @@
         "required": [
           {
             "identifier": "todayTemplates"
-          },
-          {
-            "label": "Last workout",
-            "role": "AXHeading"
           }
         ],
         "forbidden": [
           {
-            "identifier": "todayLastWorkoutPlaceholder"
-          },
-          {
-            "identifier": "todayLastWorkoutPlaceholder",
-            "visible": false
+            "label": "Last workout",
+            "role": "AXHeading"
           }
         ]
       }

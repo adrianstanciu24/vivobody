@@ -2,8 +2,8 @@
 //  ThermalStage.swift
 //  vivobody
 //
-//  Today's workout, exercise previews, mesh inspection and training history
-//  share one scene. Browsing never changes the active session's cursor.
+//  Today's workout, exercise previews and mesh inspection share one scene.
+//  Browsing never changes the active session's cursor.
 //
 
 import SwiftUI
@@ -44,10 +44,7 @@ struct ThermalStage: View {
     let height: CGFloat
     let visible: Bool
     let workout: TodayBodyWorkout
-    let development: MuscleDevelopment.State
-    let onShowDetails: () -> Void
 
-    @State private var history = false
     @State private var inViewport = false
     @State private var pick: ThermalFocus.Pick?
     @State private var preview: Int?
@@ -68,21 +65,19 @@ struct ThermalStage: View {
         let focus = ThermalFocus(
             pose: .framing(involvement),
             exerciseID: exerciseIndex.map { workout.movements[$0].id },
-            history: history, pick: pick
+            history: false, pick: pick
         )
         let caption = readout
         let recedes = !reduceMotion && !displayLayout.showsDashboardColumns
         ZStack(alignment: .bottomLeading) {
             RotatableBodyModel(
                 renderHeight: height,
-                channels: history ? development.nodeChannels : involvement.anatomyNodeChannels,
+                channels: involvement.anatomyNodeChannels,
                 thermal: focus, thermalVisible: visible && inViewport, onPick: select
             )
             .accessibilityElement()
             .accessibilityLabel("Interactive body model")
             .accessibilityValue(modelDescription(involvement, caption: caption))
-            .accessibilityHint("Opens training details for all muscles")
-            .accessibilityAction { onShowDetails() }
             .overlay {
                 if pick != nil {
                     leader
@@ -140,15 +135,32 @@ struct ThermalStage: View {
     }
 
     private func controls(_ caption: Readout) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            if pick == nil, !workout.movements.isEmpty {
+                pager
+            }
+            controlRow(caption)
+        }
+    }
+
+    /// The first segment is the whole workout; each one after it is an
+    /// exercise, so the track shows that swiping stays inside one workout.
+    private var pager: some View {
+        HStack(spacing: 4) {
+            ForEach(0 ... workout.movements.count, id: \.self) { index in
+                Capsule()
+                    .fill(index == page ? Tint.primary : Ink.studio.opacity(0.3))
+                    .frame(width: index == page ? 18 : 6, height: 3)
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: page)
+        .shadow(color: .black.opacity(0.6), radius: 2)
+        .accessibilityHidden(true)
+    }
+
+    private func controlRow(_ caption: Readout) -> some View {
         HStack(spacing: Space.sm) {
-            if history || pick == nil && workout.movements.isEmpty {
-                Button(action: onShowDetails) {
-                    caption.face(symbol: "arrow.up.right")
-                }
-                .accessibilityLabel(legendLabel)
-                .accessibilityValue(caption.description)
-                .accessibilityHint("Opens the color scale and muscle details")
-            } else if pick != nil, sources.count < 2 {
+            if pick != nil && sources.count < 2 || pick == nil && workout.movements.isEmpty {
                 caption.face(symbol: nil)
                     .accessibilityElement(children: .combine)
             } else {
@@ -164,25 +176,10 @@ struct ThermalStage: View {
             }
             if pick != nil {
                 control("xmark", label: "Close muscle focus") { select(nil) }
-            } else {
-                if !history, !workout.movements.isEmpty {
-                    control("chart.bar", label: legendLabel, action: onShowDetails)
-                }
-                control(history ? "viewfinder" : "arrow.up.left.and.arrow.down.right",
-                        label: history ? "Return to workout view" : "Show full body")
-                {
-                    Haptics.soft(playsSound: false)
-                    history.toggle()
-                }
-                .accessibilityHint(history ? "Returns to today's focus" : "Shows training development for all muscles")
             }
         }
         .contentShape(Rectangle())
         .gesture(PreviewPan(step: step))
-    }
-
-    private var legendLabel: String {
-        "Current training development legend. No history, low, building, consistent, and high"
     }
 
     private func control(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -197,7 +194,6 @@ struct ThermalStage: View {
     }
 
     private func reset() {
-        history = false
         preview = nil
         pick = nil
         sourceIndex = 0
@@ -217,7 +213,6 @@ struct ThermalStage: View {
     }
 
     private func step(_ direction: Int) {
-        guard !history else { return }
         if pick != nil {
             let count = sources.count
             guard count > 1 else { return }
@@ -237,9 +232,8 @@ struct ThermalStage: View {
 
     private var readout: Readout {
         if let muscle = pick?.muscle {
-            if history || workout.movements.isEmpty {
-                let band = MuscleDevelopmentBand.resolve(development.channels(muscle))
-                return Readout(label: "Training development", title: muscle.displayName, detail: band.displayName)
+            if workout.movements.isEmpty {
+                return Readout(title: muscle.displayName)
             }
             let rows = sources
             let sets = rows.reduce(0) { $0 + $1.sets }
@@ -248,14 +242,14 @@ struct ThermalStage: View {
             let detail = rows.isEmpty ? "Not in this workout" : position + rows[index].name
             return Readout(label: setLabel(sets), title: muscle.displayName, detail: detail)
         }
-        if history {
-            return Readout(label: "Training development", title: "Full body")
-        }
         if let exerciseIndex {
             let row = workout.movements[exerciseIndex]
             let number = String(format: "%02d / %02d", page, workout.movements.count)
-            let phase = workout.phase == .active && exerciseIndex != workout.current ? "Preview" : workout.phase.rawValue
-            return Readout(label: "\(phase)  \(number)", title: row.name, detail: setLabel(row.sets))
+            let context = switch workout.phase {
+            case .active: exerciseIndex == workout.current ? workout.phase.rawValue : "Preview"
+            default: workout.name
+            }
+            return Readout(label: "\(context) · \(number)", title: row.name, detail: setLabel(row.sets))
         }
         if workout.phase == .empty || workout.phase == .rest {
             return Readout(title: workout.name, detail: workout.estimate)
@@ -263,7 +257,8 @@ struct ThermalStage: View {
         let count = CountLabel.string(workout.movements.count, "exercise")
         let sets = CountLabel.string(workout.movements.reduce(0) { $0 + $1.sets }, "set")
         return Readout(label: workout.phase.rawValue, title: workout.name,
-                       detail: "\(count)  ·  \(workout.estimate ?? sets)")
+                       detail: "\(count)  ·  \(workout.estimate ?? sets)",
+                       badge: workout.phase == .completed)
     }
 
     private func setLabel(_ sets: Int) -> String {
@@ -273,9 +268,6 @@ struct ThermalStage: View {
     private func modelDescription(_ involvement: Muscle.Involvement, caption: Readout) -> String {
         if pick != nil {
             return caption.description
-        }
-        if history {
-            return "Full body. Color reflects recent training development."
         }
         let muscles = involvement.contributions.filter(\.muscle.isVisualized).map {
             "\($0.muscle.displayName), \($0.role.displayName)"
@@ -287,6 +279,7 @@ struct ThermalStage: View {
         var label: String?
         let title: String
         var detail: String?
+        var badge = false
 
         var description: String {
             [label, title, detail].compactMap(\.self).joined(separator: ", ")
@@ -294,7 +287,16 @@ struct ThermalStage: View {
 
         func face(symbol: String?) -> some View {
             VStack(alignment: .leading, spacing: Space.xs) {
-                if let label {
+                if let label, badge {
+                    Text(label)
+                        .font(.system(.caption, design: .monospaced, weight: .semibold))
+                        .tracking(1)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Surface.instrument)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Tint.primary, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
+                } else if let label {
                     Text(label).instrumentCaption()
                 }
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {

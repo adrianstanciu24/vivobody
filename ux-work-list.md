@@ -154,7 +154,6 @@ vs "Current development", "7.5 SETS · 14D", "Not on 3D model", "e1RM HIGH",
 "Canonical mechanics, modality, load semantics…", "storage stays canonical",
 "bring the first signals into view".
 - Files: `vivobody/Screens/History/HistoryComponents.swift:44`,
-  `vivobody/Screens/Today/MuscleMapDetailsSheet.swift`,
   `vivobody/Screens/Library/ExerciseStrengthTrendCard.swift:109,241`,
   `ExerciseDetailAnatomySection.swift:58-62`,
   `vivobody/Screens/Me/SettingsPreferencesSection.swift:129,143`,

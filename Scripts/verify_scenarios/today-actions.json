@@ -109,7 +109,7 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "todayLastWorkoutPlaceholder"
+          "identifier": "todayConsistencyOverview"
         },
         "direction": "up",
         "maxSwipes": 6
@@ -123,15 +123,6 @@
             "label": "Training consistency",
             "role": "AXGenericElement",
             "value": "0 workouts in the last 14 days"
-          },
-          {
-            "label": "Last workout",
-            "role": "AXHeading"
-          },
-          {
-            "identifier": "todayLastWorkoutPlaceholder",
-            "label": "No workouts yet. Finish a workout to see its time, volume, and sets.",
-            "role": "AXGenericElement"
           },
           {
             "identifier": "todayStartWorkoutButton",
@@ -174,8 +165,7 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Last workout",
-          "role": "AXHeading"
+          "identifier": "todayConsistencyOverview"
         },
         "direction": "up",
         "maxSwipes": 6
@@ -193,11 +183,8 @@
         ],
         "forbidden": [
           {
-            "identifier": "todayLastWorkoutPlaceholder"
-          },
-          {
-            "identifier": "todayLastWorkoutPlaceholder",
-            "visible": false
+            "label": "Last workout",
+            "role": "AXHeading"
           }
         ]
       }

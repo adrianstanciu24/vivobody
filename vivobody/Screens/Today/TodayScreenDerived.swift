@@ -29,15 +29,6 @@ extension TodayScreen {
         recentSessions.prDays(prSessionIDs: appState.analytics.prSessionIDs)
     }
 
-    /// Whether the most recent session set a new all-time record
-    /// on any exercise — the same semantics as History's PR badge and
-    /// the live PR-celebration overlay. When true, the Volume stat on
-    /// the Last workout strip wears the completion accent.
-    var lastWorkoutHasPR: Bool {
-        guard let lastID = latestSession?.id else { return false }
-        return appState.analytics.prSessionIDs.contains(lastID)
-    }
-
     /// Pair the live template needed for navigation with an immutable preview.
     /// The leaf view receives no SwiftData or analytics owner. Nil when no
     /// saved template qualifies for a preview.
@@ -114,29 +105,5 @@ extension TodayScreen {
     func streakText(_ streak: WorkoutStreak) -> String? {
         guard streak.current > 0 else { return nil }
         return "\(streak.current) \(streak.current == 1 ? "week" : "weeks") in a row"
-    }
-
-    func lastWorkoutSummary(for session: WorkoutSession) -> TodayLastWorkoutSection.Summary {
-        TodayLastWorkoutSection.Summary(
-            metadata: lastWorkoutMeta(for: session),
-            durationMinutes: Int(session.duration / 60),
-            receiptStat: lastWorkoutReceiptStat(for: session),
-            setsByExercise: session.orderedExercises.map { $0.sets.count(where: \.isCompleted) }
-        )
-    }
-
-    func lastWorkoutMeta(for session: WorkoutSession) -> String {
-        let date = session.date
-        let calendar = Calendar.current
-        let day: String = if calendar.isDateInToday(date) {
-            "Today"
-        } else if calendar.isDateInYesterday(date) {
-            "Yesterday"
-        } else {
-            date.formatted(.dateTime.weekday(.abbreviated))
-                + "  ·  "
-                + date.formatted(.dateTime.month(.abbreviated).day())
-        }
-        return day + "  ·  " + date.formatted(.dateTime.hour().minute())
     }
 }

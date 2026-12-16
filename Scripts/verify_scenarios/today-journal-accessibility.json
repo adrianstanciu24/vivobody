@@ -12,9 +12,8 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "todayConsistencyOverview",
-          "label": "Training consistency",
-          "role": "AXGenericElement"
+          "label": "View detail",
+          "role": "AXButton"
         },
         "direction": "up",
         "maxSwipes": 6

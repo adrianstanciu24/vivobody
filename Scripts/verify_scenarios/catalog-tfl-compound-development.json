@@ -2,7 +2,7 @@
   "name": "catalog-tfl-compound-development",
   "launch": {
     "reset": false,
-    "tab": "today",
+    "tab": "insights",
     "arguments": [
       "--ui-test-tfl-development",
       "--static-body",
@@ -13,57 +13,67 @@
   "steps": [
     {
       "wait": {
-        "label": "Interactive body model"
-      }
-    },
-    {
-      "tap": {
-        "label": "Current training development legend. No history, low, building, consistent, and high"
-      }
-    },
-    {
-      "wait": {
-        "label": "Training development"
+        "identifier": "insightsShapeInstrument"
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "labelRegex": "^TFL, (Low|Building|Consistent|High)"
+          "identifier": "insightsMuscleDirectnessLink"
         },
         "direction": "up",
-        "maxSwipes": 14
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "labelRegex": "^TFL, (Low|Building|Consistent|High)\\..*effective sets in 14 days(?=.*Lateral Lunge)(?=.*Barbell Back Squat)(?=.*Barbell Front Squat)"
-          }
-        ],
-        "forbidden": [
-          {
-            "labelRegex": "^TFL, No history"
-          }
-        ]
+        "maxSwipes": 40
       }
     },
     {
       "tap": {
-        "label": "Done",
-        "role": "AXButton"
+        "identifier": "insightsMuscleDirectnessLink"
       }
     },
     {
       "wait": {
-        "label": "Interactive body model"
+        "identifier": "muscleDirectnessRoster"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "muscleDirectness-tensorFasciaeLatae"
+        },
+        "direction": "up",
+        "maxSwipes": 40
+      }
+    },
+    {
+      "tap": {
+        "identifier": "muscleDirectness-tensorFasciaeLatae"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXHeading",
+        "label": "TFL"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^Barbell Front Squat, \\d+ percent of (targeted|supporting) work$"
+        },
+        "direction": "up",
+        "maxSwipes": 8
       }
     }
   ],
   "required": [
     {
-      "label": "Interactive body model"
+      "labelRegex": "^Lateral Lunge, \\d+ percent of (targeted|supporting) work$"
+    },
+    {
+      "labelRegex": "^Barbell Back Squat, \\d+ percent of (targeted|supporting) work$"
+    },
+    {
+      "labelRegex": "^Barbell Front Squat, \\d+ percent of (targeted|supporting) work$"
     }
   ],
   "forbiddenLogs": [
