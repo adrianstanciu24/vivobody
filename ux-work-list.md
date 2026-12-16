@@ -191,17 +191,7 @@ letter "x" instead of "×".
   and fails on decimal-comma locales; make the assertion locale-independent when
   touching that area.
 
-### 17. Purchase and restore feedback — S
-"Restore Purchases" returns silently when nothing is found or the store is
-unreachable; a pending (Ask to Buy) purchase clears the spinner with no message.
-- Files: `vivobody/Store/ProStore.swift:233-236,253-259`,
-  `vivobody/Store/PaywallSheet.swift:188-202`
-- Change: "No previous purchase found for this Apple Account" / offline line after an
-  empty restore; "Waiting for approval. Pro unlocks automatically once approved." for
-  pending; keep cancelled silent.
-- Verify: `SCENARIO=insights-locked`.
-
-### 18. Body weight range chips must not strand the user — S
+### 17. Body weight range chips must not strand the user — S
 Picking a range with under two entries removes the chart and the chips, with no way
 back except leaving the screen.
 - Files: `vivobody/Screens/Me/BodyWeightDetail.swift:83-91`
@@ -211,7 +201,7 @@ back except leaving the screen.
 
 ## Phase 5 — Fit and finish
 
-### 19. Light-mode contrast sweep — M
+### 18. Light-mode contrast sweep — M
 Small orange text on light backgrounds measures around 2.4:1; the `Tint.primaryText`
 token exists for this. One hard-coded `Color.black` and pure `.white` also bypass
 tokens.
@@ -225,7 +215,7 @@ tokens.
   uses `Tint.onAccent`.
 - Verify: `SCENARIO=receipt-live-summary-light`.
 
-### 20. Library search field readability — S
+### 19. Library search field readability — S
 When scrolled, the floating search field is translucent and row text shows through the
 placeholder, confirmed in screenshots.
 - Files: `vivobody/Screens/Library/LibraryScreen.swift:180-184` and the browser chrome
@@ -234,7 +224,7 @@ placeholder, confirmed in screenshots.
   it.
 - Verify: `SCENARIO=library-search-matching-dark` plus its `-light` variant.
 
-### 21. Pinned Start button scroll edge — S
+### 20. Pinned Start button scroll edge — S
 Confirmed in screenshots: scrolled content smears visibly under the pinned Start
 Workout button and the collapsed tab pill.
 - Files: `vivobody/Screens/Today/TodayStartControls.swift`,
@@ -242,7 +232,7 @@ Workout button and the collapsed tab pill.
 - Change: give the pinned bar a material background or scroll-edge fade.
 - Verify: `SCENARIO=today-actions`.
 
-### 22. Terminology, case, plurals, dates — M
+### 21. Terminology, case, plurals, dates — M
 Workout vs session, template vs plan, shape vs signature, rhythm vs consistency,
 Time vs Duration; "Finish workout?" vs "Finish Workout"; "1 ex · 1 sets"; "Push Day ·
 1 exercises. This can't be undone."; three date formats for one workout; en dash vs em
@@ -257,7 +247,7 @@ dash for empty values; straight vs curly apostrophes; "colour" in a VoiceOver st
   one empty-value dash; pluralize the flagged strings.
 - Verify: incremental build, plus `SCENARIO=today-actions` for the start sheet.
 
-### 23. Insights visual consistency — M
+### 22. Insights visual consistency — M
 Three card-header styles in one scroll; timeframe slot holds "11-WEEK STREAK";
 timeframes disagree between cards and drill-ins ("last 4 weeks" vs "last 12 weeks");
 grey remainder bars are nearly as loud as the orange data; "All comparisons 10" has no
@@ -272,7 +262,7 @@ unit; "Building" states show bare fractions like "9/28 days".
   comparisons count.
 - Verify: `SCENARIO=insights-showcase`.
 
-### 24. Small polish batch — S
+### 23. Small polish batch — S
 - Live Activity "Complete" button to 44pt (`vivobodyWidgets/ActiveWorkoutLiveActivity.swift:238-243`).
 - Honest hide-from-library copy: restore currently requires a catalog reset that also
   removes custom exercises (`vivobody/Screens/Library/ExerciseCatalogBrowser.swift:244`).

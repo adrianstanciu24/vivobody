@@ -38,7 +38,6 @@ enum InsightsChapter: Int, CaseIterable, Identifiable {
 struct InsightsReport: View {
     let reports: SessionAnalytics.InsightsReports
     let lanes: DashboardLanes?
-    let onUnlock: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -61,7 +60,7 @@ struct InsightsReport: View {
     }
 
     private var showsNavigator: Bool {
-        onUnlock == nil && (pastMap || !reached.isEmpty)
+        pastMap || !reached.isEmpty
     }
 
     var body: some View {
@@ -89,7 +88,6 @@ struct InsightsReport: View {
                 }
                 .padding(.horizontal, lanes == nil ? Space.gutter : 0)
                 .padding(.bottom, Space.xxl)
-                .proLocked(onUnlock != nil, title: "Insights", onUnlock: onUnlock)
             }
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .scrollEdgeEffectStyle(.soft, for: .bottom)

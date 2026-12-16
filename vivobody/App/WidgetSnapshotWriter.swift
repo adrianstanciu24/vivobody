@@ -313,20 +313,6 @@ enum WidgetSnapshotWriter {
         WidgetAppGroupStorage.removeRetiredKeys()
     }
 
-    /// Mirror the Pro entitlement into the App Group, and redraw the Pro
-    /// widgets when it changed.
-    static func publishProEntitlement(_ isPro: Bool, reload: Bool) {
-        WidgetAppGroupStorage.setProEntitlement(isPro)
-        guard reload else { return }
-        for kind in [
-            WidgetShared.signatureKind,
-            WidgetShared.consistencyKind,
-            WidgetShared.trainingLoadKind,
-        ] {
-            WidgetCenter.shared.reloadTimelines(ofKind: kind)
-        }
-    }
-
     static func mirrorPreferences(unit: WeightUnit) {
         WidgetAppGroupStorage.setWeightUnit(unit)
     }

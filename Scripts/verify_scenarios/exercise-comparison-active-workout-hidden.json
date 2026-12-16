@@ -65,10 +65,6 @@
     {
       "identifier": "exercise-compare",
       "visible": false
-    },
-    {
-      "labelContains": "Unlock Vivobody Pro",
-      "visible": true
     }
   ]
 }

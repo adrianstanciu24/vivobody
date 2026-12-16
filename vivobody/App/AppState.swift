@@ -71,10 +71,6 @@ final class AppState {
     /// fingerprint skips both when the dataset has not changed.
     let analytics = SessionAnalytics()
 
-    /// The Pro entitlement and the app's StoreKit boundary. Screens read
-    /// `pro.status` and call `pro.requestUnlock()` for the shared paywall.
-    let pro = ProStore()
-
     /// iCloud account state and the revision of changes from other devices.
     let cloudSync = CloudSyncMonitor()
 

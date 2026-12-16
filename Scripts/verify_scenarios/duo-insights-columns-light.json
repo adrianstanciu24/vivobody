@@ -67,9 +67,6 @@
   "forbidden": [
     {
       "identifier": "insightsEmptyState"
-    },
-    {
-      "identifier": "proLockedCover"
     }
   ]
 }

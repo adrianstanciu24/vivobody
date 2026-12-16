@@ -35,8 +35,7 @@ struct ConsistencyWidgetView: View {
 
     var body: some View {
         graph.padding()
-            .widgetProLocked("Consistency")
-            .widgetURL(WidgetEntitlement.url("vivobody://insights/consistency"))
+            .widgetURL(URL(string: "vivobody://insights/consistency"))
             .widgetAppearanceBackground()
     }
 

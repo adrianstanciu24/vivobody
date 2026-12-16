@@ -82,10 +82,6 @@ enum WidgetAppGroupStorage {
         }
     }
 
-    static func setProEntitlement(_ isPro: Bool) {
-        defaults?.set(isPro, forKey: WidgetShared.proUnlockedKey)
-    }
-
     static func setWeightUnit(_ unit: WeightUnit) {
         defaults?.set(unit.rawValue, forKey: WidgetShared.weightUnitKey)
     }

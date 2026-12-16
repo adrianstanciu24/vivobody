@@ -67,13 +67,5 @@
     {
       "labelRegex": "1[.,][67] per week"
     }
-  ],
-  "forbidden": [
-    {
-      "labelContains": "This week, locked"
-    },
-    {
-      "labelContains": "Unlock Vivobody Pro"
-    }
   ]
 }

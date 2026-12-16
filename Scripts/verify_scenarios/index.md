@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted appearance or accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 256.
+Scenario files: 251.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -167,12 +167,10 @@ Scenario files: 256.
 | [exercise-detail-single-session-point](exercise-detail-single-session-point.json) | library | `--ui-test-single-exercise-history` |
 | [exercise-detail-stamina-accessibility](exercise-detail-stamina-accessibility.json) | library | `--ui-test-insights-dimensions --static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
 | [exercise-detail-stamina-light](exercise-detail-stamina-light.json) | library | `--ui-test-insights-dimensions --static-body -settings.appearance light` |
-| [exercise-detail-stamina-locked](exercise-detail-stamina-locked.json) | library | `--ui-test-insights-dimensions --static-body` |
 | [exercise-detail-stamina-series](exercise-detail-stamina-series.json) | library | `--ui-test-insights-dimensions --static-body` |
 | [exercise-detail-stamina](exercise-detail-stamina.json) | library | `--ui-test-insights-dimensions --static-body` |
 | [exercise-detail-strength-building](exercise-detail-strength-building.json) | library | None declared |
 | [exercise-detail-strength-slots-partial](exercise-detail-strength-slots-partial.json) | library | `--ui-test-single-exercise-history` |
-| [exercise-detail-locked](exercise-detail-locked.json) | library | `--ui-test-weekly-volume --static-body` (free) |
 | [exercise-detail-weekly-volume](exercise-detail-weekly-volume.json) | library | `--ui-test-weekly-volume --static-body` |
 | [exercise-execution-bilateral-reps](exercise-execution-bilateral-reps.json) | library | None declared |
 | [exercise-execution-conventional-deadlift](exercise-execution-conventional-deadlift.json) | library | `--static-body -settings.appearance dark` |
@@ -197,14 +195,13 @@ Scenario files: 256.
 | [insights-empty](insights-empty.json) | history | None declared |
 | [insights-hard-sets](insights-hard-sets.json) | insights | `--ui-test-insights-hard-sets` |
 | [insights-load-rep-drivers](insights-load-rep-drivers.json) | insights | `--ui-test-insights-showcase` |
-| [insights-locked](insights-locked.json) | insights | `--ui-test-insights-showcase --ui-test-lock-insights` (free) |
 | [insights-movement-coverage-accessibility](insights-movement-coverage-accessibility.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
 | [insights-movement-coverage-light](insights-movement-coverage-light.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light` |
 | [insights-movement-coverage](insights-movement-coverage.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-muscle-directness-accessibility](insights-muscle-directness-accessibility.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
 | [insights-muscle-directness-light](insights-muscle-directness-light.json) | insights | `--ui-test-insights-dimensions --static-body -settings.appearance light` |
 | [insights-muscle-directness](insights-muscle-directness.json) | insights | `--ui-test-insights-dimensions --static-body` |
-| [insights-muscle-focus](insights-muscle-focus.json) | insights | `--ui-test-insights-showcase` (free) |
+| [insights-muscle-focus](insights-muscle-focus.json) | insights | `--ui-test-insights-showcase` |
 | [insights-muscle-primary](insights-muscle-primary.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-push-pull](insights-push-pull.json) | insights | `--ui-test-insights-showcase` |
 | [insights-rhythm-cadence](insights-rhythm-cadence.json) | insights | `--ui-test-insights-dimensions --static-body` |
@@ -241,8 +238,6 @@ Scenario files: 256.
 | [replace-active-exercise-blocked](replace-active-exercise-blocked.json) | today | `--ui-test-active-partial` |
 | [replace-active-exercise](replace-active-exercise.json) | today | `--ui-test-active-replaceable` |
 | [settings-preferences](settings-preferences.json) | me | `--static-body -settings.hapticsEnabled YES -settings.soundsEnabled YES` |
-| [settings-restore-purchases-light](settings-restore-purchases-light.json) | me | `--static-body --no-iap -settings.appearance light` (free) |
-| [settings-restore-purchases](settings-restore-purchases.json) | me | `--static-body --no-iap -settings.appearance dark` (free) |
 | [start-complete-rest](start-complete-rest.json) | today | `--ui-test-scheduled-template` |
 | [strength-routine-builder-hidden](strength-routine-builder-hidden.json) | today | `--static-body --static-body` |
 | [strength-routine-builder-insufficient-catalog](strength-routine-builder-insufficient-catalog.json) | library | `--ui-test-strength-routine-builder` |

@@ -12,8 +12,6 @@ import SwiftUI
 import VivoKit
 
 struct StrengthRoutineBuilderScreen: View {
-    @Bindable var appState: AppState
-
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var modelContext
     @Environment(\.sessionAnalytics) var sessionAnalytics

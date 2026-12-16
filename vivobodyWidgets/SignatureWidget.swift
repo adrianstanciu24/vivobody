@@ -36,8 +36,7 @@ struct SignatureWidgetView: View {
 
     var body: some View {
         small
-            .widgetProLocked("Training Shape")
-            .widgetURL(WidgetEntitlement.url("vivobody://insights"))
+            .widgetURL(URL(string: "vivobody://insights"))
             .widgetAppearanceBackground()
     }
 

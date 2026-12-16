@@ -93,9 +93,6 @@
         "forbidden": [
           {
             "identifier": "comparison-setup"
-          },
-          {
-            "labelContains": "Unlock Vivobody Pro"
           }
         ]
       }
@@ -287,11 +284,6 @@
           {
             "labelContains": "Records. Standing Band Fly: No records."
           }
-        ],
-        "forbidden": [
-          {
-            "labelContains": "Unlock Vivobody Pro"
-          }
         ]
       }
     },
@@ -321,9 +313,6 @@
   "forbidden": [
     {
       "identifier": "comparison-setup"
-    },
-    {
-      "labelContains": "Unlock Vivobody Pro"
     }
   ]
 }

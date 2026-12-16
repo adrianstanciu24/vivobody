@@ -33,14 +33,9 @@ actionable, with a clear indication of what comes next.
 
 ## Respect the user's effort
 
-The app is free, and workout logging stays free and complete: active workouts,
-history, the catalog, records, the Live Activity, and the Up Next widget. One
-lifetime Vivobody Pro purchase unlocks Insights, the Exercise Detail
-instruments, exercise comparison, more than five templates, and the Signature,
-Consistency, and Training Load widgets. Free users see those surfaces as their
-own data frozen beneath a blur. The paywall opens only from a locked
-surface, the Settings row, or a locked widget; never at launch, as a popup, or
-during an active workout.
+Vivobody is a one-time purchase on the App Store. Every feature is available
+from the first launch, with no in-app purchases, locked surfaces, or upgrade
+prompts.
 Do not interrupt an active workout with unrelated prompts.
 Avoid long onboarding wizards, streak-shaming, and prescriptive claims that the
 recorded data cannot support.

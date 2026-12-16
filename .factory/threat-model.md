@@ -42,9 +42,9 @@ Major components:
 4. **Extension boundary**: widgets are less trusted than the app for mutation.
    They may read minimized snapshots and request actions, but never open or
    write the SwiftData store.
-5. **System-service boundary**: StoreKit, notifications, Spotlight,
-   and ActivityKit are OS-mediated. Entitlements and authorization state must
-   be checked at the single integration boundary.
+5. **System-service boundary**: the StoreKit review prompt, notifications,
+   Spotlight, and ActivityKit are OS-mediated. Authorization state must be
+   checked at the single integration boundary.
 6. **Developer tooling boundary**: scripts accept local paths and may rewrite
    assets. They are not shipped in the app and must fail closed on malformed
    input, avoid shell interpolation, and validate output.
@@ -56,7 +56,6 @@ multi-tenant authorization boundary.
 
 - `vivobody://` deep links and all other `IncomingAction` sources.
 - App Intents and widget handoff values in the App Group.
-- StoreKit entitlement state and product metadata.
 - User-entered names, weights, repetitions, durations, RIR values, and body
   weights.
 - SwiftData migrations, startup repair jobs, catalog seeding, and bundled JSON.
@@ -69,7 +68,7 @@ multi-tenant authorization boundary.
 - **Sensitive personal data**: workout history, exercise performance, body
   weight, and inferred training readiness.
 - **Integrity-critical state**: active workout, completed sets, templates,
-  personal records, entitlement state, and model migration/repair markers.
+  personal records, and model migration/repair markers.
 - **Credentials and secrets**: signing material and App Store credentials must
   remain outside the repository. No runtime API keys are expected.
 - **Availability assets**: persistent SwiftData store, catalog, widget
@@ -82,9 +81,6 @@ multi-tenant authorization boundary.
 - A forged deep link, Spotlight activity, or widget handoff could impersonate a
   legitimate action. Mitigation: central parsing into a closed
   `IncomingAction`, identifier validation, and app-owned mutation paths.
-- Stale or forged local entitlement mirrors could briefly misrepresent Pro
-  access. The StoreKit result must remain authoritative; cached state is only a
-  launch-time presentation optimization.
 - App Group access is controlled by signed entitlements. Do not expand the
   group or use unauthenticated shared containers.
 
@@ -114,8 +110,7 @@ multi-tenant authorization boundary.
 
 - Workout and body-weight data are health-adjacent personal information.
   Minimize widget snapshots, avoid lock-screen detail not needed by the widget,
-  and never print records, App Group contents, or StoreKit
-  transaction material.
+  and never print records or App Group contents.
 - Spotlight entries may be visible in system search. Index only intentional,
   minimal fields and honor deletion/reindex behavior.
 - Do not add secrets, provisioning profiles, private keys, tokens, or raw user

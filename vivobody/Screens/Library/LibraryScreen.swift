@@ -75,7 +75,7 @@ struct LibraryScreen: View {
             CustomExerciseEditorSheet(target: target)
         }
         .sheet(isPresented: $showsStrengthRoutineBuilder) {
-            StrengthRoutineBuilderScreen(appState: appState)
+            StrengthRoutineBuilderScreen()
         }
     }
 

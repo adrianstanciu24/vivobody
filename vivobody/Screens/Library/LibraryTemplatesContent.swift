@@ -77,10 +77,6 @@ struct TemplatesScreen: View {
     }
 
     private func create() {
-        guard ProGate.canCreateTemplate(existingCount: templates.count, status: appState.pro.status) else {
-            appState.pro.requestUnlock(context: .templateLimit)
-            return
-        }
         Haptics.soft()
         editor = .new(sortOrder: templates.count)
     }

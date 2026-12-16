@@ -396,16 +396,6 @@
   ],
   "forbidden": [
     {
-      "labelContains": "Unlock Vivobody Pro",
-      "role": "AXButton"
-    },
-    {
-      "labelContains": "Vivobody Pro, Unlocked"
-    },
-    {
-      "label": "Restore purchases"
-    },
-    {
       "labelContains": "Apple Health"
     }
   ]

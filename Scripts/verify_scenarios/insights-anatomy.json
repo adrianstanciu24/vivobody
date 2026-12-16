@@ -38,6 +38,5 @@
     { "labelRegex": "^41[.,]2 Effective sets$" },
     { "label": "4 Workouts" },
     { "label": "Return to today", "enabled": false }
-  ],
-  "forbidden": [{ "identifier": "proLockedCover" }]
+  ]
 }

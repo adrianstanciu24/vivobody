@@ -32,7 +32,7 @@ A booted simulator runs about 100 processes and holds several GB of memory, so t
 - SwiftFormat and pre-commit. Baguette for headless UI checks. simslim to keep the simulator light.
 
 ## Layout
-- `vivobody/` – app: `App/` (state, persistence, session), `Models/`, `Screens/`, `Components/`, `Store/` (paywall and `ProStore`), `Resources/` (exercise catalog, body model, sounds)
+- `vivobody/` – app: `App/` (state, persistence, session), `Models/`, `Screens/`, `Components/`, `Resources/` (exercise catalog, body model, sounds)
 - `vivobodyWidgets/` – widgets, Live Activity, and controls
 - `VivoKit/` – Swift package with the contracts shared by the app and widgets
 - `Scripts/` – `build.sh`, `verify.sh`, `run.sh`, `sim.sh`, the scenario runner, and the architecture and naming guardrails

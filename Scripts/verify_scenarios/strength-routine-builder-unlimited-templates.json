@@ -142,11 +142,6 @@
       "labelContains": "Full Body C"
     }
   ],
-  "forbidden": [
-    {
-      "labelContains": "Unlock Vivobody Pro"
-    }
-  ],
   "forbiddenLogs": [
     "event=storage.open outcome=fallback_memory"
   ]

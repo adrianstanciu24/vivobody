@@ -139,7 +139,6 @@ struct AppRoot: View {
         .preferredColorScheme(windowScheme)
         .tint(Tint.primaryText)
         .environment(\.sessionAnalytics, appState.analytics)
-        .environment(appState.pro)
         .environment(appState.cloudSync)
         // Attached above onboarding and catalog preparation so an action
         // delivered on a cold launch waits in the router instead of being lost.
@@ -155,7 +154,6 @@ struct AppRoot: View {
     }
 
     private var mainApp: some View {
-        @Bindable var pro = appState.pro
         let workout = appState.workout
 
         return tabView
@@ -206,12 +204,6 @@ struct AppRoot: View {
                 transitionNamespace: workoutTransition,
                 transitionSource: workoutTransitionSource
             ))
-            .sheet(
-                isPresented: $pro.isPaywallPresented,
-                onDismiss: { appState.pro.paywallContext = .general }
-            ) {
-                PaywallSheet(pro: appState.pro)
-            }
             .sheet(item: $appState.pendingSpotlightExercise) { item in
                 NavigationStack {
                     ExerciseDetailScreen(item: item, onPickAndDismiss: nil)

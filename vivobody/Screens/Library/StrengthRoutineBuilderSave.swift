@@ -3,8 +3,8 @@
 //  vivobody
 //
 //  Atomic persistence bridge from an immutable generated routine to editable
-//  workout templates. Every catalog reference and the free template limit are
-//  resolved before insertion; external projections publish only after Save.
+//  workout templates. Every catalog reference is resolved before insertion;
+//  external projections publish only after Save.
 //
 
 import SwiftData
@@ -31,16 +31,6 @@ extension StrengthRoutineBuilderScreen {
             )
         } catch {
             saveError = SaveErrorBox(error, situation: .template)
-            return
-        }
-
-        // A free user saves the whole week or none of it.
-        guard ProGate.canCreateTemplates(
-            existingCount: existingCount,
-            adding: templates.count,
-            status: appState.pro.status
-        ) else {
-            appState.pro.requestUnlock(context: .templateLimit)
             return
         }
 

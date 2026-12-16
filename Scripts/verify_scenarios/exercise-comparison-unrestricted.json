@@ -62,12 +62,6 @@
         ],
         "forbidden": [
           {
-            "labelContains": "Unlock Vivobody Pro"
-          },
-          {
-            "label": "Restore purchases"
-          },
-          {
             "label": "Barbell Bench Press, Barbell \u00b7 Horizontal Push"
           }
         ]
@@ -94,12 +88,6 @@
     }
   ],
   "forbidden": [
-    {
-      "labelContains": "Unlock Vivobody Pro"
-    },
-    {
-      "label": "Restore purchases"
-    },
     {
       "label": "Barbell Bench Press, Barbell \u00b7 Horizontal Push"
     }

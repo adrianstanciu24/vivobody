@@ -39,8 +39,7 @@ struct TrainingLoadWidgetView: View {
     var body: some View {
         large
             .padding()
-            .widgetProLocked("Training Load")
-            .widgetURL(WidgetEntitlement.url("vivobody://insights"))
+            .widgetURL(URL(string: "vivobody://insights"))
             .widgetAppearanceBackground()
     }
 

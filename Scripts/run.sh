@@ -5,7 +5,7 @@
 #
 # Usage:
 #   Scripts/run.sh                         # launch with the simulator's saved app data
-#   Scripts/run.sh --pro --ui-test-reset   # pass launch arguments to the app
+#   Scripts/run.sh --ui-test-reset         # pass launch arguments to the app
 #
 # The simulator stays open so you can use the app. Quit the simulator app or
 # run Scripts/sim.sh down when you are done.

@@ -7,8 +7,6 @@
 //  secondary distributions and the full balance roster live in drill-outs.
 //  A wide, regular-width window lays the same cards in two lanes beside the
 //  fold (InsightsCardLayout.swift); every other window keeps one column.
-//  Free users see the same real-data instruments frozen beneath one shared
-//  blur, while one persistent bottom action carries the purchase request.
 //  An empty wide window keeps the first-use message in the leading lane and
 //  a redacted sample readout in the trailing lane (InsightsEmptyDetail.swift).
 //
@@ -42,29 +40,13 @@ struct InsightsScreen: View {
 
     // MARK: - Instrument shell
 
-    private var unlockAction: (() -> Void)? {
-        #if DEBUG
-            guard CommandLine.arguments.contains("--ui-test-lock-insights") else { return nil }
-        #endif
-        let pro = appState.pro
-        return pro.isUnlocked ? nil : { pro.requestUnlock() }
-    }
-
     private func instrumentShell(
         reports: SessionAnalytics.InsightsReports
     ) -> some View {
-        let onUnlock = unlockAction
-        return DashboardLanesReader { lanes in
-            InsightsReport(reports: reports, lanes: lanes, onUnlock: onUnlock)
+        DashboardLanesReader { lanes in
+            InsightsReport(reports: reports, lanes: lanes)
         }
-        .toolbar(onUnlock == nil ? .hidden : .visible, for: .navigationBar)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let onUnlock {
-                ProUnlockButton(price: appState.pro.displayPrice, action: onUnlock)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, Space.sm)
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     // MARK: - Qualification and first use

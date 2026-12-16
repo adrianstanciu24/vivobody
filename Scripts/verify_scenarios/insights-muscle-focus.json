@@ -1,7 +1,7 @@
 {
   "name": "insights-muscle-focus",
   "launch": {
-    "reset": true, "tab": "insights", "free": true,
+    "reset": true, "tab": "insights",
     "arguments": ["--ui-test-insights-showcase"]
   },
   "steps": [
@@ -44,8 +44,6 @@
     { "label": "Trained on the selected date" }
   ],
   "forbidden": [
-    { "identifier": "insightsMuscleEmpty" },
-    { "identifier": "proLockedCover" },
-    { "identifier": "proUnlockButton" }
+    { "identifier": "insightsMuscleEmpty" }
   ]
 }
