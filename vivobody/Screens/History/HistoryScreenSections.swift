@@ -62,7 +62,7 @@ extension HistoryContent {
                         besideDetail: navigation.showsDetailBeside
                     )
                     .padding(.horizontal, Space.gutter)
-                    logHeader
+                    logHeader(count: visible.count)
                         .padding(.top, navigation.showsDetailBeside ? 0 : Space.md)
                     if visible.isEmpty {
                         Text("No workouts this month")
@@ -71,12 +71,11 @@ extension HistoryContent {
                     }
                     rows(visible, navigation: navigation)
                     ForEach(groups.keys.sorted(by: >), id: \.self) { date in
-                        Text(date.formatted(.dateTime.month(.wide).year()))
-                            .font(.title2.bold())
-                            .accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier("historyArchiveMonth")
+                        let workouts = groups[date] ?? []
+                        let partial = hasMoreSessions && date == groups.keys.min()
+                        heading(date.formatted(.dateTime.month(.wide).year()), count: partial ? nil : workouts.count, archive: true)
                             .padding(Space.gutter)
-                        rows(groups[date] ?? [], navigation: navigation)
+                        rows(workouts, navigation: navigation)
                     }
                     if includeArchive, hasMoreSessions {
                         ProgressView()
@@ -95,25 +94,55 @@ extension HistoryContent {
         }
     }
 
-    private var logHeader: some View {
-        HStack {
-            Text(selectedDay?.formatted(.dateTime.month(.wide).day()) ?? "Workouts")
-                .font(.title2.bold())
+    private func heading(_ title: String, count: Int?, archive: Bool = false) -> some View {
+        HStack(alignment: .top, spacing: Space.sm) {
+            Text(title.uppercased())
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .tracking(-1.5)
+                .foregroundStyle(Ink.studio)
+                .accessibilityLabel(title)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
-            if selectedDay != nil {
-                Button("Show all") { selectedDay = nil }
-                    .frame(minHeight: 44)
+                .accessibilityIdentifier(archive ? "historyArchiveMonth" : "historyLogHeading")
+            if let count {
+                Text(count.formatted())
+                    .font(.system(.headline, design: .rounded, weight: .bold))
                     .foregroundStyle(Tint.primaryText)
-            } else {
-                Text(month.start.formatted(.dateTime.month(.wide)).uppercased())
-                    .font(.caption.monospaced())
-                    .tracking(1)
-                    .foregroundStyle(Ink.secondary)
+                    .fixedSize()
+                    .padding(.top, Space.xs)
+                    .accessibilityLabel(CountLabel.string(count, "workout"))
+            }
+        }
+    }
+
+    private func logHeader(count: Int) -> some View {
+        let title = selectedDay?.formatted(.dateTime.month(.wide).day()) ?? "Workouts"
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                heading(title, count: count)
+                Spacer()
+                logAccessory
+            }
+            VStack(alignment: .leading) {
+                heading(title, count: count)
+                logAccessory
             }
         }
         .frame(minHeight: 44)
         .padding(.horizontal, Space.gutter)
+    }
+
+    @ViewBuilder
+    private var logAccessory: some View {
+        if selectedDay != nil {
+            Button("Show all") { selectedDay = nil }
+                .frame(minHeight: 44)
+                .foregroundStyle(Tint.primaryText)
+        } else {
+            Text(month.start.formatted(.dateTime.month(.wide)).uppercased())
+                .font(.caption.monospaced())
+                .tracking(1)
+                .foregroundStyle(Ink.secondary)
+        }
     }
 
     private func rows(_ workouts: [WorkoutSession], navigation: BrowserNavigation<UUID>) -> some View {

@@ -77,31 +77,23 @@ struct SessionRow: View {
         let title = session.distinctMuscleGroupsInOrder.workoutTitle
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: Space.lg))
         layout {
-            VStack(spacing: 2) {
-                Text(session.date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                    .font(.caption.monospaced())
-                    .foregroundStyle(Ink.secondary)
-                Text(session.date.formatted(.dateTime.day()))
-                    .font(.title2.bold())
-            }
-            .frame(minWidth: 36)
+            dateStamp
             VStack(alignment: .leading, spacing: Space.xs) {
                 HStack {
-                    Text(title).font(.title3.bold())
+                    Text(title)
+                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .tracking(-0.5)
+                        .foregroundStyle(Ink.training)
                     if hasPR {
                         PRTag()
                     }
                 }
                 Text("\(duration) · \(sets) · \(value)")
-                    .font(.subheadline)
+                    .font(Typography.sectionLabel)
                     .foregroundStyle(Ink.secondary)
             }
             if !typeSize.isAccessibilitySize {
                 Spacer(minLength: 0)
-                if !besideDetail {
-                    Image(systemName: "chevron.right")
-                        .foregroundStyle(Tint.primaryText)
-                }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -111,5 +103,42 @@ struct SessionRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([session.date.formatted(date: .abbreviated, time: .shortened), title, duration, sets, metric.accessibilityLabel].joined(separator: ", ") + (hasPR ? ", Personal record" : ""))
         .accessibilityIdentifier("historySessionRow")
+    }
+
+    private var dateStamp: some View {
+        VStack(spacing: 0) {
+            Text(session.date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+                .font(.caption2.monospaced().bold())
+                .tracking(1.2)
+                .foregroundStyle(Tint.primaryText)
+            Text(session.date.formatted(.dateTime.day(.twoDigits)))
+                .font(.system(.title3, design: .monospaced, weight: .semibold))
+                .tracking(-1)
+                .foregroundStyle(Ink.studio)
+        }
+        .fixedSize()
+        .padding(.horizontal, Space.sm)
+        .padding(.vertical, Space.xs)
+        .frame(minWidth: 44, minHeight: 44)
+        .background {
+            DatePlate()
+                .fill(LinearGradient(colors: [Surface.cardTintBright, Surface.instrument], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .stroke(Surface.edgeBright, lineWidth: 1)
+        }
+    }
+}
+
+private nonisolated struct DatePlate: Shape {
+    func path(in rect: CGRect) -> Path {
+        let cut: CGFloat = 7
+        return Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + cut))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX + cut, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - cut))
+            path.closeSubpath()
+        }
     }
 }
