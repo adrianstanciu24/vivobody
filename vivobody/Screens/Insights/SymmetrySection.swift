@@ -68,6 +68,7 @@ struct SymmetrySection: View {
         return VStack(alignment: .leading, spacing: Space.lg) {
             if let current {
                 BalanceProfile(pair: current)
+                    .accessibilityHint("Each pair has its own effective-set total. There’s no single right ratio.")
             }
             VStack(spacing: 0) {
                 ForEach(meaningfulPairs) { pair in
@@ -102,10 +103,6 @@ struct SymmetrySection: View {
                 }
             }
 
-            Text("Each pair has its own effective-set total. There’s no single right ratio.")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
             if buildingCount > 0 {
                 buildingRail
             }

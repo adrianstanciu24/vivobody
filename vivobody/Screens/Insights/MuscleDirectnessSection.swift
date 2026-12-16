@@ -36,9 +36,6 @@ struct MuscleDirectnessSection: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            Text(muscleDirectnessCaption)
-                .font(Typography.caption).foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
             let rows = Array(report.ranked.prefix(dynamicTypeSize.isAccessibilitySize ? 1 : 3))
             if !rows.isEmpty {
                 VStack(alignment: .leading, spacing: Space.lg) {

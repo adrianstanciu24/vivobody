@@ -24,9 +24,6 @@ struct MovementCoverageSection: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             Text("Hard-set share").panelLegend()
-            Text(Self.caption)
-                .font(Typography.caption).foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
             if report.hasData {
                 ForEach(MovementPlane.allCases, id: \.self) { plane in
                     Button {

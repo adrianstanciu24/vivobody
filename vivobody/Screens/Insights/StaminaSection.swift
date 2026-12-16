@@ -35,15 +35,13 @@ struct StaminaSection: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            Text("Set to set").panelLegend()
             if report.patterns.isEmpty {
                 Text(report.heldBackCount > 0 ? "Only held-back series so far" : "Building your first series")
                     .font(Typography.headline).foregroundStyle(Ink.primary)
                 Text(emptyCaption)
                     .font(Typography.body).foregroundStyle(Ink.secondary)
             } else {
-                Text("How your reps change from one set to the next.")
-                    .font(Typography.caption).foregroundStyle(Ink.secondary)
+                Text("Reps per set").panelLegend()
                 VStack(alignment: .leading, spacing: Space.xl) {
                     ForEach(Array(report.patterns.prefix(3))) { pattern in
                         StaminaStepsRow(pattern: pattern, showsSeriesCount: true)

@@ -26,11 +26,17 @@ import VivoKit
 
 // MARK: - Section header
 
+extension EnvironmentValues {
+    @Entry var sectionTitleFont: Font = Typography.title
+}
+
 /// The label that sits above a section. A bold sentence-case heading
 /// that reads as a clear "new chapter" cue as you scroll, paired with
 /// an optional dim trailing note ("3 workouts", "vs last week"). The
 /// size contrast between the two is what announces the transition.
 struct SectionHeader: View {
+    @Environment(\.sectionTitleFont) private var titleFont
+
     let title: String
     var trailing: String? = nil
     var trailingIsInProgress: Bool = false
@@ -101,7 +107,7 @@ struct SectionHeader: View {
 
     private var styledTitle: some View {
         Text(title)
-            .font(Typography.title)
+            .font(titleFont)
             .foregroundStyle(Ink.primary)
             .textCase(nil)
             .tracking(0)

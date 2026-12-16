@@ -38,10 +38,6 @@ struct SignatureSection: View {
                     selection = group
                 }
 
-                Text("Share of all effective sets. The dashed line marks an equal split, not a target. Evenness describes how equally the regions share the work.")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
 
                 StatStrip(
                     stats: [

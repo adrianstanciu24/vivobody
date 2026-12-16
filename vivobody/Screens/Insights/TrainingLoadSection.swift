@@ -60,36 +60,42 @@ struct TrainingLoadSection: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: Space.lg) {
-                    loadReadout
-
-                    chart
-
-                    InsightChartLegend(items: legendItems)
-
                     if let reading {
-                        VStack(alignment: .leading, spacing: Space.xs) {
-                            Text("7 days through \(reading.date.formatted(date: .abbreviated, time: .omitted))")
-                                .font(Typography.headline)
-                            Text(readingCaption(reading))
-                                .font(Typography.caption)
-                                .foregroundStyle(Ink.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("insightsLoadReading")
-                        .accessibilityActions {
-                            if let index = report.points.firstIndex(where: { $0.date == reading.date }) {
-                                if index > 0 {
-                                    Button("Previous day") { selectedDate = report.points[index - 1].date }
+                        let date = reading.date.formatted(date: .abbreviated, time: .omitted)
+                        loadReadout
+                            .accessibilityLabel("\(currentMetricLabel), \(verdictTitle). 7 days through \(date). \(readingCaption(reading))")
+                            .accessibilityIdentifier("insightsLoadReading")
+                            .accessibilityActions {
+                                if let index = report.points.firstIndex(where: { $0.date == reading.date }) {
+                                    if index > 0 {
+                                        Button("Previous day") { selectedDate = report.points[index - 1].date }
+                                    }
+                                    if index < report.points.count - 1 {
+                                        Button("Next day") { selectedDate = report.points[index + 1].date }
+                                        Button("Latest load") { selectedDate = nil }
+                                    }
                                 }
-                                if index < report.points.count - 1 {
-                                    Button("Next day") { selectedDate = report.points[index + 1].date }
-                                    Button("Latest load") { selectedDate = nil }
+                            }
+                        VStack(alignment: .leading, spacing: Space.md) {
+                            chart
+                            InsightChartLegend(items: legendItems)
+                            if selectedDate == reading.date {
+                                VStack(alignment: .leading, spacing: Space.xs) {
+                                    Text("7 days through \(date)")
+                                        .font(Typography.headline)
+                                    if let range = personalRange(reading) {
+                                        Text("Personal range: \(range)")
+                                            .font(Typography.caption)
+                                            .foregroundStyle(Ink.secondary)
+                                    }
                                 }
+                                .accessibilityHidden(true)
                             }
                         }
                     }
 
-                    SectionHeader(title: "Last 7 days", trailing: "Through today")
+                    SectionHeader(title: "Last 7 days")
+                        .padding(.top, InsightsSpacing.chart - Space.lg)
                     if let loadCoverageNote {
                         Text(loadCoverageNote)
                             .font(Typography.caption)
@@ -171,11 +177,15 @@ struct TrainingLoadSection: View {
 
     private func readingCaption(_ point: LoadPoint) -> String {
         let amount = spokenMeasure(point.load)
-        guard let low = point.rangeLower, let high = point.rangeUpper else {
+        guard let range = personalRange(point) else {
             return "\(amount). A personal range needs \(TrainingLoadReport.baselineMinimumDays) days and \(TrainingLoadReport.requiredActiveBaselineWeeks) active weeks."
         }
-        let range = "\(formatMeasure(low))–\(formatMeasure(high))"
-        return "\(amount). Personal range: \(range) \(currentMetricUnit ?? "hard sets"), based on the four preceding weeks."
+        return "\(amount). Personal range: \(range), based on the four preceding weeks."
+    }
+
+    private func personalRange(_ point: LoadPoint) -> String? {
+        guard let low = point.rangeLower, let high = point.rangeUpper else { return nil }
+        return "\(formatMeasure(low))–\(formatMeasure(high)) \(currentMetricUnit ?? "hard sets")"
     }
 
     // MARK: - Baseline (dormant) state

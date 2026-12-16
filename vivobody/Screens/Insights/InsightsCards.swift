@@ -209,7 +209,9 @@ private struct InsightsChapterContent: View {
                         .font(.system(.caption, design: .monospaced, weight: .semibold))
                         .foregroundStyle(Tint.primary)
                     Rectangle().fill(Ink.primary.opacity(0.23)).frame(height: 1)
-                    Text(chapter.scope).instrumentCaption()
+                    if chapter == .anatomy {
+                        Text(chapter.scope).instrumentCaption()
+                    }
                 }
                 .accessibilityHidden(true)
                 Text(chapter.title)
@@ -236,6 +238,7 @@ private struct InsightsChapterContent: View {
                 }
             }
         }
+        .environment(\.sectionTitleFont, .system(.title, design: .rounded, weight: .bold))
         .background(alignment: .top) {
             LinearGradient(colors: [.white.opacity(0.105), .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: 300)
@@ -274,9 +277,13 @@ private struct InsightsChapterContent: View {
     }
 }
 
+enum InsightsSpacing {
+    static let chart: CGFloat = 40
+}
+
 struct InsightsColumns<Leading: View, Trailing: View>: View {
     let lanes: DashboardLanes?
-    var spacing: CGFloat = Space.section
+    var spacing: CGFloat = InsightsSpacing.chart
     @ViewBuilder let leading: () -> Leading
     @ViewBuilder let trailing: () -> Trailing
 

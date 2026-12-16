@@ -44,12 +44,6 @@ struct InsightsAnatomy: View {
                 if let pick, let detail {
                     MuscleContributors(muscle: pick.muscle, detail: detail)
                         .padding(.top, Space.md)
-                } else {
-                    Text("Brighter fibers reflect sustained training. Pinch to zoom, drag with two fingers to move, or tap a muscle for its history.")
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, Space.xs)
                 }
             }
             .onChange(of: days.last?.date) {
@@ -168,7 +162,7 @@ struct InsightsAnatomy: View {
             .accessibilityIdentifier("insightsAnatomy")
             .accessibilityLabel(Text("Training map"))
             .accessibilityValue(Text(description(day, detail: detail)))
-            .accessibilityHint(Text("Use actions to explore muscles. The timeline follows the selection."))
+            .accessibilityHint(Text("Brighter fibers reflect sustained training. Use actions to explore muscles. The timeline follows the selection."))
         return map
             .accessibilityAction(named: Text("Next muscle")) { inspect(forward: true) }
             .accessibilityAction(named: Text("Previous muscle")) { inspect(forward: false) }

@@ -125,13 +125,9 @@ struct ConsistencySection: View {
             heatmapLegend
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
-            Text("Each dot is one day. Larger, brighter dots mean more sets. Tap or drag across days to see counts.")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
         } trailing: {
             weeklyVolumeSpark
+                .padding(.top, lanes == nil ? InsightsSpacing.chart - Space.lg : 0)
 
             Rectangle()
                 .fill(Surface.edge)
@@ -399,6 +395,7 @@ private struct ConsistencyHeatmap: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Training calendar")
+        .accessibilityHint("Each dot is one day. Larger, brighter dots mean more sets.")
         .accessibilityValue(accessibilitySummary)
         .accessibilityIdentifier("insightsCalendar")
         .accessibilityAction(named: "Previous day") { shift(-1) }
