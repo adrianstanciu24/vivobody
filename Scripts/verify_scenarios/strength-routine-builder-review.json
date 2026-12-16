@@ -3,7 +3,9 @@
   "launch": {
     "reset": true,
     "tab": "library",
-    "arguments": ["--ui-test-strength-routine-builder"]
+    "arguments": [
+      "--ui-test-strength-routine-builder"
+    ]
   },
   "steps": [
     {
@@ -13,8 +15,33 @@
     },
     {
       "tap": {
+        "identifier": "strengthRoutineDuration45"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentBarbell",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
+      "tap": {
         "identifier": "strengthRoutineEquipmentBarbell",
         "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentDumbbell",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {
@@ -24,9 +51,29 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentCable",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
       "tap": {
         "identifier": "strengthRoutineEquipmentCable",
         "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentMachine",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {
@@ -44,6 +91,33 @@
     {
       "wait": {
         "identifier": "strengthRoutineReview"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineEdit-2-Squat-0"
+      }
+    },
+    {
+      "wait": {
+        "label": "Save changes"
+      }
+    },
+    {
+      "tap": {
+        "label": "Save changes",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "strengthRoutineLock-2-Squat-0",
+        "value": "Locked"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineLock-2-Squat-0"
       }
     }
   ],

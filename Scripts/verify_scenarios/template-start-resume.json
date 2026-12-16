@@ -26,6 +26,17 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "templateStart.Core A",
+          "label": "Start Core A",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
       "wait": {
         "identifier": "templateStart.Core A",
         "label": "Start Core A",
@@ -96,10 +107,27 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "templateStart.Core A",
+          "label": "Resume workout",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
       "wait": {
         "identifier": "templateStart.Core A",
         "label": "Resume workout",
         "role": "AXButton"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {
@@ -138,6 +166,17 @@
     {
       "tap": {
         "identifier": "todayTemplates"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "templateStart.Core A",
+          "label": "Resume workout",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {

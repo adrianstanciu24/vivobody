@@ -2,10 +2,31 @@
   "name": "strength-routine-builder",
   "launch": {
     "reset": true,
-    "tab": "library",
-    "arguments": ["--ui-test-strength-routine-builder"]
+    "tab": "today",
+    "arguments": [
+      "--static-body"
+    ]
   },
   "steps": [
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "buildRoutineEntry"
+      }
+    },
     {
       "wait": {
         "identifier": "strengthRoutineBuilder"
@@ -32,7 +53,7 @@
             "enabled": true
           },
           {
-            "label": "BODYWEIGHT INCLUDED"
+            "labelRegex": "^(BODYWEIGHT INCLUDED|Bodyweight included)$"
           }
         ],
         "forbidden": [
@@ -44,8 +65,33 @@
     },
     {
       "tap": {
+        "identifier": "strengthRoutineDuration45"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentBarbell",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
+      "tap": {
         "identifier": "strengthRoutineEquipmentBarbell",
         "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentDumbbell",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {
@@ -55,9 +101,29 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentCable",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
       "tap": {
         "identifier": "strengthRoutineEquipmentCable",
         "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentMachine",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {
@@ -119,31 +185,65 @@
       }
     },
     {
+      "tap": {
+        "label": "Add to schedule",
+        "role": "AXButton"
+      }
+    },
+    {
       "wait": {
-        "labelContains": "Full Body A"
+        "identifier": "routineMuscleMap"
       }
     },
     {
       "relaunch": {
         "reset": false,
-        "tab": "library",
-        "arguments": []
+        "tab": "today",
+        "arguments": [
+          "--static-body"
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "routineWeekday2"
+      }
+    },
+    {
+      "tap": {
+        "label": "Start Full Body A",
+        "role": "AXButton"
       }
     },
     {
       "wait": {
-        "labelContains": "Full Body A"
+        "identifier": "completeSetButton"
       }
     }
   ],
   "required": [
     {
-      "labelContains": "Full Body A"
+      "identifier": "completeSetButton",
+      "enabled": true
     }
   ],
   "forbidden": [
     {
-      "label": "No templates yet"
+      "label": "Set starting load"
     }
   ],
   "forbiddenLogs": [

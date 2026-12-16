@@ -2,51 +2,36 @@
 //  StrengthRoutineBuilderSave.swift
 //  vivobody
 //
-//  Atomic persistence bridge from an immutable generated routine to editable
-//  workout templates. Every catalog reference is resolved before insertion;
-//  external projections publish only after Save.
+//  A generated week must not displace scheduled workouts without explicit consent.
 //
 
 import SwiftData
 import SwiftUI
 
 extension StrengthRoutineBuilderScreen {
-    func savePlan() {
+    var scheduleMessage: String {
+        let scheduled = existing.filter(\.isScheduled)
+        guard !scheduled.isEmpty else { return "Save a separate, editable workout for each training day." }
+        let occupied = Set(scheduled.flatMap(\.scheduledWeekdays))
+        let overlap = occupied.intersection(weekdays.map(\.calendarValue))
+        let warning = overlap.isEmpty ? "" : "Already scheduled: \(WeekdayLabels.summary(Array(overlap))). "
+        return warning + "Replacing clears all existing training days, but keeps your workouts."
+    }
+
+    func savePlan(_ schedule: RoutineSchedule) {
         guard let plan, !plan.days.isEmpty, !plan.hasBlockingGaps else { return }
-        let existingCount: Int
         do {
-            existingCount = try modelContext.fetchCount(FetchDescriptor<WorkoutTemplate>())
-        } catch {
-            saveError = SaveErrorBox(StrengthRoutineSaveFailure.storeUnavailable, situation: .template)
-            return
-        }
-
-        let templates: [WorkoutTemplate]
-        do {
-            templates = try StrengthRoutineTemplateBatch.materialize(
-                plan: plan,
-                catalogItems: catalogItems,
-                availableEquipment: availableEquipment,
-                startingSortOrder: existingCount
+            let templates = try StrengthRoutineTemplateBatch.save(
+                plan, drafts: drafts, catalogItems: catalogItems, availableEquipment: availableEquipment,
+                schedule: schedule, existing: existing, in: modelContext
             )
+            if let first = templates.first {
+                onSaved?(first)
+            }
+            Haptics.soft()
+            dismiss()
         } catch {
             saveError = SaveErrorBox(error, situation: .template)
-            return
         }
-
-        do {
-            try StrengthRoutineTemplateBatch.insertAndSave(
-                templates,
-                in: modelContext
-            )
-        } catch {
-            saveError = SaveErrorBox(error, situation: .template)
-            return
-        }
-
-        WidgetSnapshotWriter.writeAll(in: modelContext)
-        templates.forEach(SpotlightIndexer.index)
-        Haptics.soft()
-        dismiss()
     }
 }

@@ -28,6 +28,16 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Load Test",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
       "wait": {
         "labelContains": "Load Test",
         "role": "AXButton"
@@ -38,6 +48,15 @@
         "labelContains": "Load Test",
         "role": "AXButton",
         "labelRegex": "^(?!Start).*"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Fixed: 135 lb"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {
@@ -74,6 +93,16 @@
     {
       "tap": {
         "label": "Use last workout"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "templateLastUsedLoad",
+          "labelContains": "Set 1: 155 lb"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {

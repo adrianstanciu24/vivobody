@@ -357,12 +357,16 @@ extension ExerciseDraft: CatalogLinkedExercise {
 extension ExerciseDraft {
     func loadSummary(history: ExerciseHistorySummary?, unit: WeightUnit) -> String {
         guard tracksResistance else { return targetSummary }
+        let resolution = resolvedLoad(history: history)
+        return "\(targetSummary) · \(resolution.summary(loadMode: loadMode, unit: unit))"
+    }
+
+    func resolvedLoad(history: ExerciseHistorySummary?) -> TemplateLoadResolution {
         let last = history?.mostRecentInstance(matching: performanceSignature)
-        let resolution = isPerSet
+        return isPerSet
             ? TemplateLoadResolution(weights: sets.map { trackedWeight($0.weight) }, source: "Fixed", date: nil)
             : TemplateLoadResolution.resolve(policy: loadPolicy, setCount: plannedSets,
                                              startingWeight: hasStartingLoad ? plannedWeight : nil,
                                              lastWeights: last?.completedSetPrescription.map { trackedWeight($0.weight) } ?? [], lastDate: last?.date)
-        return "\(targetSummary) · \(resolution.summary(loadMode: loadMode, unit: unit))"
     }
 }

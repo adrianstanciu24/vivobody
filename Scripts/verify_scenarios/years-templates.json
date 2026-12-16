@@ -25,26 +25,84 @@
     },
     {
       "wait": {
-        "role": "AXTextField",
-        "value": "Search templates"
+        "identifier": "routineMuscleMap"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "role": "AXButton",
+            "label": "Search"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "plannedAnatomy"
+          },
+          {
+            "role": "AXTextField",
+            "value": "Search workouts"
+          }
+        ]
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "labelRegex": "^Lower A, .*"
+          },
+          {
+            "labelRegex": "^Upper Push, .*"
+          },
+          {
+            "labelRegex": "^Lower B, .*"
+          },
+          {
+            "labelRegex": "^Upper Pull, .*"
+          }
+        ]
+      }
+    },
+    {
+      "swipe": {
+        "direction": "down",
+        "count": 1
       }
     }
   ],
   "required": [
     {
-      "labelRegex": "^Lower A, .*"
+      "role": "AXButton",
+      "label": "Search"
     },
     {
-      "labelRegex": "^Upper Push, .*"
+      "identifier": "routineMuscleMap"
     },
     {
-      "labelRegex": "^Lower B, .*"
+      "identifier": "routineWeekday2"
     },
     {
-      "labelRegex": "^Upper Pull, .*"
+      "identifier": "routineWeekday6"
     }
   ],
   "forbiddenLogs": [
     "event=storage.open outcome=fallback_memory"
+  ],
+  "forbidden": [
+    {
+      "identifier": "plannedAnatomy"
+    },
+    {
+      "role": "AXTextField",
+      "value": "Search workouts"
+    }
   ]
 }

@@ -1,0 +1,160 @@
+{
+  "name": "routine-schedule-options",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--seed-templates",
+      "--ui-test-strength-routine-builder",
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "tap": {
+        "identifier": "strengthRoutineBuild"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineSave"
+      }
+    },
+    {
+      "tap": {
+        "label": "Replace schedule",
+        "role": "AXButton"
+      }
+    },
+    {
+      "openURL": "vivobody://today"
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 5
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "routineWeekday2",
+            "value": "1 workout"
+          },
+          {
+            "identifier": "routineWeekday4",
+            "value": "1 workout"
+          },
+          {
+            "identifier": "routineWeekday6",
+            "value": "1 workout"
+          }
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "templateStart.Lower Day B"
+        },
+        "direction": "up",
+        "maxSwipes": 5
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "templateStart.Lower Day B"
+          }
+        ],
+        "forbidden": [
+          {
+            "labelRegex": "^Lower Day B, .*Scheduled"
+          }
+        ]
+      }
+    },
+    {
+      "relaunch": {
+        "reset": true,
+        "tab": "today",
+        "arguments": [
+          "--static-body"
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 5
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "buildRoutineEntry"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineBuild"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineSave"
+      }
+    },
+    {
+      "tap": {
+        "label": "Save unscheduled",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "templateStart.Full Body A"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "routineWeekday2",
+      "value": "0 workouts"
+    },
+    {
+      "label": "Unscheduled"
+    },
+    {
+      "identifier": "templateStart.Full Body A"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "plannedAnatomy"
+    },
+    {
+      "identifier": "routineMuscleMap"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

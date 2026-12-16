@@ -2,7 +2,7 @@
 //  LibraryTemplatesContent.swift
 //  vivobody
 //
-//  Today's template browser keeps draft editing on phones and live editing beside wide lists.
+//  Each workout appears once, even when it contributes to several training days.
 //
 
 import SwiftData
@@ -15,14 +15,25 @@ struct TemplatesScreen: View {
     @Query(sort: [SortDescriptor(\WorkoutTemplate.sortOrder)])
     private var templates: [WorkoutTemplate]
     @State private var query = ""
+    @State private var searching = false
+    @FocusState private var searchFocused: Bool
     @State private var selectedID: UUID?
     @State private var editor: TemplateEditorTarget?
+    @State private var weekday: Int?
+    @State private var building = false
 
     private var rows: [WorkoutTemplate] {
         let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matches = templates.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
-        let weekday = Calendar.current.component(.weekday, from: Date())
-        return matches.filter { $0.isScheduled(on: weekday) } + matches.filter { !$0.isScheduled(on: weekday) }
+        if searching {
+            return templates.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+        }
+        if let weekday {
+            return templates.filter { $0.isScheduled(on: weekday) }
+        }
+        let today = Calendar.current.component(.weekday, from: Date())
+        let scheduled = templates.filter(\.isScheduled)
+        return scheduled.filter { $0.isScheduled(on: today) } + scheduled.filter { !$0.isScheduled(on: today) }
+            + templates.filter { !$0.isScheduled }
     }
 
     var body: some View {
@@ -30,15 +41,17 @@ struct TemplatesScreen: View {
         let wide = displayLayout.showsBrowserDetail
         HStack(spacing: 0) {
             LibraryTemplatesContent(
-                appState: appState,
-                templates: templates,
-                rows: matches,
-                showsDetailBeside: wide,
-                selectedID: $selectedID,
-                templateEditorTarget: $editor,
-                onCreateTemplate: create
+                appState: appState, templates: templates, rows: matches, showsDetailBeside: wide,
+                selectedID: $selectedID, templateEditorTarget: $editor, weekday: $weekday,
+                searching: searching,
+                onCreateTemplate: create, onBuild: { building = true }
             )
             .frame(maxWidth: .infinity)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if searching {
+                    searchBar
+                }
+            }
             if wide {
                 Divider()
                 Group {
@@ -58,22 +71,85 @@ struct TemplatesScreen: View {
             selectedID = BrowserSelection.retainOrFirst(selectedID, isValid: ids.contains, first: ids.first)
         }
         .screenBackground()
-        .navigationTitle("Templates")
+        .navigationTitle("Routines")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search templates")
         .toolbar {
             if !templates.isEmpty {
+                if !searching {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Search", systemImage: "magnifyingglass") { searching = true }
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New template", systemImage: "plus", action: create)
+                    Menu("Create routine", systemImage: "plus") {
+                        Button("Build my week", systemImage: "calendar.badge.plus") { building = true }
+                        Button("Create a workout", systemImage: "plus", action: create)
+                    }
+                    .accessibilityIdentifier("routineCreate")
                 }
             }
         }
         .sheet(item: $editor) { target in
-            TemplateEditorScreen(target: target) { template in
-                query = ""
-                selectedID = template.id
+            TemplateEditorScreen(target: target, initialDay: weekday, onSaved: saved)
+        }
+        .sheet(isPresented: $building) {
+            StrengthRoutineBuilderScreen(onSaved: saved)
+        }
+        .onChange(of: templates.isEmpty) { _, empty in
+            if empty {
+                closeSearch()
             }
         }
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: Space.sm) {
+            HStack(spacing: Space.sm) {
+                Image(systemName: "magnifyingglass").accessibilityHidden(true)
+                TextField("Search workouts", text: $query)
+                    .focused($searchFocused)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .frame(minHeight: Space.tapMin)
+                    .onAppear { searchFocused = true }
+                if !query.isEmpty {
+                    Button {
+                        query = ""
+                        searchFocused = true
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .frame(width: Space.tapMin, height: Space.tapMin)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Clear text")
+                }
+            }
+            .padding(.leading, Space.lg)
+            .background(Surface.cardTintBright, in: Capsule())
+            Button(action: closeSearch) {
+                Image(systemName: "xmark")
+                    .frame(width: Space.tapMin, height: Space.tapMin)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Close")
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Space.gutter)
+        .padding(.vertical, Space.sm)
+        .background(Surface.background)
+    }
+
+    private func closeSearch() {
+        searchFocused = false
+        searching = false
+        query = ""
+    }
+
+    private func saved(_ template: WorkoutTemplate) {
+        closeSearch()
+        weekday = nil
+        selectedID = template.id
     }
 
     private func create() {
@@ -82,12 +158,6 @@ struct TemplatesScreen: View {
     }
 }
 
-/// List of saved workout plans. Tap a row to
-/// edit it: in the modal builder in compact width, or as the live
-/// detail beside the list in regular width. Every card carries a Start
-/// button (also on swipe-right and long-press), which becomes Resume
-/// while a workout is active; swipe-left to delete. Empty state offers
-/// an inline create button.
 struct LibraryTemplatesContent: View {
     @Bindable var appState: AppState
     /// Every template in manual order.
@@ -97,7 +167,10 @@ struct LibraryTemplatesContent: View {
     let showsDetailBeside: Bool
     @Binding var selectedID: UUID?
     @Binding var templateEditorTarget: TemplateEditorTarget?
+    @Binding var weekday: Int?
+    let searching: Bool
     let onCreateTemplate: () -> Void
+    let onBuild: () -> Void
 
     @Environment(\.modelContext) private var modelContext
 
@@ -108,14 +181,14 @@ struct LibraryTemplatesContent: View {
         Group {
             if templates.isEmpty {
                 emptyState
-            } else if rows.isEmpty {
+            } else if searching, rows.isEmpty {
                 noMatchesState
             } else {
                 list
             }
         }
         .alert(
-            "Delete this template?",
+            "Delete this workout plan?",
             isPresented: deleteAlertBinding,
             presenting: deletingTemplate
         ) { template in
@@ -132,23 +205,30 @@ struct LibraryTemplatesContent: View {
     // MARK: - List
 
     private var list: some View {
-        List {
+        let firstUnscheduled = rows.first { !$0.isScheduled }?.id
+        return List {
+            if !searching {
+                RoutineWeek(templates: templates, weekday: $weekday)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: Space.md, leading: Space.gutter, bottom: Space.xl, trailing: Space.gutter))
+            }
             ForEach(rows) { template in
-                TemplateCard(
-                    template: template,
-                    isSelected: showsDetailBeside && selectedID == template.id,
-                    isWorkoutActive: isWorkoutActive,
-                    onOpen: { open(template) },
-                    onStart: { startWorkout(from: template) }
-                )
+                VStack(alignment: .leading, spacing: Space.sm) {
+                    if !searching, template.id == firstUnscheduled {
+                        JournalHeading(title: "Unscheduled", trailing: nil)
+                    }
+                    TemplateCard(
+                        template: template,
+                        isSelected: showsDetailBeside && selectedID == template.id,
+                        isWorkoutActive: isWorkoutActive,
+                        onOpen: { open(template) },
+                        onStart: { startWorkout(from: template) }
+                    )
+                }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(
-                    top: 0,
-                    leading: Space.sm,
-                    bottom: Space.md,
-                    trailing: Space.sm
-                ))
+                .listRowInsets(EdgeInsets(top: 0, leading: Space.gutter, bottom: 0, trailing: Space.gutter))
                 .swipeActions(edge: .leading, allowsFullSwipe: true) {
                     Button {
                         startWorkout(from: template)
@@ -185,35 +265,56 @@ struct LibraryTemplatesContent: View {
                     }
                 }
             }
+            if !searching, rows.isEmpty {
+                creationActions
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: Space.xl, leading: Space.gutter, bottom: Space.xl, trailing: Space.gutter))
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollEdgeEffectStyle(.soft, for: .bottom)
     }
 
-    // MARK: - Empty states
-
-    /// The empty state keeps one clear manual-creation action. Beside the
-    /// detail, that action moves to the detail column.
-    private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No templates yet", systemImage: "list.bullet.clipboard")
-        } description: {
-            Text("Create a reusable workout to get started.")
-        } actions: {
-            if !showsDetailBeside {
-                Button {
-                    onCreateTemplate()
-                } label: {
-                    Text("Create template")
+    private var creationActions: some View {
+        VStack(spacing: Space.md) {
+            Button {
+                onBuild()
+            } label: {
+                Label("Build my week", systemImage: "calendar.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .primaryButtonStyle()
+            .accessibilityIdentifier("buildRoutineEntry")
+            if !showsDetailBeside || !templates.isEmpty {
+                Button(action: onCreateTemplate) {
+                    Label("Create a workout", systemImage: "plus")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: Space.tapMin)
                 }
-                .primaryButtonStyle()
+                .buttonStyle(.plain)
             }
         }
     }
 
+    private var emptyState: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.lg) {
+                Text("Plan your week")
+                    .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Build a strength routine around your schedule and equipment, or create one workout at a time.")
+                    .foregroundStyle(Ink.secondary)
+                creationActions
+            }
+            .padding(Space.gutter)
+        }
+    }
+
     private var noMatchesState: some View {
-        ContentUnavailableView.search
+        ContentUnavailableView("No matching workouts", systemImage: "magnifyingglass",
+                               description: Text("Check the spelling or try a different workout name."))
     }
 
     // MARK: - Plumbing
@@ -256,6 +357,7 @@ struct LibraryTemplatesContent: View {
     }
 
     private func startWorkout(from template: WorkoutTemplate) {
+        guard isWorkoutActive || !template.exercises.isEmpty else { return }
         if isWorkoutActive {
             Haptics.soft(playsSound: false)
         } else {
@@ -265,159 +367,73 @@ struct LibraryTemplatesContent: View {
     }
 }
 
-// MARK: - Template row
-
-/// A saved plan in the template list. Every row is a card — the list
-/// is a stack of plan objects, not text on black — with hierarchy in
-/// the surface: a template scheduled for today gets the bright card,
-/// a "TODAY" eyebrow, and the bright Start action; the rest get the
-/// standard card and a quieter Start action. Every row shares one
-/// anatomy: name, an exercise-name preview line, a workload line (set pips grouped per
-/// exercise beside the set count as a tabular numeral), and — when
-/// pinned — the schedule as a mini ember week strip (scheduled days
-/// filled, today's day glowing).
 struct TemplateCard: View {
     let template: WorkoutTemplate
-    /// True when this template's detail shows beside the list.
-    var isSelected = false
-    /// While a workout runs, Start reopens it rather than starting anew.
-    var isWorkoutActive = false
+    let isSelected: Bool
+    let isWorkoutActive: Bool
     let onOpen: () -> Void
-    var onStart: (() -> Void)? = nil
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private var today: Int {
-        Calendar.current.component(.weekday, from: Date())
-    }
-
-    private var isToday: Bool {
-        template.isScheduled(on: today)
-    }
+    let onStart: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(SettingsKey.defaultRestSeconds) private var rest = SettingsDefaults.defaultRestSeconds
 
     var body: some View {
-        rowContent
-            .padding(.horizontal, Space.md)
-            .padding(.vertical, isToday ? Space.lg : Space.md)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentCard(bright: isToday)
-            .overlay {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                        .strokeBorder(Tint.primaryDim, lineWidth: 1.5)
+        let today = template.isScheduled(on: Calendar.current.component(.weekday, from: Date()))
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(spacing: Space.sm))
+        VStack(spacing: 0) {
+            if template.isScheduled {
+                Divider()
+            }
+            layout {
+                Button(action: onOpen) {
+                    details(today: today)
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                Button(action: onStart) {
+                    Text(isWorkoutActive ? "Resume" : "Start")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(today ? Tint.onAccent : Ink.primary)
+                        .padding(.horizontal, Space.xl)
+                        .frame(minHeight: Space.tapMin)
+                        .background(today ? Tint.primary : Surface.cardTint, in: Capsule())
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("templateStart.\(template.name)")
+                .accessibilityLabel(isWorkoutActive ? "Resume workout" : "Start \(template.name)")
+                .disabled(template.exercises.isEmpty && !isWorkoutActive)
             }
-    }
-
-    /// Open-editor and Start are SIBLING buttons, not nested — a
-    /// button inside another button's label gets flattened out of
-    /// the accessibility tree and loses its tap target. The open
-    /// button stretches to fill everything the Start pill doesn't.
-    /// At accessibility text sizes the pill drops below the info so
-    /// the template name keeps the full card width.
-    private var rowContent: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.md))
-        return layout {
-            Button(action: onOpen) {
-                info
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(isSelected ? .isSelected : [])
-            if onStart != nil {
-                startButton
-            }
+            .padding(.vertical, Space.xl)
         }
+        .background(isSelected ? Surface.cardTint : Color.clear)
     }
 
-    private var info: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            if isToday {
-                Text("TODAY")
-                    .font(Typography.micro)
-                    .tracking(1.2)
-                    .foregroundStyle(Tint.primaryText)
-                    .padding(.bottom, 1)
+    private func details(today: Bool) -> some View {
+        let duration = TodayUpNextPresentation.durationEstimate(sets: template.totalPlannedSets, defaultRestSeconds: rest)
+        let schedule = WeekdayLabels.summary(template.scheduledWeekdays)
+        return VStack(alignment: .leading, spacing: Space.sm) {
+            if template.isScheduled {
+                Text(today ? (template.scheduledWeekdays.count == 1 ? "Today" : "Today  ·  \(schedule)") : schedule)
+                    .font(.system(.caption, design: .monospaced, weight: .medium))
+                    .textCase(.uppercase)
+                    .foregroundStyle(today ? Tint.primaryText : Ink.secondary)
             }
             Text(template.name)
-                .font(Typography.sectionHeading)
-                .foregroundStyle(isToday ? Ink.primary : Ink.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            if !exercisePreview.isEmpty {
-                Text(exercisePreview)
-                    .font(Typography.caption)
-                    .foregroundStyle(isToday ? Ink.tertiary : Ink.quaternary)
-                    .lineLimit(1)
-            }
-            workloadLine
-                .padding(.top, Space.sm)
-            if template.isScheduled {
-                ScheduleStrip(
-                    scheduled: Set(template.scheduledWeekdays),
-                    today: today
-                )
-                .padding(.top, Space.xs + 2)
-            }
+                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .foregroundStyle(Ink.studio)
+            Text([CountLabel.string(template.exercises.count, "exercise"), CountLabel.string(template.totalPlannedSets, "set"), duration]
+                .compactMap(\.self).joined(separator: " · "))
+                .font(.subheadline)
+                .foregroundStyle(Ink.secondary)
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// First three exercise names — the row's identity. Template
-    /// names are abstract ("Lower B"); the lifts inside are not.
-    private var exercisePreview: String {
-        let names = template.orderedExercises.map(\.name)
-        guard !names.isEmpty else { return "" }
-        var preview = names.prefix(3).joined(separator: " · ")
-        if names.count > 3 {
-            preview += "  +\(names.count - 3)"
-        }
-        return preview
-    }
-
-    private var workloadLine: some View {
-        HStack(alignment: .center, spacing: Space.sm + 2) {
-            SetPipStrip(
-                groups: template.orderedExercises.map(\.effectiveSetCount).filter { $0 > 0 },
-                tint: isToday ? Ink.secondary : Ink.tertiary
-            )
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text("\(template.totalPlannedSets)")
-                    .font(Typography.metricInline)
-                    .foregroundStyle(isToday ? Ink.primary : Ink.secondary)
-                Text(template.totalPlannedSets == 1 ? "set" : "sets")
-                    .font(Typography.micro)
-                    .foregroundStyle(Ink.quaternary)
-            }
-        }
-    }
-
-    /// The today card keeps the bright accent pill; every other card
-    /// gets the neutral glass pill so the scheduled plan still leads.
-    private var startButton: some View {
-        Button {
-            onStart?()
-        } label: {
-            Text(isWorkoutActive ? "Resume workout" : "Start workout")
-                .font(Typography.sectionLabel.weight(.semibold))
-                .foregroundStyle(isToday ? Tint.onAccent : Ink.primary)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, Space.lg)
-                .frame(minHeight: Space.tapMin)
-        }
-        .buttonStyle(.borderless)
-        .coloredGlassControl(cornerRadius: Radius.pill, fill: isToday ? Tint.primary : nil)
-        // Every card has this button, so the identifier carries the
-        // template name to keep automation targets unique.
-        .accessibilityIdentifier("templateStart.\(template.name)")
-        // Resume leaves out the template name: it reopens the running
-        // workout, whichever template that came from.
-        .accessibilityLabel(isWorkoutActive ? "Resume workout" : "Start \(template.name)")
-        .accessibilityHint(isWorkoutActive ? "Returns to the workout in progress." : "")
+        .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([template.name, CountLabel.string(template.exercises.count, "exercise"),
+                             CountLabel.string(template.totalPlannedSets, "set"), duration,
+                             template.isScheduled ? "Scheduled \(schedule)" : nil].compactMap(\.self).joined(separator: ", "))
     }
 }
 

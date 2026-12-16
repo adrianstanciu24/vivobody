@@ -26,6 +26,17 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Upper Day A",
+          "labelRegex": "^(?!Start).*",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
       "tap": {
         "labelContains": "Upper Day A",
         "labelRegex": "^(?!Start).*",

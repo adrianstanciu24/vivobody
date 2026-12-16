@@ -51,7 +51,7 @@
         "required": [
           {
             "identifier": "todayTemplates",
-            "labelContains": "Schedule a template to see your next workout here.",
+            "labelContains": "Plan your week or create a workout.",
             "role": "AXButton"
           },
           {
@@ -80,13 +80,13 @@
     {
       "tap": {
         "identifier": "todayTemplates",
-        "labelContains": "Schedule a template to see your next workout here.",
+        "labelContains": "Plan your week or create a workout.",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "label": "Create template",
+        "label": "Create a workout",
         "role": "AXButton"
       }
     },
@@ -261,11 +261,11 @@
             "identifier": "scheduledWorkoutOptionsButton"
           },
           {
-            "labelContains": "Schedule a template to see your next workout here."
+            "labelContains": "Plan your week or create a workout."
           },
           {
             "visible": false,
-            "labelContains": "Schedule a template to see your next workout here."
+            "labelContains": "Plan your week or create a workout."
           }
         ]
       }
@@ -340,11 +340,11 @@
             "identifier": "scheduledWorkoutOptionsButton"
           },
           {
-            "labelContains": "Schedule a template to see your next workout here."
+            "labelContains": "Plan your week or create a workout."
           },
           {
             "visible": false,
-            "labelContains": "Schedule a template to see your next workout here."
+            "labelContains": "Plan your week or create a workout."
           },
           {
             "identifier": "todayUpNextPreview"

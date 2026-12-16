@@ -2,186 +2,120 @@
 //  TemplateExerciseEditorScreen.swift
 //  vivobody
 //
-//  Edits one persisted template exercise's targets and starting-load policy.
-//  Scrubber controls reuse the workout's input language. Each meaningful change
-//  saves with rollback/error handling; fixed per-set programming stays intact.
+//  Individual targets stay local until the complete set list is confirmed.
 //
 
-import SwiftData
 import SwiftUI
 import VivoKit
 
 struct TemplateExerciseEditorScreen: View {
-    @Bindable var exercise: TemplateExercise
-    @Bindable var appState: AppState
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(SettingsKey.weightUnit) private var unitRaw = SettingsDefaults.weightUnit
+    let original: ExerciseDraft
+    let onCommit: (ExerciseDraft) -> Void
+    @State private var initialSets: [SetDraft]
+    @State private var sets: [SetDraft]
 
-    @Environment(\.modelContext) private var modelContext
-
-    @State private var saveError: SaveErrorBox? = nil
-
-    @AppStorage(SettingsKey.weightUnit)
-    private var unitRaw: String = SettingsDefaults.weightUnit
-
-    private var unit: WeightUnit {
-        WeightUnit(rawValue: unitRaw) ?? .lb
+    init(exercise: ExerciseDraft, history: ExerciseHistorySummary?, onCommit: @escaping (ExerciseDraft) -> Void) {
+        original = exercise
+        self.onCommit = onCommit
+        let weights = exercise.resolvedLoad(history: history).weights ?? []
+        let initial = exercise.isPerSet ? exercise.sets : (0 ..< exercise.plannedSets).map { index in
+            SetDraft(weight: weights.indices.contains(index) ? weights[index] : exercise.plannedWeight,
+                     reps: exercise.plannedReps, duration: exercise.plannedDuration)
+        }
+        _initialSets = State(initialValue: initial)
+        _sets = State(initialValue: initial)
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.section) {
-                header
-
-                EditorValueRow(label: "Sets") {
-                    BareScrubber(
-                        value: setsBinding,
-                        range: 1 ... 12,
-                        step: 1,
-                        pointsPerStep: 18,
-                        fontSize: 64,
-                        numberColor: Ink.primary,
-                        accessibilityLabel: "Sets"
-                    )
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.lg) {
+                    Text(original.name).font(Typography.title)
+                    Text(original.tracksResistance ? "Each set keeps its own targets and fixed weight." : "Each set keeps its own target.")
+                        .font(.subheadline).foregroundStyle(Ink.secondary)
+                    ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
+                        setRow(index, id: set.id)
+                    }
+                    Button("Add set", systemImage: "plus") {
+                        guard let last = sets.last else { return }
+                        sets.append(SetDraft(weight: last.weight, reps: last.reps, duration: last.duration))
+                    }
+                    .frame(minHeight: Space.tapMin)
                 }
-
-                SectionDivider()
-
-                switch exercise.trackingMode {
-                case .reps:
-                    EditorValueRow(label: "Reps") {
-                        BareScrubber(
-                            value: repsBinding,
-                            range: RepCount.range,
-                            step: 1,
-                            pointsPerStep: 16,
-                            fontSize: 64,
-                            numberColor: Ink.primary,
-                            accessibilityLabel: "Reps"
-                        )
-                    }
-                case .duration:
-                    EditorValueRow(label: exercise.modality.durationLabel) {
-                        BareScrubber(
-                            value: durationBinding,
-                            range: DurationFormatter.scrubRange,
-                            step: DurationFormatter.scrubStep,
-                            pointsPerStep: 10,
-                            fontSize: 64,
-                            numberColor: Ink.primary,
-                            formatter: { DurationFormatter.string($0) },
-                            accessibilityLabel: exercise.modality.durationLabel
-                        )
-                    }
+                .padding(Space.gutter)
+            }
+            .screenBackground()
+            .navigationTitle("Individual sets")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    EditorCancelButton(hasChanges: sets != initialSets) { dismiss() }
                 }
-
-                if exercise.tracksResistance {
-                    SectionDivider()
-                    if exercise.hasPerSetData {
-                        Text("Fixed per-set plan")
-                            .font(Typography.sectionHeading)
-                        Text(ExerciseDraft(from: exercise).summary(unit: unit))
-                            .font(Typography.body)
-                            .foregroundStyle(Ink.secondary)
-                    } else {
-                        TemplateLoadControls(policy: $exercise.loadPolicy, weight: $exercise.plannedWeight,
-                                             hasStartingLoad: $exercise.hasStartingLoad, loadMode: exercise.loadMode, unit: unit,
-                                             lastWeights: last?.completedSetPrescription.map(\.weight) ?? [], lastDate: last?.date)
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save changes") {
+                        var updated = original
+                        updated.sets = sets
+                        updated.isPerSet = true
+                        updated.loadPolicy = .fixed
+                        updated.hasStartingLoad = true
+                        onCommit(updated)
+                        dismiss()
                     }
+                    .disabled(sets.isEmpty)
                 }
             }
-            .padding(.top, Space.lg)
-            .padding(.bottom, Space.xxl)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .screenBackground()
-        .navigationTitle("Exercise")
-        .navigationBarTitleDisplayMode(.inline)
-        // Persist on every step. SwiftData writes are cheap and
-        // this keeps the parent list summary fresh as soon as the
-        // user finishes a drag.
-        .onChange(of: exercise.plannedSets) { _, _ in save() }
-        .onChange(of: exercise.plannedReps) { _, _ in save() }
-        .onChange(of: exercise.plannedWeight) { _, _ in save() }
-        .onChange(of: exercise.loadPolicyRaw) { _, _ in save() }
-        .onChange(of: exercise.hasStartingLoad) { _, _ in save() }
-        .onChange(of: exercise.plannedDuration) { _, _ in save() }
-        .onAppear { normalizeUntrackedResistance() }
-        .saveErrorAlert($saveError)
+        .interactiveDismissDisabled(sets != initialSets)
     }
 
-    private var last: ExerciseHistoryInstance? {
-        appState.analytics.exerciseHistorySummaries[exercise.historyKey]?.mostRecentInstance(matching: exercise.performanceSignature)
-    }
-
-    // MARK: - Header
-
-    /// Type-forward identity: the muscle group as a quiet kicker, the
-    /// exercise name as the title. No stripe, no card — the name
-    /// carries the screen.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text(exercise.group.displayName)
-                .sectionLabelStyle(Opacity.soft)
-            Text(exercise.name)
-                .font(Typography.title)
-                .foregroundStyle(Ink.primary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: - Bindings
-
-    /// BareScrubber scrubs Double — bridge from / to the model's Int
-    /// storage. Conversion happens at the binding boundary so the
-    /// rest of the app never sees a Double set count.
-    private var setsBinding: Binding<Double> {
-        Binding(
-            get: { Double(exercise.plannedSets) },
-            set: { exercise.plannedSets = Int($0) }
-        )
-    }
-
-    private var repsBinding: Binding<Double> {
-        Binding(
-            get: { Double(exercise.plannedReps) },
-            set: { exercise.plannedReps = Int($0) }
-        )
-    }
-
-    private var durationBinding: Binding<Double> {
-        Binding(
-            get: { exercise.plannedDuration },
-            set: { exercise.plannedDuration = $0 }
-        )
-    }
-
-    // MARK: - Persistence
-
-    private func save() {
-        do {
-            try modelContext.saveOrRollback()
-            WidgetSnapshotWriter.writeAll(in: modelContext)
-        } catch {
-            saveError = SaveErrorBox(error, situation: .template)
+    private func setRow(_ index: Int, id: UUID) -> some View {
+        let unit = WeightUnit(rawValue: unitRaw) ?? .lb
+        return VStack(alignment: .leading, spacing: Space.sm) {
+            Divider()
+            HStack {
+                Text("Set \(index + 1)").font(.headline)
+                Spacer()
+                Button("Remove set", systemImage: "minus.circle", role: .destructive) {
+                    sets.removeAll { $0.id == id }
+                }
+                .labelStyle(.iconOnly)
+                .frame(minWidth: Space.tapMin, minHeight: Space.tapMin)
+                .disabled(sets.count <= 1)
+            }
+            if original.trackingMode == .duration {
+                EditorValueRow(label: original.modality.durationLabel) {
+                    BareScrubber(value: value(id, get: { $0.duration }, set: { $0.duration = $1 }),
+                                 range: DurationFormatter.scrubRange, step: DurationFormatter.scrubStep,
+                                 pointsPerStep: 10, fontSize: 36, numberColor: Ink.primary,
+                                 formatter: { DurationFormatter.string($0) }, accessibilityLabel: "Set \(index + 1) duration")
+                }
+            } else {
+                EditorValueRow(label: "Reps") {
+                    BareScrubber(value: value(id, get: { Double($0.reps) }, set: { $0.reps = Int($1) }),
+                                 range: RepCount.range, step: 1, pointsPerStep: 16, fontSize: 36,
+                                 numberColor: Ink.primary, accessibilityLabel: "Set \(index + 1) reps")
+                }
+            }
+            if original.tracksResistance {
+                EditorValueRow(label: original.loadMode.inputLabel) {
+                    BareScrubber(value: value(id, get: { WeightFormatter.toDisplay($0.weight, unit: unit) },
+                                              set: { $0.weight = WeightFormatter.toCanonical($1, unit: unit) }),
+                                 range: unit.strengthRange, step: unit.strengthStep, pointsPerStep: 8, fontSize: 36,
+                                 unit: unit.symbol, numberColor: Ink.primary,
+                                 accessibilityLabel: "Set \(index + 1) \(original.loadMode.inputLabel)")
+                }
+            }
         }
     }
 
-    private func normalizeUntrackedResistance() {
-        guard !exercise.tracksResistance else { return }
-        var changed = false
-        if exercise.plannedWeight != 0 {
-            exercise.plannedWeight = 0
-            changed = true
-        }
-        for set in exercise.sets where set.weight != 0 {
-            set.weight = 0
-            changed = true
-        }
-        if changed {
-            save()
-        }
+    private func value(_ id: UUID, get: @escaping (SetDraft) -> Double,
+                       set: @escaping (inout SetDraft, Double) -> Void) -> Binding<Double>
+    {
+        Binding(get: { sets.first { $0.id == id }.map(get) ?? 0 }, set: { newValue in
+            guard let index = sets.firstIndex(where: { $0.id == id }) else { return }
+            set(&sets[index], newValue)
+        })
     }
 }

@@ -35,7 +35,7 @@ struct LibraryTemplatesEmptyDetail: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text("Your first template")
+            Text("Your first workout")
                 .font(Typography.title)
                 .foregroundStyle(Ink.primary)
                 .accessibilityAddTraits(.isHeader)
@@ -101,14 +101,14 @@ struct LibraryTemplatesEmptyDetail: View {
 
     private var createBar: some View {
         PrimaryActionButton(
-            title: "Create template",
+            title: "Create a workout",
             icon: "plus",
-            inputLabels: ["Create template", "New template", "Create"],
+            inputLabels: ["Create a workout", "New template", "Create"],
             sound: .click
         ) {
             onCreate()
         }
-        .accessibilityHint("Opens the template builder")
+        .accessibilityHint("Opens the workout editor")
         .accessibilityIdentifier("libraryEmptyCreateTemplateButton")
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, Space.gutter)

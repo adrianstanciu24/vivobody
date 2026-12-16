@@ -176,8 +176,8 @@
   ],
   "required": [
     {
-      "role": "AXTextField",
-      "value": "Search templates"
+      "role": "AXButton",
+      "label": "Search"
     },
     {
       "label": "Name",

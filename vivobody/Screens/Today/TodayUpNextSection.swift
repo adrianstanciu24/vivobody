@@ -139,11 +139,11 @@ struct TodayTemplatesLink: View {
                 .foregroundStyle(Tint.primaryText)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Workout templates")
+                Text("Routines")
                     .font(.system(.title3, design: .rounded, weight: .semibold))
                     .foregroundStyle(Ink.studio)
                 if showScheduleHint {
-                    Text("Schedule a template to see your next workout here.")
+                    Text("Plan your week or create a workout.")
                         .font(.subheadline)
                         .foregroundStyle(Ink.secondary)
                 }

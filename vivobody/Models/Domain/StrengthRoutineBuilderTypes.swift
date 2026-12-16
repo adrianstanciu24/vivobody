@@ -376,7 +376,14 @@ nonisolated struct StrengthRoutineGap: Hashable {
         case .unavailableLockedSlot:
             "A locked slot is no longer part of this schedule."
         case let .noEligibleExercise(slotID):
-            "No eligible exercise covers \(slotID.kind.title.lowercased())."
+            switch slotID.kind {
+            case .elbowFlexion:
+                "\(slotID.weekday.fullName) needs a curl exercise. Add dumbbells or shorten your workouts."
+            case .elbowExtension:
+                "\(slotID.weekday.fullName) needs a triceps exercise. Try different equipment."
+            default:
+                "\(slotID.weekday.fullName): no \(slotID.kind.title.lowercased()) exercise matches your choices."
+            }
         case let .noReplacementAvailable(slotID):
             "No other exercise can replace \(slotID.kind.title.lowercased())."
         case .repeatedExercise:

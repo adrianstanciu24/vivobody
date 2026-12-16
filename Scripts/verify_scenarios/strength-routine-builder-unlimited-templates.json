@@ -17,8 +17,33 @@
     },
     {
       "tap": {
+        "identifier": "strengthRoutineDuration45"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentBarbell",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
+      "tap": {
         "identifier": "strengthRoutineEquipmentBarbell",
         "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentDumbbell",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {
@@ -28,9 +53,29 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentCable",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
       "tap": {
         "identifier": "strengthRoutineEquipmentCable",
         "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "strengthRoutineEquipmentMachine",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
       }
     },
     {
@@ -55,6 +100,27 @@
     {
       "tap": {
         "identifier": "strengthRoutineSave",
+        "role": "AXButton"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Replace schedule"
+          },
+          {
+            "label": "Save unscheduled"
+          },
+          {
+            "label": "Add to schedule"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Add to schedule",
         "role": "AXButton"
       }
     },

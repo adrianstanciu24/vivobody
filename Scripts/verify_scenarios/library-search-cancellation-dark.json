@@ -139,8 +139,8 @@
     },
     {
       "wait": {
-        "role": "AXTextField",
-        "value": "Search templates"
+        "role": "AXButton",
+        "label": "Search"
       }
     },
     {
@@ -152,8 +152,14 @@
     },
     {
       "tap": {
+        "role": "AXButton",
+        "label": "Search"
+      }
+    },
+    {
+      "tap": {
         "role": "AXTextField",
-        "value": "Search templates"
+        "value": "Search workouts"
       }
     },
     {
@@ -177,7 +183,7 @@
         "required": [
           {
             "role": "AXTextField",
-            "value": "Search templates"
+            "value": "Search workouts"
           },
           {
             "role": "AXButton",
@@ -200,7 +206,7 @@
     {
       "tap": {
         "role": "AXTextField",
-        "value": "Search templates"
+        "value": "Search workouts"
       }
     },
     {
@@ -212,6 +218,9 @@
           {
             "role": "AXButton",
             "label": "Close"
+          },
+          {
+            "label": "No matching workouts"
           }
         ],
         "forbidden": [
@@ -233,8 +242,8 @@
       "assert": {
         "required": [
           {
-            "role": "AXTextField",
-            "value": "Search templates"
+            "role": "AXButton",
+            "label": "Search"
           },
           {
             "role": "AXButton",
@@ -257,8 +266,8 @@
   ],
   "required": [
     {
-      "role": "AXTextField",
-      "value": "Search templates"
+      "role": "AXButton",
+      "label": "Search"
     },
     {
       "role": "AXButton",

@@ -208,7 +208,7 @@
     },
     {
       "wait": {
-        "labelContains": "3 \u00d7 8 \u00b7 Last used: Set 1: 155 lb \u00b7 Set 2: 150 lb \u00b7 Set 3: 150 lb"
+        "labelContains": "3 × 8 · Last used: Set 1: 155 lb · Set 2: 150 lb · Set 3: 150 lb"
       }
     },
     {
@@ -238,7 +238,7 @@
     },
     {
       "tap": {
-        "labelContains": "3 \u00d7 8 \u00b7 Last used: Set 1: 155 lb \u00b7 Set 2: 150 lb \u00b7 Set 3: 150 lb",
+        "labelContains": "3 × 8 · Last used: Set 1: 155 lb · Set 2: 150 lb · Set 3: 150 lb",
         "role": "AXButton"
       }
     },
@@ -262,12 +262,12 @@
   ],
   "required": [
     {
-      "labelContains": "3 \u00d7 8 \u00b7 Last used: Set 1: 155 lb",
+      "labelContains": "3 × 8 · Last used: Set 1: 155 lb",
       "role": "AXButton"
     },
     {
-      "role": "AXTextField",
-      "value": "Search templates"
+      "role": "AXButton",
+      "label": "Search"
     },
     {
       "label": "Name",

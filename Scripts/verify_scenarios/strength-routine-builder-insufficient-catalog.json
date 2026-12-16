@@ -3,12 +3,19 @@
   "launch": {
     "reset": true,
     "tab": "library",
-    "arguments": ["--ui-test-strength-routine-builder"]
+    "arguments": [
+      "--ui-test-strength-routine-builder"
+    ]
   },
   "steps": [
     {
       "wait": {
         "identifier": "strengthRoutineBuilder"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineDuration45"
       }
     },
     {
@@ -27,12 +34,15 @@
     {
       "identifier": "strengthRoutineGapStatus",
       "role": "AXButton",
-      "labelContains": "plan issues"
+      "labelRegex": "^[0-9]+ plan issues?$"
     },
     {
       "identifier": "strengthRoutineSave",
       "role": "AXButton",
       "enabled": false
+    },
+    {
+      "label": "Adjust choices"
     }
   ],
   "forbidden": [

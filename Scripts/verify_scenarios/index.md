@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 233.
+Scenario files: 235.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -221,13 +221,15 @@ Scenario files: 233.
 | [receipt-metric-parity](receipt-metric-parity.json) | today | `--ui-test-active-partial --ui-test-receipt-summary --ui-test-widget-start-request --static-body -settings.weightUnit lb` |
 | [replace-active-exercise-blocked](replace-active-exercise-blocked.json) | today | `--ui-test-active-partial` |
 | [replace-active-exercise](replace-active-exercise.json) | today | `--ui-test-active-replaceable` |
+| [routine-individual-sets](routine-individual-sets.json) | today | `--static-body --ui-test-template-starting-loads -settings.weightUnit lb` |
+| [routine-schedule-options](routine-schedule-options.json) | library | `--seed-templates --ui-test-strength-routine-builder --static-body` |
 | [settings-preferences](settings-preferences.json) | me | `--static-body -settings.hapticsEnabled YES -settings.soundsEnabled YES` |
 | [start-complete-rest](start-complete-rest.json) | today | `--ui-test-scheduled-template` |
-| [strength-routine-builder-hidden](strength-routine-builder-hidden.json) | today | `--static-body --static-body` |
+| [strength-routine-builder-entry](strength-routine-builder-entry.json) | today | `--static-body` |
 | [strength-routine-builder-insufficient-catalog](strength-routine-builder-insufficient-catalog.json) | library | `--ui-test-strength-routine-builder` |
 | [strength-routine-builder-review](strength-routine-builder-review.json) | library | `--ui-test-strength-routine-builder` |
 | [strength-routine-builder-unlimited-templates](strength-routine-builder-unlimited-templates.json) | library | `--seed-templates --ui-test-strength-routine-builder --static-body` |
-| [strength-routine-builder](strength-routine-builder.json) | library | `--ui-test-strength-routine-builder` |
+| [strength-routine-builder](strength-routine-builder.json) | today | `--static-body` |
 | [strength-routine-picker-contract](strength-routine-picker-contract.json) | library | `--ui-test-strength-routine-builder` |
 | [template-editor-reorder](template-editor-reorder.json) | today | `--static-body --seed-templates -settings.weightUnit lb` |
 | [template-first-load](template-first-load.json) | today | `--static-body --ui-test-template-starting-loads -settings.weightUnit lb` |

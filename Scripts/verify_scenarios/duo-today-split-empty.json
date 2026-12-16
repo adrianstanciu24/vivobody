@@ -30,7 +30,7 @@
           },
           {
             "identifier": "todayTemplates",
-            "labelContains": "Schedule a template to see your next workout here.",
+            "labelContains": "Plan your week or create a workout.",
             "role": "AXButton"
           },
           {

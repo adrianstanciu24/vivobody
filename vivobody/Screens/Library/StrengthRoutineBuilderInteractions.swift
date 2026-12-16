@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import VivoKit
 
 extension StrengthRoutineBuilderScreen {
     func toggleWeekday(_ weekday: StrengthRoutineWeekday) {
@@ -42,45 +43,49 @@ extension StrengthRoutineBuilderScreen {
         selectedDayValue = nextPlan.days.first?.weekday.rawValue
             ?? weekdayChoices.first(where: weekdays.contains)?.rawValue
             ?? StrengthRoutineWeekday.monday.rawValue
-        plan = nextPlan
-        showsGapDetails = nextPlan.hasBlockingGaps
+        show(nextPlan)
         Haptics.soft()
+    }
+
+    func show(_ updated: StrengthRoutinePlan) {
+        drafts = StrengthRoutineTemplateBatch.drafts(for: updated, catalogItems: catalogItems, keeping: drafts)
+        plan = updated
+        showsGapDetails = updated.hasBlockingGaps
     }
 
     func regenerateUnlocked() {
         guard var updatedPlan = plan else { return }
-        let unlocked = updatedPlan.days
-            .flatMap(\.slots)
-            .filter { $0.exercise != nil && lockedSelections[$0.id] == nil }
-            .map(\.id)
-
-        for slotID in unlocked {
-            updatedPlan = StrengthRoutineBuilder.replacing(
-                slotID: slotID,
-                in: updatedPlan,
-                input: builderInput,
-                candidates: candidates
-            )
+        let pool = candidates
+        let input = builderInput
+        for slot in updatedPlan.days.flatMap(\.slots) {
+            guard let id = slot.exercise?.catalogID, lockedSelections[slot.id] == nil,
+                  !includedCatalogIDs.contains(id) else { continue }
+            updatedPlan = StrengthRoutineBuilder.replacing(slotID: slot.id, in: updatedPlan, input: input, candidates: pool)
         }
-        plan = updatedPlan
-        showsGapDetails = updatedPlan.hasBlockingGaps
+        show(updatedPlan)
+        editedDraft = true
         Haptics.soft()
     }
 
     func toggleLock(_ slot: StrengthRoutineSlot) {
         if lockedSelections[slot.id] != nil {
             lockedSelections.removeValue(forKey: slot.id)
-        } else if let catalogID = slot.exercise?.catalogID {
-            lockedSelections[slot.id] = catalogID
-        }
-        if plan != nil {
-            self.plan = StrengthRoutineBuilder.build(
-                input: builderInput,
-                candidates: candidates
-            )
-            showsGapDetails = self.plan?.hasBlockingGaps ?? false
+        } else {
+            lockedSelections[slot.id] = slot.exercise?.catalogID
         }
         Haptics.selection()
+    }
+
+    func swap(_ slotID: StrengthRoutineSlotID, with catalogID: String) {
+        guard let plan else { return }
+        var selections = [StrengthRoutineSlotID: String]()
+        for slot in plan.days.flatMap(\.slots) {
+            selections[slot.id] = slot.exercise?.catalogID
+        }
+        selections[slotID] = catalogID
+        editedDraft = true
+        lockedSelections[slotID] = catalogID
+        show(StrengthRoutineBuilder.build(input: builderInput.replacingLocks(with: selections), candidates: candidates))
     }
 
     func pickerPurpose(
@@ -138,12 +143,7 @@ extension StrengthRoutineBuilderScreen {
                 Haptics.caution()
                 return
             }
-            lockedSelections[slotID] = catalogID
-            plan = StrengthRoutineBuilder.build(
-                input: builderInput,
-                candidates: candidates
-            )
-            showsGapDetails = plan?.hasBlockingGaps ?? false
+            swap(slotID, with: catalogID)
         }
     }
 
@@ -190,16 +190,18 @@ extension StrengthRoutineBuilderScreen {
         count: Int
     ) -> StrengthRoutineExerciseDisplay {
         let isIncluded = includedCatalogIDs.contains(exercise.catalogID)
+        let draft = drafts[slot.id]
+        let history = draft.flatMap { sessionAnalytics?.exerciseHistorySummaries[$0.historyKey] }
         return StrengthRoutineExerciseDisplay(
             id: slotIdentifier(slot.id),
             day: "\(day.weekday.fullName), \(day.title)",
             position: position,
             count: count,
             name: exercise.name,
-            prescription: prescriptionText(exercise.prescription),
+            prescription: draft?.loadSummary(history: history, unit: WeightUnit(rawValue: unitRaw) ?? .lb) ?? prescriptionText(exercise.prescription),
             reason: isIncluded
                 ? "Included by you"
-                : exercise.selectionReasons.first?.summary ?? slot.kind.title,
+                : exercise.selectionReasons.first(where: { $0 != .lockedByUser })?.summary ?? slot.kind.title,
             isIncluded: isIncluded,
             isLocked: lockedSelections[slot.id] != nil
         )
@@ -210,7 +212,7 @@ extension StrengthRoutineBuilderScreen {
             in: modelContext
         ) else { return }
 
-        familiarityByCatalogID = Dictionary(uniqueKeysWithValues: catalogItems.compactMap { item in
+        familiarityByCatalogID = Dictionary(catalogItems.compactMap { item -> (String, StrengthRoutineFamiliarity)? in
             guard
                 let catalogID = item.catalogID,
                 let summary = summaries[item.historyKey]
@@ -222,7 +224,7 @@ extension StrengthRoutineBuilderScreen {
                     lastPerformedAt: summary.latestPerformanceDate
                 )
             )
-        })
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     private func pickerExcludedItemIDs(
@@ -232,7 +234,7 @@ extension StrengthRoutineBuilderScreen {
         case .include, .avoid:
             includedCatalogIDs.union(excludedCatalogIDs)
         case .swap:
-            Set(plan?.exercises.map(\.catalogID) ?? [])
+            Set(plan?.exercises.map(\.catalogID) ?? []).union(excludedCatalogIDs)
         }
         return Set(catalogItems.compactMap { item in
             guard let catalogID = item.catalogID, catalogIDs.contains(catalogID) else {

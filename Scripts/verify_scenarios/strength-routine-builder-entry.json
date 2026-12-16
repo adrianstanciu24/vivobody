@@ -1,0 +1,191 @@
+{
+  "name": "strength-routine-builder-entry",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Create a workout",
+            "role": "AXButton"
+          },
+          {
+            "identifier": "buildRoutineEntry"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "buildRoutineEntry"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "strengthRoutineBuilder"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineBuild"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "strengthRoutineReview",
+        "labelContains": "3 days, 12 exercises, about 30 minutes"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "strengthRoutineSave",
+        "enabled": true
+      }
+    },
+    {
+      "tap": {
+        "identifier": "strengthRoutineSave"
+      }
+    },
+    {
+      "tap": {
+        "label": "Add to schedule",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "routineMuscleMap"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "routineWeekday2"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "templateStart.Full Body A"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "templateStart.Full Body B"
+          }
+        ]
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "routineMuscleMap"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "plannedAnatomy"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "routineMuscleMap"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "plannedAnatomy"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "plannedAnatomy"
+      }
+    },
+    {
+      "wait": {
+        "labelContains": "Planned muscle involvement, back"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "All days",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "routineCreate"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "routineMuscleMap"
+          },
+          {
+            "identifier": "templateStart.Full Body A"
+          },
+          {
+            "identifier": "templateStart.Full Body B"
+          },
+          {
+            "identifier": "templateStart.Full Body C"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "plannedAnatomy"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "routineMuscleMap"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "plannedAnatomy"
+    },
+    {
+      "labelContains": "Your week · Planned muscles"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

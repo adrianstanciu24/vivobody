@@ -2,114 +2,86 @@
 //  StrengthRoutineTemplateBatch.swift
 //  vivobody
 //
-//  Testable persistence boundary for generated strength routines. It
-//  revalidates catalog identities, materializes ordinary workout templates,
-//  and commits the complete batch through the shared rollback helper.
+//  Revalidate catalog identity before changing any schedule in the shared context.
 //
 
 import Foundation
 import SwiftData
 
-@MainActor
-enum StrengthRoutineTemplateBatch {
-    static func materialize(
-        plan: StrengthRoutinePlan,
-        catalogItems: [ExerciseCatalogItem],
-        availableEquipment: Set<Equipment>,
-        startingSortOrder: Int
-    ) throws -> [WorkoutTemplate] {
-        var itemsByID: [String: ExerciseCatalogItem] = [:]
-        var duplicateIDs: Set<String> = []
-        for item in catalogItems {
-            guard let catalogID = item.catalogID else { continue }
-            if itemsByID[catalogID] == nil {
-                itemsByID[catalogID] = item
-            } else {
-                duplicateIDs.insert(catalogID)
-            }
-        }
-
-        return try plan.days.enumerated().map { dayIndex, day in
-            let resolvedExercises = try day.slots.map { slot in
-                guard
-                    let exercise = slot.exercise,
-                    !duplicateIDs.contains(exercise.catalogID),
-                    let item = itemsByID[exercise.catalogID],
-                    !item.isUserCreated,
-                    item.modality.supportsHardSetAnalytics,
-                    StrengthRoutinePolicy.allowsEquipment(
-                        item.equipment,
-                        selectedEquipment: availableEquipment
-                    ),
-                    CatalogData.record(forCatalogID: exercise.catalogID) != nil
-                else {
-                    throw StrengthRoutineSaveFailure.catalogChanged
-                }
-                return ResolvedStrengthRoutineExercise(
-                    plan: exercise,
-                    catalogItem: item
-                )
-            }
-            return makeTemplate(
-                day: day,
-                exercises: resolvedExercises,
-                sortOrder: startingSortOrder + dayIndex
-            )
-        }
-    }
-
-    static func insertAndSave(
-        _ templates: [WorkoutTemplate],
-        in context: ModelContext
-    ) throws {
-        templates.forEach(context.insert)
-        try context.saveOrRollback()
-    }
-
-    private static func makeTemplate(
-        day: StrengthRoutineDay,
-        exercises: [ResolvedStrengthRoutineExercise],
-        sortOrder: Int
-    ) -> WorkoutTemplate {
-        let template = WorkoutTemplate(name: day.title, sortOrder: sortOrder)
-        template.scheduledWeekdays = [day.weekday.calendarValue]
-
-        for (index, resolvedExercise) in exercises.enumerated() {
-            var draft = ExerciseDraft(from: resolvedExercise.catalogItem)
-            let prescription = resolvedExercise.plan.prescription
-            draft.plannedSets = prescription.sets
-            // Catalog defaults seed manual pickers; the builder has no basis
-            // for prescribing load, so generated templates start unloaded.
-            draft.plannedWeight = 0
-            if let targetReps = prescription.targetReps {
-                draft.plannedReps = targetReps
-            }
-            if let targetDuration = prescription.targetDurationSeconds {
-                draft.plannedDuration = TimeInterval(targetDuration)
-            }
-            template.exercises.append(
-                draft.makeTemplateExercise(sortOrder: index)
-            )
-        }
-        return template
-    }
+enum RoutineSchedule {
+    case add, replace, unscheduled
 }
 
-private struct ResolvedStrengthRoutineExercise {
-    let plan: StrengthRoutineExercise
-    let catalogItem: ExerciseCatalogItem
+@MainActor
+enum StrengthRoutineTemplateBatch {
+    static func drafts(for plan: StrengthRoutinePlan, catalogItems: [ExerciseCatalogItem],
+                       keeping previous: [StrengthRoutineSlotID: ExerciseDraft]) -> [StrengthRoutineSlotID: ExerciseDraft]
+    {
+        let items = Dictionary(grouping: catalogItems, by: \.catalogID)
+        var result: [StrengthRoutineSlotID: ExerciseDraft] = [:]
+        for slot in plan.days.flatMap(\.slots) {
+            guard let choice = slot.exercise, let item = items[choice.catalogID]?.first else { continue }
+            if let draft = previous[slot.id], draft.catalogItemID == item.id {
+                result[slot.id] = draft
+                continue
+            }
+            var draft = ExerciseDraft(from: item)
+            draft.plannedSets = choice.prescription.sets
+            if let reps = choice.prescription.targetReps {
+                draft.plannedReps = reps
+            }
+            if let seconds = choice.prescription.targetDurationSeconds {
+                draft.plannedDuration = TimeInterval(seconds)
+            }
+            // Match the manual picker: compatible history wins, the editable catalog seed is the fallback.
+            draft.plannedWeight = draft.tracksResistance ? item.defaultWeightSeed : 0
+            draft.hasStartingLoad = true
+            result[slot.id] = draft
+        }
+        return result
+    }
+
+    static func save(_ plan: StrengthRoutinePlan, drafts: [StrengthRoutineSlotID: ExerciseDraft],
+                     catalogItems: [ExerciseCatalogItem], availableEquipment: Set<Equipment>,
+                     schedule: RoutineSchedule, existing: [WorkoutTemplate], in context: ModelContext) throws -> [WorkoutTemplate]
+    {
+        let items = Dictionary(grouping: catalogItems, by: \.catalogID)
+        let start = (existing.map(\.sortOrder).max() ?? -1) + 1
+        let templates = try plan.days.enumerated().map { offset, day in
+            let exercises = try day.slots.map { slot -> ExerciseDraft in
+                guard let choice = slot.exercise, let matches = items[choice.catalogID], matches.count == 1,
+                      let item = matches.first, !item.isUserCreated, item.modality.supportsHardSetAnalytics,
+                      StrengthRoutinePolicy.allowsEquipment(item.equipment, selectedEquipment: availableEquipment),
+                      CatalogData.record(forCatalogID: choice.catalogID) != nil,
+                      let draft = drafts[slot.id], draft.catalogItemID == item.id, draft.catalogID == choice.catalogID
+                else { throw StrengthRoutineSaveFailure.catalogChanged }
+                return draft
+            }
+            let template = WorkoutTemplate(name: day.title, sortOrder: start + offset)
+            if schedule != .unscheduled {
+                template.scheduledWeekdays = [day.weekday.calendarValue]
+            }
+            for (index, exercise) in exercises.enumerated() {
+                template.exercises.append(exercise.makeTemplateExercise(sortOrder: index))
+            }
+            return template
+        }
+        let replaced = schedule == .replace ? existing.filter(\.isScheduled) : []
+        for template in replaced {
+            template.scheduledWeekdays = []
+        }
+        templates.forEach(context.insert)
+        try context.saveOrRollback()
+        WidgetSnapshotWriter.writeAll(in: context)
+        (templates + replaced).forEach(SpotlightIndexer.index)
+        return templates
+    }
 }
 
 enum StrengthRoutineSaveFailure: UserFacingSaveError {
     case catalogChanged
-    case storeUnavailable
 
     var errorDescription: String? {
-        switch self {
-        case .catalogChanged:
-            "An exercise changed while this routine was open. Rebuild the draft and try again."
-        case .storeUnavailable:
-            "Vivobody couldn't check your saved templates. Try again."
-        }
+        "An exercise changed while this routine was open. Rebuild the draft and try again."
     }
 }

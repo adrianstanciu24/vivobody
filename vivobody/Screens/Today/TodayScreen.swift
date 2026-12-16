@@ -209,7 +209,7 @@ struct TodayScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("todayTemplates")
-        .accessibilityHint("Create, schedule, or edit a workout template.")
+        .accessibilityHint("Build a week, schedule workouts, or edit your routines.")
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { templateLinkHeight = $0 }
 
         if let preview {

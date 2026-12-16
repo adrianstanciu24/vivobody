@@ -27,14 +27,14 @@
     },
     {
       "wait": {
-        "label": "No templates yet"
+        "label": "Plan your week"
       }
     },
     {
       "assert": {
         "required": [
           {
-            "label": "Your first template",
+            "label": "Your first workout",
             "role": "AXHeading"
           },
           {
@@ -43,7 +43,7 @@
           },
           {
             "identifier": "libraryEmptyCreateTemplateButton",
-            "label": "Create template",
+            "label": "Create a workout",
             "role": "AXButton"
           }
         ],
@@ -57,20 +57,20 @@
     },
     {
       "tap": {
-        "label": "Create template",
+        "label": "Create a workout",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "identifier": "New Template",
+        "identifier": "New workout",
         "role": "AXGroup"
       }
     }
   ],
   "required": [
     {
-      "identifier": "New Template",
+      "identifier": "New workout",
       "role": "AXGroup"
     },
     {

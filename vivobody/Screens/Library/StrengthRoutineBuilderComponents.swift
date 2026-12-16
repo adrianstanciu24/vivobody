@@ -24,8 +24,8 @@ struct StrengthRoutineChoiceChip: View {
             Text(label)
                 .font(Typography.sectionHeading)
                 .foregroundStyle(isSelected ? Tint.onAccent : Ink.secondary)
-                .lineLimit(1)
-                .padding(.horizontal, Space.lg)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Space.md)
                 .frame(minHeight: Space.tapMin)
                 .background {
                     if isSelected {
@@ -131,8 +131,7 @@ struct StrengthRoutineSummaryCard: View {
                 valueFont: Typography.statValueCompact
             )
         }
-        .padding(Space.lg)
-        .contentCard(bright: true)
+        .padding(.vertical, Space.xs)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Weekly routine. \(days) days, \(exercises) exercises, about \(minutes) minutes per day. \(status).")
     }
@@ -167,67 +166,47 @@ struct StrengthRoutineExerciseRow: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    let onEdit: () -> Void
+    @State private var details = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                exerciseSummary
-
-                Spacer(minLength: Space.sm)
-
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(spacing: Space.xs))
+        layout {
+            Button(action: onEdit) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                    Text(String(format: "%02d", exercise.position))
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundStyle(Tint.primaryText)
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text(exercise.name).font(.body.weight(.semibold)).foregroundStyle(Ink.studio)
+                        Text(exercise.prescription)
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(Ink.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: Space.rowMin, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(exercise.accessibilityLabel)
+            .accessibilityValue(exercise.accessibilityValue)
+            .accessibilityHint("Edit targets and starting load")
+            .accessibilityIdentifier("strengthRoutineEdit-\(exercise.id)")
+            .contextMenu {
+                Button("Why this exercise?", systemImage: "info.circle") { details = true }
+            }
+            .alert(exercise.name, isPresented: $details) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(exercise.reason) }
+            HStack(spacing: 0) {
                 lockButton
-            }
-
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Space.md) {
-                    reasonLabel
-                    if !exercise.isIncluded {
-                        swapButton
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                }
-            } else {
-                HStack(alignment: .center, spacing: Space.sm) {
-                    reasonLabel
-                    if !exercise.isIncluded {
-                        Spacer(minLength: Space.sm)
-                        swapButton
-                    }
+                if !exercise.isIncluded {
+                    swapButton
                 }
             }
         }
-        .padding(Space.lg)
-        .contentCard()
-        .accessibilityElement(children: .contain)
-    }
-
-    private var exerciseSummary: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text(exercise.name)
-                .font(Typography.title)
-                .foregroundStyle(Ink.primary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text(exercise.prescription)
-                .font(Typography.metricInline)
-                .monospacedDigit()
-                .foregroundStyle(Ink.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(exercise.accessibilityLabel)
-        .accessibilityValue(exercise.accessibilityValue)
-    }
-
-    private var reasonLabel: some View {
-        Label {
-            Text(exercise.reason)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "scope")
-                .foregroundStyle(Tint.primaryText)
-        }
-        .font(Typography.caption)
-        .foregroundStyle(Ink.tertiary)
-        .accessibilityHidden(true)
     }
 
     private var lockButton: some View {
@@ -246,12 +225,11 @@ struct StrengthRoutineExerciseRow: View {
 
     private var swapButton: some View {
         Button(action: onSwap) {
-            Label("Swap", systemImage: "arrow.triangle.2.circlepath")
+            Image(systemName: "arrow.triangle.2.circlepath")
                 .font(Typography.sectionHeading)
                 .foregroundStyle(Ink.secondary)
-                .padding(.horizontal, Space.md)
-                .frame(minHeight: Space.tapMin)
-                .contentChip()
+                .frame(width: Space.tapMin, height: Space.tapMin)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Swap \(exercise.name)")
@@ -325,7 +303,7 @@ private struct OptionalAccessibilityIdentifier: ViewModifier {
                         isLocked: true
                     ),
                     onToggleLock: {},
-                    onSwap: {}
+                    onSwap: {}, onEdit: {}
                 )
             }
             .padding(Space.gutter)

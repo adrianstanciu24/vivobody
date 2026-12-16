@@ -13,6 +13,7 @@ import SwiftUI
 
 struct TemplateLiveEditorScreen: View {
     let template: WorkoutTemplate
+    let preview: Bool
 
     @Environment(\.modelContext) private var modelContext
 
@@ -23,7 +24,8 @@ struct TemplateLiveEditorScreen: View {
     @State private var savedDraft: TemplateDraft
     @State private var saveError: SaveErrorBox? = nil
 
-    init(template: WorkoutTemplate) {
+    init(template: WorkoutTemplate, preview: Bool = false) {
+        self.preview = preview
         self.template = template
         let draft = TemplateDraft(editing: template)
         _draft = State(wrappedValue: draft)
@@ -31,7 +33,7 @@ struct TemplateLiveEditorScreen: View {
     }
 
     var body: some View {
-        TemplateEditorForm(draft: $draft, focusesNameOnAppear: false)
+        TemplateEditorForm(draft: $draft, focusesNameOnAppear: false, preview: preview)
             .onChange(of: draft) { _, updated in
                 persist(updated)
             }

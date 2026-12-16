@@ -2,27 +2,7 @@
 //  TemplateEditorScreen.swift
 //  vivobody
 //
-//  Create-or-edit builder for one workout template. `TemplateEditorForm`
-//  is the editor; its host decides when the draft reaches SwiftData:
-//    • TemplateEditorScreen — the modal sheet from Library (toolbar "+" /
-//      empty-state CTA for new, template-row tap for edit in compact
-//      width). One sheet serves both modes via `TemplateEditorTarget`.
-//      Nothing touches SwiftData until Save, so a cancelled sheet never
-//      pollutes the store.
-//    • TemplateLiveEditorScreen — the detail beside the Library list,
-//      which writes each change through as it happens.
-//
-//  Flow (first principles):
-//    1. Name the template — a single hairline-underlined field.
-//    2. "Add exercise" → ExercisePickerSheet in template-add mode:
-//       selecting a row commits it immediately and dismisses.
-//    3. The pick flows into ConfigureExerciseSheet — a bottom sheet
-//       where Sets / Target reps / Weight are scrubbed as huge
-//       monospaced numerals, then dropped into the template.
-//    4. Tap any configured row to revise it in the same sheet.
-//
-//  The editing buffer is a value-type `TemplateDraft`, so the name field
-//  has zero SwiftData observation cost per keystroke.
+//  The same composition form supports explicit saves and write-through editing.
 //
 
 import SwiftData
@@ -42,11 +22,11 @@ struct TemplateEditorScreen: View {
     @State private var initialDraft: TemplateDraft
     @State private var saveError: SaveErrorBox? = nil
 
-    init(target: TemplateEditorTarget, onSaved: ((WorkoutTemplate) -> Void)? = nil) {
+    init(target: TemplateEditorTarget, initialDay: Int? = nil, onSaved: ((WorkoutTemplate) -> Void)? = nil) {
         self.target = target
         self.onSaved = onSaved
         let draft = switch target {
-        case .new: TemplateDraft()
+        case .new: TemplateDraft(scheduledWeekdays: initialDay.map { [$0] } ?? [])
         case let .edit(existing): TemplateDraft(editing: existing)
         }
         _draft = State(wrappedValue: draft)
@@ -56,7 +36,7 @@ struct TemplateEditorScreen: View {
     var body: some View {
         NavigationStack {
             TemplateEditorForm(draft: $draft, focusesNameOnAppear: isNewMode)
-                .navigationTitle(isNewMode ? "New Template" : "Edit Template")
+                .navigationTitle(isNewMode ? "New workout" : "Edit workout")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -104,6 +84,8 @@ struct TemplateEditorScreen: View {
 struct TemplateEditorForm: View {
     @Binding var draft: TemplateDraft
     let focusesNameOnAppear: Bool
+    var preview = false
+    @AppStorage(SettingsKey.defaultRestSeconds) private var rest = SettingsDefaults.defaultRestSeconds
 
     @Environment(\.sessionAnalytics) private var sessionAnalytics
     @Environment(\.modelContext) private var modelContext
@@ -123,7 +105,8 @@ struct TemplateEditorForm: View {
 
     @State private var showPicker: Bool = false
     @State private var configureTarget: ConfigureExerciseTarget? = nil
-    @State private var blockedPerSetExerciseName: String? = nil
+    @State private var setTarget: ExerciseDraft?
+    @State private var replacingID: UUID?
     @State private var isEditing: Bool = false
 
     /// Auto-focus the name field on a new template — first action is
@@ -137,9 +120,12 @@ struct TemplateEditorForm: View {
                 editList
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Space.section) {
+                    VStack(alignment: .leading, spacing: Space.lg) {
                         nameField
                         scheduleSection
+                        if !draft.exercises.isEmpty {
+                            composition
+                        }
                         exercisesSection
                         addExerciseButton
                     }
@@ -167,6 +153,7 @@ struct TemplateEditorForm: View {
             }
         }
         .onAppear {
+            _ = sessionAnalytics?.resolvedExerciseHistory(in: modelContext)
             if focusesNameOnAppear {
                 nameFieldFocused = true
             }
@@ -176,22 +163,8 @@ struct TemplateEditorForm: View {
                 isEditing = false
             }
         }
-        .alert(
-            "Per-set programming",
-            isPresented: Binding(
-                get: { blockedPerSetExerciseName != nil },
-                set: {
-                    if !$0 {
-                        blockedPerSetExerciseName = nil
-                    }
-                }
-            )
-        ) {
-            Button("OK", role: .cancel) {
-                blockedPerSetExerciseName = nil
-            }
-        } message: {
-            Text("\(blockedPerSetExerciseName ?? "This exercise") uses explicit set-by-set programming. This quick editor only changes uniform exercises, so the per-set rows were left unchanged.")
+        .sheet(item: $setTarget) { exercise in
+            TemplateExerciseEditorScreen(exercise: exercise, history: sessionAnalytics?.exerciseHistorySummaries[exercise.historyKey], onCommit: applyConfigured)
         }
     }
 
@@ -236,13 +209,9 @@ struct TemplateEditorForm: View {
             Text("Schedule")
                 .sectionLabelStyle(Opacity.medium)
 
-            HStack(spacing: Space.sm) {
-                ForEach(WeekdayLabels.ordered(), id: \.self) { weekday in
-                    weekdayChip(weekday)
-                }
-            }
+            WeekdayStrip { weekday in weekdayChip(weekday) }
 
-            Text("Pin to weekdays to queue it on Today. Optional.")
+            Text("Choose repeat days or leave unscheduled.")
                 .font(Typography.caption)
                 .foregroundStyle(Ink.tertiary)
         }
@@ -257,8 +226,7 @@ struct TemplateEditorForm: View {
             Text(WeekdayLabels.veryShort(weekday))
                 .font(Typography.sectionHeading)
                 .foregroundStyle(isOn ? Tint.onAccent : Ink.secondary)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: Space.tapMin)
+                .frame(minWidth: Space.tapMin, maxWidth: .infinity, minHeight: Space.tapMin)
                 .background(
                     Capsule(style: .continuous)
                         .fill(isOn ? Tint.primary : Surface.cardTint)
@@ -283,6 +251,23 @@ struct TemplateEditorForm: View {
     }
 
     // MARK: - Exercises
+
+    private var composition: some View {
+        let training = PlannedTraining(exercises: draft.exercises)
+        let estimate = TodayUpNextPresentation.durationEstimate(sets: training.sets, defaultRestSeconds: rest)
+        return DisclosureGroup {
+            PlannedAnatomy(training: training)
+                .padding(.vertical, Space.md)
+        } label: {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Planned muscles").font(.headline)
+                Text([CountLabel.string(draft.exercises.count, "exercise"), CountLabel.string(training.sets, "set"), estimate]
+                    .compactMap(\.self).joined(separator: " · "))
+                    .font(.subheadline).foregroundStyle(Ink.secondary)
+            }
+            .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+        }
+    }
 
     private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: Space.md) {
@@ -491,7 +476,7 @@ struct TemplateEditorForm: View {
             Text("No exercises yet")
                 .font(Typography.sectionHeading)
                 .foregroundStyle(Ink.secondary)
-            Text("Add one to start shaping this template.")
+            Text("Add a movement to start your workout plan.")
                 .font(Typography.body)
                 .foregroundStyle(Ink.tertiary)
         }
@@ -500,72 +485,65 @@ struct TemplateEditorForm: View {
     }
 
     private func exerciseRow(_ exercise: ExerciseDraft, at index: Int) -> some View {
-        Button {
-            if exercise.isPerSet {
-                blockedPerSetExerciseName = exercise.name
-            } else {
-                configureTarget = .editing(exercise)
-            }
-        } label: {
-            HStack(spacing: Space.md) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: Space.sm) {
-                        if let tag = supersetTag(for: exercise) {
-                            Text(tag)
-                                .font(Typography.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(Tint.primaryText)
-                                .accessibilityLabel("Superset position \(tag)")
-                        }
-                        Text(exercise.name)
-                            .font(Typography.title)
-                            .foregroundStyle(Ink.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(exercise.loadSummary(history: sessionAnalytics?.exerciseHistorySummaries[exercise.historyKey], unit: unit))
-                        .font(Typography.metricUnit)
-                        .foregroundStyle(Ink.tertiary)
+        let history = sessionAnalytics?.exerciseHistorySummaries[exercise.historyKey]
+        let summary = exercise.loadSummary(history: history, unit: unit)
+        let tag = supersetTag(for: exercise)
+        return HStack(spacing: Space.sm) {
+            Button {
+                if exercise.isPerSet {
+                    setTarget = exercise
+                } else {
+                    configureTarget = .editing(exercise)
                 }
-
-                Spacer(minLength: Space.sm)
-
-                Text(exercise.group.displayName)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
-            }
-            .frame(minHeight: Space.rowMin)
-            .padding(.vertical, Space.sm)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
-        }
-        .buttonStyle(.plain)
-        .accessibilityActions { moveActions(at: index) }
-        .contextMenu {
-            if index > 0 {
-                Button {
-                    moveExercise(from: index, to: index - 1)
-                } label: {
-                    Label("Move up", systemImage: "arrow.up")
-                }
-            }
-            if index < draft.exercises.count - 1 {
-                Button {
-                    moveExercise(from: index, to: index + 2)
-                } label: {
-                    Label("Move down", systemImage: "arrow.down")
-                }
-            }
-            Button(role: .destructive) {
-                remove(exercise.id)
             } label: {
-                Label("Remove", systemImage: "trash")
+                HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                    Text(tag ?? String(format: "%02d", index + 1))
+                        .font(.system(.caption, design: .monospaced, weight: .medium))
+                        .foregroundStyle(Tint.primaryText)
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text(exercise.name)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Ink.studio)
+                        Text(preview ? exercise.group.displayName : summary)
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(Ink.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, minHeight: Space.rowMin, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(preview ? "\(exercise.name), \(exercise.group.displayName)" : "\(exercise.name), \(summary), \(exercise.group.displayName)")
+            .accessibilityValue(tag.map { "Superset position \($0)" } ?? "")
+            .accessibilityActions { moveActions(at: index) }
+            .contextMenu { rowActions(exercise, at: index) }
+
+            Menu {
+                rowActions(exercise, at: index)
+            } label: {
+                Image(systemName: "ellipsis")
+                    .frame(width: Space.tapMin, height: Space.tapMin)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Exercise \(index + 1) options")
         }
+    }
+
+    @ViewBuilder
+    private func rowActions(_ exercise: ExerciseDraft, at index: Int) -> some View {
+        Button("Individual sets", systemImage: "list.number") { setTarget = exercise }
+        Button("Replace exercise", systemImage: "arrow.triangle.2.circlepath") {
+            replacingID = exercise.id
+            showPicker = true
+        }
+        moveActions(at: index)
+        Button("Remove", systemImage: "trash", role: .destructive) { remove(exercise.id) }
     }
 
     private var addExerciseButton: some View {
         Button {
+            replacingID = nil
             showPicker = true
         } label: {
             HStack(spacing: Space.sm) {
@@ -612,7 +590,12 @@ struct TemplateEditorForm: View {
             }
         }
 
-        if let idx = draft.exercises.firstIndex(where: { $0.id == classified.id }) {
+        let targetID: UUID = if case .adding? = configureTarget {
+            replacingID ?? classified.id
+        } else {
+            classified.id
+        }
+        if let idx = draft.exercises.firstIndex(where: { $0.id == targetID }) {
             // The superset link belongs to the row's position in the
             // list, not to the configure sheet — carry it across the
             // round-trip.

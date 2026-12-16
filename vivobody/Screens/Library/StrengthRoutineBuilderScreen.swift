@@ -16,10 +16,18 @@ struct StrengthRoutineBuilderScreen: View {
     @Environment(\.modelContext) var modelContext
     @Environment(\.sessionAnalytics) var sessionAnalytics
 
+    var onSaved: ((WorkoutTemplate) -> Void)? = nil
+    @Query var existing: [WorkoutTemplate]
+    @AppStorage(SettingsKey.weightUnit) var unitRaw = SettingsDefaults.weightUnit
+    @State var drafts: [StrengthRoutineSlotID: ExerciseDraft] = [:]
+    @State var editing: RoutineEdit?
+    @State var choosingSchedule = false
+    @State var confirmingReset = false
+    @State var editedDraft = false
     @Query var catalogItems: [ExerciseCatalogItem]
 
     @State var weekdays: Set<StrengthRoutineWeekday> = [.monday, .wednesday, .friday]
-    @State var sessionDuration: StrengthRoutineSessionDuration = .minutes45
+    @State var sessionDuration: StrengthRoutineSessionDuration = .minutes30
     @State var goal: StrengthRoutineGoal = .balanced
     @State var availableEquipment: Set<Equipment> = []
     @State var emphasis: MuscleGroup?
@@ -46,7 +54,7 @@ struct StrengthRoutineBuilderScreen: View {
                 }
             }
             .screenBackground()
-            .navigationTitle(plan == nil ? "Build Routine" : "Routine Draft")
+            .navigationTitle(plan == nil ? "Build my week" : "Review your week")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -57,6 +65,28 @@ struct StrengthRoutineBuilderScreen: View {
                     applyPickedExercise(item, to: target)
                 }
             }
+            .sheet(item: $editing) { edit in
+                ConfigureExerciseSheet(target: .editing(edit.draft),
+                                       history: sessionAnalytics?.exerciseHistorySummaries[edit.draft.historyKey])
+                { updated in
+                    drafts[edit.id] = updated
+                    editedDraft = true
+                    lockedSelections[edit.id] = updated.catalogID
+                }
+            }
+            .confirmationDialog("Save your week", isPresented: $choosingSchedule, titleVisibility: .visible) {
+                Button("Add to schedule") { savePlan(.add) }
+                if existing.contains(where: \.isScheduled) {
+                    Button("Replace schedule", role: .destructive) { savePlan(.replace) }
+                }
+                Button("Save unscheduled") { savePlan(.unscheduled) }
+                Button("Cancel", role: .cancel) {}
+            } message: { Text(scheduleMessage) }
+            .confirmationDialog("Return to planning?", isPresented: $confirmingReset, titleVisibility: .visible) {
+                Button("Discard draft", role: .destructive) { resetDraft() }
+                Button("Keep editing", role: .cancel) {}
+            } message: { Text("Your settings will stay, but exercise edits and locks will be lost.") }
+            .interactiveDismissDisabled(plan != nil)
             .saveErrorAlert($saveError)
             .task { loadFamiliarity() }
         }
@@ -66,7 +96,7 @@ struct StrengthRoutineBuilderScreen: View {
 
     private var planningContent: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.xxl) {
+            VStack(alignment: .leading, spacing: Space.xl) {
                 trainingDaysSection
                 goalSection
                 durationSection
@@ -82,32 +112,41 @@ struct StrengthRoutineBuilderScreen: View {
     }
 
     private var trainingDaysSection: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(
-                title: "Training days",
-                trailing: "\(weekdays.count) selected",
-                accessibilityIdentifier: "strengthRoutineBuilder"
-            )
-            ScrollView(.horizontal) {
-                HStack(spacing: Space.sm) {
-                    ForEach(weekdayChoices, id: \.self) { weekday in
-                        StrengthRoutineChoiceChip(
-                            label: WeekdayLabels.short(weekday.calendarValue),
-                            isSelected: weekdays.contains(weekday),
-                            action: { toggleWeekday(weekday) },
-                            accessibilityIdentifier: "strengthRoutineWeekday\(weekday.fullName)"
-                        )
-                        .accessibilityLabel(weekday.fullName)
+        VStack(alignment: .leading, spacing: Space.md) {
+            Text("How often do you train?")
+                .font(.system(.title, design: .rounded, weight: .semibold))
+                .foregroundStyle(Ink.studio)
+                .accessibilityIdentifier("strengthRoutineBuilder")
+            WeekdayStrip { value in
+                if let weekday = StrengthRoutineWeekday(rawValue: value) {
+                    let selected = weekdays.contains(weekday)
+                    Button {
+                        toggleWeekday(weekday)
+                        Haptics.selection()
+                    } label: {
+                        Text(WeekdayLabels.short(value))
+                            .font(.system(.caption, design: .monospaced, weight: .semibold))
+                            .foregroundStyle(selected ? Tint.onAccent : Ink.primary)
+                            .frame(minWidth: Space.tapMin, maxWidth: .infinity, minHeight: Space.tapMin)
+                            .background(selected ? Tint.primary : Surface.cardTint, in: Capsule())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(weekday.fullName)
+                    .accessibilityValue(selected ? "Selected" : "Not selected")
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("strengthRoutineWeekday\(weekday.fullName)")
                 }
             }
-            .scrollIndicators(.hidden)
+            Text(canBuild ? "\(weekdays.count) days per week · \(weekdays.count == 4 ? "Upper / lower" : "Full body")"
+                : "Choose 2 to 4 training days.")
+                .font(.subheadline)
+                .foregroundStyle(canBuild ? Ink.secondary : Tint.primaryText)
         }
     }
 
     private var goalSection: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: "Goal")
+            JournalHeading(title: "Goal", trailing: nil)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Space.sm) { goalChoices }
                 VStack(alignment: .leading, spacing: Space.sm) { goalChoices }
@@ -128,39 +167,41 @@ struct StrengthRoutineBuilderScreen: View {
 
     private var durationSection: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: "Workout", trailing: "Approximate")
-            HStack(spacing: Space.sm) {
-                ForEach(StrengthRoutineSessionDuration.allCases, id: \.self) { duration in
-                    StrengthRoutineChoiceChip(
-                        label: "\(duration.minutes) min",
-                        isSelected: sessionDuration == duration,
-                        action: { sessionDuration = duration },
-                        accessibilityIdentifier: "strengthRoutineDuration\(duration.minutes)"
-                    )
-                }
+            JournalHeading(title: "Workout length", trailing: "Approximate")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.sm) { durationChoices }
+                VStack(alignment: .leading, spacing: Space.sm) { durationChoices }
             }
+        }
+    }
+
+    private var durationChoices: some View {
+        ForEach(StrengthRoutineSessionDuration.allCases, id: \.self) { duration in
+            StrengthRoutineChoiceChip(
+                label: "\(duration.minutes) min",
+                isSelected: sessionDuration == duration,
+                action: { sessionDuration = duration },
+                accessibilityIdentifier: "strengthRoutineDuration\(duration.minutes)"
+            )
         }
     }
 
     private var equipmentSection: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(
+            JournalHeading(
                 title: "Equipment",
                 trailing: "Bodyweight included"
             )
-            ScrollView(.horizontal) {
-                HStack(spacing: Space.sm) {
-                    ForEach(availableEquipmentChoices, id: \.self) { equipment in
-                        StrengthRoutineChoiceChip(
-                            label: equipment.displayName,
-                            isSelected: availableEquipment.contains(equipment),
-                            action: { toggleEquipment(equipment) },
-                            accessibilityIdentifier: equipmentIdentifier(equipment)
-                        )
-                    }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: Space.sm, alignment: .leading)], alignment: .leading, spacing: Space.sm) {
+                ForEach(availableEquipmentChoices, id: \.self) { equipment in
+                    StrengthRoutineChoiceChip(
+                        label: equipment.displayName,
+                        isSelected: availableEquipment.contains(equipment),
+                        action: { toggleEquipment(equipment) },
+                        accessibilityIdentifier: equipmentIdentifier(equipment)
+                    )
                 }
             }
-            .scrollIndicators(.hidden)
         }
     }
 
@@ -191,76 +232,86 @@ struct StrengthRoutineBuilderScreen: View {
 
     private var reviewContent: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.xxl) {
-                if let plan {
-                    StrengthRoutineSummaryCard(
-                        days: plan.days.count,
-                        exercises: plan.exercises.count,
-                        minutes: sessionDuration.minutes,
-                        status: plan.gaps.isEmpty ? "Ready" : "Review gaps"
-                    )
-                    .accessibilityIdentifier("strengthRoutineReview")
-
+            if let plan {
+                VStack(alignment: .leading, spacing: Space.lg) {
+                    StrengthRoutineSummaryCard(days: plan.days.count, exercises: plan.exercises.count,
+                                               minutes: sessionDuration.minutes, status: plan.gaps.isEmpty ? "Ready" : "Review gaps")
+                        .accessibilityIdentifier("strengthRoutineReview")
                     if !plan.gaps.isEmpty {
-                        StrengthRoutineGapStatus(
-                            messages: displayedGapMessages(in: plan),
-                            isExpanded: $showsGapDetails
-                        )
+                        StrengthRoutineGapStatus(messages: displayedGapMessages(in: plan), isExpanded: $showsGapDetails)
                     }
-
-                    StrengthRoutineDaySelector(
-                        days: dayChoices(for: plan),
-                        selection: $selectedDayValue
-                    )
-
+                    if plan.hasBlockingGaps {
+                        recovery
+                    }
+                    DisclosureGroup("Planned muscles for the week") {
+                        PlannedAnatomy(training: PlannedTraining(exercises: Array(drafts.values)))
+                    }
+                    .frame(minHeight: Space.tapMin)
+                    StrengthRoutineDaySelector(days: dayChoices(for: plan), selection: $selectedDayValue)
                     selectedDaySection(in: plan)
-
                     Button(action: regenerateUnlocked) {
                         Label("Regenerate unlocked", systemImage: "arrow.clockwise")
-                            .font(Typography.headline)
-                            .foregroundStyle(Ink.secondary)
+                            .font(.headline)
                             .frame(maxWidth: .infinity, minHeight: Space.rowMin)
-                            .contentCard()
                     }
-                    .buttonStyle(.plain)
                     .accessibilityIdentifier("strengthRoutineRegenerate")
                 }
+                .padding(.top, Space.sm)
+                .padding(.bottom, Space.xxl)
             }
-            .padding(.top, Space.md)
-            .padding(.bottom, Space.xxl)
         }
         .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
         .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .scrollEdgeEffectStyle(.soft, for: .bottom)
+    }
+
+    private var recovery: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            Text("These choices leave gaps. Try a shorter workout, add equipment or change your preferences.")
+                .font(.subheadline).foregroundStyle(Ink.secondary)
+            Button("Adjust choices", action: returnToPlanning)
+                .frame(minHeight: Space.tapMin)
+        }
     }
 
     @ViewBuilder
     private func selectedDaySection(in plan: StrengthRoutinePlan) -> some View {
         if let day = selectedDay(in: plan) {
-            VStack(alignment: .leading, spacing: Space.md) {
-                SectionHeader(
-                    title: day.title,
-                    trailing: "\(day.slots.compactMap(\.exercise).count) exercises"
-                )
-
-                let populatedSlots = day.slots.filter { $0.exercise != nil }
-                ForEach(Array(populatedSlots.enumerated()), id: \.element.id) { index, slot in
-                    if let exercise = slot.exercise {
+            let slots = day.slots.filter { $0.exercise != nil }
+            let exercises = slots.compactMap { drafts[$0.id] }
+            VStack(alignment: .leading, spacing: Space.sm) {
+                JournalHeading(title: day.title, trailing: CountLabel.string(exercises.count, "exercise"))
+                ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
+                    if let exercise = slot.exercise, let draft = drafts[slot.id] {
                         StrengthRoutineExerciseRow(
-                            exercise: exerciseDisplay(
-                                exercise,
-                                in: slot,
-                                day: day,
-                                position: index + 1,
-                                count: populatedSlots.count
-                            ),
+                            exercise: exerciseDisplay(exercise, in: slot, day: day, position: index + 1, count: slots.count),
                             onToggleLock: { toggleLock(slot) },
-                            onSwap: { pickerTarget = .swap(slot.id) }
+                            onSwap: { pickerTarget = .swap(slot.id) },
+                            onEdit: { editing = RoutineEdit(id: slot.id, draft: draft) }
                         )
+                        Divider()
                     }
                 }
+                DisclosureGroup("Planned muscles for \(day.weekday.fullName)") {
+                    PlannedAnatomy(training: PlannedTraining(exercises: exercises))
+                }
+                .frame(minHeight: Space.tapMin)
             }
         }
+    }
+
+    private func returnToPlanning() {
+        if !editedDraft, lockedSelections.isEmpty {
+            resetDraft()
+        } else {
+            confirmingReset = true
+        }
+    }
+
+    private func resetDraft() {
+        plan = nil
+        drafts.removeAll()
+        editedDraft = false
+        lockedSelections.removeAll()
     }
 
     // MARK: - Chrome
@@ -271,10 +322,7 @@ struct StrengthRoutineBuilderScreen: View {
             if plan == nil {
                 Button("Cancel") { dismiss() }
             } else {
-                Button("Plan") {
-                    plan = nil
-                    lockedSelections.removeAll()
-                }
+                Button("Plan", action: returnToPlanning)
             }
         }
     }
@@ -288,17 +336,21 @@ struct StrengthRoutineBuilderScreen: View {
 
             if plan == nil {
                 bottomButton(
-                    title: "Build routine",
+                    title: "Review my week",
                     enabled: canBuild,
                     identifier: "strengthRoutineBuild",
                     action: buildRoutine
                 )
             } else {
+                if drafts.values.contains(where: \.tracksResistance) {
+                    Text("Tap an exercise to edit. Weights use your last workout or editable catalog defaults.")
+                        .font(.footnote).foregroundStyle(Ink.secondary).padding(.horizontal, Space.gutter).padding(.top, Space.sm)
+                }
                 bottomButton(
                     title: "Save routine",
                     enabled: canSavePlan,
                     identifier: "strengthRoutineSave",
-                    action: savePlan
+                    action: { choosingSchedule = true }
                 )
             }
         }
@@ -360,7 +412,7 @@ struct StrengthRoutineBuilderScreen: View {
 
     private var canSavePlan: Bool {
         guard let plan else { return false }
-        return !plan.days.isEmpty && !plan.hasBlockingGaps
+        return !plan.days.isEmpty && !plan.hasBlockingGaps && drafts.count == plan.exercises.count
     }
 
     private var availableEquipmentChoices: [Equipment] {
@@ -398,4 +450,9 @@ enum StrengthRoutinePickerTarget: Identifiable {
             "swap-\(slotID.weekday.rawValue)-\(slotID.kind.title)-\(slotID.occurrence)"
         }
     }
+}
+
+struct RoutineEdit: Identifiable {
+    let id: StrengthRoutineSlotID
+    let draft: ExerciseDraft
 }

@@ -1,0 +1,106 @@
+{
+  "name": "routine-individual-sets",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--static-body",
+      "--ui-test-template-starting-loads",
+      "-settings.weightUnit",
+      "lb"
+    ]
+  },
+  "steps": [
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 5
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Load Test,",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Exercise 1 options",
+        "role": "AXPopUpButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Individual sets"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "label": "Add set"
+        },
+        "direction": "up",
+        "maxSwipes": 5
+      }
+    },
+    {
+      "tap": {
+        "label": "Add set",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Save changes",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "labelContains": "4 × 8 · Fixed: 135 lb"
+      }
+    },
+    {
+      "tap": {
+        "label": "Save",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Start Load Test",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "completeSetButton"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Weight",
+      "valueContains": "135"
+    },
+    {
+      "label": "Sets",
+      "value": "4"
+    },
+    {
+      "label": "Reps",
+      "value": "8"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

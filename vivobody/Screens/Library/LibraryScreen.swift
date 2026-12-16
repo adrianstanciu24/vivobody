@@ -15,9 +15,6 @@ struct LibraryScreen: View {
     @State private var selectedItemID: UUID?
     @State private var exerciseFilter: ExerciseCatalogFilter = .all
 
-    /// Automatic strength-routine planning stays compiled but hidden from the
-    /// product UI. DEBUG verification may open it directly so its behavior and
-    /// accessibility remain covered while the feature is not publicly exposed.
     @State private var showsStrengthRoutineBuilder = {
         #if DEBUG
             UITestSupport.opensStrengthRoutineBuilder
