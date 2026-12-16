@@ -16,7 +16,7 @@ struct ExerciseDetailEffortSection: View {
     var body: some View {
         if let effort {
             VStack(alignment: .leading, spacing: Space.md) {
-                Text("Effort")
+                Text("Avg reps in reserve")
                     .sectionLabelStyle(Opacity.medium)
 
                 HStack(alignment: .center, spacing: Space.lg) {

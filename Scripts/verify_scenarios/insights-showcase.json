@@ -24,7 +24,7 @@
       "assert": {
         "required": [
           {
-            "label": "Training shape. All-time volume split: Chest 14 percent, Back 21 percent, Shoulders 18 percent, Legs 20 percent, Arms 24 percent, Core 3 percent. Balance 94 percent, with 6 of 6 regions represented. Arms-led · all 6 regions. Dashed markers show an even six-way split.",
+            "label": "Training shape. All-time volume split: Chest 14 percent, Back 21 percent, Shoulders 18 percent, Legs 20 percent, Arms 24 percent, Core 3 percent. Arms-led. Dashed markers show an even six-way split.",
             "role": "AXGenericElement"
           }
         ],

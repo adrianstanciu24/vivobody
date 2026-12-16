@@ -267,7 +267,6 @@ private struct InsightsChapterContent: View {
             MuscleDirectnessSection(report: deep.muscleDirectness)
         case .performance:
             InsightsStrength(core: reports.core)
-            StaminaSection(report: reports.core.stamina)
         case .balance:
             MovementCoverageSection(report: deep.movementCoverage)
             ExerciseMixLink(board: deep.dominance, split: deep.composition)

@@ -32,9 +32,9 @@ extension ExerciseDetailReadModel {
         guard exercise.supportsEstimatedOneRepMax, let summary else {
             return nil
         }
-        let average = "RIR \(oneDecimal(summary.avgRIR))"
+        let average = oneDecimal(summary.avgRIR)
         let setNoun = summary.lastSessionSetCount == 1 ? "set" : "sets"
-        let last = "Last · \(summary.lastSessionSetCount) \(setNoun)"
+        let last = "Last rated workout · \(summary.lastSessionSetCount) \(setNoun)"
         return Effort(
             averageRIR: summary.avgRIR,
             averageText: average,

@@ -22,7 +22,6 @@ extension SessionAnalytics {
         let progress: [ExerciseProgress]
         let standingRecords: [StandingRecord]
         let load: TrainingLoadReport
-        let stamina: SetSeriesStamina
         let workoutLoadBaseline: WorkoutLoadBaseline
         let consistency: ConsistencyReport
         let exerciseHistory: [String: ExerciseHistorySummary]
@@ -101,7 +100,6 @@ extension SessionAnalytics {
                 progress: progress,
                 standingRecords: standingRecords,
                 load: training.load,
-                stamina: exercise.stamina,
                 workoutLoadBaseline: training.workoutLoadBaseline,
                 consistency: training.consistency,
                 exerciseHistory: exercise.history,
@@ -190,7 +188,6 @@ extension SessionAnalytics {
         ) rethrows -> (
             history: [String: ExerciseHistorySummary],
             lastInstances: [String: LastExerciseInstance],
-            stamina: SetSeriesStamina,
             detail: ExerciseDetailReports
         ) {
             let history = common.exerciseHistoryByExercise(
@@ -200,9 +197,7 @@ extension SessionAnalytics {
                 $0.lastExerciseInstance
             }
             try checkpoint()
-            let stamina = SetSeriesStamina.make(
-                series: common.staminaSeries(now: now, isCancelled: isCancelled), now: now
-            )
+            let series = common.staminaSeries(now: now, isCancelled: isCancelled)
             try checkpoint()
             let detail = ExerciseDetailReports.make(
                 from: common,
@@ -210,12 +205,12 @@ extension SessionAnalytics {
                 progress: progress,
                 strength: strength,
                 weeklyVolume: weeklyVolume,
-                stamina: stamina.byExercise,
+                stamina: Dictionary(grouping: series, by: \.historyKey).mapValues(ExerciseStamina.init(series:)),
                 now: now,
                 isCancelled: isCancelled
             )
             try checkpoint()
-            return (history, lastInstances, stamina, detail)
+            return (history, lastInstances, detail)
         }
     }
 

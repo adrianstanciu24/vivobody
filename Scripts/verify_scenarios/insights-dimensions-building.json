@@ -35,25 +35,6 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "insightsStaminaLink"
-        },
-        "direction": "up",
-        "maxSwipes": 30
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "identifier": "insightsStaminaLink",
-            "labelContains": "Building"
-          }
-        ]
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
           "identifier": "insightsMovementCoverageCard"
         },
         "direction": "up",

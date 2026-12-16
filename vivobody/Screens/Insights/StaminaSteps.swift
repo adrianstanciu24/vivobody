@@ -11,31 +11,6 @@ import Charts
 import SwiftUI
 import VivoKit
 
-struct StaminaStepsRow: View {
-    let pattern: SetSeriesStamina.Pattern
-    let showsSeriesCount: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(pattern.pattern.displayName).font(Typography.headline).foregroundStyle(Ink.primary)
-                Spacer(minLength: Space.sm)
-                if showsSeriesCount {
-                    Text("\(pattern.series.count) series")
-                        .font(Typography.caption).foregroundStyle(Ink.secondary).monospacedDigit()
-                }
-            }
-            RepStepsSummary(steps: pattern.steps)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.accessibilityRead(pattern))
-    }
-
-    static func accessibilityRead(_ pattern: SetSeriesStamina.Pattern) -> String {
-        "\(pattern.pattern.displayName), \(pattern.series.count) series: \(pattern.steps.accessibilityRead)"
-    }
-}
-
 extension RepSteps {
     var accessibilityRead: String {
         "fewer reps on \(fewer) of \(total) set-to-set steps, same on \(same), more on \(more)"

@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 235.
+Scenario files: 232.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -136,7 +136,6 @@ Scenario files: 235.
 | [duo-insights-columns-balance](duo-insights-columns-balance.json) | insights | `--ui-test-insights-showcase` |
 | [duo-insights-columns](duo-insights-columns.json) | insights | `--ui-test-insights-showcase` |
 | [duo-insights-empty](duo-insights-empty.json) | history | `--static-body` |
-| [duo-insights-stamina-series](duo-insights-stamina-series.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [duo-library-split-accessibility](duo-library-split-accessibility.json) | library | `--ui-test-template-starting-loads --static-body -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [duo-library-split-filters](duo-library-split-filters.json) | library | `--ui-test-template-starting-loads --static-body -settings.weightUnit lb` |
 | [duo-library-split](duo-library-split.json) | library | `--ui-test-template-starting-loads --static-body -settings.weightUnit lb` |
@@ -196,11 +195,6 @@ Scenario files: 235.
 | [insights-rhythm-cadence](insights-rhythm-cadence.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-shape-drillouts](insights-shape-drillouts.json) | insights | `--ui-test-insights-showcase` |
 | [insights-showcase](insights-showcase.json) | insights | `--ui-test-insights-showcase` |
-| [insights-stamina-accessibility](insights-stamina-accessibility.json) | insights | `--ui-test-insights-dimensions --static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
-| [insights-stamina-held-back](insights-stamina-held-back.json) | insights | `--ui-test-insights-dimensions --static-body` |
-| [insights-stamina-series-accessibility](insights-stamina-series-accessibility.json) | insights | `--ui-test-insights-dimensions --static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
-| [insights-stamina-series](insights-stamina-series.json) | insights | `--ui-test-insights-dimensions --static-body` |
-| [insights-stamina](insights-stamina.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [library-favorite-exercise](library-favorite-exercise.json) | library | `--static-body` |
 | [library-first-visit-accessibility](library-first-visit-accessibility.json) | today | `--static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [library-first-visit-dark](library-first-visit-dark.json) | today | `--static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryL` |

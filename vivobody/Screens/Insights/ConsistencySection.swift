@@ -143,10 +143,6 @@ struct ConsistencySection: View {
                         value: "\(report.daysTrainedInWindow)",
                         label: "Days trained"
                     ),
-                    Stat(
-                        value: report.averageRIR.map(formatRIR) ?? "—",
-                        label: "Avg reps in reserve"
-                    ),
                 ],
                 edgeAligned: true
             )
@@ -276,10 +272,6 @@ struct ConsistencySection: View {
 
     private func setLabel(_ count: Int) -> String {
         "\(count) \(count == 1 ? "set" : "sets")"
-    }
-
-    private func formatRIR(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(1)))
     }
 
     // MARK: - Heatmap legend

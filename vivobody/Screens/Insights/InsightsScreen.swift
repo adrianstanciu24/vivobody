@@ -6,7 +6,7 @@
 //  Balance. Each instrument keeps its own scope and dominant visual while
 //  secondary distributions and the full balance roster live in drill-outs.
 //  A wide, regular-width window lays the same cards in two lanes beside the
-//  fold (InsightsCardLayout.swift); every other window keeps one column.
+//  fold; every other window keeps one column.
 //  An empty wide window keeps the first-use message in the leading lane and
 //  a redacted sample readout in the trailing lane (InsightsEmptyDetail.swift).
 //

@@ -29,7 +29,7 @@ struct SignatureSection: View {
                 RegionPortrait(petal: selected, volume: volume)
                 SectionHeader(title: "Training split", trailing: focusLabel)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(SignatureAccessibilityDescription.text(for: signature)))
+                    .accessibilityLabel(Text(SignatureAccessibilityDescription.text(for: signature, focus: focusLabel)))
                     .accessibilityIdentifier("insightsSignatureSection")
 
                 SignatureAccessibilitySpectrum(signature: signature, selected: selected.group) { group in
@@ -37,25 +37,6 @@ struct SignatureSection: View {
                     Haptics.selection(playsSound: false)
                     selection = group
                 }
-
-
-                StatStrip(
-                    stats: [
-                        Stat(
-                            value: signature.hasVolume
-                                ? "\(Int((signature.balance * 100).rounded()))"
-                                : "—",
-                            unit: signature.hasVolume ? "%" : nil,
-                            label: "Evenness"
-                        ),
-                        Stat(
-                            value: "\(signature.trainedGroupCount)/6",
-                            label: "Regions trained"
-                        ),
-                    ],
-                    valueFont: Typography.statValue
-                )
-                .padding(.vertical, Space.xs)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
