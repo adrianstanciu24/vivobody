@@ -2,161 +2,109 @@
 //  MovementPlaneIllustration.swift
 //  vivobody
 //
-//  A standing figure sliced by one anatomical plane. The three planes share a
-//  single cabinet projection so they read as one family: the sagittal sheet
-//  stands edge-on through the midline, the frontal sheet sits behind the body,
-//  and the transverse sheet cuts through the hips. The half of the body on the
-//  viewer's side of a sheet is drawn over it, so the plane visibly passes
-//  through the figure instead of lying on top of it.
-//
-
 import SwiftUI
 import VivoKit
 
 struct MovementPlaneIllustration: View {
     let plane: MovementPlane
 
-    /// Reference canvas the geometry is authored in. The view scales it
-    /// uniformly to whatever frame it receives.
     static let designSize = CGSize(width: 64, height: 72)
-
-    /// Depth toward the viewer runs down-left at half scale, which keeps the
-    /// front-facing symbol undistorted while giving every sheet the same lean.
-    private static let depthX: CGFloat = -0.433
-    private static let depthY: CGFloat = 0.25
-    private static let figurePointSize: CGFloat = 52
-    private static let sheetMargin: CGFloat = 5
-    private static let halfDepth: CGFloat = 22
 
     var body: some View {
         Canvas { context, size in
-            let scale = min(size.width / Self.designSize.width, size.height / Self.designSize.height)
-            context.translateBy(
-                x: (size.width - Self.designSize.width * scale) / 2,
-                y: (size.height - Self.designSize.height * scale) / 2
-            )
+            let scale = min(size.width / 164, size.height / 166)
+            context.translateBy(x: size.width / 2, y: size.height / 2)
             context.scaleBy(x: scale, y: scale)
 
-            var figure = context.resolve(
-                Text(Image(systemName: "figure.stand"))
-                    .font(.system(size: Self.figurePointSize, weight: .light))
-            )
-            let layout = FigureLayout(figureSize: figure.measure(in: CGSize(width: 1000, height: 1000)))
-            let sheet = Self.sheet(for: plane, layout: layout)
+            let sheet = sheetPath
+            context.fill(sheet, with: .color(Tint.primary.opacity(0.15)))
+            var screen = context
+            screen.clip(to: sheet)
+            screen.fill(Self.halftone, with: .color(Tint.primary))
+            context.stroke(sheet, with: .color(Tint.primary), lineWidth: 2)
 
-            if let nearRegion = Self.nearRegion(for: plane, layout: layout) {
-                figure.shading = .color(Ink.tertiary)
-                context.draw(figure, at: layout.center, anchor: .center)
-                Self.paint(sheet, in: &context)
-                figure.shading = .color(Ink.secondary)
-                context.drawLayer { layer in
-                    layer.clip(to: nearRegion)
-                    layer.draw(figure, at: layout.center, anchor: .center)
-                }
-            } else {
-                Self.paint(sheet, in: &context)
-                figure.shading = .color(Ink.secondary)
-                context.draw(figure, at: layout.center, anchor: .center)
+            context.fill(Self.farSide, with: .color(Ink.tertiary))
+            context.fill(Self.silhouette, with: .color(Ink.primary))
+
+            // Only the part of the sheet in front of the figure tints the silhouette.
+            switch plane {
+            case .sagittal:
+                context.clip(to: Path(CGRect(x: 0, y: -82, width: 82, height: 164)))
+            case .frontal:
+                break
+            case .transverse:
+                context.clip(to: Path(CGRect(x: -82, y: 0, width: 164, height: 82)))
             }
+            context.fill(sheet, with: .color(Tint.primary.opacity(0.33)))
+            context.stroke(sheet, with: .color(Tint.primary), lineWidth: 2)
         }
         .accessibilityHidden(true)
     }
 
-    // MARK: - Geometry
-
-    /// Visible body extents inside the symbol's line box, tuned by eye.
-    private struct FigureLayout {
-        let center = CGPoint(
-            x: MovementPlaneIllustration.designSize.width / 2,
-            y: MovementPlaneIllustration.designSize.height / 2
-        )
-        let top: CGFloat
-        let bottom: CGFloat
-        let halfWidth: CGFloat
-        let hips: CGFloat
-
-        init(figureSize: CGSize) {
-            top = center.y - figureSize.height * 0.43
-            bottom = center.y + figureSize.height * 0.43
-            halfWidth = figureSize.width / 2
-            hips = center.y + figureSize.height * 0.05
-        }
-    }
-
-    private struct Sheet {
-        var path: Path
-        var gradientStart: CGPoint
-        var gradientEnd: CGPoint
-        var startOpacity: Double
-        var endOpacity: Double
-    }
-
-    private static func project(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CGPoint {
-        CGPoint(x: x + z * depthX, y: y + z * depthY)
-    }
-
-    private static func sheet(for plane: MovementPlane, layout: FigureLayout) -> Sheet {
-        let cx = layout.center.x
-        let top = layout.top - sheetMargin
-        let bottom = layout.bottom + sheetMargin
-        let halfWidth = layout.halfWidth + sheetMargin
-        let corners: [CGPoint]
-        var sheet: Sheet
-        switch plane {
+    private var sheetPath: Path {
+        let corners: [CGPoint] = switch plane {
         case .sagittal:
-            corners = [
-                project(cx, top, halfDepth), project(cx, top, -halfDepth),
-                project(cx, bottom, -halfDepth), project(cx, bottom, halfDepth),
-            ]
-            sheet = Sheet(
-                path: Path(), gradientStart: project(cx, layout.center.y, halfDepth),
-                gradientEnd: project(cx, layout.center.y, -halfDepth), startOpacity: 0.36, endOpacity: 0.08
-            )
+            [.init(x: -29, y: -80), .init(x: 29, y: -50), .init(x: 29, y: 81), .init(x: -29, y: 51)]
         case .frontal:
-            corners = [
-                project(cx - halfWidth, top, 0), project(cx + halfWidth, top, 0),
-                project(cx + halfWidth, bottom, 0), project(cx - halfWidth, bottom, 0),
-            ]
-            // No near edge to weight; light it from the corner the depth axis leans toward.
-            sheet = Sheet(
-                path: Path(), gradientStart: CGPoint(x: cx - halfWidth, y: bottom),
-                gradientEnd: CGPoint(x: cx + halfWidth, y: top), startOpacity: 0.16, endOpacity: 0.04
-            )
+            [.init(x: -51, y: -54), .init(x: 51, y: -78), .init(x: 51, y: 53), .init(x: -51, y: 77)]
         case .transverse:
-            corners = [
-                project(cx - halfWidth, layout.hips, halfDepth), project(cx + halfWidth, layout.hips, halfDepth),
-                project(cx + halfWidth, layout.hips, -halfDepth), project(cx - halfWidth, layout.hips, -halfDepth),
-            ]
-            sheet = Sheet(
-                path: Path(), gradientStart: project(cx, layout.hips, halfDepth),
-                gradientEnd: project(cx, layout.hips, -halfDepth), startOpacity: 0.36, endOpacity: 0.08
-            )
+            [.init(x: -80, y: -4), .init(x: 22, y: -28), .init(x: 80, y: 2), .init(x: -22, y: 26)]
         }
-        sheet.path.addLines(corners)
-        sheet.path.closeSubpath()
-        return sheet
-    }
-
-    /// The part of the body between the viewer and the sheet. Nil when the
-    /// whole visible front of the body is on the viewer's side.
-    private static func nearRegion(for plane: MovementPlane, layout: FigureLayout) -> Path? {
-        let bounds = CGRect(origin: .zero, size: designSize).insetBy(dx: -100, dy: -100)
-        switch plane {
-        case .sagittal:
-            return Path(CGRect(x: layout.center.x, y: bounds.minY, width: bounds.maxX - layout.center.x, height: bounds.height))
-        case .frontal:
-            return nil
-        case .transverse:
-            return Path(CGRect(x: bounds.minX, y: bounds.minY, width: bounds.width, height: layout.hips - bounds.minY))
+        return Path { path in
+            path.addLines(corners)
+            path.closeSubpath()
         }
     }
 
-    private static func paint(_ sheet: Sheet, in context: inout GraphicsContext) {
-        context.fill(sheet.path, with: .linearGradient(
-            Gradient(colors: [Tint.primary.opacity(sheet.startOpacity), Tint.primary.opacity(sheet.endOpacity)]),
-            startPoint: sheet.gradientStart, endPoint: sheet.gradientEnd
-        ))
-        context.stroke(sheet.path, with: .color(Tint.primary), lineWidth: 1.25)
+    private static let halftone = Path { path in
+        for y in stride(from: -80, through: 80, by: 4) {
+            for x in stride(from: -80, through: 80, by: 4) {
+                path.addEllipse(in: CGRect(x: x, y: y, width: 2, height: 2))
+            }
+        }
+    }
+
+    private static let farSide = Path { path in
+        path.move(to: .init(x: 3, y: -41))
+        path.addQuadCurve(to: .init(x: 21, y: -32), control: .init(x: 21, y: -42))
+        path.addLine(to: .init(x: 24, y: 5))
+        path.addQuadCurve(to: .init(x: 17, y: 9), control: .init(x: 23, y: 14))
+        path.addLine(to: .init(x: 11, y: -22))
+        path.addLine(to: .init(x: 9, y: 3))
+        path.addLine(to: .init(x: 15, y: 53))
+        path.addLine(to: .init(x: 21, y: 58))
+        path.addQuadCurve(to: .init(x: 9, y: 61), control: .init(x: 22, y: 62))
+        path.addLine(to: .init(x: -3, y: 11))
+        path.closeSubpath()
+    }
+
+    private static let silhouette = Path { path in
+        path.move(to: .init(x: -6, y: -61))
+        path.addQuadCurve(to: .init(x: 5, y: -68), control: .init(x: -5, y: -70))
+        path.addQuadCurve(to: .init(x: 13, y: -58), control: .init(x: 14, y: -67))
+        path.addLine(to: .init(x: 15, y: -54))
+        path.addLine(to: .init(x: 12, y: -53))
+        path.addQuadCurve(to: .init(x: 6, y: -45), control: .init(x: 11, y: -44))
+        path.addLine(to: .init(x: 6, y: -41))
+        path.addLine(to: .init(x: 14, y: -37))
+        path.addQuadCurve(to: .init(x: 14, y: -20), control: .init(x: 19, y: -33))
+        path.addLine(to: .init(x: 10, y: -7))
+        path.addLine(to: .init(x: 12, y: 4))
+        path.addLine(to: .init(x: 2, y: 19))
+        path.addLine(to: .init(x: -4, y: 59))
+        path.addLine(to: .init(x: 3, y: 64))
+        path.addQuadCurve(to: .init(x: -15, y: 66), control: .init(x: 3, y: 68))
+        path.addLine(to: .init(x: -14, y: 34))
+        path.addLine(to: .init(x: -15, y: 6))
+        path.addLine(to: .init(x: -12, y: -7))
+        path.addLine(to: .init(x: -17, y: -25))
+        path.addLine(to: .init(x: -21, y: 10))
+        path.addQuadCurve(to: .init(x: -28, y: 12), control: .init(x: -23, y: 17))
+        path.addLine(to: .init(x: -26, y: -20))
+        path.addQuadCurve(to: .init(x: -17, y: -39), control: .init(x: -26, y: -38))
+        path.addLine(to: .init(x: -4, y: -43))
+        path.addLine(to: .init(x: -3, y: -48))
+        path.addQuadCurve(to: .init(x: -6, y: -61), control: .init(x: -8, y: -53))
     }
 }
 
