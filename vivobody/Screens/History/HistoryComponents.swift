@@ -24,7 +24,6 @@ struct HistoryCalendar: View {
     @State private var width: CGFloat = 360
 
     private let calendarScale: CGFloat = 0.7
-    private let amber = Color(red: 0.92, green: 0.62, blue: 0.06)
 
     private var cell: CGFloat {
         showsTitle ? max(44, min(62, width * 0.93 / 7)) : 44
@@ -169,19 +168,14 @@ struct HistoryCalendar: View {
         let label = Text(date.formatted(.dateTime.day()))
             .font(.system(size: cell * 0.50, weight: count > 0 ? .bold : date > today ? .regular : .medium))
             .tracking(-1)
-            .foregroundStyle(isToday ? Color.black : selected ? amber : count > 0 ? .orange : .black)
+            .foregroundStyle(isToday ? Color.black : selected ? CalendarDayStamp.amber : count > 0 ? .orange : .black)
             .frame(width: cell, height: cell)
             .background {
-                if count > 0 {
-                    stamp
-                }
-                if isToday {
-                    Circle().fill(amber).scaleEffect(0.73)
-                }
+                CalendarDayStamp(trained: count > 0, isToday: isToday, ink: .black)
             }
             .overlay {
                 if selected {
-                    Circle().strokeBorder(amber, lineWidth: 2)
+                    Circle().strokeBorder(CalendarDayStamp.amber, lineWidth: 2)
                 }
             }
             .scaleEffect(calendarScale)
@@ -200,28 +194,6 @@ struct HistoryCalendar: View {
         } else {
             label.accessibilityLabel((isToday ? "Today, " : "") + name)
         }
-    }
-
-    private var stamp: some View {
-        Canvas { context, size in
-            let radius = size.width / 2
-            context.translateBy(x: radius, y: radius)
-            context.rotate(by: .degrees(-18))
-            var dots = Path()
-            for column in -6 ... 6 {
-                for row in -6 ... 6 {
-                    let x = CGFloat(column) * radius / 6
-                    let y = CGFloat(row) * radius / 6
-                    let distance = hypot(x, y) / radius
-                    guard distance <= 1, distance > 0.64 else { continue }
-                    let r = radius * (0.047 + (1 - distance) * 0.19)
-                    dots.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
-                }
-            }
-            context.fill(dots, with: .color(.black))
-        }
-        .background(Circle().fill(.black).scaleEffect(0.73))
-        .frame(width: cell, height: cell)
     }
 }
 

@@ -1,3 +1,10 @@
+//
+//  TodayJournalSections.swift
+//  vivobody
+//
+//  The week opens as one calendar link, including when a scheduled day is already trained.
+//
+
 import SwiftUI
 import VivoKit
 
@@ -42,30 +49,32 @@ struct TodayWeekSection: View {
         if let count = workouts[day] {
             return count == 1 ? "\(name) trained" : "\(name) trained \(count) times"
         }
-        if planned(day) { return "\(name) scheduled" }
+        if planned(day) {
+            return "\(name) scheduled"
+        }
         return name
     }
 
     private func dayColumn(_ day: Date) -> some View {
-        VStack(spacing: Space.sm) {
+        let trained = workouts[day] != nil
+        let isToday = day == today
+        return VStack(spacing: Space.sm) {
             Text(WeekdayLabels.veryShort(calendar.component(.weekday, from: day), calendar))
                 .font(.system(.caption, design: .monospaced, weight: .medium))
-                .foregroundStyle(day == today ? Tint.primaryText : Ink.secondary)
-            ZStack {
-                if day == today {
-                    Circle().strokeBorder(Tint.primaryText, lineWidth: 1.5)
+                .foregroundStyle(isToday ? CalendarDayStamp.amber : Ink.secondary)
+            Text(day.formatted(.dateTime.day()))
+                .font(.system(size: 17, weight: trained ? .bold : .medium))
+                .tracking(-0.7)
+                .foregroundStyle(trained || isToday ? Tint.onAccent : Ink.secondary)
+                .frame(maxWidth: 36, minHeight: 36)
+                .background {
+                    CalendarDayStamp(trained: trained, isToday: isToday, ink: Tint.primary)
                 }
-                if workouts[day] != nil {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 20))
-                        .foregroundStyle(Tint.primaryText)
-                } else if planned(day) {
-                    Circle().strokeBorder(Ink.studio, lineWidth: 1.5).frame(width: 12, height: 12)
-                } else {
-                    Circle().fill(Ink.tertiary).frame(width: 5, height: 5)
+                .overlay {
+                    if !trained, planned(day) {
+                        Circle().strokeBorder(Ink.studio, lineWidth: 1.5)
+                    }
                 }
-            }
-            .frame(width: 32, height: 32)
         }
         .frame(maxWidth: .infinity)
     }
