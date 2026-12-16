@@ -7,8 +7,6 @@
     "arguments": [
       "--ui-test-active-bodyweight-duration",
       "--static-body",
-      "-settings.appearance",
-      "dark",
       "-UIPreferredContentSizeCategoryName",
       "UICTContentSizeCategoryAccessibilityL"
     ]

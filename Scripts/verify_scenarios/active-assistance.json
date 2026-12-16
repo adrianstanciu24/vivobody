@@ -4,9 +4,7 @@
     "reset": true,
     "tab": "today",
     "arguments": [
-      "--ui-test-active-assistance",
-      "-settings.appearance",
-      "dark"
+      "--ui-test-active-assistance"
     ]
   },
   "steps": [

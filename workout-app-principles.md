@@ -1,7 +1,7 @@
 # Workout app principles
 
 - Status: Active product principles
-- Product decisions confirmed: 2026-09-05 — light and dark appearances; five tabs maximum
+- Product decisions confirmed: 2026-12-16 — dark appearance only; five tabs maximum
 
 These are the shared constraints for product work. Feature behavior is described
 in the active contracts linked from [specs/index.md](specs/index.md). The
@@ -45,10 +45,10 @@ Respect user feedback preferences, Reduce Motion, and accessibility semantics.
 
 ## Appearance and navigation
 
-Support **both light and dark appearances** across the app. Use the shared
-semantic surface, ink, and tint vocabulary so hierarchy and contrast work in
-both. Review the changed surface in each appearance; dark mode is not a reason
-to omit light-mode verification.
+Vivobody has **one appearance: dark**. The app, widgets, and Live Activity
+always render dark, and there is no appearance setting. Use the shared semantic
+surface, ink, and tint vocabulary so hierarchy and contrast hold, including with
+Increase Contrast.
 
 Use **five top-level tabs at most**. The current tabs, in order, are Today,
 History, Library, Insights, and Me. Keep new detail within its relevant feature

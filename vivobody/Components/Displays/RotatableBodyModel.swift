@@ -139,12 +139,6 @@ struct RotatableBodyModel: UIViewRepresentable {
         CommandLine.arguments.contains("--static-body")
     }
 
-    /// The resolved scheme the scene renders for — materials and light
-    /// rig are all themed (see `BodyModelScene`).
-    private static func theme(for context: Context) -> BodyModelTheme {
-        context.environment.colorScheme == .dark ? .dark : .light
-    }
-
     func makeUIView(context: Context) -> UIView {
         let interval = GraphicsPerformanceSignposts.begin("RotatableBodyModel.makeUIView")
         defer { GraphicsPerformanceSignposts.end("RotatableBodyModel.makeUIView", interval) }
@@ -153,14 +147,13 @@ struct RotatableBodyModel: UIViewRepresentable {
         container.backgroundColor = .clear
         container.clipsToBounds = false
 
-        let theme = Self.theme(for: context)
         let scene: SCNScene?
         if let workoutSculpture {
             scene = workoutSculpture.scene
             context.coordinator.workoutSculpture = workoutSculpture
             container.isUserInteractionEnabled = false
         } else {
-            scene = BodyModelScene.make(channels: channels, theme: theme, thermal: thermal != nil)
+            scene = BodyModelScene.make(channels: channels, thermal: thermal != nil)
         }
         let viewport: UIView
         if thermal != nil {
@@ -176,7 +169,6 @@ struct RotatableBodyModel: UIViewRepresentable {
             viewport = scnView
         }
         context.coordinator.appliedChannels = channels
-        context.coordinator.appliedTheme = theme
         viewport.backgroundColor = .clear
         viewport.translatesAutoresizingMaskIntoConstraints = false
         viewport.tag = Self.viewTag
@@ -251,22 +243,17 @@ struct RotatableBodyModel: UIViewRepresentable {
         }
 
         // Re-tint in place when the development map changes (e.g. a
-        // workout was just archived) or the resolved colour scheme
-        // flips, rather than rebuilding the heavy scene. Both fade:
-        // a data arrival blooms colour into the muscles, and a scheme
-        // flip tracks the system's own appearance cross-fade.
-        let theme = Self.theme(for: context)
+        // workout was just archived) rather than rebuilding the heavy
+        // scene. The fade blooms colour into the muscles.
         if let scnView = uiView.viewWithTag(Self.viewTag) as? SCNView,
-           context.coordinator.appliedChannels != channels
-           || context.coordinator.appliedTheme != theme,
+           context.coordinator.appliedChannels != channels,
            let scene = scnView.scene
         {
             BodyModelScene.apply(
-                channels: channels, theme: theme, to: scene,
+                channels: channels, to: scene,
                 transition: Self.tintTransition
             )
             context.coordinator.appliedChannels = channels
-            context.coordinator.appliedTheme = theme
         }
     }
 
@@ -282,7 +269,6 @@ struct RotatableBodyModel: UIViewRepresentable {
     final class Coordinator: NSObject {
         var heightConstraint: NSLayoutConstraint?
         var appliedChannels: [String: MuscleMapChannels] = [:]
-        var appliedTheme: BodyModelTheme = .dark
         var onRotation: ((Double) -> Void)?
         var driftSpeed: BodyDriftSpeed = .low
         weak var viewport: UIView?
@@ -610,13 +596,4 @@ struct RotatableBodyModel: UIViewRepresentable {
             .frame(height: 420)
     }
     .preferredColorScheme(.dark)
-}
-
-#Preview("Light") {
-    ZStack {
-        Color(red: 0.95, green: 0.95, blue: 0.97).ignoresSafeArea()
-        RotatableBodyModel(renderHeight: 420)
-            .frame(height: 420)
-    }
-    .preferredColorScheme(.light)
 }

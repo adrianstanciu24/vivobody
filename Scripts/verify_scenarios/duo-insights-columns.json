@@ -5,9 +5,7 @@
     "reset": true,
     "tab": "insights",
     "arguments": [
-      "--ui-test-insights-showcase",
-      "-settings.appearance",
-      "dark"
+      "--ui-test-insights-showcase"
     ]
   },
   "steps": [

@@ -1,0 +1,35 @@
+{
+  "name": "cloud-restore-history",
+  "launch": {
+    "reset": true,
+    "tab": "history",
+    "arguments": [
+      "--ui-test-cloud-restore",
+      "searching"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "labelContains": "Restoring your history"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "cloudRestoreStatus",
+      "value": "Looking for your workouts"
+    },
+    {
+      "labelContains": "Restoring your history"
+    }
+  ],
+  "forbidden": [
+    {
+      "labelContains": "No workouts yet"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

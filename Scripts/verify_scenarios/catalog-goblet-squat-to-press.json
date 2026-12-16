@@ -1,0 +1,90 @@
+{
+  "name": "catalog-goblet-squat-to-press",
+  "launch": {
+    "reset": false,
+    "tab": "library",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "Dumbbell Goblet Squat to Press"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Goblet Squat to Press,"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Goblet Squat to Press,"
+      }
+    },
+    {
+      "wait": {
+        "label": "STRENGTH \u00b7 REPS"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Goblet Squat to Press"
+          },
+          {
+            "labelContains": "Muscles used by Goblet Squat to Press"
+          }
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-how-to-perform"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-movement"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "exercise-execution-starting-position",
+            "labelContains": "Log the complete dumbbell mass once"
+          }
+        ]
+      }
+    }
+  ],
+  "required": [],
+  "forbidden": []
+}

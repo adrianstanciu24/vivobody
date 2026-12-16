@@ -40,7 +40,7 @@ A booted simulator runs about 100 processes and holds several GB of memory, so t
 ## Rules
 - Save through `context.saveOrRollback()` and show the user any error. A failed save then leaves the context clean and the user's edits on screen. Best-effort saves in seeders may use `try?`.
 - Log through `AppDiagnostics`, without workout values, so logs never hold the user's training data.
-- Support light and dark appearance, and make controls 44pt or larger.
+- The app has one theme, dark. Do not add light-appearance variants or an appearance setting. Make controls 44pt or larger.
 - Route session lifetime through `WorkoutSessionController`, and external actions (widgets, Live Activity, deep links) through `IncomingActionParser`, so the active workout has one owner.
 - Keep every SwiftData model CloudKit-compatible: a default value or optional for each property, optional relationship back-pointers, no unique attributes. CloudKit rejects any other model. Release builds always sync, so every store write reaches the user's other devices. Scenario and other fixture launches stay local.
 - Widgets only read snapshots and never write SwiftData. They run in a separate process that does not own the store.

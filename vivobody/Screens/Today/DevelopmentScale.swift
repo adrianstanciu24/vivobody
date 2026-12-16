@@ -9,8 +9,8 @@ import SwiftUI
 import VivoKit
 
 extension MuscleMapChannels {
-    func developmentColor(in scheme: ColorScheme) -> Color {
-        let rgb = MuscleColor.rgb(for: self, theme: scheme == .dark ? .dark : .light)
+    var developmentColor: Color {
+        let rgb = MuscleColor.rgb(for: self)
         return Color(red: rgb.red, green: rgb.green, blue: rgb.blue)
     }
 }
@@ -66,7 +66,6 @@ struct DevelopmentRibbon: View {
     }
 
     let source: Source
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
 
     private var rows: Int {
@@ -101,7 +100,7 @@ struct DevelopmentRibbon: View {
             let spacing = size.height / CGFloat(2 * rows + 1)
             let radius = min(pitch, spacing) * 0.44
             for (index, channel) in channels.enumerated() {
-                let color = channel.developmentColor(in: scheme)
+                let color = channel.developmentColor
                 let x = pitch * (CGFloat(index) + 0.5)
                 if channel.baseline == .noData {
                     let ring = CGRect(x: x - radius, y: size.height / 2 - radius, width: 2 * radius, height: 2 * radius)

@@ -1,0 +1,65 @@
+{
+  "name": "catalog-lateral-plank-walk",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Body part,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Core"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^Lateral High-Plank Walk,"
+        },
+        "direction": "up",
+        "maxSwipes": 100
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Lateral High-Plank Walk,"
+      }
+    },
+    {
+      "wait": {
+        "label": "STRENGTH · REPS"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Lateral High-Plank Walk"
+    },
+    {
+      "labelContains": "Muscles used by Lateral High-Plank Walk"
+    }
+  ],
+  "forbidden": []
+}

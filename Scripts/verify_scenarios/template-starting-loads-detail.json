@@ -7,8 +7,6 @@
       "--ui-test-template-starting-loads",
       "--ui-test-remembered-template-load",
       "--static-body",
-      "-settings.appearance",
-      "dark",
       "-settings.weightUnit",
       "lb"
     ]

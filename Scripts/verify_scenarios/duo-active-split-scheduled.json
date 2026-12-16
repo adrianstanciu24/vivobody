@@ -1,0 +1,130 @@
+{
+  "name": "duo-active-split-scheduled",
+  "interfaceRotation": "counterclockwise",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--ui-test-scheduled-template",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "todayStartWorkoutButton",
+        "label": "Start workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayStartWorkoutButton",
+        "label": "Start workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "scheduledWorkoutStartButton",
+        "label": "Start today's workout, Scheduled Test",
+        "role": "AXButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "scheduledWorkoutStartButton",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "minimizeWorkoutButton",
+        "label": "Minimize workout",
+        "role": "AXButton"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Barbell Bench Press",
+            "role": "AXHeading"
+          },
+          {
+            "label": "Sets",
+            "role": "AXIncrementor",
+            "value": "2"
+          },
+          {
+            "label": "Weight",
+            "role": "AXSlider"
+          },
+          {
+            "label": "Reps",
+            "role": "AXSlider"
+          },
+          {
+            "label": "Reps left in the tank",
+            "role": "AXSlider"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "todayStartWorkoutButton"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "completeSetButton",
+        "role": "AXButton",
+        "value": "not completed"
+      }
+    },
+    {
+      "tap": {
+        "label": "Personal record",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "restTimerOverlay",
+        "valueRegex": "^[0-9]+ seconds remaining of"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "restTimerOverlay",
+      "role": "AXGenericElement",
+      "valueRegex": "^[0-9]+ seconds remaining of"
+    },
+    {
+      "identifier": "restSkipButton",
+      "label": "Skip rest",
+      "role": "AXButton"
+    },
+    {
+      "identifier": "restExtendButton",
+      "label": "Add 30 seconds",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "label": "Personal record",
+      "role": "AXButton"
+    },
+    {
+      "identifier": "todayStartWorkoutButton"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

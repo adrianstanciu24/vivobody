@@ -12,7 +12,6 @@ import VivoKit
 struct MuscleMapDetailsSheet: View {
     let report: MuscleMapReport
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title2) private var digitHeight: CGFloat = 22
 
@@ -134,7 +133,7 @@ struct MuscleMapDetailsSheet: View {
     private func marker(for band: MuscleDevelopmentBand) -> some View {
         let channels = band == .noData ? MuscleMapChannels.noData : MuscleMapChannels(intensity: band.representativeIntensity)
         return Circle()
-            .fill(channels.developmentColor(in: scheme))
+            .fill(channels.developmentColor)
             .frame(width: 6, height: 6)
     }
 
@@ -217,7 +216,7 @@ struct MuscleMapDetailsSheet: View {
     private func swatch(_ entry: MuscleMapEntry) -> some View {
         if entry.muscle.isVisualized {
             Circle()
-                .fill(entry.channels.developmentColor(in: scheme))
+                .fill(entry.channels.developmentColor)
                 .frame(width: 9, height: 9)
         } else {
             Circle()

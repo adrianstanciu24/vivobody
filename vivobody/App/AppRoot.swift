@@ -94,28 +94,6 @@ struct AppRoot: View {
     @Namespace private var workoutTransition
     @Environment(\.modelContext) private var modelContext
 
-    /// The user's light/dark/system choice. Drives the whole window's
-    /// color scheme (system resolving to nil so the OS decides).
-    /// Applied at the top of the view tree so the navigation bar's
-    /// large titles and the status bar recolor with it.
-    @AppStorage(SettingsKey.appearance)
-    private var appearanceRaw: String = SettingsDefaults.appearance
-
-    private var appearance: AppAppearance {
-        AppAppearance(rawValue: appearanceRaw) ?? .system
-    }
-
-    /// The status bar takes its contrast from the window, not the stage's environment.
-    private var windowScheme: ColorScheme? {
-        if onboardingCompleted, catalogPreparationState == .ready,
-           (appState.selectedTab == .today && todayPath.isEmpty) || appState.selectedTab == .insights,
-           !appState.workout.isWorkoutExpanded
-        {
-            return .dark
-        }
-        return appearance.colorScheme
-    }
-
     /// First-launch gate. Onboarding is the window's root until this flips,
     /// so the main tab hierarchy cannot paint behind a later modal presentation.
     @AppStorage(SettingsKey.onboardingCompleted)
@@ -136,7 +114,7 @@ struct AppRoot: View {
                 }
             }
         }
-        .preferredColorScheme(windowScheme)
+        .preferredColorScheme(.dark)
         .tint(Tint.primaryText)
         .environment(\.sessionAnalytics, appState.analytics)
         .environment(appState.cloudSync)
@@ -228,7 +206,6 @@ struct AppRoot: View {
             applyDebugLaunchRoute()
         #endif
         workout.connect(to: modelContext)
-        AppearanceSideEffects.sync(appearance)
         router.attach()
 
         let catalogItemIDsToRemove = removedCatalogItemIDs

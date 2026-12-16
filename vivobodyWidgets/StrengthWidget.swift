@@ -40,7 +40,7 @@ struct TrainingLoadWidgetView: View {
         large
             .padding()
             .widgetURL(URL(string: "vivobody://insights"))
-            .widgetAppearanceBackground()
+            .widgetBackground()
     }
 
     private var large: some View {

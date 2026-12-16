@@ -5,9 +5,7 @@
     "tab": "today",
     "arguments": [
       "-years",
-      "--static-body",
-      "-settings.appearance",
-      "light"
+      "--static-body"
     ]
   },
   "steps": [

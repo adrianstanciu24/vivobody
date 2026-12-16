@@ -25,29 +25,17 @@ public nonisolated enum WidgetShared {
     public static let trainingLoadSnapshotKey = "widgets.trainingLoad.snapshot"
     public static let activeWorkoutSnapshotKey = "widgets.activeWorkout.snapshot"
     public static let weightUnitKey = "settings.weightUnit"
-    public static let appearanceKey = "settings.appearance"
     /// Keys from the retired App Group intent handoff, template-name list,
-    /// and Pro entitlement mirror. Nothing reads them; the app deletes them
-    /// at launch.
+    /// Pro entitlement mirror, and appearance mirror. Nothing reads them; the
+    /// app deletes them at launch.
     public static let retiredKeys = [
         "widgets.intent.startWorkoutRequestedAt",
         "widgets.intent.completeSetRequestedAt",
         "widgets.intent.startTemplateId",
         "widgets.templates.snapshot",
         "settings.proUnlocked",
+        "settings.appearance",
     ]
-}
-
-/// The app-owned appearance preference mirrored into the App Group so widgets
-/// can match an explicit Vivobody theme instead of only following the device.
-public enum WidgetAppearance: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
-    case system
-    case light
-    case dark
-
-    public var id: String {
-        rawValue
-    }
 }
 
 // MARK: - Versioned envelope

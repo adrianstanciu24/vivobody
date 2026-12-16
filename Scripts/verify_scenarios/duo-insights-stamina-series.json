@@ -6,9 +6,7 @@
     "tab": "insights",
     "arguments": [
       "--ui-test-insights-dimensions",
-      "--static-body",
-      "-settings.appearance",
-      "dark"
+      "--static-body"
     ]
   },
   "steps": [

@@ -41,7 +41,6 @@ struct SettingsCardPair<Leading: View, Trailing: View>: View {
 }
 
 struct SettingsPreferencesSection: View {
-    @Binding var appearance: AppAppearance
     @Binding var bodyDriftSpeed: BodyDriftSpeed
     @Binding var weightUnit: WeightUnit
     @Binding var defaultRestSeconds: Int
@@ -62,19 +61,14 @@ struct SettingsPreferencesSection: View {
 
             if let lanes {
                 SettingsCardPair(lanes: lanes) {
-                    appearanceRow
-                } trailing: {
                     bodyDriftSpeedRow
-                }
-                SettingsCardPair(lanes: lanes) {
-                    weightUnitRow
                 } trailing: {
-                    restRow
+                    weightUnitRow
                 }
+                restRow
+                    .contentCard()
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    appearanceRow
-                    rowDivider
                     bodyDriftSpeedRow
                     rowDivider
                     weightUnitRow
@@ -111,20 +105,6 @@ struct SettingsPreferencesSection: View {
 
     /// The bindings' setters already play the selection haptic through
     /// SettingsInteractionPolicy, so the pickers suppress their own.
-    private var appearanceRow: some View {
-        choiceRow(title: "Appearance", subtitle: "Light, dark, or follow the system") {
-            SegmentedPicker(
-                selection: $appearance,
-                options: AppAppearance.allCases,
-                font: Typography.sectionLabel,
-                feedback: { _ in },
-                stacksAtAccessibilitySizes: true,
-                label: \.label
-            )
-            .frame(maxHeight: .infinity, alignment: .bottom)
-        }
-    }
-
     private var bodyDriftSpeedRow: some View {
         choiceRow(title: "Body Model Rotation", subtitle: "How fast the body on Today turns on its own") {
             SegmentedPicker(

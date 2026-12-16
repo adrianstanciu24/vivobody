@@ -8,9 +8,7 @@
       "--ui-test-me-showcase",
       "--static-body",
       "-settings.weightUnit",
-      "lb",
-      "-settings.appearance",
-      "dark"
+      "lb"
     ]
   },
   "steps": [

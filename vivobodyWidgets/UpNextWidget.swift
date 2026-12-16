@@ -41,7 +41,7 @@ struct UpNextWidgetView: View {
         card(showDetails: dynamicTypeSize <= .large)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .widgetURL(URL(string: "vivobody://today"))
-            .widgetAppearanceBackground(warmAccent: true)
+            .widgetBackground(warmAccent: true)
     }
 
     private func card(showDetails: Bool) -> some View {

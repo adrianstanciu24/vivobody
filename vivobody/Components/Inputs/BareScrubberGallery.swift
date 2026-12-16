@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  Interactive load and reps examples for persistent rail visibility,
-//  compact graduation density, and long-value clearance in both appearances.
+//  compact graduation density, and long-value clearance.
 //
 
 #if DEBUG
@@ -58,10 +58,5 @@
     #Preview("Scrubber · Dark") {
         BareScrubberGallery()
             .preferredColorScheme(.dark)
-    }
-
-    #Preview("Scrubber · Light") {
-        BareScrubberGallery()
-            .preferredColorScheme(.light)
     }
 #endif

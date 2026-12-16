@@ -13,7 +13,7 @@ import SceneKit
 /// scene. Keep the last camera mark across the change of viewport.
 @MainActor
 final class WorkoutSculpture {
-    lazy var scene = BodyModelScene.make(theme: .dark, thermal: true)
+    lazy var scene = BodyModelScene.make(thermal: true)
     var lastFocus: ThermalFocus?
     var didReveal = false
 }

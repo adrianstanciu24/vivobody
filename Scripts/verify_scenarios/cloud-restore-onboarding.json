@@ -6,9 +6,7 @@
     "arguments": [
       "--ui-test-onboarding",
       "--ui-test-cloud-restore",
-      "restoring",
-      "-settings.appearance",
-      "dark"
+      "restoring"
     ]
   },
   "steps": [

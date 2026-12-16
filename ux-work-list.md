@@ -9,8 +9,7 @@ Rules for every item, per AGENTS.md and workout-app-principles.md:
 - Verify once, when the item is complete: UI changes run the listed scenario with
   `SCENARIO=<name> Scripts/verify.sh` (it builds; do not build first) and its screenshot
   and accessibility tree get inspected. Copy- or logic-only changes run an incremental build.
-- Check light and dark appearance; run the `-light` / `-accessibility` scenario variant
-  where one exists. Controls stay 44pt or larger.
+- Run the `-accessibility` scenario variant where one exists. Controls stay 44pt or larger.
 - Save through `context.saveOrRollback()`, log through `AppDiagnostics`, no tests.
 
 Sizes: S = under an hour, M = about half a day, L = a day or more.
@@ -118,7 +117,7 @@ Metric users who skip body weight land in an lb app.
 - Files: `vivobody/Screens/Onboarding/OnboardingScreen.swift:91-118`,
   `vivobody/App/SettingsKeys.swift:102`
 - Change: always show the unit picker; default from `Locale.current.measurementSystem`.
-- Verify: `SCENARIO=onboarding-first-workout` plus its `-light` variant.
+- Verify: `SCENARIO=onboarding-first-workout` plus its `-accessibility` variant.
 
 ### 11. Onboarding and empty-state copy — S
 Onboarding is half empty, shows "Not set" as the hero number, and says "Start" with no
@@ -186,7 +185,7 @@ letter "x" instead of "×".
   `vivobody/Models/Insights/RelativeDate.swift`
 - Change: route formatting through `.formatted()` / `Date.FormatStyle` instead of
   hard-coded separators and `%.1fk`; use "×" everywhere.
-- Verify: `SCENARIO=receipt-metric-parity` plus its `-light` variant.
+- Verify: `SCENARIO=receipt-metric-parity`.
 - Note: `Scripts/verify_scenarios/me-showcase.json` asserts the literal label "177.6"
   and fails on decimal-comma locales; make the assertion locale-independent when
   touching that area.
@@ -201,9 +200,9 @@ back except leaving the screen.
 
 ## Phase 5 — Fit and finish
 
-### 18. Light-mode contrast sweep — M
-Small orange text on light backgrounds measures around 2.4:1; the `Tint.primaryText`
-token exists for this. One hard-coded `Color.black` and pure `.white` also bypass
+### 18. Accent text token sweep — M
+Small orange text uses the fill token `Tint.primary` where the `Tint.primaryText`
+token exists for text. One hard-coded `Color.black` and pure `.white` also bypass
 tokens.
 - Files: `vivobody/Screens/ActiveWorkout/ActiveExerciseIdentitySection.swift:37`,
   `WorkoutSummaryCard.swift:196,319-324`,
@@ -213,7 +212,7 @@ tokens.
   and the other sites listed in the audits (grep for `Tint.primary` on `Text`).
 - Change: text uses `Tint.primaryText`; fills keep `Tint.primary`; on-accent content
   uses `Tint.onAccent`.
-- Verify: `SCENARIO=receipt-live-summary-light`.
+- Verify: `SCENARIO=receipt-live-summary`.
 
 ### 19. Library search field readability — S
 When scrolled, the floating search field is translucent and row text shows through the
@@ -222,7 +221,7 @@ placeholder, confirmed in screenshots.
   in `ExerciseCatalogBrowser.swift`
 - Change: give the search chrome an opaque/material background when content is behind
   it.
-- Verify: `SCENARIO=library-search-matching-dark` plus its `-light` variant.
+- Verify: `SCENARIO=library-search-matching-dark` plus its `-accessibility` variant.
 
 ### 20. Pinned Start button scroll edge — S
 Confirmed in screenshots: scrolled content smears visibly under the pinned Start

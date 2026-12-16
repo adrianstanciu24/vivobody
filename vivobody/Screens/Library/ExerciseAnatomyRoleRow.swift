@@ -16,14 +16,10 @@ struct ExerciseAnatomyRoleRow: View {
     let role: MuscleRole
     let muscles: [Muscle]
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let rgb = MuscleColor.rgb(
-            for: role.anatomyMapChannels,
-            theme: colorScheme == .dark ? .dark : .light
-        )
+        let rgb = MuscleColor.rgb(for: role.anatomyMapChannels)
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Space.xs) {

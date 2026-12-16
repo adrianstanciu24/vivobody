@@ -4,9 +4,7 @@
     "reset": true,
     "tab": "library",
     "arguments": [
-      "--ui-test-custom-exercise-editor",
-      "-settings.appearance",
-      "dark"
+      "--ui-test-custom-exercise-editor"
     ]
   },
   "steps": [

@@ -15,7 +15,6 @@ struct ExerciseExposure: View {
     let visible: Bool
     let finished: Bool
 
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -67,7 +66,7 @@ struct ExerciseExposure: View {
         if contrast == .increased {
             return 0.30
         }
-        return scheme == .dark ? 1 : 0.68
+        return 1
     }
 
     private func mark(_ involvement: Muscle.Involvement, aspect: CGFloat) -> ThermalFocus.Pose {

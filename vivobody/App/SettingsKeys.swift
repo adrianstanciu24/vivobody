@@ -47,13 +47,13 @@ nonisolated enum SettingsKey {
         return "\(durationStepPrefix)custom.\(catalogItemID.uuidString)"
     }
 
+    /// The former appearance preference. The app is dark only, so launch
+    /// deletes it.
+    static let retiredAppearance = "settings.appearance"
+
     static let weightStepPrefix = "settings.weightStep."
     static let durationStepPrefix = "settings.durationStep."
 
-    /// Stores `AppAppearance.rawValue`. Read via @AppStorage at the
-    /// app root to drive `.preferredColorScheme`; "system" defers to
-    /// the OS.
-    static let appearance = "settings.appearance"
     /// Bool — whether the first-launch welcome screen has been
     /// completed. Gates AppRoot between OnboardingScreen and the main
     /// tab hierarchy; flips true the moment the user taps Start.
@@ -109,7 +109,6 @@ nonisolated enum SettingsDefaults {
         return unit.rawValue
     }
 
-    static let appearance = AppAppearance.system.rawValue
     static let onboardingCompleted = false
     static let hasScrubbedNumber = false
     static let bodyDriftSpeed = BodyDriftSpeed.low.rawValue
@@ -139,10 +138,6 @@ nonisolated extension UserDefaults {
 
     var weightUnit: WeightUnit {
         WeightUnit(rawValue: string(forKey: SettingsKey.weightUnit) ?? SettingsDefaults.weightUnit) ?? .lb
-    }
-
-    var appearance: AppAppearance {
-        AppAppearance(rawValue: string(forKey: SettingsKey.appearance) ?? SettingsDefaults.appearance) ?? .system
     }
 
     var cloudRestoreChecked: Bool {
@@ -184,6 +179,11 @@ enum LegacySettingsMigration {
         defaults.set(WeightUnit.lb.rawValue, forKey: SettingsKey.weightUnit)
         WidgetSnapshotWriter.mirrorPreferences(unit: .lb)
     }
+
+    static func removeRetiredAppearance(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: SettingsKey.retiredAppearance)
+        NSUbiquitousKeyValueStore.default.removeObject(forKey: SettingsKey.retiredAppearance)
+    }
 }
 
 /// How fast the 3D body model idles on its turntable. `low` is the
@@ -218,28 +218,5 @@ nonisolated enum BodyDriftSpeed: String, CaseIterable, Identifiable {
     /// Idle angular speed in radians/second, derived from the above.
     var radiansPerSecond: Float {
         Float(2 * Double.pi / secondsPerRevolution)
-    }
-}
-
-/// The user's colour-scheme preference. `system` follows the OS;
-/// `light`/`dark` pin it. Maps to the optional `ColorScheme` SwiftUI
-/// expects at `.preferredColorScheme` (nil = follow system).
-typealias AppAppearance = WidgetAppearance
-
-extension WidgetAppearance {
-    var label: String {
-        switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
-        }
-    }
-
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .system: nil
-        case .light: .light
-        case .dark: .dark
-        }
     }
 }

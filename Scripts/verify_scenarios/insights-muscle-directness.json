@@ -25,7 +25,9 @@
     },
     {
       "tap": {
-        "identifier": "insightsMuscleDirectnessLink"
+        "identifier": "insightsMuscleDirectnessLink",
+        "role": "AXButton",
+        "labelContains": "All time"
       }
     },
     {

@@ -37,7 +37,7 @@ struct SignatureWidgetView: View {
     var body: some View {
         small
             .widgetURL(URL(string: "vivobody://insights"))
-            .widgetAppearanceBackground()
+            .widgetBackground()
     }
 
     private var small: some View {

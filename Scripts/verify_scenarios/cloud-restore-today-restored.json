@@ -6,9 +6,7 @@
     "arguments": [
       "--static-body",
       "--ui-test-cloud-restore",
-      "restored",
-      "-settings.appearance",
-      "dark"
+      "restored"
     ]
   },
   "steps": [

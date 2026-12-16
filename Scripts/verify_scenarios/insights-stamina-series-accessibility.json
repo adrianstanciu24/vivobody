@@ -6,8 +6,6 @@
     "arguments": [
       "--ui-test-insights-dimensions",
       "--static-body",
-      "-settings.appearance",
-      "light",
       "-UIPreferredContentSizeCategoryName",
       "UICTContentSizeCategoryAccessibilityXXXL"
     ]

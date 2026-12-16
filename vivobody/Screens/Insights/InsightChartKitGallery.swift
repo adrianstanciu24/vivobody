@@ -6,8 +6,8 @@
 //  states draw invented demo series with the common axis chrome and
 //  micro-legend at both canvas heights; dormant states are the exact
 //  placeholders sections render before their data qualifies. Keeps empty,
-//  partial, populated, large-type, and light-appearance states visible
-//  while tuning the chart family.
+//  partial, populated, and large-type states visible while tuning the
+//  chart family.
 //
 
 #if DEBUG
@@ -255,36 +255,5 @@
         }
         .environment(\.dynamicTypeSize, .accessibility2)
         .preferredColorScheme(.dark)
-    }
-
-    #Preview("Insight chart · hero line, light") {
-        ZStack {
-            Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
-            VStack(alignment: .leading, spacing: Space.sm) {
-                InsightChartLegend(
-                    items: [
-                        InsightChartLegend.Item(label: "7-day load", color: Tint.primary),
-                    ],
-                    trailing: "LAST 28 DAYS"
-                )
-
-                Chart(GalleryDemo.trend) { point in
-                    LineMark(
-                        x: .value("Date", point.date),
-                        y: .value("Load", point.value)
-                    )
-                    .interpolationMethod(.monotone)
-                    .foregroundStyle(Tint.primary)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                }
-                .chartXAxis { InsightChartAxis.dates() }
-                .chartYAxis { InsightChartAxis.counts() }
-                .frame(height: InsightChartCanvas.hero)
-            }
-            .padding(Space.xl)
-            .contentCard()
-            .padding(Space.gutter)
-        }
-        .preferredColorScheme(.light)
     }
 #endif

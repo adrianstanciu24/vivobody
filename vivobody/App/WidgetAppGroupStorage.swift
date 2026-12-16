@@ -63,16 +63,6 @@ enum WidgetAppGroupStorage {
         return true
     }
 
-    /// Stores the appearance and returns whether it differed from the
-    /// stored value.
-    static func setAppearance(_ appearance: AppAppearance) -> Bool {
-        guard let defaults else { return false }
-        let didChange = defaults.string(forKey: WidgetShared.appearanceKey)
-            != appearance.rawValue
-        defaults.set(appearance.rawValue, forKey: WidgetShared.appearanceKey)
-        return didChange
-    }
-
     /// Delete App Group payloads that no release writes anymore, including
     /// the former template-name list.
     static func removeRetiredKeys() {

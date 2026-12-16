@@ -3,7 +3,7 @@
   "launch": {
     "reset": true,
     "tab": "library",
-    "arguments": ["--static-body", "-settings.appearance", "dark"]
+    "arguments": ["--static-body"]
   },
   "steps": [
     {"wait": {"identifier": "libraryFilters"}},

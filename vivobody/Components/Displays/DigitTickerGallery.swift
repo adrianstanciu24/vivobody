@@ -199,11 +199,6 @@
             .preferredColorScheme(.dark)
     }
 
-    #Preview("Digit Ticker · Light") {
-        DigitTickerGallery()
-            .preferredColorScheme(.light)
-    }
-
     #Preview("Solo · big") {
         @Previewable @State var value: Double = 195
         return VStack(spacing: Space.section) {

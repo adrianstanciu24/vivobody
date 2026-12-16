@@ -9,9 +9,7 @@
       "--seed-history",
       "--static-body",
       "-settings.weightUnit",
-      "lb",
-      "-settings.appearance",
-      "dark"
+      "lb"
     ]
   },
   "steps": [
@@ -60,9 +58,7 @@
         "tab": "history",
         "arguments": [
           "-settings.weightUnit",
-          "lb",
-          "-settings.appearance",
-          "dark"
+          "lb"
         ]
       }
     },

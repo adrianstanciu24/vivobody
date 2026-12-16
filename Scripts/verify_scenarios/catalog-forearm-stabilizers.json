@@ -4,9 +4,7 @@
     "reset": false,
     "tab": "library",
     "arguments": [
-      "--static-body",
-      "-settings.appearance",
-      "dark"
+      "--static-body"
     ]
   },
   "steps": [
@@ -69,9 +67,7 @@
         "reset": false,
         "tab": "library",
         "arguments": [
-          "--static-body",
-          "-settings.appearance",
-          "dark"
+          "--static-body"
         ]
       }
     },
@@ -134,9 +130,7 @@
         "reset": false,
         "tab": "library",
         "arguments": [
-          "--static-body",
-          "-settings.appearance",
-          "dark"
+          "--static-body"
         ]
       }
     },

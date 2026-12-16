@@ -6,8 +6,6 @@
     "tab": "today",
     "arguments": [
       "--ui-test-onboarding",
-      "-settings.appearance",
-      "dark",
       "-UIPreferredContentSizeCategoryName",
       "UICTContentSizeCategoryAccessibilityL"
     ]

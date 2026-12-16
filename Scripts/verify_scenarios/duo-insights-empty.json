@@ -5,9 +5,7 @@
     "reset": true,
     "tab": "history",
     "arguments": [
-      "--static-body",
-      "-settings.appearance",
-      "dark"
+      "--static-body"
     ]
   },
   "steps": [

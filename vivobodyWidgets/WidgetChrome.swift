@@ -9,39 +9,19 @@
 
 import Charts
 import SwiftUI
-import UIKit
 import VivoKit
 import WidgetKit
 
-private struct WidgetAppearanceModifier: ViewModifier {
+private struct WidgetBackgroundModifier: ViewModifier {
     var warmAccent = false
 
     @Environment(\.widgetRenderingMode) private var renderingMode
-    @Environment(\.colorScheme) private var systemColorScheme
-    @AppStorage(
-        WidgetShared.appearanceKey,
-        store: UserDefaults(suiteName: WidgetShared.appGroup)
-    ) private var appearanceRaw = WidgetAppearance.system.rawValue
-
-    private var effectiveColorScheme: ColorScheme {
-        switch WidgetAppearance(rawValue: appearanceRaw) ?? .system {
-        case .system: systemColorScheme
-        case .light: .light
-        case .dark: .dark
-        }
-    }
-
-    private var background: Color {
-        effectiveColorScheme == .dark
-            ? .black
-            : Color(uiColor: .systemGroupedBackground)
-    }
 
     func body(content: Content) -> some View {
         content
-            .environment(\.colorScheme, effectiveColorScheme)
+            .environment(\.colorScheme, .dark)
             .containerBackground(for: .widget) {
-                background
+                Surface.background
                     .overlay {
                         if warmAccent, renderingMode == .fullColor {
                             RadialGradient(
@@ -57,8 +37,8 @@ private struct WidgetAppearanceModifier: ViewModifier {
 }
 
 extension View {
-    func widgetAppearanceBackground(warmAccent: Bool = false) -> some View {
-        modifier(WidgetAppearanceModifier(warmAccent: warmAccent))
+    func widgetBackground(warmAccent: Bool = false) -> some View {
+        modifier(WidgetBackgroundModifier(warmAccent: warmAccent))
     }
 }
 

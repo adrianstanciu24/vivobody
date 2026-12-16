@@ -118,6 +118,7 @@ struct VivobodyApp: App {
         #else
             LegacySettingsMigration.pinPreviousWeightUnitDefault()
         #endif
+        LegacySettingsMigration.removeRetiredAppearance()
         registerIntentDependencies()
     }
 

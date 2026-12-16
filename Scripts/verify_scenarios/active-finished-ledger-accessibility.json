@@ -8,8 +8,6 @@
       "--static-body",
       "-settings.weightUnit",
       "lb",
-      "-settings.appearance",
-      "dark",
       "-UIPreferredContentSizeCategoryName",
       "UICTContentSizeCategoryAccessibilityXXXL"
     ]

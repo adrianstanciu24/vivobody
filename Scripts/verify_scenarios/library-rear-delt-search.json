@@ -1,0 +1,67 @@
+{
+  "name": "library-rear-delt-search",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body",
+      "-UIPreferredContentSizeCategoryName",
+      "UICTContentSizeCategoryAccessibilityL"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "rear delt fly"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Prone Dumbbell Reverse Fly,"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^Prone Dumbbell Reverse Fly,"
+        },
+        "direction": "up",
+        "maxSwipes": 8
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "labelRegex": "^Prone Dumbbell Reverse Fly,"
+          }
+        ]
+      }
+    }
+  ],
+  "required": [
+    {
+      "labelRegex": "^Prone Dumbbell Reverse Fly,"
+    }
+  ],
+  "forbidden": [
+    {
+      "labelRegex": "^Chest-Supported Dumbbell Rear-Delt Row,"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "catalog-mobility-glute-hip-accessibility",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body",
+      "-UIPreferredContentSizeCategoryName",
+      "UICTContentSizeCategoryAccessibilityL"
+    ]
+  },
+  "steps": [
+    {"wait": {"identifier": "libraryFilters"}},
+    {"wait": {"role": "AXTextField", "value": "Search exercises"}},
+    {"tap": {"role": "AXTextField", "value": "Search exercises"}},
+    {"typeText": "Above-Knee Band Lateral Walk"},
+    {"wait": {"labelRegex": "^Above-Knee Band Lateral Walk, Band · Legs"}},
+    {"tap": {"labelRegex": "^Above-Knee Band Lateral Walk, Band · Legs"}},
+    {"wait": {"label": "STRENGTH · REPS"}}
+  ],
+  "required": [
+    {"label": "Above-Knee Band Lateral Walk"},
+    {"labelContains": "Muscles used by Above-Knee Band Lateral Walk"}
+  ],
+  "forbidden": []
+}

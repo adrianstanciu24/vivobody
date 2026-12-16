@@ -15,7 +15,7 @@
 //
 //    • adaptation → a TINT RAMP of the app's accent orange. A fully
 //      developed muscle wears a vivid, saturated ORANGE; as
-//      development drops the orange fades toward the theme's untrained
+//      development drops the orange fades toward the untrained
 //      base. So the more saturated the orange, the more built the
 //      muscle. The ramp deepens by draining green/blue (raising
 //      chroma), NOT by crushing the value — crushing value is what
@@ -24,7 +24,7 @@
 //      blue ramp for Exercise B. Separate figures and visible A/B
 //      labels keep hue from carrying comparison meaning by itself.
 //
-//  The endpoints are themed: faded trained tissue starts at a muted,
+//  Faded trained tissue starts at a muted,
 //  desaturated clay/stone and sweeps toward vivid accent orange. A
 //  separate neutral gray marks no history or no exercise role, so
 //  "never trained" cannot look identical to "trained long ago."
@@ -35,16 +35,6 @@
 
 import CoreGraphics
 import Foundation
-
-/// The resolved colour scheme the body model renders for. Distinct
-/// from `AppAppearance` (the user's *preference*, which may be
-/// "system") — this is the scheme actually in effect, mapped from
-/// SwiftUI's environment at the render boundary. Pure value type so
-/// `MuscleColor` stays free of UIKit/SwiftUI.
-enum BodyModelTheme {
-    case light
-    case dark
-}
 
 /// Whether a zero-intensity muscle has no history/context or has a
 /// real signal that faded toward zero. Keeping this independent from
@@ -137,7 +127,7 @@ nonisolated enum MuscleDevelopmentBand: String, CaseIterable {
 nonisolated enum MuscleColor {
     // MARK: - Tunables (gamma sRGB endpoints)
 
-    /// Development ramp endpoints per theme. `a = 1` is a vivid,
+    /// Development ramp endpoints. `a = 1` is a vivid,
     /// saturated orange; `a = 0` is the faded-trained base.
     ///
     /// The trained ramp must span PERCEPTUAL DISTANCE, not just hue. An
@@ -150,54 +140,34 @@ nonisolated enum MuscleColor {
     /// sweeps from that toward the vivid orange, lighting the muscle
     /// up out of the figure.
     ///
-    /// Dark stage: faded `#9E8A75` dim clay, developed `#FF7A1A`
-    /// vivid orange — a trained muscle literally brightens and
-    /// saturates out of a quiet figure. The developed end must stay a
+    /// Faded `#9E8A75` dim clay, developed `#FF7A1A` vivid orange — a
+    /// trained muscle literally brightens and saturates out of a quiet
+    /// figure on the dark stage. The developed end must stay a
     /// high-value, high-chroma orange: crush its value and orange
     /// collapses into muddy brown.
     ///
-    /// Light page: faded `#C2A893` warm stone, developed `#E85C00`
-    /// deep saturated orange — development DARKENS and saturates, so
-    /// the figure separates by sitting below the near-white page.
-    ///
     /// Neutral, deliberately non-orange baseline for muscles with no
     /// logged development or no role in the inspected exercise.
-    private static func noData(for theme: BodyModelTheme) -> (r: Double, g: Double, b: Double) {
-        switch theme {
-        case .dark: (r: 0.43, g: 0.43, b: 0.46)
-        case .light: (r: 0.61, g: 0.61, b: 0.64)
-        }
-    }
+    private static let noData = (r: 0.43, g: 0.43, b: 0.46)
 
     // MARK: - Comparison ramps
 
     /// Ramp endpoints per tint. `.accent` is the established orange
     /// development/anatomy ramp. `.compare` is a cool steel blue chosen
     /// to sit opposite orange on the dark stage without colliding with
-    /// the neutral grays; on the light page it deepens like the accent
-    /// does. Comparison maps remain separate so one side's role never
-    /// hides the other's role on a merged figure.
-    private static func developed(
-        for theme: BodyModelTheme,
-        tint: MuscleMapTint
-    ) -> (r: Double, g: Double, b: Double) {
-        switch (tint, theme) {
-        case (.accent, .dark): (r: 1.00, g: 0.48, b: 0.10)
-        case (.accent, .light): (r: 0.91, g: 0.36, b: 0.00)
-        case (.compare, .dark): (r: 0.38, g: 0.62, b: 1.00)
-        case (.compare, .light): (r: 0.10, g: 0.36, b: 0.85)
+    /// the neutral grays. Comparison maps remain separate so one side's
+    /// role never hides the other's role on a merged figure.
+    private static func developed(for tint: MuscleMapTint) -> (r: Double, g: Double, b: Double) {
+        switch tint {
+        case .accent: (r: 1.00, g: 0.48, b: 0.10)
+        case .compare: (r: 0.38, g: 0.62, b: 1.00)
         }
     }
 
-    private static func undeveloped(
-        for theme: BodyModelTheme,
-        tint: MuscleMapTint
-    ) -> (r: Double, g: Double, b: Double) {
-        switch (tint, theme) {
-        case (.accent, .dark): (r: 0.62, g: 0.54, b: 0.46)
-        case (.accent, .light): (r: 0.76, g: 0.66, b: 0.58)
-        case (.compare, .dark): (r: 0.44, g: 0.49, b: 0.57)
-        case (.compare, .light): (r: 0.64, g: 0.67, b: 0.72)
+    private static func undeveloped(for tint: MuscleMapTint) -> (r: Double, g: Double, b: Double) {
+        switch tint {
+        case .accent: (r: 0.62, g: 0.54, b: 0.46)
+        case .compare: (r: 0.44, g: 0.49, b: 0.57)
         }
     }
 
@@ -212,17 +182,16 @@ nonisolated enum MuscleColor {
 
     // MARK: - Mapping
 
-    /// The render-ready colour for a muscle's channels, on the given
-    /// theme's ramp for the channel's tint.
-    static func rgb(for channels: MuscleMapChannels, theme: BodyModelTheme) -> RGB {
+    /// The render-ready colour for a muscle's channels, on the ramp
+    /// for the channel's tint.
+    static func rgb(for channels: MuscleMapChannels) -> RGB {
         guard channels.baseline == .trained else {
-            let c = noData(for: theme)
-            return RGB(red: c.r, green: c.g, blue: c.b)
+            return RGB(red: noData.r, green: noData.g, blue: noData.b)
         }
 
         let t = clamp01(channels.intensity)
-        let lo = oklab(undeveloped(for: theme, tint: channels.tint))
-        let hi = oklab(developed(for: theme, tint: channels.tint))
+        let lo = oklab(undeveloped(for: channels.tint))
+        let hi = oklab(developed(for: channels.tint))
         return rgb(fromOKLab: (
             l: lerp(lo.l, hi.l, t),
             a: lerp(lo.a, hi.a, t),

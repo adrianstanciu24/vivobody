@@ -75,9 +75,4 @@
         SegmentedPickerGallery()
             .preferredColorScheme(.dark)
     }
-
-    #Preview("Segmented Picker · Light") {
-        SegmentedPickerGallery()
-            .preferredColorScheme(.light)
-    }
 #endif

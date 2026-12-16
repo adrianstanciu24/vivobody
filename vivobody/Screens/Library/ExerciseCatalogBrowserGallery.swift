@@ -80,9 +80,4 @@
         ExerciseCatalogBrowserGallery()
             .preferredColorScheme(.dark)
     }
-
-    #Preview("Exercise catalog browser · Light") {
-        ExerciseCatalogBrowserGallery()
-            .preferredColorScheme(.light)
-    }
 #endif

@@ -6,9 +6,7 @@
     "tab": "today",
     "arguments": [
       "--ui-test-onboarding",
-      "--static-body",
-      "-settings.appearance",
-      "dark"
+      "--static-body"
     ]
   },
   "steps": [

@@ -4,9 +4,7 @@
     "reset": true,
     "tab": "today",
     "arguments": [
-      "--ui-test-active-ab-wheel",
-      "-settings.appearance",
-      "dark"
+      "--ui-test-active-ab-wheel"
     ]
   },
   "steps": [

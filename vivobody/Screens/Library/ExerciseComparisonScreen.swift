@@ -30,7 +30,6 @@ struct ExerciseComparisonScreen: View {
     let other: ExerciseCatalogItem
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) var colorScheme
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
@@ -44,10 +43,6 @@ struct ExerciseComparisonScreen: View {
     /// Shared by the focused panels in the companion source files.
     var comparison: ExerciseComparison {
         ExerciseComparison(anchor: anchor, other: other)
-    }
-
-    var theme: BodyModelTheme {
-        colorScheme == .dark ? .dark : .light
     }
 
     var body: some View {
@@ -208,7 +203,7 @@ struct ExerciseComparisonScreen: View {
     // MARK: - Comparison colors
 
     func comparisonLabelColor(_ tint: MuscleMapTint) -> Color {
-        color(ExerciseComparisonPalette.labelRGB(for: tint, theme: theme))
+        color(ExerciseComparisonPalette.labelRGB(for: tint))
     }
 
     func comparisonControlFillColor(_ tint: MuscleMapTint) -> Color {
@@ -220,10 +215,7 @@ struct ExerciseComparisonScreen: View {
     }
 
     func anatomyTintColor(_ tint: MuscleMapTint, intensity: Double = 1) -> Color {
-        let rgb = MuscleColor.rgb(
-            for: MuscleMapChannels(intensity: intensity, tint: tint),
-            theme: theme
-        )
+        let rgb = MuscleColor.rgb(for: MuscleMapChannels(intensity: intensity, tint: tint))
         return color(rgb)
     }
 

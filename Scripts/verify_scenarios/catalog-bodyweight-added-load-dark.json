@@ -5,8 +5,6 @@
     "tab": "library",
     "arguments": [
       "--static-body",
-      "-settings.appearance",
-      "dark",
       "-settings.weightUnit",
       "lb"
     ]
@@ -100,8 +98,6 @@
         "tab": "library",
         "arguments": [
           "--static-body",
-          "-settings.appearance",
-          "dark",
           "-settings.weightUnit",
           "lb"
         ]
@@ -205,8 +201,6 @@
         "tab": "library",
         "arguments": [
           "--static-body",
-          "-settings.appearance",
-          "dark",
           "-settings.weightUnit",
           "lb"
         ]

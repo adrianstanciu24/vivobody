@@ -1,0 +1,207 @@
+{
+  "name": "duo-library-split-filters",
+  "interfaceRotation": "counterclockwise",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--ui-test-template-starting-loads",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXStaticText",
+        "label": "Flat Dumbbell Fly"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Pull"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "waitAbsent": {
+        "role": "AXStaticText",
+        "label": "Flat Dumbbell Fly"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "libraryFilters",
+            "value": "Pull"
+          },
+          {
+            "label": "More options",
+            "role": "AXPopUpButton"
+          }
+        ],
+        "forbidden": [
+          {
+            "role": "AXButton",
+            "labelRegex": "^Flat Dumbbell Fly,"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tapIn": {
+        "selector": {
+          "label": "Favorites only"
+        },
+        "xFraction": 0.93,
+        "yFraction": 0.5
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXStaticText",
+        "label": "No favorite exercises yet"
+      }
+    },
+    {
+      "waitAbsent": {
+        "label": "More options",
+        "role": "AXPopUpButton"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "label": "Reset"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXStaticText",
+        "label": "Flat Dumbbell Fly"
+      }
+    },
+    {
+      "tap": {
+        "label": "More options",
+        "role": "AXPopUpButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Hide from library"
+      }
+    },
+    {
+      "tap": {
+        "label": "Hide",
+        "role": "AXButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "role": "AXButton",
+        "labelRegex": "^Flat Dumbbell Fly,"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXStaticText",
+        "label": "Standing Band Fly"
+      }
+    },
+    {
+      "openURL": "vivobody://today"
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "wait": {
+        "label": "Name",
+        "role": "AXTextField"
+      }
+    }
+  ],
+  "required": [
+    {
+      "role": "AXTextField",
+      "value": "Search templates"
+    },
+    {
+      "label": "Name",
+      "role": "AXTextField"
+    },
+    {
+      "label": "Add exercise",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "role": "AXStaticText",
+      "label": "Flat Dumbbell Fly"
+    },
+    {
+      "identifier": "BackButton"
+    },
+    {
+      "role": "AXButton",
+      "labelContains": "Start workout"
+    }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}

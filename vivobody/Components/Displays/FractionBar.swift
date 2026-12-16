@@ -75,8 +75,4 @@ private struct FractionBarStyle: ProgressViewStyle {
     #Preview("Fraction bar") {
         FractionBarGallery().preferredColorScheme(.dark)
     }
-
-    #Preview("Fraction bar · Light") {
-        FractionBarGallery().preferredColorScheme(.light)
-    }
 #endif

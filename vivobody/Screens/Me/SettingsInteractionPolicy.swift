@@ -11,7 +11,6 @@ import Foundation
 import VivoKit
 
 nonisolated struct SettingsPreferenceDefaults: Equatable {
-    let appearance: AppAppearance
     let bodyDriftSpeed: BodyDriftSpeed
     let weightUnit: WeightUnit
     let defaultRestSeconds: Int
@@ -23,7 +22,6 @@ nonisolated enum SettingsInteractionCommand: Equatable {
     case playSelectionHaptic
     case playSoftHaptic(playsSound: Bool)
     case playButtonSound
-    case setAppearance(AppAppearance)
     case setBodyDriftSpeed(BodyDriftSpeed)
     case setWeightUnit(WeightUnit)
     case setDefaultRestSeconds(Int)
@@ -38,17 +36,12 @@ nonisolated enum SettingsInteractionPolicy {
 
     static var defaults: SettingsPreferenceDefaults {
         SettingsPreferenceDefaults(
-            appearance: AppAppearance(rawValue: SettingsDefaults.appearance) ?? .system,
             bodyDriftSpeed: BodyDriftSpeed(rawValue: SettingsDefaults.bodyDriftSpeed) ?? .low,
             weightUnit: WeightUnit(rawValue: SettingsDefaults.weightUnit) ?? .lb,
             defaultRestSeconds: SettingsDefaults.defaultRestSeconds,
             hapticsEnabled: SettingsDefaults.hapticsEnabled,
             soundsEnabled: SettingsDefaults.soundsEnabled
         )
-    }
-
-    static func selectAppearance(_ appearance: AppAppearance) -> [SettingsInteractionCommand] {
-        [.playSelectionHaptic, .setAppearance(appearance)]
     }
 
     static func selectBodyDriftSpeed(_ speed: BodyDriftSpeed) -> [SettingsInteractionCommand] {

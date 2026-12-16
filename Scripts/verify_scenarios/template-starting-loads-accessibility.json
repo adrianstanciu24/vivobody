@@ -6,8 +6,6 @@
     "arguments": [
       "--static-body",
       "--ui-test-template-starting-loads",
-      "-settings.appearance",
-      "dark",
       "-settings.weightUnit",
       "lb",
       "-UIPreferredContentSizeCategoryName",

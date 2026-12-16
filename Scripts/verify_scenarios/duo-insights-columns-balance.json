@@ -1,0 +1,70 @@
+{
+  "name": "duo-insights-columns-balance",
+  "interfaceRotation": "counterclockwise",
+  "launch": {
+    "reset": true,
+    "tab": "insights",
+    "arguments": [
+      "--ui-test-insights-showcase"
+    ]
+  },
+  "steps": [
+    { "wait": { "identifier": "insightsShapeInstrument" } },
+    { "waitAbsent": { "identifier": "insightsJumpAnatomy" } },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsJumpAnatomy"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    },
+    { "tap": { "identifier": "insightsJumpAnatomy" } },
+    { "wait": { "identifier": "insightsMuscleDirectnessLink" } },
+    { "tap": { "identifier": "insightsJumpPerformance" } },
+    { "wait": { "identifier": "insightsLoadInstrument" } },
+    { "tap": { "identifier": "insightsJumpRhythm" } },
+    { "wait": { "identifier": "insightsRhythmInstrument" } },
+    { "tap": { "identifier": "insightsJumpBalance" } },
+    { "wait": { "identifier": "insightsBalanceInstrument" } },
+    { "wait": { "identifier": "insightsMovementCoverageCard" } },
+    {
+      "wait": {
+        "identifier": "insightsExerciseMixLink",
+        "labelContains": "Other exercises",
+        "role": "AXButton"
+      }
+    },
+    { "tap": { "identifier": "insightsExerciseMixLink" } },
+    { "wait": { "identifier": "insightsExerciseMixInstrument" } },
+    {
+      "tapAt": {
+        "xFraction": 0.948,
+        "yFraction": 0.221
+      }
+    },
+    { "wait": { "identifier": "insightsExerciseMixLink" } },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsBalanceAllLink"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "insightsBalanceAllLink",
+      "labelContains": "All comparisons",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "insightsEmptyState"
+    }
+  ]
+}

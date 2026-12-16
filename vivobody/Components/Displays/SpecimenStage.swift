@@ -35,15 +35,12 @@ struct SpecimenStage: View {
     /// stands over the same heat the seam leaks at the screen edges.
     var warmth: Double
 
-    @Environment(\.colorScheme) private var colorScheme
-
     /// Vertical squash of the floor ellipse — the camera's downward
     /// angle onto the floor plane (atan(0.9 / 3.0) ≈ 17°, sin ≈ 0.29).
     private let squash: CGFloat = 0.29
 
     var body: some View {
         Canvas { context, size in
-            let dark = colorScheme == .dark
             let cx = size.width / 2
             let cy = size.height / 2
             let rx = size.width / 2 - 8
@@ -52,10 +49,8 @@ struct SpecimenStage: View {
             // Contact glow: the pool of chassis heat the figure stands
             // over. Drawn as a circle in a squashed copy of the context
             // so the falloff stays radially even on the floor plane.
-            let glowPeak = dark ? 0.10 + 0.22 * warmth : 0.14 + 0.18 * warmth
-            let ember = dark
-                ? Color(.sRGB, red: 1.0, green: 0.42, blue: 0.0, opacity: glowPeak)
-                : Color(.sRGB, red: 1.0, green: 0.60, blue: 0.32, opacity: glowPeak)
+            let glowPeak = 0.10 + 0.22 * warmth
+            let ember = Color(.sRGB, red: 1.0, green: 0.42, blue: 0.0, opacity: glowPeak)
             var floor = context
             floor.translateBy(x: cx, y: cy)
             floor.scaleBy(x: 1, y: squash)
@@ -68,7 +63,7 @@ struct SpecimenStage: View {
             )
 
             // Rim: one hairline, the machined edge of the turntable.
-            let rim = dark ? Color.white.opacity(0.10) : Color.black.opacity(0.10)
+            let rim = Color.white.opacity(0.10)
             context.stroke(
                 Path(ellipseIn: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2)),
                 with: .color(rim),
@@ -89,7 +84,7 @@ struct SpecimenStage: View {
                 let near = (sin(t) + 1) / 2
                 let base = major ? 0.20 : 0.13
                 let alpha = base * (0.30 + 0.70 * near)
-                let ink = dark ? Color.white.opacity(alpha) : Color.black.opacity(alpha)
+                let ink = Color.white.opacity(alpha)
 
                 var path = Path()
                 path.move(to: CGPoint(
@@ -123,8 +118,6 @@ struct SilkscreenGraticule: View {
     /// value the turntable ticks ride.
     var rotation: Double
 
-    @Environment(\.colorScheme) private var colorScheme
-
     /// The printed zone: how far the brackets sit in from the render
     /// edges, and how long each bracket leg runs.
     private let inset: CGFloat = 14
@@ -132,10 +125,9 @@ struct SilkscreenGraticule: View {
 
     var body: some View {
         Canvas { context, size in
-            let dark = colorScheme == .dark
-            let ink = dark ? Color.white.opacity(0.13) : Color.black.opacity(0.13)
-            let type = dark ? Color.white.opacity(0.26) : Color.black.opacity(0.26)
-            let index = dark ? Color.white.opacity(0.34) : Color.black.opacity(0.34)
+            let ink = Color.white.opacity(0.13)
+            let type = Color.white.opacity(0.26)
+            let index = Color.white.opacity(0.34)
             let frame = CGRect(origin: .zero, size: size)
                 .insetBy(dx: inset, dy: 4)
 

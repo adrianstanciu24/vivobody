@@ -31,7 +31,6 @@ struct LibraryAnatomy: View {
                             .init(color: zoom.enlarged ? .clear : .white, location: 1)
                         ], startPoint: .top, endPoint: .bottom)
                     }
-                    .environment(\.colorScheme, .dark)
                     .padding(.top, inset)
             }
             .overlay(alignment: .bottomTrailing) {

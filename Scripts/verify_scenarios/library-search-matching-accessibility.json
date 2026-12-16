@@ -1,0 +1,154 @@
+{
+  "name": "library-search-matching-accessibility",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body",
+      "-UIPreferredContentSizeCategoryName",
+      "UICTContentSizeCategoryAccessibilityL"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Push"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "sing"
+    },
+    {
+      "wait": {
+        "role": "AXTextField",
+        "valueRegex": "(?i)^sing$"
+      }
+    },
+    {
+      "typeText": "le leg"
+    },
+    {
+      "typeText": " "
+    },
+    {
+      "wait": {
+        "labelContains": "No matches in Push"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "role": "AXButton",
+            "labelRegex": "^Clear Filters and Show [0-9]+ Match(es)?$"
+          }
+        ],
+        "forbidden": [
+          {
+            "role": "AXButton",
+            "labelContains": "Single-Leg"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "role": "AXButton",
+        "labelRegex": "^Clear Filters and Show [0-9]+ Match(es)?$"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "role": "AXButton",
+            "labelContains": "Single-Leg"
+          },
+          {
+            "identifier": "libraryFilters",
+            "value": "All"
+          }
+        ],
+        "forbidden": [
+          {
+            "labelContains": "No matches in"
+          }
+        ]
+      }
+    },
+    {
+      "relaunch": {
+        "reset": true,
+        "tab": "library",
+        "arguments": [
+          "--static-body",
+          "-UIPreferredContentSizeCategoryName",
+          "UICTContentSizeCategoryAccessibilityL"
+        ]
+      }
+    },
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "sinle leg"
+    },
+    {
+      "typeText": " "
+    },
+    {
+      "wait": {
+        "identifier": "exerciseSearchCorrection"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "exerciseSearchCorrection",
+      "label": "Results for \"single leg\""
+    },
+    {
+      "role": "AXButton",
+      "labelContains": "Single-Leg"
+    }
+  ],
+  "forbidden": [
+    {
+      "labelContains": "No exercises match"
+    }
+  ]
+}

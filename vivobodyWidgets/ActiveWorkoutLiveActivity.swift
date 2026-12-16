@@ -172,29 +172,13 @@ private struct RestTransitionArrow: View {
 }
 
 struct ActiveWorkoutActivityView: View {
-    @Environment(\.colorScheme) private var systemColorScheme
     let state: WorkoutActivityAttributes.ContentState
     var isStale = false
 
-    private var effectiveColorScheme: ColorScheme {
-        switch state.appearance ?? .system {
-        case .system: systemColorScheme
-        case .light: .light
-        case .dark: .dark
-        }
-    }
-
-    /// The activity background tint ignores the environment's color
-    /// scheme override, so the surface token is resolved explicitly.
-    private var background: Color {
-        let traits = UITraitCollection(userInterfaceStyle: effectiveColorScheme == .dark ? .dark : .light)
-        return Color(uiColor: UIColor(Surface.background).resolvedColor(with: traits))
-    }
-
     var body: some View {
         content
-            .environment(\.colorScheme, effectiveColorScheme)
-            .activityBackgroundTint(background)
+            .environment(\.colorScheme, .dark)
+            .activityBackgroundTint(Surface.background)
             .activitySystemActionForegroundColor(Tint.primaryText)
     }
 

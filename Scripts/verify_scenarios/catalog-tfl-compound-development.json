@@ -6,8 +6,6 @@
     "arguments": [
       "--ui-test-tfl-development",
       "--static-body",
-      "-settings.appearance",
-      "light",
       "-UIPreferredContentSizeCategoryName",
       "UICTContentSizeCategoryL"
     ]

@@ -18,7 +18,6 @@ enum PreferenceCloudSync {
         SettingsKey.soundsEnabled,
         SettingsKey.defaultRestSeconds,
         SettingsKey.weightUnit,
-        SettingsKey.appearance,
         SettingsKey.bodyDriftSpeed,
         SettingsKey.hiddenBundledCatalogIDs,
     ]
@@ -83,10 +82,6 @@ enum PreferenceCloudSync {
         }
         guard !changedKeys.isEmpty else { return }
 
-        if changedKeys.contains(SettingsKey.appearance) {
-            let raw = defaults.string(forKey: SettingsKey.appearance) ?? SettingsDefaults.appearance
-            AppearanceSideEffects.sync(AppAppearance(rawValue: raw) ?? .system)
-        }
         if changedKeys.contains(SettingsKey.weightUnit) {
             WidgetSnapshotWriter.mirrorPreferences(unit: .current)
         }

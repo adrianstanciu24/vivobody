@@ -4,9 +4,7 @@
     "reset": true,
     "tab": "today",
     "arguments": [
-      "--ui-test-active-no-load",
-      "-settings.appearance",
-      "dark"
+      "--ui-test-active-no-load"
     ]
   },
   "steps": [

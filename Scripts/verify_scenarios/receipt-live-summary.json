@@ -9,9 +9,7 @@
       "--ui-test-widget-start-request",
       "--static-body",
       "-settings.weightUnit",
-      "lb",
-      "-settings.appearance",
-      "dark"
+      "lb"
     ]
   },
   "steps": [

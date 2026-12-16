@@ -4,9 +4,7 @@
     "reset": true,
     "tab": "today",
     "arguments": [
-      "--ui-test-active-bodyweight-duration",
-      "-settings.appearance",
-      "dark"
+      "--ui-test-active-bodyweight-duration"
     ]
   },
   "steps": [

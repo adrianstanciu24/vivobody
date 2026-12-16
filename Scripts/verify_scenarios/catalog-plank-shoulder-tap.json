@@ -1,0 +1,65 @@
+{
+  "name": "catalog-plank-shoulder-tap",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Body part,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Core"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^High-Plank Shoulder Tap,"
+        },
+        "direction": "up",
+        "maxSwipes": 100
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^High-Plank Shoulder Tap,"
+      }
+    },
+    {
+      "wait": {
+        "label": "STRENGTH · REPS"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "High-Plank Shoulder Tap"
+    },
+    {
+      "labelContains": "Muscles used by High-Plank Shoulder Tap"
+    }
+  ],
+  "forbidden": []
+}

@@ -6,8 +6,6 @@
     "arguments": [
       "--static-body",
       "--ui-test-template-starting-loads",
-      "-settings.appearance",
-      "dark",
       "-settings.weightUnit",
       "lb"
     ]
@@ -91,8 +89,6 @@
         "tab": "today",
         "arguments": [
           "--static-body",
-          "-settings.appearance",
-          "dark",
           "-settings.weightUnit",
           "lb"
         ]

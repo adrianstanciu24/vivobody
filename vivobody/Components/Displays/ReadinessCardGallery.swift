@@ -4,7 +4,7 @@
 //
 //  DEBUG gallery for Today's Training Load instrument: both volume-load
 //  and hard-set measures across stable and forming personal ranges.
-//  Dedicated previews exercise both appearances and Accessibility type.
+//  A dedicated preview exercises Accessibility type.
 //
 
 #if DEBUG
@@ -176,11 +176,6 @@
     #Preview("Readiness Card · Dark") {
         ReadinessCardGallery()
             .preferredColorScheme(.dark)
-    }
-
-    #Preview("Readiness Card · Light") {
-        ReadinessCardGallery()
-            .preferredColorScheme(.light)
     }
 
     #Preview("Readiness Card · Accessibility") {

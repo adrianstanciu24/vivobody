@@ -8,9 +8,7 @@
       "--ui-test-active-partial",
       "--static-body",
       "-settings.weightUnit",
-      "lb",
-      "-settings.appearance",
-      "dark"
+      "lb"
     ]
   },
   "steps": [

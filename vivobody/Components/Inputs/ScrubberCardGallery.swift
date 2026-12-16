@@ -133,9 +133,4 @@
             .preferredColorScheme(.dark)
     }
 
-    #Preview("Card Scrubber · Light") {
-        ScrubberCardGallery()
-            .preferredColorScheme(.light)
-    }
-
 #endif

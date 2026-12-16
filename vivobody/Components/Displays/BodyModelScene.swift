@@ -9,21 +9,20 @@
 //  loads that archive and adds the camera and surface treatment.
 //
 //  Today uses the thermal studio. Library and workout views keep
-//  their themed lighting and exercise-specific MuscleColor ramps.
+//  their studio lighting and exercise-specific MuscleColor ramps.
 //
 
 import SceneKit
 import UIKit
 
 enum BodyModelScene {
-    /// Loads the baked geometry, applies themed materials + lights,
+    /// Loads the baked geometry, applies materials + lights,
     /// and adds the camera. `channels` maps a mesh's node name to its
     /// muscle-map channels; absent nodes render at no-data. Returns nil
     /// only if the bundled archive is missing
     /// (a build-packaging error, not a runtime condition).
     static func make(
         channels: [String: MuscleMapChannels] = [:],
-        theme: BodyModelTheme,
         thermal: Bool = false
     ) -> SCNScene? {
         let interval = GraphicsPerformanceSignposts.begin("BodyModelScene.make")
@@ -41,23 +40,21 @@ enum BodyModelScene {
         if thermal {
             ThermalSculpture.install(in: scene)
         } else {
-            apply(channels: channels, theme: theme, to: scene)
+            apply(channels: channels, to: scene)
         }
         configureCamera(scene: scene)
         return scene
     }
 
     /// Re-tint an already-built scene's muscles + light rig for new
-    /// training data or a colour-scheme flip, without reloading the
-    /// 26 MB archive. Used by the SwiftUI wrapper when the development
-    /// map or the resolved appearance changes. A non-zero `transition`
+    /// training data without reloading the 26 MB archive. Used by the
+    /// SwiftUI wrapper when the development map changes. A non-zero `transition`
     /// cross-fades each muscle from its current tone to the new one
     /// instead of snapping — the first data-driven tint typically lands
     /// well after the figure is on screen, and an instant flush reads
     /// as a glitch.
     static func apply(
         channels: [String: MuscleMapChannels],
-        theme: BodyModelTheme,
         to scene: SCNScene,
         transition: TimeInterval = 0
     ) {
@@ -68,11 +65,10 @@ enum BodyModelScene {
             applyMaterials(
                 pivot: pivot,
                 channels: channels,
-                theme: theme,
                 transition: transition
             )
         }
-        configureLighting(scene: scene, theme: theme)
+        configureLighting(scene: scene)
     }
 
     // MARK: - Camera
@@ -94,11 +90,11 @@ enum BodyModelScene {
 
     // MARK: - Lighting
 
-    /// The whole rig lives under one named container so a theme flip
+    /// The whole rig lives under one named container so a re-apply
     /// can swap it atomically.
     private static let lightRigName = "lightRig"
 
-    private static func configureLighting(scene: SCNScene, theme: BodyModelTheme) {
+    private static func configureLighting(scene: SCNScene) {
         let interval = GraphicsPerformanceSignposts.begin("BodyModelScene.configureLighting")
         defer { GraphicsPerformanceSignposts.end("BodyModelScene.configureLighting", interval) }
 
@@ -113,47 +109,33 @@ enum BodyModelScene {
         // living body. A warm key + warm ambient pulls the whole
         // figure toward the app's warm accent temperature; a faintly
         // cool fill is kept only to preserve cross-form modelling.
-        //
-        // Per theme: the dark stage runs the key warmer and the rims
-        // hot, carving the silhouette out of black. The light page
-        // cools the key a touch, neutralises the ambient so shadows read gray-warm
-        // rather than muddy, and drops the rims to a whisper — bright
-        // edges separate a figure from black but erase it into a
-        // near-white page; there, separation comes from the figure
-        // being darker than the page.
+        // The rims run hot, carving the silhouette out of black.
         let keyLight = SCNNode()
         keyLight.light = SCNLight()
         keyLight.light?.type = .directional
-        keyLight.light?.intensity = theme == .dark ? 1000 : 900
-        keyLight.light?.color = theme == .dark
-            ? UIColor(red: 1.0, green: 0.96, blue: 0.90, alpha: 1)
-            : UIColor(red: 1.0, green: 0.97, blue: 0.94, alpha: 1)
+        keyLight.light?.intensity = 1000
+        keyLight.light?.color = UIColor(red: 1.0, green: 0.96, blue: 0.90, alpha: 1)
         keyLight.eulerAngles = SCNVector3(-0.5, 0.5, 0)
         rig.addChildNode(keyLight)
 
         let fillLight = SCNNode()
         fillLight.light = SCNLight()
         fillLight.light?.type = .directional
-        fillLight.light?.intensity = theme == .dark ? 460 : 420
-        fillLight.light?.color = theme == .dark
-            ? UIColor(red: 0.86, green: 0.89, blue: 0.96, alpha: 1)
-            : UIColor(red: 0.88, green: 0.90, blue: 0.95, alpha: 1)
+        fillLight.light?.intensity = 460
+        fillLight.light?.color = UIColor(red: 0.86, green: 0.89, blue: 0.96, alpha: 1)
         fillLight.eulerAngles = SCNVector3(-0.2, -0.8, 0)
         rig.addChildNode(fillLight)
 
         let ambient = SCNNode()
         ambient.light = SCNLight()
         ambient.light?.type = .ambient
-        ambient.light?.intensity = theme == .dark ? 300 : 340
-        ambient.light?.color = theme == .dark
-            ? UIColor(red: 0.62, green: 0.56, blue: 0.48, alpha: 1)
-            : UIColor(red: 0.62, green: 0.59, blue: 0.55, alpha: 1)
+        ambient.light?.intensity = 300
+        ambient.light?.color = UIColor(red: 0.62, green: 0.56, blue: 0.48, alpha: 1)
         rig.addChildNode(ambient)
 
         // Grazing rim lights placed behind the figure. One cool, one
-        // warm for depth. Strong on the dark stage (they carve the
-        // silhouette); faint on the light page (they'd erase it).
-        let rimIntensity: CGFloat = theme == .dark ? 1800 : 650
+        // warm for depth; strong enough to carve the silhouette.
+        let rimIntensity: CGFloat = 1800
 
         let leftRim = SCNNode()
         leftRim.light = SCNLight()
@@ -177,7 +159,7 @@ enum BodyModelScene {
     // MARK: - Materials
 
     /// The per-mesh surface description: everything about a material
-    /// that varies by part, theme, or training data. Metalness and the
+    /// that varies by part or training data. Metalness and the
     /// PBR lighting model are constant across the figure.
     private struct Tone {
         var color: UIColor
@@ -201,33 +183,19 @@ enum BodyModelScene {
     private static let untrainedChannels = MuscleMapChannels.noData
 
     /// A muscle's tone from its channels via the `MuscleColor` map:
-    /// intensity sets the diffuse (trained base → vivid orange on the
-    /// theme's ramp). Higher intensity reads a touch glossier.
-    private static func muscleTone(
-        for channels: MuscleMapChannels,
-        theme: BodyModelTheme
-    ) -> Tone {
-        let c = MuscleColor.rgb(for: channels, theme: theme)
+    /// intensity sets the diffuse (trained base → vivid orange).
+    /// Higher intensity reads a touch glossier.
+    private static func muscleTone(for channels: MuscleMapChannels) -> Tone {
+        let c = MuscleColor.rgb(for: channels)
         return Tone(
             red: CGFloat(c.red), green: CGFloat(c.green), blue: CGFloat(c.blue),
             roughness: 0.70 - 0.25 * CGFloat(max(0, min(1, channels.adaptation)))
         )
     }
 
-    /// Fixed anatomical tones, one step darker on the light page so
-    /// bone and tendon stay below the page's luminance — at the dark
-    /// values' brightness they'd vanish into near-white.
-    private static func tissueTone(for theme: BodyModelTheme) -> Tone {
-        theme == .dark
-            ? Tone(red: 0.70, green: 0.70, blue: 0.70, roughness: 0.6)
-            : Tone(red: 0.56, green: 0.56, blue: 0.56, roughness: 0.6)
-    }
-
-    private static func boneTone(for theme: BodyModelTheme) -> Tone {
-        theme == .dark
-            ? Tone(red: 0.85, green: 0.82, blue: 0.75, roughness: 0.8)
-            : Tone(red: 0.72, green: 0.68, blue: 0.61, roughness: 0.8)
-    }
+    /// Fixed anatomical tones for tendon and bone.
+    private static let tissueTone = Tone(red: 0.70, green: 0.70, blue: 0.70, roughness: 0.6)
+    private static let boneTone = Tone(red: 0.85, green: 0.82, blue: 0.75, roughness: 0.8)
 
     private static let connectiveTissue: Set<String> = [
         "Iliotibial_Tract_L", "Iliotibial_Tract_R"
@@ -236,14 +204,13 @@ enum BodyModelScene {
     private static func applyMaterials(
         pivot: SCNNode,
         channels: [String: MuscleMapChannels],
-        theme: BodyModelTheme,
         transition: TimeInterval
     ) {
         let interval = GraphicsPerformanceSignposts.begin("BodyModelScene.applyMaterials")
         defer { GraphicsPerformanceSignposts.end("BodyModelScene.applyMaterials", interval) }
 
-        let bone = boneTone(for: theme)
-        let tissue = tissueTone(for: theme)
+        let bone = boneTone
+        let tissue = tissueTone
         // Tint per mesh, keyed off each mesh's own name, so the figure
         // colours correctly no matter how the archive nests its nodes.
         // Group nodes (no geometry) are skipped, so a grouping node can
@@ -251,7 +218,7 @@ enum BodyModelScene {
         pivot.enumerateChildNodes { node, _ in
             guard let geometry = node.geometry, let name = node.name else { return }
             node.opacity = 1
-            let tone = toneFor(name: name, channels: channels, theme: theme, bone: bone, tissue: tissue)
+            let tone = toneFor(name: name, channels: channels, bone: bone, tissue: tissue)
             // Once a mesh carries our material, re-tints mutate it in
             // place and explicitly animate its color; swapping in a new
             // material would snap.
@@ -306,7 +273,6 @@ enum BodyModelScene {
     private static func toneFor(
         name: String,
         channels: [String: MuscleMapChannels],
-        theme: BodyModelTheme,
         bone: Tone,
         tissue: Tone
     ) -> Tone {
@@ -320,9 +286,6 @@ enum BodyModelScene {
         // face/hand meshes that no exercise targets — rides the same
         // map, so the body reads uniformly until training data lights
         // specific muscles up.
-        return muscleTone(
-            for: channels[name] ?? untrainedChannels,
-            theme: theme
-        )
+        return muscleTone(for: channels[name] ?? untrainedChannels)
     }
 }

@@ -7,9 +7,7 @@
       "--seed-history",
       "--static-body",
       "-settings.weightUnit",
-      "lb",
-      "-settings.appearance",
-      "dark"
+      "lb"
     ]
   },
   "steps": [
@@ -64,6 +62,9 @@
       "assert": {
         "required": [
           {
+            "label": "Editing workout"
+          },
+          {
             "identifier": "editWorkoutDoneButton",
             "role": "AXButton"
           }
@@ -75,6 +76,9 @@
           {
             "label": "Personal record",
             "role": "AXButton"
+          },
+          {
+            "identifier": "endWorkoutButton"
           }
         ]
       }
@@ -102,9 +106,7 @@
         "arguments": [
           "--static-body",
           "-settings.weightUnit",
-          "lb",
-          "-settings.appearance",
-          "dark"
+          "lb"
         ]
       }
     },

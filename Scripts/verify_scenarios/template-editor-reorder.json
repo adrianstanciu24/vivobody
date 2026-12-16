@@ -6,8 +6,6 @@
     "arguments": [
       "--static-body",
       "--seed-templates",
-      "-settings.appearance",
-      "dark",
       "-settings.weightUnit",
       "lb"
     ]

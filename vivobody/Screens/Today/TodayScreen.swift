@@ -109,7 +109,6 @@ struct TodayScreen: View {
             }
         }
         .background(Surface.instrument.ignoresSafeArea())
-        .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { Haptics.prepare() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in

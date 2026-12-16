@@ -6,8 +6,6 @@
     "tab": "insights",
     "arguments": [
       "--ui-test-insights-showcase",
-      "-settings.appearance",
-      "dark",
       "-UIPreferredContentSizeCategoryName",
       "UICTContentSizeCategoryAccessibilityL"
     ]

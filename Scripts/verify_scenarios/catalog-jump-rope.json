@@ -1,0 +1,58 @@
+{
+  "name": "catalog-jump-rope",
+  "launch": {
+    "reset": false,
+    "tab": "library",
+    "arguments": [
+      "--static-body",
+      "-UIPreferredContentSizeCategoryName",
+      "UICTContentSizeCategoryL"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "Jump Rope"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Jump Rope,"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Jump Rope,"
+      }
+    },
+    {
+      "wait": {
+        "label": "POWER / EXPLOSIVE"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Jump Rope"
+    },
+    {
+      "labelContains": "Muscles used by Jump Rope"
+    }
+  ],
+  "forbidden": []
+}

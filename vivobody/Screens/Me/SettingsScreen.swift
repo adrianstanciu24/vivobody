@@ -37,9 +37,6 @@ struct SettingsScreen: View {
     @AppStorage(SettingsKey.weightUnit)
     private var weightUnitRaw: String = SettingsDefaults.weightUnit
 
-    @AppStorage(SettingsKey.appearance)
-    private var appearanceRaw: String = SettingsDefaults.appearance
-
     @AppStorage(SettingsKey.bodyDriftSpeed)
     private var bodyDriftSpeedRaw: String = SettingsDefaults.bodyDriftSpeed
 
@@ -47,10 +44,6 @@ struct SettingsScreen: View {
     @State private var catalogSaveError: SaveErrorBox?
     @State private var isComposingSupportMail: Bool = false
     @State private var restNotificationAuthorization: RestNotificationAuthorization?
-
-    private var appearance: AppAppearance {
-        AppAppearance(rawValue: appearanceRaw) ?? .system
-    }
 
     private var bodyDriftSpeed: BodyDriftSpeed {
         BodyDriftSpeed(rawValue: bodyDriftSpeedRaw) ?? .low
@@ -72,7 +65,6 @@ struct SettingsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 SettingsPreferencesSection(
-                    appearance: appearanceBinding,
                     bodyDriftSpeed: bodyDriftSpeedBinding,
                     weightUnit: weightUnitBinding,
                     defaultRestSeconds: defaultRestBinding,
@@ -146,13 +138,6 @@ struct SettingsScreen: View {
                 )
                 .ignoresSafeArea()
             }
-    }
-
-    private var appearanceBinding: Binding<AppAppearance> {
-        Binding(
-            get: { appearance },
-            set: { perform(SettingsInteractionPolicy.selectAppearance($0)) }
-        )
     }
 
     private var bodyDriftSpeedBinding: Binding<BodyDriftSpeed> {
@@ -276,9 +261,6 @@ struct SettingsScreen: View {
 
     private func applyPreference(_ command: SettingsInteractionCommand) -> Bool {
         switch command {
-        case let .setAppearance(value):
-            appearanceRaw = value.rawValue
-            AppearanceSideEffects.sync(value)
         case let .setBodyDriftSpeed(value):
             bodyDriftSpeedRaw = value.rawValue
         case let .setWeightUnit(value):

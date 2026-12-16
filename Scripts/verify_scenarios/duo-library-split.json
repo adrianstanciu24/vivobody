@@ -8,9 +8,7 @@
       "--ui-test-template-starting-loads",
       "--static-body",
       "-settings.weightUnit",
-      "lb",
-      "-settings.appearance",
-      "dark"
+      "lb"
     ]
   },
   "steps": [
@@ -220,9 +218,7 @@
         "arguments": [
           "--static-body",
           "-settings.weightUnit",
-          "lb",
-          "-settings.appearance",
-          "dark"
+          "lb"
         ]
       }
     },

@@ -14,12 +14,10 @@ struct RestResonance: View {
     let pull: CGFloat
     let impulse: Date?
     @Environment(\.scenePhase) private var phase
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let paused = reduceMotion || phase != .active
-        let light = scheme == .light
         TimelineView(.animation(minimumInterval: 1 / 30, paused: paused)) { time in
             let t = paused ? 0 : time.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 200 * .pi)
             let age = impulse.map { max(0, time.date.timeIntervalSince($0)) } ?? 10
@@ -30,8 +28,8 @@ struct RestResonance: View {
                 context.translateBy(x: size.width / 2, y: size.height / 2)
                 context.scaleBy(x: scale, y: scale)
                 Self.dial(&context, amount: remaining)
-                context.blendMode = light ? .multiply : .plusLighter
-                Self.threads(&context, t: t, shift: shift, light: light, finalSeconds: finalSeconds)
+                context.blendMode = .plusLighter
+                Self.threads(&context, t: t, shift: shift, finalSeconds: finalSeconds)
                 Self.specks(&context, t: t, shift: shift)
             }
         }
@@ -65,7 +63,7 @@ struct RestResonance: View {
         let harmonic: Double
     }
 
-    private static func threads(_ context: inout GraphicsContext, t: Double, shift: Double, light: Bool, finalSeconds: Bool) {
+    private static func threads(_ context: inout GraphicsContext, t: Double, shift: Double, finalSeconds: Bool) {
         // All filaments share the same angular samples and breathing envelope.
         let tau = 2 * Double.pi
         let samples: [Sample] = (0 ..< 350).map { index in
@@ -87,9 +85,7 @@ struct RestResonance: View {
             path.addLines(points)
             path.closeSubpath()
             let filament = j.isMultiple(of: 9)
-            let ink = light
-                ? Color(red: 0.675, green: 0.22, blue: 0.027, opacity: 0.22 + k * 0.28)
-                : Color(red: 1, green: 0.2 + 0.34 * k, blue: 0.05, opacity: 0.23 + 0.33 * k)
+            let ink = Color(red: 1, green: 0.2 + 0.34 * k, blue: 0.05, opacity: 0.23 + 0.33 * k)
             let highlight = finalSeconds ? Tint.primaryText : Ink.training.opacity(0.42)
             context.stroke(path, with: .color(filament ? highlight : ink), lineWidth: filament ? 0.95 : 0.4 + 0.36 * k)
         }
