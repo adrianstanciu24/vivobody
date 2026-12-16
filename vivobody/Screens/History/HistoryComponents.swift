@@ -2,195 +2,238 @@
 //  HistoryComponents.swift
 //  vivobody
 //
-//  Supporting view types for the History screen: the carded weekly
-//  hero (volume-led), week cadence strip, PR and superset tags, and
-//  date grouping logic. Date-group sections and session rows live in
-//  HistoryDateGroupSection.swift. Extracted from HistoryScreen.swift. The ember dot the strip plots
-//  lives in Components/Displays/CadenceDot.swift — Today's consistency
-//  strip draws the same day.
+//  Calendar stamps group by local completion day, the same date used by the receipt.
 //
 
-import SwiftData
 import SwiftUI
 import VivoKit
 
-// MARK: - Weekly hero
+struct HistoryCalendar: View {
+    let month: DateInterval
+    let today: Date
+    let earliest: Date
+    let counts: [Date: Int]
+    let showsTitle: Bool
+    let topInset: CGFloat
+    @Binding var browsedMonth: Date?
+    @Binding var selectedDay: Date?
 
-/// The week as one physical object: the only surface on the screen,
-/// so the log below reads as entries under it. Inside the card the
-/// hierarchy is strict — a "This week" kicker, then the week's
-/// tonnage as the huge lead numeral (the one figure that must read
-/// from three feet) with progress toward last week's volume beneath
-/// it, then the seven-dot cadence strip (which days you showed up),
-/// then average reps in reserve and the workout count demoted to a
-/// compact secondary strip.
-struct WeeklyHero: View {
-    let comparison: WeeklyComparison
-    let averageRIR: Double?
-    let workoutDays: Set<Date>
-    let prDays: Set<Date>
-    let unit: WeightUnit
+    @Environment(\.calendar) private var calendar
+    @Environment(\.layoutDirection) private var direction
+    @Environment(\.colorSchemeContrast) private var contrast
+    @State private var width: CGFloat = 360
+
+    private let calendarScale: CGFloat = 0.7
+    private let amber = Color(red: 0.92, green: 0.62, blue: 0.06)
+
+    private var cell: CGFloat {
+        showsTitle ? max(44, min(62, width * 0.93 / 7)) : 44
+    }
+
+    private var inset: CGFloat {
+        max(0, min(width * 0.035, (width - 308) / 2))
+    }
+
+    private var canGoBack: Bool {
+        earliest < month.start
+    }
+
+    private var canGoForward: Bool {
+        today >= month.end
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            header
-
-            volumeHero
-
-            WeekCadenceStrip(workoutDays: workoutDays, prDays: prDays)
-                .padding(.top, Space.xs)
-
-            StatStrip(
-                stats: [
-                    Stat(value: rirLabel, label: "Avg reps in reserve", accent: isRIROnTarget),
-                    Stat(value: "\(comparison.thisWeek.workouts)", label: "Workouts"),
-                ],
-                valueFont: Typography.statValueCompact,
-                edgeAligned: true
-            )
-            .padding(.top, Space.sm)
-        }
-        .padding(Space.lg)
-        .contentCard()
-    }
-
-    var header: some View {
-        Text("This week")
-            .font(Typography.title)
-            .foregroundStyle(Ink.primary.opacity(Opacity.strong))
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// The week's lead numeral: total tonnage, set at display size so
-    /// the hero has a focal point. The label underneath carries the
-    /// volume-availability nuance ("Known volume" when partial).
-    var volumeHero: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(alignment: .lastTextBaseline, spacing: 6) {
-                Text(weeklyVolumeValue)
-                    .font(Typography.metricLg)
-                    .monospacedDigit()
-                    .foregroundStyle(Ink.primary)
+        VStack(spacing: 0) {
+            if showsTitle {
+                Text("HISTORY")
+                    .font(.system(size: min(114, width * 0.226), weight: .bold))
+                    .tracking(-width * 0.012)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                if let symbol = weeklyVolumeUnit {
-                    Text(symbol)
-                        .font(Typography.metricUnit)
-                        .foregroundStyle(Ink.tertiary)
-                }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("History")
+                    .accessibilityAddTraits(.isHeader)
             }
-            Text(weeklyVolumeLabel)
-                .panelLegend()
-            if let progress = lastWeekProgress {
-                Text(progress.label)
-                    .font(Typography.sectionLabel)
-                    .foregroundStyle(progress.reachedLastWeek ? Tint.primaryText : Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, Space.xs)
+            controls
+            Rectangle().frame(height: 1)
+            weekdays
+            days
+        }
+        .frame(maxWidth: 480)
+        .padding(.horizontal, inset)
+        .padding(.top, topInset + (showsTitle ? 6 : 0))
+        .padding(.bottom, showsTitle ? 12 : 7)
+        .frame(maxWidth: .infinity)
+        .foregroundStyle(.black)
+        .background {
+            ZStack {
+                LinearGradient(stops: [
+                    .init(color: Color(red: 0.86, green: 0.47, blue: 0.02), location: 0),
+                    .init(color: Color(red: 0.85, green: 0.42, blue: 0.02), location: 0.55),
+                    .init(color: Color(red: contrast == .increased ? 0.96 : 0.82, green: 0.34, blue: 0.02), location: 0.95),
+                    .init(color: Color(red: 0.50, green: 0.14, blue: 0.02), location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+                EllipticalGradient(colors: [Color(red: 1, green: 0.77, blue: 0.10), .clear],
+                                   center: .top, endRadiusFraction: 0.74)
+                Image(uiImage: Self.grain).resizable(resizingMode: .tile).opacity(0.08)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(volumeAccessibilityLabel)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { value in
+            let offset = value.translation
+            guard abs(offset.width) > max(55, 2 * abs(offset.height)) else { return }
+            move((offset.width > 0) == (direction == .leftToRight) ? -1 : 1)
+        })
     }
 
-    /// The current week is never finished, so it is read as progress
-    /// toward last week's volume rather than as a change against it.
-    /// Hidden until this week has a workout and last week has volume.
-    private var lastWeekProgress: (label: String, reachedLastWeek: Bool)? {
-        guard comparison.thisWeek.workouts > 0,
-              let share = comparison.volumeShareOfLastWeek
-        else { return nil }
-        let percent = Int((share * 100).rounded())
-        return ("\(percent)% of last week's volume so far", percent >= 100)
-    }
-
-    private var volumeAccessibilityLabel: String {
-        var label = "\(weeklyVolumeValue)\(weeklyVolumeUnit.map { " \($0)" } ?? ""), \(weeklyVolumeLabel)"
-        if let progress = lastWeekProgress {
-            label += ", \(progress.label)"
-        }
-        return label
-    }
-
-    var rirLabel: String {
-        guard let rir = averageRIR else { return "—" }
-        return rir.formatted(.number.precision(.fractionLength(1)))
-    }
-
-    var isRIROnTarget: Bool {
-        guard let rir = averageRIR else { return false }
-        return rir >= 1.0 && rir <= 3.0
-    }
-
-    private var weeklyVolumeValue: String {
-        let value = WeightFormatter.volumeValue(comparison.thisWeek.volume, unit: unit)
-        return comparison.thisWeek.volumeAvailability == .partial ? "\(value)+" :
-            (comparison.thisWeek.volumeAvailability == .unavailable ? "—" : value)
-    }
-
-    private var weeklyVolumeUnit: String? {
-        comparison.thisWeek.volumeAvailability == .unavailable ? nil : unit.symbol
-    }
-
-    private var weeklyVolumeLabel: String {
-        switch comparison.thisWeek.volumeAvailability {
-        case .complete: "Volume"
-        case .partial: "Known volume"
-        case .unavailable: "Volume unavailable"
+    private static let grain = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { renderer in
+        for x in 0 ..< 64 {
+            for y in 0 ..< 64 {
+                UIColor(white: 0, alpha: .random(in: 0 ... 1)).setFill()
+                renderer.fill(CGRect(x: x, y: y, width: 1, height: 1))
+            }
         }
     }
-}
 
-// MARK: - Week cadence strip
-
-/// Seven dots — the current locale week, Sunday-to-Saturday or
-/// Monday-to-Sunday per the user's calendar. A trained day is an
-/// ember: a radial-gradient orange disc with a soft glow. Everything
-/// else whispers so the trained days own the row — a past rest day
-/// is a small dim pip, a future rest day a faint hollow ring, an
-/// empty today a bright orange ring. Days with a PR gently pulsate —
-/// a soft ember breath that draws the eye to achievements. This is
-/// the streak's calendar DNA compressed to a single, glanceable row —
-/// History's signature.
-struct WeekCadenceStrip: View {
-    let workoutDays: Set<Date>
-    let prDays: Set<Date>
-
-    var calendar: Calendar {
-        .current
-    }
-
-    var weekDays: [Date] {
-        guard let interval = calendar.dateInterval(of: .weekOfYear, for: Date()) else { return [] }
-        return (0 ..< 7).compactMap { calendar.date(byAdding: .day, value: $0, to: interval.start) }
-    }
-
-    var body: some View {
+    private var controls: some View {
         HStack(spacing: 0) {
-            ForEach(weekDays, id: \.self) { day in
-                cell(for: day)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(month.start.formatted(.dateTime.month(.wide)).uppercased())
+                    .font(.title.bold()).tracking(-1)
+                Text(month.start.formatted(.dateTime.year()))
+                    .font(.subheadline.monospaced())
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
+            .scaleEffect(calendarScale, anchor: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(month.start.formatted(.dateTime.month(.wide).year()))
+            .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            Button("Previous month", systemImage: "chevron.backward") { move(-1) }
+                .disabled(!canGoBack)
+            Button("Next month", systemImage: "chevron.forward") { move(1) }
+                .disabled(!canGoForward)
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(MonthButtonStyle())
+    }
+
+    private func move(_ step: Int) {
+        guard step < 0 ? canGoBack : canGoForward,
+              let target = calendar.date(byAdding: .month, value: step, to: month.start) else { return }
+        selectedDay = nil
+        browsedMonth = calendar.isDate(target, equalTo: today, toGranularity: .month) ? nil : target
+    }
+
+    private var weekdays: some View {
+        HStack(spacing: 0) {
+            ForEach(WeekdayLabels.ordered(calendar), id: \.self) { day in
+                Text(WeekdayLabels.veryShort(day, calendar))
+                    .font(.caption.monospaced().bold())
+                    .scaleEffect(calendarScale)
                     .frame(maxWidth: .infinity)
             }
         }
+        .padding(.vertical, 4)
+        .accessibilityHidden(true)
     }
 
-    func cell(for day: Date) -> some View {
-        let start = calendar.startOfDay(for: day)
-        let isWorkout = workoutDays.contains(start)
-        let isPR = prDays.contains(start)
-
-        return VStack(spacing: Space.sm) {
-            Text(day, format: .dateTime.weekday(.narrow))
-                .font(Typography.caption)
-                .foregroundStyle(isWorkout ? Ink.secondary : Ink.primary.opacity(Opacity.soft))
-            CadenceDot(
-                isWorkout: isWorkout,
-                isPR: isPR
-            )
+    private var days: some View {
+        let offset = (calendar.component(.weekday, from: month.start) - calendar.firstWeekday + 7) % 7
+        let count = calendar.range(of: .day, in: .month, for: month.start)?.count ?? 0
+        return VStack(spacing: 0) {
+            ForEach(0 ..< ((offset + count + 6) / 7), id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0 ..< 7, id: \.self) { column in
+                        let index = row * 7 + column - offset
+                        if (0 ..< count).contains(index),
+                           let date = calendar.date(byAdding: .day, value: index, to: month.start)
+                        {
+                            day(calendar.startOfDay(for: date))
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+                .frame(height: max(44, cell * calendarScale))
+            }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.formatted(.dateTime.weekday(.wide)))
-        .accessibilityValue(isWorkout ? (isPR ? "Trained, personal record" : "Trained") : "Rest")
+    }
+
+    @ViewBuilder
+    private func day(_ date: Date) -> some View {
+        let count = counts[date, default: 0]
+        let selected = selectedDay == date
+        let isToday = calendar.isDate(date, inSameDayAs: today)
+        let label = Text(date.formatted(.dateTime.day()))
+            .font(.system(size: cell * 0.50, weight: count > 0 ? .bold : date > today ? .regular : .medium))
+            .tracking(-1)
+            .foregroundStyle(isToday ? Color.black : selected ? amber : count > 0 ? .orange : .black)
+            .frame(width: cell, height: cell)
+            .background {
+                if count > 0 {
+                    stamp
+                }
+                if isToday {
+                    Circle().fill(amber).scaleEffect(0.73)
+                }
+            }
+            .overlay {
+                if selected {
+                    Circle().strokeBorder(amber, lineWidth: 2)
+                }
+            }
+            .scaleEffect(calendarScale)
+            .frame(maxWidth: .infinity)
+            .frame(height: max(44, cell * calendarScale))
+            .contentShape(Rectangle())
+        let name = date.formatted(.dateTime.weekday(.wide).month(.wide).day())
+        if count > 0 {
+            Button { selectedDay = selected ? nil : date } label: { label }
+                .buttonStyle(.plain)
+                .accessibilityLabel((isToday ? "Today, " : "") + name)
+                .accessibilityValue(CountLabel.string(count, "workout"))
+                .accessibilityIdentifier(date == counts.keys.max() ? "historyTrainingDayLatest" : "historyTrainingDay")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityHint(selected ? "Shows all workouts" : "Filters workouts to this day")
+        } else {
+            label.accessibilityLabel((isToday ? "Today, " : "") + name)
+        }
+    }
+
+    private var stamp: some View {
+        Canvas { context, size in
+            let radius = size.width / 2
+            context.translateBy(x: radius, y: radius)
+            context.rotate(by: .degrees(-18))
+            var dots = Path()
+            for column in -6 ... 6 {
+                for row in -6 ... 6 {
+                    let x = CGFloat(column) * radius / 6
+                    let y = CGFloat(row) * radius / 6
+                    let distance = hypot(x, y) / radius
+                    guard distance <= 1, distance > 0.64 else { continue }
+                    let r = radius * (0.047 + (1 - distance) * 0.19)
+                    dots.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+                }
+            }
+            context.fill(dots, with: .color(.black))
+        }
+        .background(Circle().fill(.black).scaleEffect(0.73))
+        .frame(width: cell, height: cell)
+    }
+}
+
+private struct MonthButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            .opacity(enabled ? (configuration.isPressed ? 0.6 : 1) : 0.32)
     }
 }
 
@@ -233,124 +276,6 @@ struct SupersetTag: View {
         .padding(.vertical, 1)
         .overlay(Capsule().stroke(Tint.primaryDim, lineWidth: 1))
         .accessibilityLabel("Superset position \(tag)")
-    }
-}
-
-// MARK: - Date grouping
-
-/// One contiguous bucket of sessions in the history list. Carries
-/// its own header (e.g. "TODAY · 2 workouts") plus the row style
-/// the section should render with.
-struct HistoryDateGroup: Identifiable {
-    enum Style { case rich, compact }
-
-    let id: String
-    let title: String
-    let subtitle: String
-    let style: Style
-    let sessions: [WorkoutSession]
-
-    /// Internal classification key for grouping sessions into the
-    /// five bucket flavors we render. Hashable so we can look up
-    /// existing buckets without re-iterating the accumulator.
-    fileprivate enum Bucket: Hashable {
-        case today, yesterday, thisWeek, lastWeek, month(Date)
-    }
-
-    /// Build a list of groups from the most-recent-first session list.
-    /// Today's sessions get the rich style; everything else compact.
-    static func build(
-        from sessions: [WorkoutSession],
-        now: Date = Date(),
-        calendar: Calendar = .current
-    ) -> [HistoryDateGroup] {
-        guard !sessions.isEmpty else { return [] }
-
-        let today = calendar.startOfDay(for: now)
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
-        let thisWeekRange = calendar.dateInterval(of: .weekOfYear, for: now)
-        let lastWeekRange: DateInterval? = {
-            guard let thisWeek = thisWeekRange,
-                  let lastWeekStart = calendar.date(byAdding: .weekOfYear, value: -1, to: thisWeek.start)
-            else { return nil }
-            return calendar.dateInterval(of: .weekOfYear, for: lastWeekStart)
-        }()
-
-        var buckets: [(Bucket, [WorkoutSession])] = []
-        var bucketIndex: [Bucket: Int] = [:]
-        bucketIndex.reserveCapacity(min(sessions.count, 16))
-
-        func appendSession(_ session: WorkoutSession, into bucket: Bucket) {
-            if let idx = bucketIndex[bucket] {
-                buckets[idx].1.append(session)
-            } else {
-                bucketIndex[bucket] = buckets.count
-                buckets.append((bucket, [session]))
-            }
-        }
-
-        for session in sessions {
-            let date = session.date
-            let day = calendar.startOfDay(for: date)
-            let bucket: Bucket
-            if day == today {
-                bucket = .today
-            } else if day == yesterday {
-                bucket = .yesterday
-            } else if let thisWeek = thisWeekRange, thisWeek.contains(date) {
-                bucket = .thisWeek
-            } else if let lastWeek = lastWeekRange, lastWeek.contains(date) {
-                bucket = .lastWeek
-            } else {
-                let monthStart = calendar.dateInterval(of: .month, for: date)?.start ?? date
-                bucket = .month(monthStart)
-            }
-            appendSession(session, into: bucket)
-        }
-
-        return buckets.map { bucket, bucketSessions in
-            let isRich = if case .today = bucket {
-                true
-            } else {
-                false
-            }
-            return HistoryDateGroup(
-                id: id(for: bucket),
-                title: title(for: bucket),
-                subtitle: subtitle(for: bucketSessions),
-                style: isRich ? .rich : .compact,
-                sessions: bucketSessions
-            )
-        }
-    }
-
-    fileprivate static func id(for bucket: Bucket) -> String {
-        switch bucket {
-        case .today: "today"
-        case .yesterday: "yesterday"
-        case .thisWeek: "thisWeek"
-        case .lastWeek: "lastWeek"
-        case let .month(date): "month-\(Int(date.timeIntervalSince1970))"
-        }
-    }
-
-    fileprivate static func title(for bucket: Bucket) -> String {
-        switch bucket {
-        case .today: return "Today"
-        case .yesterday: return "Yesterday"
-        case .thisWeek: return "Earlier this week"
-        case .lastWeek: return "Last week"
-        case let .month(date):
-            let month = Date.FormatStyle.dateTime.month(.wide)
-            return Calendar.current.isDate(date, equalTo: Date(), toGranularity: .year)
-                ? date.formatted(month)
-                : date.formatted(month.year())
-        }
-    }
-
-    static func subtitle(for sessions: [WorkoutSession]) -> String {
-        let count = sessions.count
-        return CountLabel.string(count, "workout")
     }
 }
 

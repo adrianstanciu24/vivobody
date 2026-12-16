@@ -2,13 +2,9 @@
 //  HistoryScreenSections.swift
 //  vivobody
 //
-//  Section view builders and derived/computed properties for
-//  HistoryContent, extracted from the main file. The body and
-//  stored properties remain in HistoryScreen.swift; the rendering
-//  helpers and derived state live here.
+//  The current month keeps the paged archive below it; explicit filters show just their matching receipts.
 //
 
-import SwiftData
 import SwiftUI
 import VivoKit
 
@@ -38,90 +34,114 @@ extension HistoryContent {
     // MARK: - Content
 
     func content(navigation: BrowserNavigation<UUID>) -> some View {
-        let groups = groupedSessions
-        let prSet = sessionsWithPR
-        let comparison = recentSessions.weeklyComparison()
+        let byDay = Dictionary(grouping: monthSessions) { calendar.startOfDay(for: $0.date) }
+        let visible = selectedDay.map { byDay[$0] ?? [] } ?? monthSessions
+        let includeArchive = selectedDay == nil && browsedMonth == nil
+        let earlier = includeArchive ? sessions.filter { $0.date < month.start } : []
+        let groups = Dictionary(grouping: earlier) {
+            calendar.dateInterval(of: .month, for: $0.date)?.start ?? $0.date
+        }
 
-        return ScrollView {
-            LazyVStack(alignment: .leading, spacing: Space.section) {
-                // Hidden until the current or prior week has activity, so a
-                // brand-new user doesn't see a "0 / 0 / 0" tile.
-                if comparison.hasAnyActivity {
-                    WeeklyHero(
-                        comparison: comparison,
-                        averageRIR: thisWeekAverageRIR,
-                        workoutDays: workoutDays,
-                        prDays: prDays,
-                        unit: unit
+        return GeometryReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    HistoryCalendar(
+                        month: month,
+                        today: today,
+                        earliest: oldestSessions.first?.date ?? month.start,
+                        counts: byDay.mapValues(\.count),
+                        showsTitle: !navigation.showsDetailBeside,
+                        topInset: navigation.showsDetailBeside ? 0 : proxy.safeAreaInsets.top,
+                        browsedMonth: $browsedMonth,
+                        selectedDay: $selectedDay
                     )
-                    .settleIn(0)
-                }
-
-                ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-                    DateGroupSection(
-                        group: group,
-                        unit: unit,
-                        prSessions: prSet,
-                        navigation: navigation,
-                        onDelete: { session in
-                            requestDeletion(of: session, navigation: navigation, fromDetail: false)
-                        }
+                    HistoryMonthStats(
+                        workouts: monthSessions.count,
+                        seconds: monthSessions.reduce(0) { $0 + max(0, $1.duration) },
+                        records: monthSessions.reduce(0) { $0 + appState.analytics.prExerciseIDs(for: $1.id).count },
+                        besideDetail: navigation.showsDetailBeside
                     )
-                    .settleIn(index + 1)
+                    .padding(.horizontal, Space.gutter)
+                    logHeader
+                        .padding(.top, navigation.showsDetailBeside ? 0 : Space.md)
+                    if visible.isEmpty {
+                        Text("No workouts this month")
+                            .foregroundStyle(Ink.secondary)
+                            .padding(Space.gutter)
+                    }
+                    rows(visible, navigation: navigation)
+                    ForEach(groups.keys.sorted(by: >), id: \.self) { date in
+                        Text(date.formatted(.dateTime.month(.wide).year()))
+                            .font(.title2.bold())
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("historyArchiveMonth")
+                            .padding(Space.gutter)
+                        rows(groups[date] ?? [], navigation: navigation)
+                    }
+                    if includeArchive, hasMoreSessions {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, Space.lg)
+                            .id(earlier.last?.id ?? sessions.last?.id)
+                            .onAppear(perform: loadMoreSessions)
+                            .accessibilityLabel("Loading older workouts")
+                    }
                 }
+                .padding(.bottom, Space.xxl)
+            }
+            .background(Surface.instrument)
+            .ignoresSafeArea(.container, edges: navigation.showsDetailBeside ? [] : .top)
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
+        }
+    }
 
-                // Keyset-style paging: the trigger materializes only
-                // once the lazy stack actually reaches the bottom of
-                // the loaded window, then the parent raises the fetch
-                // limit by one page.
-                if hasMoreSessions {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, Space.lg)
-                        .onAppear(perform: loadMoreSessions)
-                        .accessibilityLabel("Loading older workouts")
+    private var logHeader: some View {
+        HStack {
+            Text(selectedDay?.formatted(.dateTime.month(.wide).day()) ?? "Workouts")
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if selectedDay != nil {
+                Button("Show all") { selectedDay = nil }
+                    .frame(minHeight: 44)
+                    .foregroundStyle(Tint.primaryText)
+            } else {
+                Text(month.start.formatted(.dateTime.month(.wide)).uppercased())
+                    .font(.caption.monospaced())
+                    .tracking(1)
+                    .foregroundStyle(Ink.secondary)
+            }
+        }
+        .frame(minHeight: 44)
+        .padding(.horizontal, Space.gutter)
+    }
+
+    private func rows(_ workouts: [WorkoutSession], navigation: BrowserNavigation<UUID>) -> some View {
+        ForEach(workouts, id: \.id) { session in
+            Button {
+                navigation.open(session.id)
+            } label: {
+                SessionRow(
+                    session: session,
+                    unit: unit,
+                    hasPR: appState.analytics.prSessionIDs.contains(session.id),
+                    besideDetail: navigation.showsDetailBeside
+                )
+            }
+            .buttonStyle(.plain)
+            .browserRowSelection(navigation.isHighlighted(session.id))
+            .contextMenu {
+                Button(role: .destructive) {
+                    requestDeletion(of: session, navigation: navigation, fromDetail: false)
+                } label: {
+                    Label("Delete workout", systemImage: "trash")
                 }
             }
-            .padding(.top, Space.xs)
-            .padding(.bottom, Space.xxl)
+            .accessibilityHint("Opens workout details")
+            .accessibilityAction(named: "Delete workout") {
+                requestDeletion(of: session, navigation: navigation, fromDetail: false)
+            }
+            .padding(.horizontal, Space.gutter)
         }
-        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .scrollEdgeEffectStyle(.soft, for: .bottom)
-    }
-
-    // MARK: - Derived
-
-    /// Grouped sessions, ordered most-recent bucket first. Buckets:
-    /// Today, Yesterday, Earlier this week, Last week, then by
-    /// calendar month for anything older.
-    var groupedSessions: [HistoryDateGroup] {
-        HistoryDateGroup.build(from: sessions)
-    }
-
-    /// IDs of sessions in which at least one exercise hit a new
-    /// all-time strength record at the moment it was logged — read
-    /// from the shared analytics cache, which performs the archive
-    /// walk once per data change instead of on every render.
-    var sessionsWithPR: Set<UUID> {
-        appState.analytics.prSessionIDs
-    }
-
-    /// Every recent calendar day (start-of-day) on which at least one
-    /// session was logged. Drives the week-cadence strip in the hero,
-    /// which only renders the current week.
-    var workoutDays: Set<Date> {
-        recentSessions.trainingDays()
-    }
-
-    /// Days (start-of-day) on which a PR was set. Passed to the
-    /// cadence strip so PR dots can pulsate.
-    var prDays: Set<Date> {
-        recentSessions.prDays(prSessionIDs: sessionsWithPR)
-    }
-
-    /// Mean reps-in-reserve over this week's rated sets; nil when none.
-    var thisWeekAverageRIR: Double? {
-        recentSessions.averageRIR()
     }
 }

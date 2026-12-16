@@ -2,220 +2,114 @@
 //  HistoryDateGroupSection.swift
 //  vivobody
 //
-//  One date bucket of the History log and the session rows inside it.
-//  A row opens its session through the History browser: a push in
-//  compact width, a selection beside the list in regular width, where
-//  the row drops its push chevron, stacks its metric under its identity
-//  to fit the narrower column, and shows the selection mark instead.
-//  A long press on a row offers Delete.
+//  Monthly totals count individual records while each receipt shows a single PR badge.
 //
 
 import SwiftUI
 import VivoKit
 
-// MARK: - Date group section
+struct HistoryMonthStats: View {
+    let workouts: Int
+    let seconds: TimeInterval
+    let records: Int
+    let besideDetail: Bool
 
-/// One date bucket as a ledger block: the `SectionHeader` stays on
-/// black, the bucket's rows sit together inside a single content
-/// card with inset hairlines between them. Today's card uses the
-/// bright surface so the freshest sessions lift off the screen.
-struct DateGroupSection: View {
-    let group: HistoryDateGroup
-    let unit: WeightUnit
-    let prSessions: Set<UUID>
-    let navigation: BrowserNavigation<UUID>
-    let onDelete: (WorkoutSession) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(title: group.title, trailing: group.subtitle)
+        let minutes = Int(seconds / 60)
+        let time = minutes == 0 && seconds > 0 ? "<1m" : minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h \(minutes % 60)m"
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 0))
+        layout {
+            stat("\(workouts)", workouts == 1 ? "Workout" : "Workouts")
+            separation
+            stat(time, "Training time")
+                .accessibilityLabel("Training time, \(Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide)))")
+            separation
+            stat("\(records)", records == 1 ? "Record" : "Records")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, besideDetail ? Space.sm : Space.lg)
+        .overlay(alignment: .bottom) { Divider() }
+    }
 
-            VStack(spacing: 0) {
-                ForEach(Array(group.sessions.enumerated()), id: \.element.id) { index, session in
-                    if index > 0 {
-                        rowDivider
-                    }
-                    Button {
-                        navigation.open(session.id)
-                    } label: {
-                        SessionRow(
-                            session: session,
-                            unit: unit,
-                            hasPR: prSessions.contains(session.id),
-                            prominent: group.style == .rich,
-                            besideDetail: navigation.showsDetailBeside
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .browserRowSelection(navigation.isHighlighted(session.id))
-                    .contextMenu {
-                        Button(role: .destructive) {
-                            onDelete(session)
-                        } label: {
-                            Label("Delete workout", systemImage: "trash")
-                        }
-                    }
-                    .accessibilityHint("Opens workout details")
-                    .accessibilityAction(named: "Delete workout") {
-                        onDelete(session)
-                    }
-                }
-            }
-            .contentCard(bright: group.style == .rich)
+    @ViewBuilder
+    private var separation: some View {
+        if !typeSize.isAccessibilitySize {
+            Spacer(minLength: 4)
+            Divider().frame(height: 44)
+            Spacer(minLength: 4)
         }
     }
 
-    /// In-card hairline between rows, inset so it never runs into
-    /// the card's rounded corners.
-    var rowDivider: some View {
-        Rectangle()
-            .fill(Surface.edge)
-            .frame(height: 0.5)
-            .padding(.horizontal, Space.lg)
-            .accessibilityHidden(true)
+    private func stat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value)
+                .font(.system(.largeTitle, weight: .semibold))
+                .tracking(-1.4)
+                .monospacedDigit()
+            Text(label.uppercased())
+                .font(.caption.monospaced())
+                .tracking(1)
+                .foregroundStyle(Ink.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(value) \(label)")
     }
 }
 
-// MARK: - Session row
-
-/// One archived session as a row inside a date-group card. The left
-/// column carries identity (a workout title for today, a date for
-/// earlier sessions) plus a muscle/time meta line; the right column
-/// anchors its honest receipt metric in monospace. `prominent` (today's
-/// sessions) enlarges the numeral and promotes the title. A PR adds
-/// the lone accent: a small outlined tag beside the title.
-/// `besideDetail` rows select a receipt shown next to the list: the
-/// column is too narrow for the numeral to share a line with the
-/// identity, so the metric moves under it and the push chevron goes.
 struct SessionRow: View {
     let session: WorkoutSession
     let unit: WeightUnit
     let hasPR: Bool
-    let prominent: Bool
     let besideDetail: Bool
 
-    var muscleTags: [MuscleGroup] {
-        session.distinctMuscleGroupsInOrder
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let receiptMetric = session.primaryReceiptMetric(unit: unit)
-
-        HStack(alignment: .center, spacing: Space.lg) {
-            if besideDetail {
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    identity
-                    metric(receiptMetric)
+        let metric = session.primaryReceiptMetric(unit: unit, volumeDisplayStyle: .full)
+        let suffix = metric.kind == .reps ? "reps" : metric.unit
+        let value = metric.value + (metric.qualifier ?? "") + (suffix.map { " " + $0 } ?? "")
+        let duration = session.duration < 60 ? "<1 min" : "\(Int(session.duration / 60)) min"
+        let sets = CountLabel.string(session.totalSets, "set")
+        let title = session.distinctMuscleGroupsInOrder.workoutTitle
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(spacing: Space.lg))
+        layout {
+            VStack(spacing: 2) {
+                Text(session.date.formatted(.dateTime.weekday(.abbreviated)).uppercased())
+                    .font(.caption.monospaced())
+                    .foregroundStyle(Ink.secondary)
+                Text(session.date.formatted(.dateTime.day()))
+                    .font(.title2.bold())
+            }
+            .frame(minWidth: 36)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack {
+                    Text(title).font(.title3.bold())
+                    if hasPR {
+                        PRTag()
+                    }
                 }
+                Text("\(duration) · \(sets) · \(value)")
+                    .font(.subheadline)
+                    .foregroundStyle(Ink.secondary)
+            }
+            if !typeSize.isAccessibilitySize {
                 Spacer(minLength: 0)
-            } else {
-                identity
-                Spacer(minLength: Space.sm)
-                metric(receiptMetric)
-                chevron
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: prominent ? 72 : Space.rowMin, alignment: .leading)
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.md)
-        .contentShape(Rectangle())
-        .accessibilityIdentifier("historySessionRow")
-        .accessibilityElement(children: .combine)
-    }
-
-    var identity: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(spacing: Space.sm) {
-                Text(titleLine)
-                    .font(prominent ? Typography.title : Typography.sectionHeading)
-                    .foregroundStyle(Ink.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                if hasPR {
-                    prBadge
+                if !besideDetail {
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Tint.primaryText)
                 }
             }
-            Text(metaLine)
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
-    }
-
-    /// The receipt metric is supporting context, not the headline — kept a calm
-    /// grayscale numeral so the workout's identity (name + muscle
-    /// fingerprint) leads. The accent lives only in the rare PR
-    /// badge, never on every line.
-    func metric(_ receiptMetric: WorkoutReceiptMetric) -> some View {
-        HStack(alignment: .lastTextBaseline, spacing: 4) {
-            Text(receiptMetric.value + (receiptMetric.qualifier ?? ""))
-                .font(prominent ? Typography.statValue : Typography.metricInline)
-                .foregroundStyle(Ink.secondary)
-                .monospacedDigit()
-            if let receiptUnit = receiptMetric.kind == .reps ? "reps" : receiptMetric.unit {
-                Text(receiptUnit)
-                    .font(Typography.metricUnit)
-                    .foregroundStyle(Ink.tertiary)
-            }
-        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.vertical, besideDetail ? Space.sm : Space.lg)
+        .overlay(alignment: .bottom) { Rectangle().fill(Surface.edge).frame(height: 0.5) }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(receiptMetric.accessibilityLabel)
-    }
-
-    var chevron: some View {
-        Image(systemName: "chevron.right")
-            .font(Typography.caption)
-            .foregroundStyle(Ink.quaternary)
-            .accessibilityHidden(true)
-    }
-
-    /// The lone accent in the list: the shared outlined "PR" tag next
-    /// to a session that set a new top weight. Replaces the old
-    /// practice of flooding the whole volume numeral orange, which
-    /// made every row shout.
-    var prBadge: some View {
-        PRTag()
-    }
-
-    /// Today's rows lead with the workout's muscle identity; earlier
-    /// rows lead with their date.
-    var titleLine: String {
-        prominent ? workoutTitle : dateLine
-    }
-
-    /// Secondary line: the session's muscle fingerprint followed by
-    /// the time it was logged. The fingerprint is what stops a column
-    /// of "Full body" rows from reading as identical — you can see at
-    /// a glance which regions each session actually hit — while the
-    /// time distinguishes multiple sessions on the same day.
-    var metaLine: String {
-        "\(muscleFingerprint)  ·  \(timeString)"
-    }
-
-    var workoutTitle: String {
-        muscleTags.workoutTitle
-    }
-
-    /// Up to two muscle groups, in worked order, with a "+N" tail
-    /// when the session spans more — capped short enough that the
-    /// trailing time never truncates inside the card. Gives even a
-    /// generic "Full body" row a legible signature of what was
-    /// actually trained.
-    var muscleFingerprint: String {
-        let names = muscleTags.map(\.displayName)
-        switch names.count {
-        case 0: return "Workout"
-        case 1, 2: return names.joined(separator: " · ")
-        default: return names.prefix(2).joined(separator: " · ") + " +\(names.count - 2)"
-        }
-    }
-
-    var dateLine: String {
-        WorkoutDateLine.day(session.date)
-    }
-
-    var timeString: String {
-        WorkoutDateLine.time(session.date)
+        .accessibilityLabel([session.date.formatted(date: .abbreviated, time: .shortened), title, duration, sets, metric.accessibilityLabel].joined(separator: ", ") + (hasPR ? ", Personal record" : ""))
+        .accessibilityIdentifier("historySessionRow")
     }
 }

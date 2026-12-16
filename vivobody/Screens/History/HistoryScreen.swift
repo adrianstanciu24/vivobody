@@ -2,38 +2,7 @@
 //  HistoryScreen.swift
 //  vivobody
 //
-//  Live list of every archived workout, rendered as a training log
-//  with one focal object at the top: the week hero, the screen's
-//  only standalone surface. Inside it the hierarchy is volume-led —
-//  the week's tonnage as a huge monospaced numeral, then the
-//  seven-dot cadence strip (ember dots on trained days, a ring on
-//  today), then Avg RIR and workout count as compact secondary
-//  stats. The colored trend delta stays pinned to the header.
-//
-//  Below the hero, sessions are grouped by date bucket (Today /
-//  Yesterday / This Week / Last Week / month). Each bucket is a
-//  ledger block: a SectionHeader on black, then the bucket's rows
-//  inside one shared content card with inset hairlines — Today's
-//  card uses the bright surface so the freshest sessions lift.
-//
-//    • Today — elevated rows: workout title + meta on the left, a
-//      larger volume numeral on the right.
-//    • Earlier — same row, tighter: date + muscle summary + time on
-//      the left, a smaller volume numeral on the right.
-//
-//  PR sessions carry a small outlined "PR" tag beside the title —
-//  the lone accent in the list, so it never dilutes.
-//
-//  Tapping any row opens a detail view that reuses
-//  WorkoutSummaryCard — the same "receipt" the user saw at the end
-//  of the workout, now as a permanent record. In compact width the
-//  receipt pushes over the list; in regular width it shows beside the
-//  list, with the newest session selected until the user picks another.
-//
-//  A workout is deleted from its row's long-press menu or the receipt's
-//  options menu, after a confirmation. CloudKit mirrors the delete to
-//  the user's other devices. The receipt's options menu also opens the
-//  workout in the workout screen for editing.
+//  Month queries and receipt selection share a lifetime across compact and split navigation.
 //
 
 import SwiftData
@@ -45,8 +14,18 @@ struct HistoryScreen: View {
 
     static let pageSize = 60
 
+    @Environment(\.calendar) private var calendar
+    @State private var browsedMonth: Date?
+    @State private var today = Date.now
+
     var body: some View {
-        HistoryContent(appState: appState)
+        let anchor = browsedMonth ?? today
+        if let interval = calendar.dateInterval(of: .month, for: anchor) {
+            HistoryContent(appState: appState, month: interval, today: today, browsedMonth: $browsedMonth)
+                .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+                    today = .now
+                }
+        }
     }
 }
 
@@ -77,15 +56,21 @@ struct HistoryContent: View {
     /// therefore invisible to this query.
     @Query private var newestSessions: [WorkoutSession]
 
-    /// Sessions from the start of last week onward (with a one-day
-    /// pad for boundary-spanning workouts) — everything the weekly
-    /// hero needs, without touching the older archive.
-    @Query var recentSessions: [WorkoutSession]
+    let month: DateInterval
+    let today: Date
+    @Binding var browsedMonth: Date?
+    @State var selectedDay: Date?
+    @Environment(\.calendar) var calendar
+    @Query var monthSessions: [WorkoutSession]
+    @Query var oldestSessions: [WorkoutSession]
 
     /// Only the empty archive's start reads these.
     @Query private var templates: [WorkoutTemplate]
 
-    init(appState: AppState) {
+    init(appState: AppState, month: DateInterval, today: Date, browsedMonth: Binding<Date?>) {
+        self.month = month
+        self.today = today
+        _browsedMonth = browsedMonth
         self.appState = appState
 
         var newest = FetchDescriptor<WorkoutSession>(
@@ -95,17 +80,20 @@ struct HistoryContent: View {
         newest.fetchLimit = HistoryScreen.pageSize
         _newestSessions = Query(newest)
 
-        let calendar = Calendar.current
-        let thisWeekStart = calendar
-            .dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
-        let cutoff = calendar
-            .date(byAdding: .day, value: -8, to: thisWeekStart) ?? thisWeekStart
-        _recentSessions = Query(
+        let start = month.start
+        let end = month.end
+        _monthSessions = Query(
             filter: #Predicate<WorkoutSession> {
-                $0.completedAt != nil && $0.startedAt >= cutoff
+                $0.completedAt != nil && $0.completedAt! >= start && $0.completedAt! < end
             },
             sort: [SortDescriptor(\.completedAt, order: .reverse)]
         )
+        var oldest = FetchDescriptor<WorkoutSession>(
+            predicate: #Predicate { $0.completedAt != nil },
+            sortBy: [SortDescriptor(\.completedAt)]
+        )
+        oldest.fetchLimit = 1
+        _oldestSessions = Query(oldest)
     }
 
     var body: some View {
@@ -119,6 +107,8 @@ struct HistoryContent: View {
             }
             .screenBackground()
             .navigationTitle("History")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(sessions.isEmpty || navigation.showsDetailBeside ? .visible : .hidden, for: .navigationBar)
         } detail: { id, navigation in
             sessionDetail(for: id, navigation: navigation)
         }
@@ -141,6 +131,23 @@ struct HistoryContent: View {
             // which the live first-page query cannot see.
             pruneRemovedOlderSessions()
             reconcileSelection()
+        }
+        .onChange(of: selectedDay) { _, day in
+            if let day, let session = monthSessions.first(where: { calendar.isDate($0.date, inSameDayAs: day) }) {
+                selectedSessionID = session.id
+            }
+        }
+        .onChange(of: month) { _, _ in
+            selectedDay = nil
+            selectedSessionID = monthSessions.first?.id
+        }
+        .onChange(of: monthSessions.map(\.id)) { _, _ in
+            if let selectedDay, !monthSessions.contains(where: { calendar.isDate($0.date, inSameDayAs: selectedDay) }) {
+                self.selectedDay = nil
+            }
+            if let oldest = oldestSessions.first, oldest.date >= month.end {
+                browsedMonth = nil
+            }
         }
         .alert(
             "Delete this workout?",
@@ -193,7 +200,7 @@ struct HistoryContent: View {
     /// workout reset the paging, is still archived and stays selected. A
     /// failed lookup also keeps it: only a confirmed absence is a removal.
     private func reconcileSelection() {
-        let loaded = sessions
+        let loaded = browsedMonth == nil ? sessions : monthSessions
         selectedSessionID = BrowserSelection.retainOrFirst(
             selectedSessionID,
             isValid: { id in loaded.contains { $0.id == id } || mayStillBeArchived(id) },
@@ -336,7 +343,7 @@ struct HistoryContent: View {
 
     /// The next older workout, or the newer one when the oldest goes.
     private func neighbor(of id: UUID) -> UUID? {
-        let loaded = sessions
+        let loaded = browsedMonth == nil ? sessions : monthSessions
         guard let index = loaded.firstIndex(where: { $0.id == id }) else { return nil }
         if loaded.indices.contains(index + 1) {
             return loaded[index + 1].id

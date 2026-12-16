@@ -1,0 +1,25 @@
+{
+  "name": "history-calendar",
+  "launch": {
+    "reset": true,
+    "tab": "history",
+    "arguments": ["-years", "--static-body"]
+  },
+  "steps": [
+    {"tap": {"label": "Previous month", "role": "AXButton"}},
+    {"tap": {"identifier": "historyTrainingDayLatest", "role": "AXButton"}},
+    {"wait": {"label": "Show all", "role": "AXButton"}},
+    {"tap": {"label": "Show all", "role": "AXButton"}},
+    {"waitAbsent": {"label": "Show all"}},
+    {"tap": {"label": "Next month", "role": "AXButton"}},
+    {"wait": {"label": "Next month", "enabled": false}},
+    {"swipe": {"direction": "right", "count": 1, "lane": {"label": "Previous month"}}}
+  ],
+  "required": [
+    {"label": "History", "role": "AXHeading"},
+    {"label": "Next month", "enabled": true},
+    {"identifier": "historyTrainingDayLatest", "role": "AXButton"},
+    {"identifierContains": "historySessionRow", "role": "AXButton"}
+  ],
+  "forbiddenLogs": ["event=storage.open outcome=fallback_memory"]
+}

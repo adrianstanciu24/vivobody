@@ -130,7 +130,7 @@ Scenario files: 235.
 | [duo-active-split](duo-active-split.json) | today | `--ui-test-active-partial --static-body -settings.weightUnit lb` |
 | [duo-history-empty](duo-history-empty.json) | history | `--static-body -settings.weightUnit lb` |
 | [duo-history-split-accessibility](duo-history-split-accessibility.json) | history | `--seed-history --static-body -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
-| [duo-history-split-years](duo-history-split-years.json) | history | `--static-body -settings.weightUnit lb` |
+| [duo-history-split-years](duo-history-split-years.json) | history | `--static-body -settings.weightUnit lb`, then `-years` and scroll to an older archive month |
 | [duo-history-split](duo-history-split.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
 | [duo-insights-columns-accessibility](duo-insights-columns-accessibility.json) | insights | `--ui-test-insights-showcase -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [duo-insights-columns-balance](duo-insights-columns-balance.json) | insights | `--ui-test-insights-showcase` |
@@ -173,6 +173,7 @@ Scenario files: 235.
 | [exercise-execution-unilateral-reps](exercise-execution-unilateral-reps.json) | library | None declared |
 | [exercise-picker-training-role-filters](exercise-picker-training-role-filters.json) | today | `--static-body` |
 | [exercise-substitution-sheet](exercise-substitution-sheet.json) | today | `--ui-test-active-replaceable` |
+| [history-calendar](history-calendar.json) | history | `-years --static-body` |
 | [history-delete-workout](history-delete-workout.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
 | [history-edit-workout](history-edit-workout.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
 | [history-edit-add-exercise](history-edit-add-exercise.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
