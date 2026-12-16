@@ -5,7 +5,8 @@
     "tab": "library",
     "arguments": [
       "--seed-templates",
-      "--ui-test-strength-routine-builder"
+      "--ui-test-strength-routine-builder",
+      "--static-body"
     ]
   },
   "steps": [
@@ -58,15 +59,20 @@
       }
     },
     {
-      "wait": {
-        "label": "Templates",
-        "value": "Not selected"
+      "openURL": "vivobody://today"
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
       }
     },
     {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
@@ -80,20 +86,24 @@
     {
       "relaunch": {
         "reset": false,
-        "tab": "library",
-        "arguments": []
+        "tab": "today",
+        "arguments": [
+          "--static-body"
+        ]
       }
     },
     {
-      "wait": {
-        "label": "Templates",
-        "value": "Not selected"
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
       }
     },
     {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {

@@ -6,7 +6,7 @@
     "arguments": ["--static-body", "-settings.appearance", "dark"]
   },
   "steps": [
-    {"wait": {"label": "Exercises", "value": "Selected"}},
+    {"wait": {"identifier": "libraryFilters"}},
     {"scrollTo": {"selector": {"labelRegex": "^Active Straight-Leg Raise,"}, "direction": "up", "maxSwipes": 50}},
     {"tap": {"labelRegex": "^Active Straight-Leg Raise,"}},
     {"wait": {"label": "STRENGTH · REPS"}},

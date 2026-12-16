@@ -2,19 +2,24 @@
   "name": "exercise-picker-training-role-filters",
   "launch": {
     "reset": true,
-    "tab": "library"
+    "tab": "today",
+    "arguments": [
+      "--static-body"
+    ]
   },
   "steps": [
     {
-      "wait": {
-        "label": "Templates",
-        "value": "Not selected"
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
       }
     },
     {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {

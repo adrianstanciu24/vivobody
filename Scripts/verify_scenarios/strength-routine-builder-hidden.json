@@ -2,10 +2,27 @@
   "name": "strength-routine-builder-hidden",
   "launch": {
     "reset": true,
-    "tab": "library",
-    "arguments": []
+    "tab": "today",
+    "arguments": [
+      "--static-body",
+      "--static-body"
+    ]
   },
   "steps": [
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
+      }
+    },
     {
       "wait": {
         "label": "No templates yet"
@@ -32,8 +49,25 @@
     {
       "relaunch": {
         "reset": true,
-        "tab": "library",
-        "arguments": ["--seed-templates"]
+        "tab": "today",
+        "arguments": [
+          "--static-body",
+          "--seed-templates"
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
+      "tap": {
+        "identifier": "todayTemplates"
       }
     },
     {

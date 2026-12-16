@@ -2,8 +2,9 @@
   "name": "template-starting-loads-accessibility",
   "launch": {
     "reset": true,
-    "tab": "library",
+    "tab": "today",
     "arguments": [
+      "--static-body",
       "--ui-test-template-starting-loads",
       "-settings.appearance",
       "dark",
@@ -15,9 +16,17 @@
   },
   "steps": [
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {

@@ -2,30 +2,35 @@
   "name": "library-training-role-filters",
   "launch": {
     "reset": true,
-    "tab": "library"
+    "tab": "library",
+    "arguments": [
+      "--static-body"
+    ]
   },
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterPush"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterPush"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Push"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
@@ -46,28 +51,31 @@
       }
     },
     {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterPull"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+      "tap": {
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterPull"
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Pull"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
       "assert": {
         "required": [
           {
-            "identifier": "libraryExerciseFilterPull",
-            "value": "Selected"
+            "identifier": "libraryFilters",
+            "value": "Pull"
           },
           {
             "labelContains": "Barbell Pullover"

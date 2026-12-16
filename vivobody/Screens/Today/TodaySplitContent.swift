@@ -55,11 +55,7 @@ extension TodayScreen {
     private func detailsPane(upNext: UpNext) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                // Up next leads this pane, so without it nothing sits above
-                // Consistency to divide from.
-                if barSession == nil {
-                    upNextSection(upNext)
-                }
+                workoutPlans(upNext)
                 consistencySection
                 lastWorkoutSection
             }

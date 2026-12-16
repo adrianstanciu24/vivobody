@@ -9,6 +9,37 @@
 import SwiftUI
 import VivoKit
 
+/// Refuse vertical pans before recognition. Checking the direction on release
+/// is too late for the enclosing Today scroll view to take over the gesture.
+private struct PreviewPan: UIGestureRecognizerRepresentable {
+    let step: (Int) -> Void
+
+    func makeCoordinator(converter _: CoordinateSpaceConverter) -> Coordinator {
+        Coordinator()
+    }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context _: Context) {
+        let distance = pan.translation(in: pan.view).x
+        if pan.state == .ended, abs(distance) >= 22 {
+            step(distance < 0 ? 1 : -1)
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return false }
+            let velocity = pan.velocity(in: pan.view)
+            return abs(velocity.x) > abs(velocity.y)
+        }
+    }
+}
+
 struct ThermalStage: View {
     let height: CGFloat
     let visible: Bool
@@ -147,11 +178,7 @@ struct ThermalStage: View {
             }
         }
         .contentShape(Rectangle())
-        .simultaneousGesture(DragGesture(minimumDistance: 22).onEnded { drag in
-            let delta = drag.translation
-            guard abs(delta.width) > abs(delta.height) else { return }
-            step(delta.width < 0 ? 1 : -1)
-        })
+        .gesture(PreviewPan(step: step))
     }
 
     private var legendLabel: String {

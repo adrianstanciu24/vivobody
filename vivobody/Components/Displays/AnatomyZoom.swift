@@ -18,6 +18,11 @@ struct AnatomyZoom: Equatable {
 
     init() {}
 
+    static var portrait: Self {
+        let pose = ThermalFocus.Pose.portrait
+        return Self(position: SCNVector3(pose.x, pose.y, 0), field: pose.field)
+    }
+
     init(position: SCNVector3, field: CGFloat) {
         scale = min(4, max(1, Self.tangent / tan(field * .pi / 360)))
         center = CGPoint(x: CGFloat(position.x), y: CGFloat(position.y))

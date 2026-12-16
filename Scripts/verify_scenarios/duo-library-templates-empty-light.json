@@ -3,7 +3,7 @@
   "interfaceRotation": "counterclockwise",
   "launch": {
     "reset": true,
-    "tab": "library",
+    "tab": "today",
     "arguments": [
       "--static-body",
       "-settings.weightUnit",
@@ -14,15 +14,17 @@
   },
   "steps": [
     {
-      "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
       }
     },
     {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
@@ -46,8 +48,8 @@
       "role": "AXButton"
     },
     {
-      "label": "Templates",
-      "value": "Selected"
+      "role": "AXTextField",
+      "value": "Search templates"
     }
   ],
   "forbidden": [

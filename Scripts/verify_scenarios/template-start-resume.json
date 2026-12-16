@@ -2,8 +2,9 @@
   "name": "template-start-resume",
   "launch": {
     "reset": true,
-    "tab": "library",
+    "tab": "today",
     "arguments": [
+      "--static-body",
       "--seed-templates",
       "-settings.appearance",
       "dark",
@@ -13,9 +14,17 @@
   },
   "steps": [
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
@@ -65,8 +74,9 @@
     {
       "relaunch": {
         "reset": false,
-        "tab": "library",
+        "tab": "today",
         "arguments": [
+          "--static-body",
           "--seed-templates",
           "-settings.appearance",
           "dark",
@@ -76,9 +86,17 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
@@ -103,8 +121,9 @@
     {
       "relaunch": {
         "reset": false,
-        "tab": "library",
+        "tab": "today",
         "arguments": [
+          "--static-body",
           "--seed-templates",
           "-settings.appearance",
           "dark",
@@ -114,9 +133,17 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {

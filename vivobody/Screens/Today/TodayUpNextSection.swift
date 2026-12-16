@@ -128,44 +128,39 @@ struct TodayUpNextSection<Destination: View>: View {
     }
 }
 
-/// Holds the Up next slot open when no saved template qualifies for a preview.
-/// It only opens Library, where templates are scheduled; the pinned bar stays
-/// the only way to start.
-struct TodayUpNextPlaceholder: View {
-    private static let caption = "Schedule a template in Library to see it here."
-
-    let onOpenLibrary: () -> Void
+struct TodayTemplatesLink: View {
+    let count: Int
+    let showScheduleHint: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            JournalHeading(title: "Up next", trailing: "None scheduled")
-            Button(action: onOpenLibrary) {
-                HStack(alignment: .center, spacing: Space.md) {
-                    VStack(alignment: .leading, spacing: Space.sm) {
-                        Text("No workout planned")
-                            .font(.system(.title, design: .rounded, weight: .semibold))
-                            .tracking(-0.8)
-                            .foregroundStyle(Ink.studio)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(Self.caption)
-                            .font(.subheadline)
-                            .foregroundStyle(Ink.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: Space.sm)
-                    Image(systemName: "arrow.up.right")
-                        .font(.title2.weight(.medium))
-                        .foregroundStyle(Tint.primaryText)
-                        .accessibilityHidden(true)
+        HStack(spacing: Space.md) {
+            Image(systemName: "square.stack")
+                .font(.title2)
+                .foregroundStyle(Tint.primaryText)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Workout templates")
+                    .font(.system(.title3, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Ink.studio)
+                if showScheduleHint {
+                    Text("Schedule a template to see your next workout here.")
+                        .font(.subheadline)
+                        .foregroundStyle(Ink.secondary)
                 }
-                .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Up next. No workout planned. \(Self.caption)")
-            .accessibilityHint("Opens Library")
-            .accessibilityIdentifier("todayUpNextPlaceholder")
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if count > 0 {
+                Text(count.formatted())
+                    .instrumentCaption()
+            }
+            Image(systemName: "arrow.up.right")
+                .foregroundStyle(Tint.primaryText)
+                .accessibilityHidden(true)
         }
+        .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

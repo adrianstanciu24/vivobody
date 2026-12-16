@@ -16,8 +16,7 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+        "identifier": "libraryFilters"
       }
     },
     {
@@ -27,20 +26,23 @@
       }
     },
     {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterPull"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+      "tap": {
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterPull"
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Pull"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
@@ -53,8 +55,8 @@
       "assert": {
         "required": [
           {
-            "identifier": "libraryExerciseFilterPull",
-            "value": "Selected"
+            "identifier": "libraryFilters",
+            "value": "Pull"
           },
           {
             "label": "More options",
@@ -71,7 +73,21 @@
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterFavorites"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tapIn": {
+        "selector": {
+          "label": "Favorites only"
+        },
+        "xFraction": 0.93,
+        "yFraction": 0.5
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
@@ -88,7 +104,17 @@
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterClear"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "label": "Reset"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
@@ -127,9 +153,20 @@
       }
     },
     {
+      "openURL": "vivobody://today"
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
@@ -141,8 +178,8 @@
   ],
   "required": [
     {
-      "label": "Templates",
-      "value": "Selected"
+      "role": "AXTextField",
+      "value": "Search templates"
     },
     {
       "label": "Name",

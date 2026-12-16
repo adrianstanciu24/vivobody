@@ -2,75 +2,59 @@
 //  LibraryListing.swift
 //  vivobody
 //
-//  The Library rows the user can see right now, in display order, and the
-//  typed IDs that select them. One listing drives both the sidebar rows and
-//  the regular-width selection, so a selection never points at a row the
-//  list does not show.
+//  Map highlights, visible sections and split selection use the same result set.
 //
 
 import Foundation
 
-/// A Library selection. The case keeps exercise and template UUIDs apart,
-/// so an ID never resolves in the other table.
-enum LibraryItemID: Hashable {
-    case exercise(UUID)
-    case template(UUID)
+struct LibraryListing {
+    struct Section: Identifiable {
+        let title: String
+        let items: [ExerciseCatalogItem]
+        var id: String {
+            title
+        }
+    }
+
+    let sections: [Section]
+    let ids: [UUID]
+    let channels: [String: MuscleMapChannels]
+
+    init(browser: ExerciseCatalogBrowserSnapshot, filter: ExerciseCatalogFilter) {
+        let items = browser.isSearching ? browser.searchResults : browser.sections.flatMap(\.items)
+        if browser.isSearching {
+            sections = items.isEmpty ? [] : [Section(title: "Results", items: items)]
+        } else if let muscle = filter.muscle {
+            let byRole = Dictionary(grouping: items) { $0.role(for: muscle) }
+            sections = MuscleRole.allCases.compactMap { role in
+                guard let matches = byRole[role] else { return nil }
+                return Section(title: role.displayName, items: matches)
+            }
+        } else {
+            sections = browser.sections.map { Section(title: $0.group.displayName, items: $0.items) }
+        }
+        ids = sections.flatMap { $0.items.map(\.id) }
+
+        // Light the actual targets of the remaining catalog, never workout history.
+        var targets: Set<Muscle> = []
+        if let muscle = filter.muscle {
+            targets.insert(muscle)
+        } else if !browser.isSearching {
+            for item in items {
+                for (key, value) in item.muscleInvolvementSnapshot where MuscleRole(snapshotValue: value) == .primary {
+                    if let muscle = Muscle(rawValue: key) {
+                        targets.insert(muscle)
+                    }
+                }
+            }
+        }
+        let heat = MuscleMapChannels(intensity: filter.muscle == nil ? 0.55 : 1)
+        channels = Dictionary(targets.flatMap(\.nodeNames).map { ($0, heat) }, uniquingKeysWith: { first, _ in first })
+    }
 }
 
-struct LibraryListing {
-    enum Record {
-        case exercise(ExerciseCatalogItem)
-        case template(WorkoutTemplate)
-    }
-
-    let segment: LibrarySegment
-    let browser: ExerciseCatalogBrowserSnapshot
-    /// Every template in the user's manual order.
-    let templates: [WorkoutTemplate]
-    /// Templates whose name matches the search, with today's scheduled
-    /// plans first. Both partitions keep the manual order.
-    let templateRows: [WorkoutTemplate]
-
-    init(
-        segment: LibrarySegment,
-        browser: ExerciseCatalogBrowserSnapshot,
-        templates: [WorkoutTemplate],
-        searchText: String,
-        weekday: Int = Calendar.current.component(.weekday, from: Date())
-    ) {
-        self.segment = segment
-        self.browser = browser
-        self.templates = templates
-
-        let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
-        let matches = query.isEmpty
-            ? templates
-            : templates.filter { $0.name.lowercased().contains(query) }
-        templateRows = matches.filter { $0.isScheduled(on: weekday) }
-            + matches.filter { !$0.isScheduled(on: weekday) }
-    }
-
-    /// The current segment's rows, top to bottom.
-    var orderedIDs: [LibraryItemID] {
-        switch segment {
-        case .exercises:
-            let items = browser.isSearching
-                ? browser.searchResults
-                : browser.sections.flatMap(\.items)
-            return items.map { .exercise($0.id) }
-        case .templates:
-            return templateRows.map { .template($0.id) }
-        }
-    }
-
-    /// Looks in every live record, not only the visible rows, so a pushed
-    /// compact detail keeps its record while a search or filter hides the row.
-    func record(for id: LibraryItemID) -> Record? {
-        switch id {
-        case let .exercise(itemID):
-            browser.eligibleItems.first { $0.id == itemID }.map(Record.exercise)
-        case let .template(templateID):
-            templates.first { $0.id == templateID }.map(Record.template)
-        }
+extension ExerciseCatalogItem {
+    func role(for muscle: Muscle) -> MuscleRole? {
+        muscleInvolvementSnapshot[muscle.rawValue].flatMap(MuscleRole.init(snapshotValue:))
     }
 }

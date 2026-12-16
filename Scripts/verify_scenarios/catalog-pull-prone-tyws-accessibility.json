@@ -12,7 +12,7 @@
     ]
   },
   "steps": [
-    {"wait": {"label": "Exercises", "value": "Selected"}},
+    {"wait": {"identifier": "libraryFilters"}},
     {"wait": {"role": "AXTextField", "value": "Search exercises"}},
     {"tap": {"role": "AXTextField", "value": "Search exercises"}},
     {"typeText": "Prone TYWs"},

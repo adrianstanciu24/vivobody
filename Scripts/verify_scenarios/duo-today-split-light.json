@@ -31,8 +31,8 @@
             "labelContains": "Current training development legend"
           },
           {
-            "identifier": "todayUpNextPlaceholder",
-            "label": "Up next. No workout planned. Schedule a template in Library to see it here.",
+            "identifier": "todayTemplates",
+            "labelContains": "Schedule a template to see your next workout here.",
             "role": "AXButton"
           },
           {
@@ -126,7 +126,7 @@
       "assert": {
         "required": [
           {
-            "identifier": "todayUpNextPlaceholder"
+            "identifier": "todayTemplates"
           },
           {
             "label": "Last workout",

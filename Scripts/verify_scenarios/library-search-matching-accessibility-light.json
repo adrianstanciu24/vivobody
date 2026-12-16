@@ -14,25 +14,27 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterPush"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterPush"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Push"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
@@ -91,8 +93,8 @@
             "labelContains": "Single-Leg"
           },
           {
-            "identifier": "libraryExerciseFilterFavorites",
-            "value": "Not selected"
+            "identifier": "libraryFilters",
+            "value": "All"
           }
         ],
         "forbidden": [
@@ -117,8 +119,7 @@
     },
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+        "identifier": "libraryFilters"
       }
     },
     {

@@ -3,19 +3,65 @@
   "launch": {
     "reset": true,
     "tab": "library",
-    "arguments": ["--static-body", "-settings.appearance", "light"]
+    "arguments": [
+      "--static-body",
+      "-settings.appearance",
+      "light"
+    ]
   },
   "steps": [
-    {"wait": {"label": "Exercises", "value": "Selected"}},
-    {"scrollTo": {"selector": {"identifier": "libraryExerciseFilterCore"}, "direction": "left", "lane": {"identifierContains": "libraryExerciseFilter"}, "maxSwipes": 8}},
-    {"tap": {"identifier": "libraryExerciseFilterCore"}},
-    {"scrollTo": {"selector": {"labelRegex": "^Swiss-Ball Stir the Pot,"}, "direction": "up", "maxSwipes": 100}},
-    {"tap": {"labelRegex": "^Swiss-Ball Stir the Pot,"}},
-    {"wait": {"label": "STRENGTH · REPS"}}
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Body part,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Core"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^Swiss-Ball Stir the Pot,"
+        },
+        "direction": "up",
+        "maxSwipes": 100
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Swiss-Ball Stir the Pot,"
+      }
+    },
+    {
+      "wait": {
+        "label": "STRENGTH · REPS"
+      }
+    }
   ],
   "required": [
-    {"label": "Swiss-Ball Stir the Pot"},
-    {"labelContains": "Muscles used by Swiss-Ball Stir the Pot"}
+    {
+      "label": "Swiss-Ball Stir the Pot"
+    },
+    {
+      "labelContains": "Muscles used by Swiss-Ball Stir the Pot"
+    }
   ],
   "forbidden": []
 }

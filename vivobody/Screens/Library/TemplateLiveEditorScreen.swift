@@ -2,7 +2,7 @@
 //  TemplateLiveEditorScreen.swift
 //  vivobody
 //
-//  The template editor beside the Library list in regular width. It is a
+//  The template editor beside the template list in regular width. It is a
 //  column root rather than a modal, so it has no Save or Cancel: each change
 //  to the draft writes through to the template at once, as the exercise
 //  detail beside it does.
@@ -32,8 +32,6 @@ struct TemplateLiveEditorScreen: View {
 
     var body: some View {
         TemplateEditorForm(draft: $draft, focusesNameOnAppear: false)
-            .navigationTitle(template.name)
-            .navigationBarTitleDisplayMode(.inline)
             .onChange(of: draft) { _, updated in
                 persist(updated)
             }

@@ -12,25 +12,27 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterBarbell"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterBarbell"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Equipment,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Barbell"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {

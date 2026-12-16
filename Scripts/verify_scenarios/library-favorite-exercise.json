@@ -10,8 +10,7 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+        "identifier": "libraryFilters"
       }
     },
     {
@@ -40,19 +39,32 @@
     },
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterFavorites"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tapIn": {
+        "selector": {
+          "label": "Favorites only"
+        },
+        "xFraction": 0.93,
+        "yFraction": 0.5
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
       "wait": {
-        "identifier": "libraryExerciseFilterFavorites",
-        "value": "Selected"
+        "identifier": "libraryFilters",
+        "value": "Favorites"
       }
     }
   ],

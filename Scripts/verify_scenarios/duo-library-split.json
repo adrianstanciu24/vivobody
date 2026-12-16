@@ -16,14 +16,26 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+        "identifier": "libraryFilters"
       }
     },
     {
       "wait": {
         "role": "AXStaticText",
         "label": "Flat Dumbbell Fly"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "role": "AXButton",
+          "labelRegex": "^Standing Band Fly,"
+        },
+        "direction": "up",
+        "lane": {
+          "identifier": "libraryFilters"
+        },
+        "maxSwipes": 3
       }
     },
     {
@@ -88,8 +100,7 @@
             "labelRegex": "^Standing Band Fly,"
           },
           {
-            "label": "Exercises",
-            "value": "Selected"
+            "identifier": "libraryFilters"
           }
         ]
       }
@@ -110,9 +121,20 @@
       }
     },
     {
+      "openURL": "vivobody://today"
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
@@ -188,13 +210,13 @@
     },
     {
       "wait": {
-        "labelContains": "3 × 8 · Last used: Set 1: 155 lb · Set 2: 150 lb · Set 3: 150 lb"
+        "labelContains": "3 \u00d7 8 \u00b7 Last used: Set 1: 155 lb \u00b7 Set 2: 150 lb \u00b7 Set 3: 150 lb"
       }
     },
     {
       "relaunch": {
         "reset": false,
-        "tab": "library",
+        "tab": "today",
         "arguments": [
           "--static-body",
           "-settings.weightUnit",
@@ -205,14 +227,22 @@
       }
     },
     {
-      "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
       }
     },
     {
       "tap": {
-        "labelContains": "3 × 8 · Last used: Set 1: 155 lb · Set 2: 150 lb · Set 3: 150 lb",
+        "identifier": "todayTemplates"
+      }
+    },
+    {
+      "tap": {
+        "labelContains": "3 \u00d7 8 \u00b7 Last used: Set 1: 155 lb \u00b7 Set 2: 150 lb \u00b7 Set 3: 150 lb",
         "role": "AXButton"
       }
     },
@@ -236,12 +266,12 @@
   ],
   "required": [
     {
-      "labelContains": "3 × 8 · Last used: Set 1: 155 lb",
+      "labelContains": "3 \u00d7 8 \u00b7 Last used: Set 1: 155 lb",
       "role": "AXButton"
     },
     {
-      "label": "Templates",
-      "value": "Selected"
+      "role": "AXTextField",
+      "value": "Search templates"
     },
     {
       "label": "Name",

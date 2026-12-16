@@ -18,14 +18,26 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+        "identifier": "libraryFilters"
       }
     },
     {
       "wait": {
         "role": "AXStaticText",
         "label": "Flat Dumbbell Fly"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "role": "AXButton",
+          "labelRegex": "^Standing Band Fly,"
+        },
+        "direction": "up",
+        "lane": {
+          "identifier": "libraryFilters"
+        },
+        "maxSwipes": 3
       }
     },
     {
@@ -54,9 +66,20 @@
       }
     },
     {
+      "openURL": "vivobody://today"
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
+      }
+    },
+    {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
@@ -68,8 +91,8 @@
   ],
   "required": [
     {
-      "label": "Templates",
-      "value": "Selected"
+      "role": "AXTextField",
+      "value": "Search templates"
     },
     {
       "label": "Name",

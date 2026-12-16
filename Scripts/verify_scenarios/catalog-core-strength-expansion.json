@@ -3,24 +3,104 @@
   "launch": {
     "reset": true,
     "tab": "library",
-    "arguments": ["--static-body", "-settings.appearance", "dark"]
+    "arguments": [
+      "--static-body",
+      "-settings.appearance",
+      "dark"
+    ]
   },
   "steps": [
-    {"wait": {"label": "Exercises", "value": "Selected"}},
-    {"scrollTo": {"selector": {"identifier": "libraryExerciseFilterCore"}, "direction": "left", "lane": {"identifierContains": "libraryExerciseFilter"}, "maxSwipes": 8}},
-    {"tap": {"identifier": "libraryExerciseFilterCore"}},
-    {"scrollTo": {"selector": {"labelRegex": "^TRX Standing Rollout,"}, "direction": "up", "maxSwipes": 80}},
-    {"tap": {"labelRegex": "^TRX Standing Rollout,"}},
-    {"wait": {"label": "STRENGTH · REPS"}},
-    {"assert": {"required": [{"label": "TRX Standing Rollout"}, {"labelContains": "Muscles used by TRX Standing Rollout"}]}},
-    {"scrollTo": {"selector": {"identifier": "exercise-how-to-perform"}, "direction": "up", "maxSwipes": 12}},
-    {"swipe": {"direction": "up", "count": 1}},
-    {"tap": {"identifier": "exercise-how-to-perform"}},
-    {"wait": {"identifier": "exercise-execution-movement"}}
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Body part,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Core"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^TRX Standing Rollout,"
+        },
+        "direction": "up",
+        "maxSwipes": 80
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^TRX Standing Rollout,"
+      }
+    },
+    {
+      "wait": {
+        "label": "STRENGTH · REPS"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "TRX Standing Rollout"
+          },
+          {
+            "labelContains": "Muscles used by TRX Standing Rollout"
+          }
+        ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-how-to-perform"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-movement"
+      }
+    }
   ],
   "required": [
-    {"identifier": "exercise-execution-starting-position", "labelContains": "stand facing away from the anchor"},
-    {"identifier": "exercise-execution-movement", "labelContains": "both arms travel overhead"}
+    {
+      "identifier": "exercise-execution-starting-position",
+      "labelContains": "stand facing away from the anchor"
+    },
+    {
+      "identifier": "exercise-execution-movement",
+      "labelContains": "both arms travel overhead"
+    }
   ],
   "forbidden": []
 }

@@ -12,31 +12,33 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterCore"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterCore"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Body part,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Core"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
       "wait": {
-        "identifier": "libraryExerciseFilterFavorites",
-        "value": "Selected"
+        "identifier": "libraryFilters",
+        "value": "Core"
       }
     },
     {

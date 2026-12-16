@@ -14,25 +14,27 @@
   "steps": [
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterPull"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterPull"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Pull"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {
@@ -109,25 +111,27 @@
     },
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterPull"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
+        "identifier": "libraryFilters"
       }
     },
     {
       "tap": {
-        "identifier": "libraryExerciseFilterPull"
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Pull"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
       }
     },
     {

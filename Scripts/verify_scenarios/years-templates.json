@@ -2,7 +2,7 @@
   "name": "years-templates",
   "launch": {
     "reset": false,
-    "tab": "library",
+    "tab": "today",
     "arguments": [
       "-years",
       "--static-body",
@@ -12,21 +12,23 @@
   },
   "steps": [
     {
-      "wait": {
-        "label": "Templates",
-        "value": "Not selected"
+      "scrollTo": {
+        "selector": {
+          "identifier": "todayTemplates"
+        },
+        "direction": "up",
+        "maxSwipes": 4
       }
     },
     {
       "tap": {
-        "label": "Templates",
-        "value": "Not selected"
+        "identifier": "todayTemplates"
       }
     },
     {
       "wait": {
-        "label": "Templates",
-        "value": "Selected"
+        "role": "AXTextField",
+        "value": "Search templates"
       }
     }
   ],

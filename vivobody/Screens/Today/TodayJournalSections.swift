@@ -126,7 +126,7 @@ struct TodayLastWorkoutSection: View {
     NavigationStack {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                TodayUpNextPlaceholder {}
+                TodayTemplatesLink(count: 0, showScheduleHint: true)
                 TodayConsistencySection(workoutDates: [], prDates: [], streakText: nil) {
                     Text("Consistency")
                 }

@@ -90,6 +90,7 @@ struct AppRoot: View {
     @State private var removedCatalogItemIDs: [UUID] = []
     @State private var displayLayout: AppDisplayLayout = .compact
     @State private var hasHinge = false
+    @State private var todayPath: [TodayScreen.Route] = []
     @Namespace private var workoutTransition
     @Environment(\.modelContext) private var modelContext
 
@@ -107,7 +108,7 @@ struct AppRoot: View {
     /// The status bar takes its contrast from the window, not the stage's environment.
     private var windowScheme: ColorScheme? {
         if onboardingCompleted, catalogPreparationState == .ready,
-           appState.selectedTab == .today || appState.selectedTab == .insights,
+           (appState.selectedTab == .today && todayPath.isEmpty) || appState.selectedTab == .insights,
            !appState.workout.isWorkoutExpanded
         {
             return .dark
@@ -331,9 +332,15 @@ struct AppRoot: View {
                 systemImage: AppTab.today.icon,
                 value: AppTab.today)
             {
-                NavigationStack {
+                NavigationStack(path: $todayPath) {
                     TodayScreen(appState: appState)
                         .navigationTitle("Today")
+                        .navigationDestination(for: TodayScreen.Route.self) { route in
+                            switch route {
+                            case .templates:
+                                TemplatesScreen(appState: appState)
+                            }
+                        }
                 }
             }
 

@@ -1,14 +1,70 @@
 {
   "name": "catalog-trx-suspended-plank-dark",
-  "launch": {"reset": true, "tab": "library", "arguments": ["--static-body", "-settings.appearance", "dark"]},
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body",
+      "-settings.appearance",
+      "dark"
+    ]
+  },
   "steps": [
-    {"wait": {"label": "Exercises", "value": "Selected"}},
-    {"scrollTo": {"selector": {"identifier": "libraryExerciseFilterCore"}, "direction": "left", "lane": {"identifierContains": "libraryExerciseFilter"}, "maxSwipes": 8}},
-    {"tap": {"identifier": "libraryExerciseFilterCore"}},
-    {"scrollTo": {"selector": {"labelRegex": "^TRX Suspended Plank,"}, "direction": "up", "maxSwipes": 80}},
-    {"tap": {"labelRegex": "^TRX Suspended Plank,"}},
-    {"wait": {"label": "TRX Suspended Plank"}}
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Body part,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Core"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^TRX Suspended Plank,"
+        },
+        "direction": "up",
+        "maxSwipes": 80
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^TRX Suspended Plank,"
+      }
+    },
+    {
+      "wait": {
+        "label": "TRX Suspended Plank"
+      }
+    }
   ],
-  "required": [{"label": "TRX Suspended Plank"}, {"label": "STRENGTH · HOLD"}, {"labelContains": "Muscles used by TRX Suspended Plank"}],
+  "required": [
+    {
+      "label": "TRX Suspended Plank"
+    },
+    {
+      "label": "STRENGTH · HOLD"
+    },
+    {
+      "labelContains": "Muscles used by TRX Suspended Plank"
+    }
+  ],
   "forbidden": []
 }

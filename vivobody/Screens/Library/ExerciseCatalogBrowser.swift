@@ -73,6 +73,7 @@ enum ExerciseCatalogFacet: Int, Hashable, CaseIterable, Comparable {
 /// One chip inside a facet.
 enum ExerciseCatalogFilterOption: Hashable {
     case bodyPart(MuscleGroup)
+    case muscle(Muscle)
     case movement(CatalogMovementFilter)
     case direction(PushPullDirection)
     case equipment(Equipment)
@@ -81,7 +82,7 @@ enum ExerciseCatalogFilterOption: Hashable {
 
     var facet: ExerciseCatalogFacet {
         switch self {
-        case .bodyPart: .bodyPart
+        case .bodyPart, .muscle: .bodyPart
         case .movement: .movement
         case .direction: .direction
         case .equipment: .equipment
@@ -93,6 +94,7 @@ enum ExerciseCatalogFilterOption: Hashable {
     func matches(_ item: ExerciseCatalogItem) -> Bool {
         switch self {
         case let .bodyPart(group): item.group == group
+        case let .muscle(muscle): item.role(for: muscle) != nil
         case let .movement(movement): movement.matches(item)
         case let .direction(direction): item.direction == direction
         case let .equipment(equipment): item.equipment == equipment
@@ -104,6 +106,7 @@ enum ExerciseCatalogFilterOption: Hashable {
     var displayName: String {
         switch self {
         case let .bodyPart(group): group.displayName
+        case let .muscle(muscle): muscle.displayName
         case let .movement(movement): movement.displayName
         case let .direction(direction): direction.displayName
         case let .equipment(equipment): equipment.displayName
@@ -124,6 +127,11 @@ struct ExerciseCatalogFilter: Hashable {
 
     var favoritesOnly = false
     private(set) var selections: [ExerciseCatalogFacet: ExerciseCatalogFilterOption] = [:]
+
+    var muscle: Muscle? {
+        guard case let .muscle(target) = selections[.bodyPart] else { return nil }
+        return target
+    }
 
     var isEmpty: Bool {
         !favoritesOnly && selections.isEmpty

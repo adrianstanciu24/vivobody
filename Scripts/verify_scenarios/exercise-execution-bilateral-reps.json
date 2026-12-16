@@ -5,18 +5,7 @@
     "tab": "library"
   },
   "steps": [
-    {
-      "wait": {
-        "label": "Exercises",
-        "value": "Not selected"
-      }
-    },
-    {
-      "tap": {
-        "label": "Exercises",
-        "value": "Not selected"
-      }
-    },
+    { "wait": { "identifier": "libraryFilters" } },
     {
       "scrollTo": {
         "selector": {

@@ -40,7 +40,7 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "todayUpNextPlaceholder"
+          "identifier": "todayTemplates"
         },
         "direction": "up",
         "maxSwipes": 4
@@ -50,8 +50,8 @@
       "assert": {
         "required": [
           {
-            "identifier": "todayUpNextPlaceholder",
-            "label": "Up next. No workout planned. Schedule a template in Library to see it here.",
+            "identifier": "todayTemplates",
+            "labelContains": "Schedule a template to see your next workout here.",
             "role": "AXButton"
           },
           {
@@ -79,15 +79,15 @@
     },
     {
       "tap": {
-        "identifier": "todayUpNextPlaceholder",
-        "label": "Up next. No workout planned. Schedule a template in Library to see it here.",
+        "identifier": "todayTemplates",
+        "labelContains": "Schedule a template to see your next workout here.",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "identifier": "Library",
-        "role": "AXGroup"
+        "label": "Create template",
+        "role": "AXButton"
       }
     },
     {
@@ -261,11 +261,11 @@
             "identifier": "scheduledWorkoutOptionsButton"
           },
           {
-            "identifier": "todayUpNextPlaceholder"
+            "labelContains": "Schedule a template to see your next workout here."
           },
           {
-            "identifier": "todayUpNextPlaceholder",
-            "visible": false
+            "visible": false,
+            "labelContains": "Schedule a template to see your next workout here."
           }
         ]
       }
@@ -340,11 +340,11 @@
             "identifier": "scheduledWorkoutOptionsButton"
           },
           {
-            "identifier": "todayUpNextPlaceholder"
+            "labelContains": "Schedule a template to see your next workout here."
           },
           {
-            "identifier": "todayUpNextPlaceholder",
-            "visible": false
+            "visible": false,
+            "labelContains": "Schedule a template to see your next workout here."
           },
           {
             "identifier": "todayUpNextPreview"

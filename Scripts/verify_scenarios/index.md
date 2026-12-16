@@ -144,8 +144,8 @@ Scenario files: 256.
 | [duo-library-split-accessibility](duo-library-split-accessibility.json) | library | `--ui-test-template-starting-loads --static-body -settings.weightUnit lb -settings.appearance dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [duo-library-split-light](duo-library-split-light.json) | library | `--ui-test-template-starting-loads --static-body -settings.weightUnit lb -settings.appearance light` |
 | [duo-library-split](duo-library-split.json) | library | `--ui-test-template-starting-loads --static-body -settings.weightUnit lb -settings.appearance dark` |
-| [duo-library-templates-empty-light](duo-library-templates-empty-light.json) | library | `--static-body -settings.weightUnit lb -settings.appearance light` |
-| [duo-library-templates-empty](duo-library-templates-empty.json) | library | `--static-body -settings.weightUnit lb -settings.appearance dark` |
+| [duo-library-templates-empty-light](duo-library-templates-empty-light.json) | today | `--static-body -settings.weightUnit lb -settings.appearance light` |
+| [duo-library-templates-empty](duo-library-templates-empty.json) | today | `--static-body -settings.weightUnit lb -settings.appearance dark` |
 | [duo-me-pairs-light](duo-me-pairs-light.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb -settings.appearance light` |
 | [duo-me-pairs](duo-me-pairs.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb -settings.appearance dark` |
 | [duo-settings-pairs-light](duo-settings-pairs-light.json) | me | `--static-body -settings.weightUnit lb -settings.appearance light` |
@@ -182,7 +182,7 @@ Scenario files: 256.
 | [exercise-execution-sumo-deadlift](exercise-execution-sumo-deadlift.json) | library | `--static-body -settings.appearance dark` |
 | [exercise-execution-trap-bar-deadlift](exercise-execution-trap-bar-deadlift.json) | library | `--static-body -settings.appearance dark` |
 | [exercise-execution-unilateral-reps](exercise-execution-unilateral-reps.json) | library | None declared |
-| [exercise-picker-training-role-filters](exercise-picker-training-role-filters.json) | library | None declared |
+| [exercise-picker-training-role-filters](exercise-picker-training-role-filters.json) | today | `--static-body` |
 | [exercise-substitution-sheet](exercise-substitution-sheet.json) | today | `--ui-test-active-replaceable` |
 | [history-delete-workout](history-delete-workout.json) | history | `--seed-history --static-body -settings.weightUnit lb -settings.appearance dark` |
 | [history-edit-workout](history-edit-workout.json) | history | `--seed-history --static-body -settings.weightUnit lb -settings.appearance dark` |
@@ -227,7 +227,7 @@ Scenario files: 256.
 | [library-search-matching-accessibility-light](library-search-matching-accessibility-light.json) | library | `--static-body -settings.appearance light -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [library-search-matching-dark](library-search-matching-dark.json) | library | `--static-body -settings.appearance dark` |
 | [library-combined-filters](library-combined-filters.json) | library | `--static-body` |
-| [library-training-role-filters](library-training-role-filters.json) | library | None declared |
+| [library-training-role-filters](library-training-role-filters.json) | library | `--static-body` |
 | [me-body-weight-log](me-body-weight-log.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
 | [me-showcase](me-showcase.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
 | [onboarding-first-workout-accessibility](onboarding-first-workout-accessibility.json) | today | `--ui-test-onboarding -settings.appearance dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
@@ -244,21 +244,21 @@ Scenario files: 256.
 | [settings-restore-purchases-light](settings-restore-purchases-light.json) | me | `--static-body --no-iap -settings.appearance light` (free) |
 | [settings-restore-purchases](settings-restore-purchases.json) | me | `--static-body --no-iap -settings.appearance dark` (free) |
 | [start-complete-rest](start-complete-rest.json) | today | `--ui-test-scheduled-template` |
-| [strength-routine-builder-hidden](strength-routine-builder-hidden.json) | library | None declared |
+| [strength-routine-builder-hidden](strength-routine-builder-hidden.json) | today | `--static-body --static-body` |
 | [strength-routine-builder-insufficient-catalog](strength-routine-builder-insufficient-catalog.json) | library | `--ui-test-strength-routine-builder` |
 | [strength-routine-builder-review](strength-routine-builder-review.json) | library | `--ui-test-strength-routine-builder` |
-| [strength-routine-builder-unlimited-templates](strength-routine-builder-unlimited-templates.json) | library | `--seed-templates --ui-test-strength-routine-builder` |
+| [strength-routine-builder-unlimited-templates](strength-routine-builder-unlimited-templates.json) | library | `--seed-templates --ui-test-strength-routine-builder --static-body` |
 | [strength-routine-builder](strength-routine-builder.json) | library | `--ui-test-strength-routine-builder` |
 | [strength-routine-picker-contract](strength-routine-picker-contract.json) | library | `--ui-test-strength-routine-builder` |
-| [template-editor-reorder](template-editor-reorder.json) | library | `--seed-templates -settings.appearance dark -settings.weightUnit lb` |
-| [template-first-load](template-first-load.json) | library | `--ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb` |
-| [template-start-resume-light](template-start-resume-light.json) | library | `--seed-templates -settings.appearance light -settings.weightUnit lb` |
-| [template-start-resume](template-start-resume.json) | library | `--seed-templates -settings.appearance dark -settings.weightUnit lb` |
-| [template-starting-loads-accessibility](template-starting-loads-accessibility.json) | library | `--ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
+| [template-editor-reorder](template-editor-reorder.json) | today | `--static-body --seed-templates -settings.appearance dark -settings.weightUnit lb` |
+| [template-first-load](template-first-load.json) | today | `--static-body --ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb` |
+| [template-start-resume-light](template-start-resume-light.json) | today | `--static-body --seed-templates -settings.appearance light -settings.weightUnit lb` |
+| [template-start-resume](template-start-resume.json) | today | `--static-body --seed-templates -settings.appearance dark -settings.weightUnit lb` |
+| [template-starting-loads-accessibility](template-starting-loads-accessibility.json) | today | `--static-body --ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [template-starting-loads-detail](template-starting-loads-detail.json) | today | `--ui-test-template-starting-loads --ui-test-remembered-template-load --static-body -settings.appearance dark -settings.weightUnit lb` |
-| [template-starting-loads-light](template-starting-loads-light.json) | library | `--ui-test-template-starting-loads -settings.appearance light -settings.weightUnit lb` |
+| [template-starting-loads-light](template-starting-loads-light.json) | today | `--static-body --ui-test-template-starting-loads -settings.appearance light -settings.weightUnit lb` |
 | [template-starting-loads-today](template-starting-loads-today.json) | today | `--ui-test-template-starting-loads --ui-test-remembered-template-load --static-body -settings.appearance dark -settings.weightUnit lb` |
-| [template-starting-loads](template-starting-loads.json) | library | `--ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb` |
+| [template-starting-loads](template-starting-loads.json) | today | `--static-body --ui-test-template-starting-loads -settings.appearance dark -settings.weightUnit lb` |
 | [today-actions](today-actions.json) | today | `--static-body` |
 | [today-journal-accessibility](today-journal-accessibility.json) | today | `--seed-history --static-body` |
 | [today-up-next](today-up-next.json) | today | `--ui-test-scheduled-template --static-body` |
@@ -267,4 +267,4 @@ Scenario files: 256.
 | [workout-load-comparison-live-light](workout-load-comparison-live-light.json) | today | `--ui-test-active-complete-summary --ui-test-widget-start-request --seed-history --static-body -settings.weightUnit lb -settings.appearance light` |
 | [workout-load-comparison-live](workout-load-comparison-live.json) | today | `--ui-test-active-complete-summary --ui-test-widget-start-request --seed-history --static-body -settings.weightUnit lb -settings.appearance dark` |
 | [workout-load-comparison](workout-load-comparison.json) | today | `--ui-test-active-complete-summary --ui-test-widget-start-request --seed-history --static-body -settings.weightUnit lb -settings.appearance dark` |
-| [years-templates](years-templates.json) | library | `-years --static-body -settings.appearance light` |
+| [years-templates](years-templates.json) | today | `-years --static-body -settings.appearance light` |

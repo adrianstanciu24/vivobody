@@ -26,8 +26,7 @@
     },
     {
       "wait": {
-        "label": "Exercises",
-        "value": "Selected"
+        "identifier": "libraryFilters"
       }
     }
   ],
@@ -47,6 +46,12 @@
     {
       "role": "AXTextField",
       "value": "Search exercises"
+    },
+    {
+      "identifier": "libraryAnatomy"
+    },
+    {
+      "identifier": "libraryFilters"
     }
   ],
   "forbidden": [

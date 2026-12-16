@@ -75,7 +75,7 @@ extension WorkoutSessionController {
         )
         descriptor.fetchLimit = 1
         guard let template = try? context.fetch(descriptor).first else {
-            appState?.selectedTab = .library
+            appState?.selectedTab = .today
             return
         }
         startWorkoutFromTemplate(template)

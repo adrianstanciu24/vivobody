@@ -1,172 +1,72 @@
 {
   "name": "library-combined-filters",
-  "launch": {
-    "reset": true,
-    "tab": "library",
-    "arguments": [
-      "--static-body"
-    ]
-  },
+  "launch": { "reset": true, "tab": "library", "arguments": ["--static-body"] },
   "steps": [
-    {
-      "wait": {
-        "label": "Exercises",
-        "value": "Selected"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "identifier": "libraryExerciseFilterFavorites",
-            "value": "Not selected"
-          }
-        ],
-        "forbidden": [
-          {
-            "identifier": "libraryExerciseFilterClear"
-          }
-        ]
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterLegs"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
-      }
-    },
-    {
-      "tap": {
-        "identifier": "libraryExerciseFilterLegs"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterSquat"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
-      }
-    },
-    {
-      "tap": {
-        "identifier": "libraryExerciseFilterSquat"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterBarbell"
-        },
-        "direction": "left",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 8
-      }
-    },
-    {
-      "tap": {
-        "identifier": "libraryExerciseFilterBarbell"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "identifier": "libraryExerciseFilterBarbell",
-            "value": "Selected"
-          },
-          {
-            "labelContains": "Barbell Back Squat"
-          },
-          {
-            "labelContains": "Barbell Front Squat"
-          }
-        ],
-        "forbidden": [
-          {
-            "labelContains": "Conventional Barbell Deadlift"
-          },
-          {
-            "labelContains": "Horizontal Leg Press"
-          },
-          {
-            "labelContains": "Flat Dumbbell Fly"
-          },
-          {
-            "identifier": "libraryExerciseFilterHorizontal"
-          },
-          {
-            "identifier": "libraryExerciseFilterIsolation"
-          }
-        ]
-      }
-    },
-    {
-      "tap": {
-        "identifier": "libraryExerciseFilterBarbell"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "identifier": "libraryExerciseFilterBarbell",
-            "value": "Not selected"
-          },
-          {
-            "identifier": "libraryExerciseFilterSquat",
-            "value": "Selected"
-          }
-        ]
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "identifier": "libraryExerciseFilterClear"
-        },
-        "direction": "right",
-        "lane": {
-          "identifierContains": "libraryExerciseFilter"
-        },
-        "maxSwipes": 10
-      }
-    },
-    {
-      "tap": {
-        "identifier": "libraryExerciseFilterClear"
-      }
-    },
-    {
-      "waitAbsent": {
-        "identifier": "libraryExerciseFilterClear"
-      }
-    }
+    { "wait": { "identifier": "libraryFilters", "value": "All" } },
+    { "tap": { "identifier": "libraryFilters" } },
+    { "tap": { "label": "Body part, Any" } },
+    { "tap": { "label": "Legs" } },
+    { "tap": { "label": "Movement, Any" } },
+    { "tap": { "label": "Squat" } },
+    { "tap": { "label": "Equipment, Any" } },
+    { "tap": { "label": "Barbell" } },
+    { "assert": {
+      "required": [{ "label": "Equipment, Barbell" }],
+      "forbidden": [{ "labelContains": "Direction," }]
+    } },
+    { "tap": { "label": "Done" } },
+    { "assert": {
+      "required": [
+        { "identifier": "libraryFilters", "value": "Legs · Squat · Barbell" },
+        { "labelContains": "Barbell Back Squat" },
+        { "labelContains": "Barbell Front Squat" }
+      ],
+      "forbidden": [
+        { "labelContains": "Conventional Barbell Deadlift" },
+        { "labelContains": "Horizontal Leg Press" },
+        { "labelContains": "Flat Dumbbell Fly" }
+      ]
+    } },
+    { "tap": { "identifier": "libraryFilters" } },
+    { "tap": { "label": "Equipment, Barbell" } },
+    { "tap": { "label": "Any" } },
+    { "assert": {
+      "required": [{ "label": "Equipment, Any" }, { "label": "Movement, Squat" }]
+    } },
+    { "tap": { "label": "Reset" } },
+    { "tap": { "label": "Done" } },
+    { "wait": { "identifier": "libraryZoom", "label": "Show full body" } },
+    { "tap": { "identifier": "libraryZoom" } },
+    { "assert": {
+      "required": [{ "identifier": "libraryZoom", "label": "Zoom in" }, { "role": "AXHeading", "label": "Library" }]
+    } },
+    { "tap": { "identifier": "libraryZoom" } },
+    { "wait": { "role": "AXHeading", "label": "Library" } },
+    { "tapIn": { "selector": { "identifier": "libraryAnatomy" }, "xFraction": 0.56, "yFraction": 0.55 } },
+    { "wait": { "identifier": "libraryAnatomy", "value": "Mid / Lower Chest" } },
+    { "wait": { "role": "AXHeading", "label": "Primary" } },
+    { "tap": { "identifier": "libraryFilters" } },
+    { "wait": { "label": "Muscle", "value": "Mid / Lower Chest" } },
+    { "tap": { "label": "Done" } },
+    { "tap": { "identifier": "libraryZoom" } },
+    { "assert": {
+      "required": [
+        { "identifier": "libraryAnatomy", "value": "Mid / Lower Chest" },
+        { "labelContains": "Flat Dumbbell Fly" }
+      ],
+      "forbidden": [{ "labelContains": "Lat Pulldown" }]
+    } },
+    { "tap": { "identifier": "libraryFilters" } },
+    { "tap": { "label": "Reset" } },
+    { "tap": { "label": "Done" } }
   ],
   "required": [
-    {
-      "identifier": "libraryExerciseFilterFavorites",
-      "value": "Not selected"
-    },
-    {
-      "labelContains": "Flat Dumbbell Fly"
-    }
+    { "identifier": "libraryFilters", "value": "All" },
+    { "labelContains": "Flat Dumbbell Fly" },
+    { "identifier": "libraryAnatomy", "value": "No muscle selected" },
+    { "role": "AXHeading", "label": "Library" }
   ],
   "forbidden": [
-    {
-      "identifier": "libraryExerciseFilterClear"
-    }
+    { "identifierContains": "libraryExerciseFilter" }
   ]
 }

@@ -16,6 +16,10 @@ import SwiftUI
 import VivoKit
 
 struct TodayScreen: View {
+    enum Route: Hashable {
+        case templates
+    }
+
     @Bindable var appState: AppState
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.appDisplayLayout) private var displayLayout
@@ -84,6 +88,7 @@ struct TodayScreen: View {
     /// every layout pass; the latch changes only for a new width or a
     /// larger reading.
     @State var heroSizing = TodayHeroSizing()
+    @State private var templateLinkHeight = Space.tapMin
 
     /// Opens the shared start flow: the fresh exercise picker or the chooser.
     @State var isStartRequested = false
@@ -148,11 +153,7 @@ struct TodayScreen: View {
             VStack(alignment: .leading, spacing: Space.section) {
                 bodySection(upNext)
 
-                // An active workout owns the next step, so Up next
-                // steps aside entirely rather than showing a placeholder.
-                if barSession == nil {
-                    upNextSection(upNext)
-                }
+                workoutPlans(upNext)
                 consistencySection
                 lastWorkoutSection
             }
@@ -181,8 +182,11 @@ struct TodayScreen: View {
     }
 
     func bodySection(_ upNext: UpNext) -> some View {
-        TodayBodySection(
-            height: heroSizing.heroHeight(accessibility: usesAccessibilityLayout),
+        // Keep the template link above the pinned start bar on first visit.
+        let reserved = displayLayout.showsDashboardColumns ? 0 : Space.section + templateLinkHeight
+        let available = heroSizing.heroHeight(accessibility: usesAccessibilityLayout) - reserved
+        return TodayBodySection(
+            height: max(220, available),
             visible: appState.selectedTab == .today && !appState.workout.isWorkoutExpanded
                 && !showMuscleMapDetails && !isStartRequested,
             workout: TodayBodyWorkout(
@@ -195,24 +199,26 @@ struct TodayScreen: View {
     }
 
     @ViewBuilder
-    func upNextSection(_ upNext: UpNext) -> some View {
-        if let upNextSelection = makeUpNextSelection(
+    func workoutPlans(_ upNext: UpNext) -> some View {
+        let preview = barSession == nil ? makeUpNextSelection(
             upNext,
             outlook: appState.analytics.strength,
             defaultRestSeconds: defaultRestSeconds
-        ) {
+        ) : nil
+        NavigationLink(value: Route.templates) {
+            TodayTemplatesLink(count: templates.count, showScheduleHint: preview == nil && barSession == nil)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("todayTemplates")
+        .accessibilityHint("Create, schedule, or edit a workout template.")
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { templateLinkHeight = $0 }
+
+        if let preview {
             TodayUpNextSection(
-                presentation: upNextSelection.presentation,
+                presentation: preview.presentation,
                 usesAccessibilityLayout: usesAccessibilityLayout
             ) {
-                TemplateDetailScreen(
-                    template: upNextSelection.template,
-                    appState: appState
-                )
-            }
-        } else {
-            TodayUpNextPlaceholder {
-                appState.selectedTab = .library
+                TemplateDetailScreen(template: preview.template, appState: appState)
             }
         }
     }

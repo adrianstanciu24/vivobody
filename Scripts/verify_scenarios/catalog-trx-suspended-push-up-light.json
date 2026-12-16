@@ -1,14 +1,70 @@
 {
   "name": "catalog-trx-suspended-push-up-light",
-  "launch": {"reset": true, "tab": "library", "arguments": ["--static-body", "-settings.appearance", "light"]},
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body",
+      "-settings.appearance",
+      "light"
+    ]
+  },
   "steps": [
-    {"wait": {"label": "Exercises", "value": "Selected"}},
-    {"scrollTo": {"selector": {"identifier": "libraryExerciseFilterPush"}, "direction": "left", "lane": {"identifierContains": "libraryExerciseFilter"}, "maxSwipes": 8}},
-    {"tap": {"identifier": "libraryExerciseFilterPush"}},
-    {"scrollTo": {"selector": {"labelRegex": "^TRX Feet-Suspended Push-Up,"}, "direction": "up", "maxSwipes": 80}},
-    {"tap": {"labelRegex": "^TRX Feet-Suspended Push-Up,"}},
-    {"wait": {"label": "TRX Feet-Suspended Push-Up"}}
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Movement,"
+      }
+    },
+    {
+      "tap": {
+        "label": "Push"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelRegex": "^TRX Feet-Suspended Push-Up,"
+        },
+        "direction": "up",
+        "maxSwipes": 80
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^TRX Feet-Suspended Push-Up,"
+      }
+    },
+    {
+      "wait": {
+        "label": "TRX Feet-Suspended Push-Up"
+      }
+    }
   ],
-  "required": [{"label": "TRX Feet-Suspended Push-Up"}, {"label": "STRENGTH · REPS"}, {"labelContains": "Muscles used by TRX Feet-Suspended Push-Up"}],
+  "required": [
+    {
+      "label": "TRX Feet-Suspended Push-Up"
+    },
+    {
+      "label": "STRENGTH · REPS"
+    },
+    {
+      "labelContains": "Muscles used by TRX Feet-Suspended Push-Up"
+    }
+  ],
   "forbidden": []
 }

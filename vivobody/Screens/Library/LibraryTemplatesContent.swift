@@ -2,18 +2,91 @@
 //  LibraryTemplatesContent.swift
 //  vivobody
 //
-//  Templates segment content and template card row for the
-//  Library screen. Extracted from LibraryScreen.swift for file
-//  size management.
+//  Today's template browser keeps draft editing on phones and live editing beside wide lists.
 //
 
 import SwiftData
 import SwiftUI
 import VivoKit
 
-// MARK: - Templates content
+struct TemplatesScreen: View {
+    @Bindable var appState: AppState
+    @Environment(\.appDisplayLayout) private var displayLayout
+    @Query(sort: [SortDescriptor(\WorkoutTemplate.sortOrder)])
+    private var templates: [WorkoutTemplate]
+    @State private var query = ""
+    @State private var selectedID: UUID?
+    @State private var editor: TemplateEditorTarget?
 
-/// Templates segment — list of saved workout plans. Tap a row to
+    private var rows: [WorkoutTemplate] {
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = templates.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+        let weekday = Calendar.current.component(.weekday, from: Date())
+        return matches.filter { $0.isScheduled(on: weekday) } + matches.filter { !$0.isScheduled(on: weekday) }
+    }
+
+    var body: some View {
+        let matches = rows
+        let wide = displayLayout.showsBrowserDetail
+        HStack(spacing: 0) {
+            LibraryTemplatesContent(
+                appState: appState,
+                templates: templates,
+                rows: matches,
+                showsDetailBeside: wide,
+                selectedID: $selectedID,
+                templateEditorTarget: $editor,
+                onCreateTemplate: create
+            )
+            .frame(maxWidth: .infinity)
+            if wide {
+                Divider()
+                Group {
+                    if let selected = matches.first(where: { $0.id == selectedID }) {
+                        TemplateLiveEditorScreen(template: selected)
+                            .id(selected.id)
+                    } else if templates.isEmpty {
+                        LibraryTemplatesEmptyDetail(onCreate: create)
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .onChange(of: matches.map(\.id), initial: true) { _, ids in
+            selectedID = BrowserSelection.retainOrFirst(selectedID, isValid: ids.contains, first: ids.first)
+        }
+        .screenBackground()
+        .navigationTitle("Templates")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search templates")
+        .toolbar {
+            if !templates.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("New template", systemImage: "plus", action: create)
+                }
+            }
+        }
+        .sheet(item: $editor) { target in
+            TemplateEditorScreen(target: target) { template in
+                query = ""
+                selectedID = template.id
+            }
+        }
+    }
+
+    private func create() {
+        guard ProGate.canCreateTemplate(existingCount: templates.count, status: appState.pro.status) else {
+            appState.pro.requestUnlock(context: .templateLimit)
+            return
+        }
+        Haptics.soft()
+        editor = .new(sortOrder: templates.count)
+    }
+}
+
+/// List of saved workout plans. Tap a row to
 /// edit it: in the modal builder in compact width, or as the live
 /// detail beside the list in regular width. Every card carries a Start
 /// button (also on swipe-right and long-press), which becomes Resume
@@ -25,8 +98,8 @@ struct LibraryTemplatesContent: View {
     let templates: [WorkoutTemplate]
     /// The search-matched rows in display order.
     let rows: [WorkoutTemplate]
-    let navigation: BrowserNavigation<LibraryItemID>
-    @Binding var segment: LibrarySegment
+    let showsDetailBeside: Bool
+    @Binding var selectedID: UUID?
     @Binding var templateEditorTarget: TemplateEditorTarget?
     let onCreateTemplate: () -> Void
 
@@ -38,15 +111,9 @@ struct LibraryTemplatesContent: View {
     var body: some View {
         Group {
             if templates.isEmpty {
-                VStack(spacing: 0) {
-                    LibrarySegmentBar(selection: $segment)
-                    emptyState
-                }
+                emptyState
             } else if rows.isEmpty {
-                VStack(spacing: 0) {
-                    LibrarySegmentBar(selection: $segment)
-                    noMatchesState
-                }
+                noMatchesState
             } else {
                 list
             }
@@ -70,27 +137,16 @@ struct LibraryTemplatesContent: View {
 
     private var list: some View {
         List {
-            // First scrolling row — the segment moves up with the
-            // content on scroll, so the large title collapses cleanly.
-            LibrarySegmentPicker(selection: $segment)
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: Space.sm, leading: Space.gutter, bottom: Space.lg, trailing: Space.gutter))
-
             ForEach(rows) { template in
                 TemplateCard(
                     template: template,
-                    isSelected: navigation.isHighlighted(.template(template.id)),
+                    isSelected: showsDetailBeside && selectedID == template.id,
                     isWorkoutActive: isWorkoutActive,
                     onOpen: { open(template) },
                     onStart: { startWorkout(from: template) }
                 )
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-                // Every row is a card now. The cards pull out toward
-                // the screen edge (inset + internal padding == gutter)
-                // so their text stays column-aligned with the large
-                // "Library" title.
                 .listRowInsets(EdgeInsets(
                     top: 0,
                     leading: Space.sm,
@@ -149,7 +205,7 @@ struct LibraryTemplatesContent: View {
         } description: {
             Text("Create a reusable workout to get started.")
         } actions: {
-            if !navigation.showsDetailBeside {
+            if !showsDetailBeside {
                 Button {
                     onCreateTemplate()
                 } label: {
@@ -170,8 +226,8 @@ struct LibraryTemplatesContent: View {
     /// each edit as it happens. In compact width it opens the draft
     /// editor sheet, which saves on Save.
     private func open(_ template: WorkoutTemplate) {
-        if navigation.showsDetailBeside {
-            navigation.open(.template(template.id))
+        if showsDetailBeside {
+            selectedID = template.id
         } else {
             templateEditorTarget = .edit(template)
         }
@@ -203,11 +259,6 @@ struct LibraryTemplatesContent: View {
         appState.workout.activeSession != nil
     }
 
-    /// Start a workout from a template without leaving Library — the
-    /// same entry point Today exposes, with the same crescendo so
-    /// starting a session sounds identical from either surface. With a
-    /// workout already running, the controller reopens that workout
-    /// instead, so the start sound would misreport what happened.
     private func startWorkout(from template: WorkoutTemplate) {
         if isWorkoutActive {
             Haptics.soft(playsSound: false)
@@ -220,7 +271,7 @@ struct LibraryTemplatesContent: View {
 
 // MARK: - Template row
 
-/// A saved plan in the Library list. Every row is a card — the list
+/// A saved plan in the template list. Every row is a card — the list
 /// is a stack of plan objects, not text on black — with hierarchy in
 /// the surface: a template scheduled for today gets the bright card,
 /// a "TODAY" eyebrow, and the bright Start action; the rest get the
