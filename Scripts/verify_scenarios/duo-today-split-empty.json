@@ -33,7 +33,7 @@
             "role": "AXButton"
           },
           {
-            "label": "Consistency",
+            "label": "This week",
             "role": "AXHeading"
           }
         ],
@@ -64,9 +64,9 @@
         "required": [
           {
             "identifier": "todayConsistencyOverview",
-            "label": "Training consistency",
-            "role": "AXGenericElement",
-            "value": "0 workouts in the last 14 days"
+            "label": "This week",
+            "role": "AXButton",
+            "valueRegex": "^(?!.*(?:trained|scheduled))[^,]+(?:, [^,]+){6}$"
           },
           {
             "identifier": "todayStartWorkoutButton",

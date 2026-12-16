@@ -12,7 +12,8 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "todayUpNextLastTime"
+          "identifier": "todayUpNextPreview",
+          "label": "Scheduled Test"
         },
         "direction": "up",
         "maxSwipes": 4
@@ -26,11 +27,17 @@
             "role": "AXHeading"
           },
           {
-            "label": "Barbell Bench Press, 2 \u00d7 8, Chest"
+            "identifier": "todayUpNextPreview",
+            "label": "Scheduled Test"
           },
           {
-            "identifier": "todayUpNextLastTime",
-            "label": "First time with this workout"
+            "label": "IN 7 DAYS"
+          },
+          {
+            "identifier": "todayConsistencyOverview",
+            "label": "This week",
+            "role": "AXButton",
+            "valueContains": "Today scheduled"
           },
           {
             "identifier": "todayStartWorkoutButton",
@@ -46,6 +53,9 @@
           },
           {
             "identifier": "todayPreviewHistory"
+          },
+          {
+            "identifier": "todayUpNextLastTime"
           }
         ]
       }
@@ -75,25 +85,32 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "todayUpNextLastTime"
+          "identifier": "todayUpNextPreview",
+          "label": "Scheduled Test"
         },
         "direction": "up"
       }
     },
     {
       "wait": {
-        "identifier": "todayUpNextLastTime",
-        "labelContains": "Last time, "
+        "identifier": "todayUpNextPreview",
+        "label": "Scheduled Test"
       }
     }
   ],
   "required": [
     {
-      "identifier": "todayUpNextLastTime",
-      "labelRegex": "^Last time, Today, 12 sets, 96 reps, \\d+ (pounds|kilograms) of volume$"
+      "identifier": "todayUpNextPreview",
+      "label": "Scheduled Test"
     },
     {
-      "label": "Barbell Bench Press, 2 \u00d7 8, Chest"
+      "label": "IN 7 DAYS"
+    },
+    {
+      "identifier": "todayConsistencyOverview",
+      "label": "This week",
+      "role": "AXButton",
+      "valueContains": "Today trained"
     },
     {
       "identifier": "todayStartWorkoutButton",
@@ -113,6 +130,9 @@
     {
       "label": "Training load",
       "visible": false
+    },
+    {
+      "identifier": "todayUpNextLastTime"
     }
   ]
 }

@@ -15,7 +15,7 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "todayUpNextLastTime"
+          "identifier": "todayUpNextPreview"
         },
         "direction": "up"
       }
@@ -64,7 +64,7 @@
             "labelContains": "Starting load:"
           },
           {
-            "labelContains": "3 × 8"
+            "labelContains": "3 \u00d7 8"
           }
         ]
       }
@@ -87,7 +87,7 @@
       "labelContains": "Starting load:"
     },
     {
-      "labelContains": "3 × 8"
+      "labelContains": "3 \u00d7 8"
     }
   ],
   "forbiddenLogs": [

@@ -64,9 +64,9 @@
         "required": [
           {
             "identifier": "todayConsistencyOverview",
-            "label": "Training consistency",
-            "role": "AXGenericElement",
-            "valueRegex": "^8 workouts in the last 14 days\\. Training days: .+"
+            "label": "This week",
+            "role": "AXButton",
+            "valueRegex": "^(?=.*Today trained)[^,]+(?:, [^,]+){6}$"
           },
           {
             "identifier": "todayStartWorkoutButton",

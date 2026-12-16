@@ -12,8 +12,9 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "View detail",
-          "role": "AXButton"
+          "label": "This week",
+          "role": "AXButton",
+          "identifier": "todayConsistencyOverview"
         },
         "direction": "up",
         "maxSwipes": 6
@@ -23,13 +24,14 @@
   "required": [
     {
       "identifier": "todayConsistencyOverview",
-      "label": "Training consistency",
-      "role": "AXGenericElement",
-      "valueRegex": "^8 workouts in the last 14 days\\. Training days: .+"
+      "label": "This week",
+      "role": "AXButton",
+      "valueRegex": "^(?=.*Today trained)[^,]+(?:, [^,]+){6}$"
     },
     {
-      "label": "View detail",
-      "role": "AXButton"
+      "label": "This week",
+      "role": "AXButton",
+      "identifier": "todayConsistencyOverview"
     }
   ],
   "forbidden": [

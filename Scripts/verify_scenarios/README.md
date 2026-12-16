@@ -178,9 +178,8 @@ and proves the scheduled start through set completion.
   the final relaunch also proves that restored state keeps the same hierarchy.
 
 `today-journal-accessibility` scrolls a fixed history seed to the compact
-Consistency journal and requires one exact two-week overview plus its detail
-drill-out. It forbids the former per-day `Rest` / `Trained` values so the
-fourteen visual dots cannot silently return as fourteen VoiceOver stops.
+This week strip and checks that all seven days are announced together as one
+link to the consistency calendar.
 
 `insights-load-rep-drivers` scrolls the showcase history to Training load and
 requires the centered seven-day Workouts, 1–5 reps, and 6–12 reps driver cells.

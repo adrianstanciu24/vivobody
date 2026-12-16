@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  Today on a wide, regular-width window: the trained body and its one start
-//  action fill the leading pane, and Up next and Consistency scroll on
+//  action fill the leading pane, and This week and Up next scroll on
 //  their own in the trailing pane. The enclosing NavigationStack
 //  still owns both panes, so their drill-outs push over the whole tab.
 //
@@ -17,7 +17,7 @@ extension TodayScreen {
         ArrangementView {
             bodyPane(upNext)
         } secondary: {
-            detailsPane(upNext: upNext)
+            detailsPane
         }
         .arrangementViewStyle(.split.axes(.horizontal))
     }
@@ -52,11 +52,10 @@ extension TodayScreen {
         }
     }
 
-    private func detailsPane(upNext: UpNext) -> some View {
+    private var detailsPane: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                workoutPlans(upNext)
-                consistencySection
+                workoutPlans
             }
             .padding(.top, Space.xs)
             .padding(.bottom, Space.xxl)

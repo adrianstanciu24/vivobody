@@ -62,36 +62,39 @@ struct UpNext {
             calendar.isDate(session.date, inSameDayAs: now)
         }
 
-        // Templates pinned to the weekday `offset` days from today,
-        // least-recently-used first so same-day picks rotate.
-        func pinned(at offset: Int) -> [WorkoutTemplate] {
-            guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { return [] }
-            let weekday = calendar.component(.weekday, from: day)
-            return scheduled.filter { $0.isScheduled(on: weekday) }.sorted(by: rotationOrder)
-        }
-
         // A template pinned to today always wins. Logging another
         // workout must not make the Today and Library schedules
         // disagree.
-        let todays = pinned(at: 0)
+        let todays = pinned(scheduled, on: today, calendar: calendar)
         if let pick = todays.first {
             let report = load ?? sessions.trainingLoad(now: now, calendar: calendar)
             let easeOff = report.verdict == .high
             return UpNext(kind: .scheduled(template: pick, more: todays.count - 1, easeOff: easeOff))
         }
 
-        // Today is a rest day (off the schedule, or already trained).
-        // Offsets 1...7 cover every weekday exactly once, so a non-empty
-        // schedule always resolves here.
         let reason: RestReason = trainedToday ? .doneToday : .offDay
+        if let next = following(templates: scheduled, today: today, calendar: calendar) {
+            return UpNext(kind: .rest(reason: reason, next: next.template, daysUntil: next.daysUntil, more: next.more))
+        }
+        return UpNext(kind: .unscheduled)
+    }
+
+    static func following(
+        templates: [WorkoutTemplate], today: Date, calendar: Calendar = .current
+    ) -> (template: WorkoutTemplate, daysUntil: Int, more: Int)? {
         for offset in 1 ... 7 {
-            let day = pinned(at: offset)
+            guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
+            let day = pinned(templates, on: date, calendar: calendar)
             if let next = day.first {
-                return UpNext(kind: .rest(reason: reason, next: next, daysUntil: offset, more: day.count - 1))
+                return (next, offset, day.count - 1)
             }
         }
+        return nil
+    }
 
-        return UpNext(kind: .unscheduled)
+    private static func pinned(_ templates: [WorkoutTemplate], on date: Date, calendar: Calendar) -> [WorkoutTemplate] {
+        let weekday = calendar.component(.weekday, from: date)
+        return templates.filter { $0.isScheduled(on: weekday) }.sorted(by: rotationOrder)
     }
 
     /// Least-recently-used first: never-used templates lead, then by

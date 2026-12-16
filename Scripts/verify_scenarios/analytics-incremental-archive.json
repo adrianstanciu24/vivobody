@@ -18,7 +18,7 @@
         "selector": {
           "identifier": "workoutLoadComparisonChart",
           "label": "Workout load comparison",
-          "valueContains": "across 10 comparable workouts"
+          "valueContains": "across 8 comparable workouts"
         },
         "direction": "up",
         "maxSwipes": 20
@@ -56,7 +56,7 @@
       "scrollTo": {
         "selector": {
           "identifier": "todayConsistencyOverview",
-          "valueContains": "9 workouts in the last 14 days"
+          "valueContains": "Today trained 4 times"
         },
         "direction": "up",
         "maxSwipes": 30
@@ -65,14 +65,14 @@
     {
       "wait": {
         "identifier": "todayConsistencyOverview",
-        "valueContains": "9 workouts in the last 14 days"
+        "valueContains": "Today trained 4 times"
       }
     }
   ],
   "required": [
     {
       "identifier": "todayConsistencyOverview",
-      "valueContains": "9 workouts in the last 14 days"
+      "valueContains": "Today trained 4 times"
     }
   ],
   "forbidden": [],

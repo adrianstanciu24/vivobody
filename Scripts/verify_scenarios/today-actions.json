@@ -70,7 +70,7 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Consistency",
+          "label": "This week",
           "role": "AXHeading"
         },
         "direction": "up",
@@ -120,9 +120,9 @@
         "required": [
           {
             "identifier": "todayConsistencyOverview",
-            "label": "Training consistency",
-            "role": "AXGenericElement",
-            "value": "0 workouts in the last 14 days"
+            "label": "This week",
+            "role": "AXButton",
+            "valueRegex": "^(?!.*(?:trained|scheduled))[^,]+(?:, [^,]+){6}$"
           },
           {
             "identifier": "todayStartWorkoutButton",
@@ -176,9 +176,9 @@
         "required": [
           {
             "identifier": "todayConsistencyOverview",
-            "label": "Training consistency",
-            "role": "AXGenericElement",
-            "valueRegex": "^[1-9]\\d* workouts? in the last 14 days\\. Training days: .+"
+            "label": "This week",
+            "role": "AXButton",
+            "valueRegex": "^(?=.*Today trained)[^,]+(?:, [^,]+){6}$"
           }
         ],
         "forbidden": [

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vivobody · History</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#ff7300;--muted:#acaba9}
+body{margin:0;background:#0c0b09;color:#fcfcfd;font:16px Inter,"Helvetica Neue",Arial,sans-serif}
+main{max-width:490px;margin:auto;padding-bottom:60px;container-type:inline-size}
+h1,h2,p{margin:0}
+h1{font-size:22cqw;letter-spacing:-.055em;line-height:.96;text-transform:uppercase;margin-bottom:10px;font-weight:750}
+.print{
+  position:relative;isolation:isolate;color:#100701;
+  padding:calc(24px + env(safe-area-inset-top)) clamp(6px,calc(50% - 154px),3.5%) 18px;
+  background:
+    radial-gradient(ellipse 70% 68% at 49% -6%,#ffc21a 0%,#f59b08aa 49%,transparent 100%),
+    linear-gradient(#da7705,#d46a05 51%,#c65306 85%,#bc4605 94%,#842305);
+}
+.print:after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.52;pointer-events:none}
+header,nav,section,summary,.loghead{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #15110b;padding:5px 0}
+h2{font-size:6.7cqw;letter-spacing:-.06em;text-transform:uppercase}
+h2 span{margin-left:5px;font:500 3.5cqw Menlo,monospace;letter-spacing:-.05em}
+button{cursor:pointer;border:0;color:inherit;background:none;padding:0;font:inherit;min-width:44px;min-height:44px;touch-action:manipulation}
+nav button{display:grid;place-items:center}
+nav button:disabled{opacity:.32;cursor:default}
+svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:not(:disabled):active{transform:scale(.94)}
+.week,#grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.week,small,.loghead,summary time{font:500 12px/1.3 "IBM Plex Mono",Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.week{margin:12px 0 5px;color:black;font-weight:600}
+#grid{touch-action:pan-y;position:relative;margin-top:10px}
+.day{aspect-ratio:1;width:100%;display:grid;place-items:center;position:relative;font-size:6.4cqw;font-weight:550;letter-spacing:-.065em}
+.day i{display:grid;place-items:center;font-style:normal;width:91%;aspect-ratio:1;position:relative}
+.future i{font-weight:400}
+.trained i{color:#ff9f18;font-weight:700}
+.trained i:before{content:"";position:absolute;inset:-6%;background:radial-gradient(circle,#060504 49%,transparent 66%),radial-gradient(#000 1px,transparent 1.5px) center/3px 3px;mask-image:radial-gradient(circle,#000 58%,transparent 73%);z-index:-1;transform:rotate(-18deg)}
+.today i,.trained[aria-pressed=true] i,.trained:hover i{background:linear-gradient(currentColor,currentColor) left top,linear-gradient(currentColor,currentColor) right top,linear-gradient(currentColor,currentColor) left bottom,linear-gradient(currentColor,currentColor) right bottom;background-size:9px 2px;background-repeat:no-repeat}
+.today i:after,.trained[aria-pressed=true] i:after,.trained:hover i:after{content:"";position:absolute;inset:0;background:inherit;background-size:2px 9px}
+.trained[aria-pressed=true] i,.trained:hover i{color:white}
+section,#log{margin:0 5%}
+section{border-bottom:1px solid #393632;padding:22px 0;margin-bottom:16px}
+section div{display:grid;gap:6px}
+section div+div{border-left:1px solid #292929;padding-left:6%}
+strong{font-size:10cqw;letter-spacing:-.065em;line-height:1;font-weight:600}
+strong span{font-size:.6em;color:#bcbcb9;margin-left:2px;font-weight:450}
+.loghead{min-height:44px}
+.loghead b{color:#f6f5f1;font:600 24px -apple-system,BlinkMacSystemFont,sans-serif;text-transform:none;letter-spacing:-.04em}
+.loghead button,em{color:var(--accent);font-style:normal}
+details{border-bottom:1px solid #292929}
+summary{cursor:pointer;padding:19px 0;gap:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary time{text-align:center;display:grid;gap:2px;min-width:36px}
+time b{font:600 25px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-1px;color:#fff}
+summary div{flex:1;font-size:21px;font-weight:600;letter-spacing:-.04em}
+summary p,details>p{font-size:14px;color:var(--muted);letter-spacing:0;font-weight:400;margin-top:5px}
+summary svg{color:var(--accent)}
+details[open] svg{transform:rotate(90deg)}
+details>p{margin:0 0 18px 52px}
+em{font:600 12px Menlo,monospace;vertical-align:middle;border:1px solid #844210;border-radius:5px;padding:2px 5px;margin-left:6px}
+@media(max-width:360px){small{font-size:10px}section div+div{padding-left:4%}}
+</style>
+<main>
+  <div class="print">
+  <h1>History</h1>
+  <header>
+    <h2 aria-live="polite"></h2>
+    <nav aria-label="Month">
+      <button aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </nav>
+  </header>
+  <div class="week" aria-hidden="true"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div>
+  <div id="grid"></div>
+  </div>
+  <section aria-label="Month totals"></section>
+  <div id="log" aria-live="polite"></div>
+</main>
+<script>
+const months = [
+  [3,5,7,10,12,14,17,19,21,24,26,28,30],
+  [2,3,5,7,9,11,13,16,18,20,21,24,26,28],
+  [1,2,4,6,8,9,11,13,15]
+];
+const routines = [
+  ['Upper Body','Chest, back, shoulders',54,18,6240,1],
+  ['Lower Body','Quads, glutes, hamstrings',48,16,8420,0],
+  ['Push','Chest, shoulders, triceps',46,15,4310,0],
+  ['Pull','Back, biceps',52,17,5540,0]
+];
+const grid=document.querySelector('#grid'), log=document.querySelector('#log');
+const [prev,next]=document.querySelectorAll('nav button');
+let index=2, chosen=null, sessions, month;
+const date=d=>new Date(2026,index+9,d);
+const label=(d,options)=>date(d).toLocaleDateString('en-US',options);
+function render(){
+  month=label(1,{month:'long'});
+  document.querySelector('h2').innerHTML=`${month} <span>2026</span>`;
+  prev.disabled=index===0;
+  next.disabled=index===months.length-1;
+  sessions=months[index].slice().reverse().map((day,i)=>{
+    const [title,muscles,min,sets,kg,pr]=routines[i%4];
+    return {day,title,muscles,min:min+i,sets,kg:kg-i*70,pr};
+  });
+  grid.replaceChildren();
+  const count=new Date(2026,index+10,0).getDate();
+  for(let d=1;d<=count;d++){
+    const active=months[index].includes(d);
+    const el=document.createElement(active?'button':'div');
+    if(d===1) el.style.gridColumnStart=(date(1).getDay()+6)%7+1;
+    el.className='day '+(active?'trained':index===2&&d===16?'today':index===2&&d>16?'future':'');
+    el.innerHTML=`<i>${d}</i>`;
+    if(active){
+      el.dataset.day=d;
+      el.setAttribute('aria-label',`${month} ${d}, ${sessions.find(s=>s.day===d).title}`);
+      el.onclick=()=>select(chosen===d?null:d);
+    }else if(index===2&&d===16) el.setAttribute('aria-current','date');
+    grid.append(el);
+  }
+  const sum=key=>sessions.reduce((n,s)=>n+s[key],0);
+  const minutes=sum('min');
+  document.querySelector('section').innerHTML=[
+    [sessions.length,'Workouts'],
+    [`${Math.floor(minutes/60)}<span>h</span> ${minutes%60}<span>m</span>`,'Training time'],
+    [sum('pr'),'Records']
+  ].map(([v,k])=>`<div><strong>${v}</strong><small>${k}</small></div>`).join('');
+  select(null);
+}
+function select(day){
+  chosen=day;
+  grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.day)===day));
+  log.innerHTML=`<div class="loghead"><b>${day?month+' '+day:'Workouts'}</b>${day?'<button>Show all</button>':month}</div>`+
+    sessions.filter(s=>!day||s.day===day).map(s=>`
+      <details ${day?'open':''}>
+        <summary><time>${label(s.day,{weekday:'short'})}<b>${s.day}</b></time>
+        <div>${s.title}${s.pr?'<em>PR</em>':''}<p>${s.min} min · ${s.sets} sets · ${s.kg.toLocaleString('en-US')} kg</p></div>
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>${s.muscles}</p>
+      </details>`).join('');
+  if(day) log.querySelector('button').onclick=()=>{grid.querySelector('[aria-pressed=true]').focus();select(null)};
+}
+prev.onclick=()=>{index--;render()};
+next.onclick=()=>{index++;render()};
+let start;
+grid.ontouchstart=e=>start=e.touches[0];
+grid.ontouchend=e=>{
+  const end=e.changedTouches[0],dx=end.clientX-start.clientX;
+  if(Math.abs(dx)>Math.max(55,2*Math.abs(end.clientY-start.clientY))) (dx>0?prev:next).click();
+};
+render();
+</script>
+</html>

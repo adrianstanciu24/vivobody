@@ -34,11 +34,14 @@
             "role": "AXHeading"
           },
           {
-            "identifier": "todayUpNextLastTime",
-            "labelRegex": "^Last time, Today, 12 sets, 96 reps, \\d+ pounds of volume$"
+            "identifier": "todayUpNextPreview",
+            "label": "Scheduled Test"
           },
           {
-            "label": "Consistency",
+            "label": "IN 7 DAYS"
+          },
+          {
+            "label": "This week",
             "role": "AXHeading"
           },
           {
@@ -70,8 +73,9 @@
       "assert": {
         "required": [
           {
-            "role": "AXHeading",
-            "label": "Scheduled Test"
+            "role": "AXTextField",
+            "label": "Name",
+            "value": "Scheduled Test"
           }
         ],
         "forbidden": [
@@ -126,8 +130,9 @@
     },
     {
       "tap": {
-        "label": "View detail",
-        "role": "AXButton"
+        "label": "This week",
+        "role": "AXButton",
+        "identifier": "todayConsistencyOverview"
       }
     },
     {
@@ -249,7 +254,7 @@
       "label": "Interactive body model"
     },
     {
-      "label": "Consistency",
+      "label": "This week",
       "role": "AXHeading"
     },
     {

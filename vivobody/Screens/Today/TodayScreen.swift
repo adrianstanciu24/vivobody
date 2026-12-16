@@ -26,45 +26,22 @@ struct TodayScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var today = Calendar.current.startOfDay(for: .now)
 
-    @AppStorage(SettingsKey.weightUnit)
-    private var unitRaw: String = SettingsDefaults.weightUnit
-
     @AppStorage(SettingsKey.defaultRestSeconds)
     private var defaultRestSeconds: Int = SettingsDefaults.defaultRestSeconds
 
-    var unit: WeightUnit {
-        WeightUnit(rawValue: unitRaw) ?? .lb
-    }
-
-    /// Recent archived sessions (a ~45-day window), most-recent
-    /// first. Drives the consistency strip, its session count, and
-    /// the Up Next trained-today check. Deliberately windowed —
-    /// lifetime aggregates (streak, PR sessions) come
-    /// from the shared analytics cache, so Today never has to fault
-    /// the whole archive. SwiftUI re-renders this screen automatically
-    /// when a new session is inserted into the context.
     @Query var recentSessions: [WorkoutSession]
 
-    /// The single most recent archived session, regardless of age —
-    /// the "Last Workout" card must survive a long training gap that
-    /// falls outside the recent window.
     @Query var latestSessions: [WorkoutSession]
 
     var latestSession: WorkoutSession? {
         latestSessions.first
     }
 
-    /// All saved templates. Sorted on-the-fly into a most-recently-
-    /// used-first list for the chip strip; the raw @Query order
-    /// doesn't matter beyond identity.
     @Query var templates: [WorkoutTemplate]
 
     init(appState: AppState) {
         self.appState = appState
 
-        // The window is anchored once at view construction. 45 days
-        // comfortably covers the rolling two-week strip and the Up
-        // Next lookback for any realistic app-resident stretch.
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         let cutoff = calendar.date(byAdding: .day, value: -45, to: today) ?? today
@@ -138,18 +115,9 @@ struct TodayScreen: View {
 
     private func singleColumnContent(upNext: UpNext) -> some View {
         ScrollView {
-            // The body leads — your trained figure is the hero
-            // and the readout's subject. Up Next then names the
-            // scheduled plan with its last logged reference;
-            // the pinned primary action remains the biggest,
-            // first-thing-you-reach target. Consistency always
-            // follows, as an empty strip before the first archived
-            // workout.
             VStack(alignment: .leading, spacing: Space.section) {
                 bodySection(upNext)
-
-                workoutPlans(upNext)
-                consistencySection
+                workoutPlans
             }
             .padding(.top, Space.xs)
             .padding(.bottom, Space.xxl)
@@ -190,37 +158,26 @@ struct TodayScreen: View {
     }
 
     @ViewBuilder
-    func workoutPlans(_ upNext: UpNext) -> some View {
-        let preview = barSession == nil ? makeUpNextSelection(
-            upNext,
-            outlook: appState.analytics.strength,
-            defaultRestSeconds: defaultRestSeconds
-        ) : nil
+    var workoutPlans: some View {
+        let scheduled = Set(templates.flatMap(\.scheduledWeekdays))
+        let showHint = barSession == nil && scheduled.isEmpty &&
+            !templates.contains { $0.lastUsedAt != nil && !$0.orderedExercises.isEmpty }
         NavigationLink(value: Route.templates) {
-            TodayTemplatesLink(count: templates.count, showScheduleHint: preview == nil && barSession == nil)
+            TodayTemplatesLink(count: templates.count, showScheduleHint: showHint)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("todayTemplates")
         .accessibilityHint("Build a week, schedule workouts, or edit your routines.")
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { templateLinkHeight = $0 }
 
-        if let preview {
-            TodayUpNextSection(
-                presentation: preview.presentation,
-                usesAccessibilityLayout: usesAccessibilityLayout
-            ) {
-                TemplateDetailScreen(template: preview.template, appState: appState)
-            }
-        }
-    }
+        TodayWeekSection(
+            today: today,
+            workouts: Dictionary(grouping: recentSessions) { Calendar.current.startOfDay(for: $0.date) }.mapValues(\.count),
+            scheduledWeekdays: scheduled
+        )
 
-    var consistencySection: some View {
-        TodayConsistencySection(
-            workoutDates: workoutDates,
-            prDates: prDates,
-            streakText: streakText(appState.analytics.overview.streak)
-        ) {
-            ConsistencyScreen()
+        if barSession == nil, let next = UpNext.following(templates: templates, today: today) {
+            TodayUpNextSection(template: next.template, daysUntil: next.daysUntil, appState: appState)
         }
     }
 }
