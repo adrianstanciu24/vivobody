@@ -11,6 +11,31 @@ struct LibraryListing {
     struct Section: Identifiable {
         let title: String
         let items: [ExerciseCatalogItem]
+        let personalCount: Int
+
+        init(title: String, items: [ExerciseCatalogItem], personalizeWith browser: ExerciseCatalogBrowserSnapshot? = nil) {
+            self.title = title
+            guard let browser else {
+                self.items = items
+                personalCount = 0
+                return
+            }
+
+            var personal: [(item: ExerciseCatalogItem, date: Date)] = []
+            var explore: [ExerciseCatalogItem] = []
+            for item in items {
+                let last = browser.lastInstance(for: item)
+                if item.isFavorite || last != nil {
+                    personal.append((item, last?.sessionDate ?? .distantPast))
+                } else {
+                    explore.append(item)
+                }
+            }
+            personal.sort { $0.date > $1.date }
+            personalCount = personal.count
+            self.items = personal.map(\.item) + explore
+        }
+
         var id: String {
             title
         }
@@ -28,10 +53,10 @@ struct LibraryListing {
             let byRole = Dictionary(grouping: items) { $0.role(for: muscle) }
             sections = MuscleRole.allCases.compactMap { role in
                 guard let matches = byRole[role] else { return nil }
-                return Section(title: role.displayName, items: matches)
+                return Section(title: role.displayName, items: matches, personalizeWith: browser)
             }
         } else {
-            sections = browser.sections.map { Section(title: $0.group.displayName, items: $0.items) }
+            sections = browser.sections.map { Section(title: $0.group.displayName, items: $0.items, personalizeWith: browser) }
         }
         ids = sections.flatMap { $0.items.map(\.id) }
 

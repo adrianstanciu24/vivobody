@@ -169,110 +169,95 @@ struct LibraryExercisesContent: View {
             }
             ForEach(listing.sections) { section in
                 sectionHeading(section)
-                ForEach(section.items) { item in
-                    row(item, browser: browser, actions: actions)
-                        .overlay(alignment: .bottom) { Divider() }
+                if section.personalCount > 0, section.personalCount < section.items.count {
+                    groupHeading("Your exercises")
+                    ForEach(section.items.prefix(section.personalCount)) { item in
+                        row(item)
+                    }
+                    groupHeading("Explore")
+                    ForEach(section.items.dropFirst(section.personalCount)) { item in
+                        row(item)
+                    }
+                } else {
+                    ForEach(section.items) { item in
+                        row(item)
+                    }
                 }
             }
         }
+    }
+
+    private func groupHeading(_ title: String) -> some View {
+        HStack(spacing: Space.md) {
+            Text(title)
+                .instrumentCaption()
+                .accessibilityAddTraits(.isHeader)
+            Rectangle().fill(Surface.edgeBright).frame(height: 1)
+        }
+        .padding(.top, Space.lg)
+        .padding(.bottom, Space.xs)
     }
 
     private func sectionHeading(_ section: LibraryListing.Section) -> some View {
         let tracked = section.items.count { browser.lastInstance(for: $0) != nil }
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.sm))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Space.sm))
         return layout {
-            Text(section.title)
-                .font(.system(.title, design: .rounded, weight: .semibold))
-                .tracking(-0.8)
-                .foregroundStyle(Ink.training)
+            Text(section.title.uppercased())
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .tracking(-1.5)
+                .foregroundStyle(Ink.studio)
+                .accessibilityLabel(section.title)
                 .accessibilityAddTraits(.isHeader)
-            if !dynamicTypeSize.isAccessibilitySize {
-                Spacer(minLength: 0)
+            let count = section.items.count
+            let description = count == 1 ? "1 exercise" : "\(count) exercises"
+            Text(dynamicTypeSize.isAccessibilitySize ? description : count.formatted())
+                .font(.system(.headline, design: .rounded, weight: .bold))
+                .foregroundStyle(Tint.primaryText)
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+                .padding(.top, Space.xs)
+                .accessibilityLabel(description)
+            if tracked > 0 {
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 0)
+                }
+                Text("\(tracked) tracked")
+                    .instrumentCaption()
+                    .padding(.top, Space.sm)
             }
-            Text(sectionSubtitle(total: section.items.count, tracked: tracked))
-                .instrumentCaption()
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, Space.lg)
-        .padding(.bottom, Space.xs)
+        .padding(.top, Space.xxl)
+        .padding(.bottom, Space.sm)
     }
 
-    private func sectionSubtitle(total: Int, tracked: Int) -> String {
-        let exercises = total == 1 ? "1 exercise" : "\(total) exercises"
-        guard tracked > 0 else { return exercises }
-        return "\(exercises) · \(tracked) tracked"
-    }
-
-    /// Row classifier: an exercise lifted within the last 14 days
-    /// reads prominent (brighter name, larger weight×reps numeral);
-    /// everything else stays tighter. Mirrors the History list's
-    /// elevated-recent / quiet-older split, keyed on the exercise's
-    /// last-performed date.
-    private func row(
-        _ item: ExerciseCatalogItem,
-        browser: ExerciseCatalogBrowserSnapshot,
-        actions: ExerciseCatalogBrowserActions
-    ) -> some View {
-        let last = browser.lastInstance(for: item)
-        let isRecent: Bool = {
-            guard let last else { return false }
-            let days = Calendar.current.dateComponents(
-                [.day],
-                from: Calendar.current.startOfDay(for: last.sessionDate),
-                to: Calendar.current.startOfDay(for: Date())
-            ).day ?? .max
-            return days <= 14
-        }()
-
-        return rowButton(item: item, actions: actions) {
-            exerciseRow(
-                item: item,
-                last: last,
-                prominent: last != nil && isRecent,
-                browser: browser
-            )
-        }
-    }
-
-    /// Extracted so both row tiers share one navigation site + one
-    /// context menu.
-    private func rowButton(
-        item: ExerciseCatalogItem,
-        actions: ExerciseCatalogBrowserActions,
-        @ViewBuilder label: () -> some View
-    ) -> some View {
-        let id = item.id
-        return Button {
-            navigation.open(id)
+    private func row(_ item: ExerciseCatalogItem) -> some View {
+        Button {
+            navigation.open(item.id)
         } label: {
-            label()
+            exerciseRow(item: item, last: browser.lastInstance(for: item))
         }
         .buttonStyle(.plain)
-        .browserRowSelection(navigation.isHighlighted(id))
+        .browserRowSelection(navigation.isHighlighted(item.id))
         .exerciseCatalogActions(for: item, actions: actions)
     }
 
-    // MARK: Exercise row
-
-    private func exerciseRow(
-        item: ExerciseCatalogItem,
-        last: LastExerciseInstance?,
-        prominent: Bool,
-        browser: ExerciseCatalogBrowserSnapshot
-    ) -> some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
+    private func exerciseRow(item: ExerciseCatalogItem, last: LastExerciseInstance?) -> some View {
+        let stacked = dynamicTypeSize >= .xxLarge
+        let layout = stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.md))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.lg))
         return layout {
-            VStack(alignment: .leading, spacing: 3) {
+            if !stacked {
+                LibraryThumbnail(item: item)
+            }
+            VStack(alignment: .leading, spacing: Space.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                     Text(item.name)
-                        .font(Typography.sectionHeading)
+                        .font(.system(.title3, design: .rounded, weight: .semibold))
+                        .tracking(-0.5)
                         .foregroundStyle(Ink.training)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                         .fixedSize(horizontal: false, vertical: true)
                     if item.isFavorite {
                         Image(systemName: "star.fill")
@@ -282,63 +267,37 @@ struct LibraryExercisesContent: View {
                     }
                 }
                 Text(metadata(for: item))
-                    .font(Typography.caption)
+                    .font(Typography.sectionLabel)
                     .foregroundStyle(Ink.secondary)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             }
 
-            if !dynamicTypeSize.isAccessibilitySize {
-                Spacer(minLength: Space.sm)
-            }
-
-            rowTrailing(last: last, prominent: prominent, unit: browser.unit)
-
-            if !navigation.showsDetailBeside, !dynamicTypeSize.isAccessibilitySize {
-                Image(systemName: "chevron.right")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.quaternary)
-                    .accessibilityHidden(true)
+            if let last {
+                if !stacked {
+                    Spacer(minLength: 0)
+                }
+                VStack(alignment: stacked ? .leading : .trailing, spacing: Space.xs) {
+                    Text(last.metricLabel(unit: browser.unit))
+                        .font(Typography.metricInline)
+                        .foregroundStyle(last.isAllTimeBest ? Tint.primaryText : Ink.primary)
+                        .monospacedDigit()
+                    Text(RelativeDate.short(last.sessionDate))
+                        .font(Typography.caption)
+                        .foregroundStyle(Ink.secondary)
+                }
+                .layoutPriority(1)
             }
         }
-        .frame(minHeight: prominent ? Space.rowMin : Space.tapMin, alignment: .leading)
-        .padding(.vertical, Space.sm)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: Space.rowMin, alignment: .leading)
+        .padding(.vertical, Space.md)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Trailing side is history-only. Never-logged exercises show
-    /// nothing here — catalog defaults are input seeds, not numbers
-    /// worth displaying as if they were the user's own.
-    @ViewBuilder
-    private func rowTrailing(
-        last: LastExerciseInstance?,
-        prominent: Bool,
-        unit: WeightUnit
-    ) -> some View {
-        if let last {
-            // Keep the numeral on one line and let it hold its width:
-            // a long name should wrap to two lines rather than squeeze
-            // "180 × 10" into a wrapped, oversized stack over the date.
-            VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                Text(last.metricLabel(unit: unit))
-                    .font(prominent ? Typography.statValueCompact : Typography.metricInline)
-                    .foregroundStyle(last.isAllTimeBest ? Tint.primaryText : Ink.primary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(RelativeDate.short(last.sessionDate))
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.quaternary)
-            }
-            .layoutPriority(1)
-        }
-    }
-
     private func metadata(for item: ExerciseCatalogItem) -> String {
-        let metadata = browser.metadataLine(for: item)
-        guard browser.isSearching, let muscle = exerciseFilter.muscle, let role = item.role(for: muscle) else { return metadata }
-        return "\(role.displayName) · \(metadata)"
+        let equipment = item.equipment.displayName
+        guard browser.isSearching, let muscle = exerciseFilter.muscle, let role = item.role(for: muscle) else { return equipment }
+        return "\(role.displayName) · \(equipment)"
     }
 
     /// The Favorites scope gets a teaching empty state (title +
