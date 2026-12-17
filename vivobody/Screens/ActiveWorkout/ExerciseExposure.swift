@@ -53,19 +53,6 @@ struct ExerciseExposure: View {
                     .init(color: .clear, location: 0.91)
                 ], startPoint: .top, endPoint: .bottom)
             }
-            .mask {
-                Canvas { context, size in
-                    context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black))
-                    context.blendMode = .destinationOut
-                    var dots = Path()
-                    for row in 0 ..< Int(size.height / 4) {
-                        for column in 0 ..< Int(size.width / 4) {
-                            dots.addEllipse(in: CGRect(x: CGFloat(column * 4 + row % 2 * 2), y: CGFloat(row * 4), width: 1.6, height: 1.6))
-                        }
-                    }
-                    context.fill(dots, with: .color(.black.opacity(0.32)))
-                }
-            }
             .opacity(opacity)
         }
         .allowsHitTesting(false)

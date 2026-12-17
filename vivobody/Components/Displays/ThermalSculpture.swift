@@ -15,6 +15,7 @@ enum ThermalSculpture {
     private static let originKey = "fiberOrigin"
     private static let scaleKey = "fiberScale"
     private static let breathKey = "breathAmplitude"
+    private static let portraitKey = "workoutPortrait"
 
     static func install(in scene: SCNScene) {
         guard let pivot = scene.rootNode.childNode(withName: "bodyPivot", recursively: true) else { return }
@@ -31,6 +32,7 @@ enum ThermalSculpture {
             material.setValue(Float(0), forKey: travelKey)
             material.setValue(Float(1), forKey: lightKey)
             material.setValue(Float(0), forKey: breathKey)
+            material.setValue(Float(0), forKey: portraitKey)
             if let flow = flows[name], let filaments, let mapped = mappedGeometry(geometry, flow: flow) {
                 // Each mesh occupies a different, sometimes negative, interval
                 // of the repeating U axis. Normalize travel, not the weave.
@@ -94,7 +96,7 @@ enum ThermalSculpture {
     }
 
     static func transition(in scene: SCNScene, channels: [String: MuscleMapChannels],
-                           focus: ThermalFocus, opening: Bool, duration: TimeInterval) -> [Sweep]
+                           focus: ThermalFocus, workoutPortrait: Bool, opening: Bool, duration: TimeInterval) -> [Sweep]
     {
         let selection = Set(focus.pick?.muscle.nodeNames ?? [])
         var sweeps: [Sweep] = []
@@ -103,6 +105,7 @@ enum ThermalSculpture {
         SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
         scene.rootNode.enumerateChildNodes { node, _ in
             guard let name = node.name, let material = node.geometry?.firstMaterial else { return }
+            material.setValue(Float(workoutPortrait ? 1 : 0), forKey: portraitKey)
             // A tap can replace the entrance mid-turn. Carry the current
             // lighting into the new move even on meshes with no thermal data.
             let light: Float = opening ? 0 : material.value(forKey: lightKey) as? Float ?? 1
@@ -259,6 +262,7 @@ enum ThermalSculpture {
     float studioLight;
     float fiberOrigin;
     float fiberScale;
+    float workoutPortrait;
     #pragma body
     float3 n = normalize(float3(_surface.normal));
     float3 viewDir = normalize(-float3(_surface.position));
@@ -294,6 +298,30 @@ enum ThermalSculpture {
     float3 reflection = mix(silver * satin, silver * float3(2.8, 1.3, 0.44), heat.r);
     float3 outline = float3(0.84, 0.91, 1.0) * (0.38 * rim + 0.026 * crown);
     float3 silhouette = outline + 0.06 * graphite + 0.018 * silver;
-    _output.color.rgb = mix(silhouette, graphite + reflection, studioLight) + fire;
+    float3 finish = graphite + reflection;
+    if (workoutPortrait > 0.5) {
+        // Project onto a fixed print screen so dots don't stretch across grazing surfaces.
+        float2 paper = _surface.position.xy / -_surface.position.z * scn_frame.projectionTransform[1][1] * 108.0;
+        paper.x += 0.5 * floor(paper.y);
+        float radius = mix(0.14, 0.67, smoothstep(0.0, 0.88, key));
+        float ink = 1.0 - smoothstep(radius - 0.07, radius + 0.07, length(fract(paper) - 0.5));
+        float3 matte = float3(0.92, 0.95, 1.0) * (0.006 + 0.017 * key) * (0.12 + 0.88 * ink);
+        float grazing = edge * smoothstep(0.12, 0.85, n.y + 0.72 * n.x);
+        matte += float3(0.88, 0.93, 1.0) * (0.105 * grazing + 0.009 * canopy);
+        float unlit = 1.0 - smoothstep(0.0, 0.09, heat.r);
+        finish = mix(finish, matte, unlit);
+
+        if (fiberScale > 0.0 && fiberTravel > 0.0) {
+            // Anchor the broken ink to the filament weave, not the camera.
+            float2 weave = float2(_surface.emissionTexcoord) * float2(65.0, 92.0);
+            float footprint = max(fwidth(weave.x), fwidth(weave.y));
+            weave.x += floor(weave.y) * 0.5;
+            float seed = fract(52.982 * fract(dot(floor(weave), float2(0.06711056, 0.00583715))));
+            float fleck = 1.0 - smoothstep(0.10, 0.42, length(fract(weave) - 0.5));
+            float grain = fleck * smoothstep(0.48, 0.95, seed) * (1.0 - smoothstep(0.32, 0.85, footprint));
+            fire *= 1.0 - 0.62 * grain;
+        }
+    }
+    _output.color.rgb = mix(silhouette, finish, studioLight) + fire;
     """
 }

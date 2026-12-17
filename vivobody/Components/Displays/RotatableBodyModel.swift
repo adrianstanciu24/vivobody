@@ -344,6 +344,7 @@ struct RotatableBodyModel: UIViewRepresentable {
                 sweeps = []
             } else {
                 sweeps = ThermalSculpture.transition(in: scene, channels: channels, focus: next,
+                                                     workoutPortrait: workoutSculpture != nil && next.exerciseID != nil,
                                                      opening: opening, duration: animate ? 0.38 : 0)
             }
             let path = ThermalMove(eye: eye, pivot: pivot, previous: previous, next: next,
