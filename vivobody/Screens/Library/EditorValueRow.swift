@@ -2,7 +2,7 @@
 //  EditorValueRow.swift
 //  vivobody
 //
-//  A small sentence-case label above a bare scrubbing numeral, shared by
+//  A panel legend above a bare scrubbing numeral, shared by
 //  the exercise configuration sheet and the template exercise editor.
 //
 
@@ -17,8 +17,10 @@ struct EditorValueRow<Scrubber: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             Text(label)
-                .sectionLabelStyle(Opacity.medium)
+                .panelLegend()
+                .accessibilityHidden(true)
             scrubber
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
     }

@@ -36,18 +36,9 @@ struct TemplateEditorScreen: View {
     var body: some View {
         NavigationStack {
             TemplateEditorForm(draft: $draft, focusesNameOnAppear: isNewMode)
-                .navigationTitle(isNewMode ? "New workout" : "Edit workout")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        EditorCancelButton(hasChanges: hasChanges) { dismiss() }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Save", action: save)
-                            .bold()
-                            .disabled(!draft.canSave)
-                    }
-                }
+                .composerToolbar(title: isNewMode ? "New workout" : "Edit workout",
+                                 hasChanges: hasChanges, canSave: draft.canSave,
+                                 onDiscard: { dismiss() }, onSave: save)
                 .saveErrorAlert($saveError)
         }
         .interactiveDismissDisabled(hasChanges)
@@ -123,11 +114,11 @@ struct TemplateEditorForm: View {
                     VStack(alignment: .leading, spacing: Space.lg) {
                         nameField
                         scheduleSection
+                        exercisesSection
+                        addExerciseButton
                         if !draft.exercises.isEmpty {
                             composition
                         }
-                        exercisesSection
-                        addExerciseButton
                     }
                     .padding(.top, Space.md)
                     .padding(.bottom, Space.xxl)
@@ -135,6 +126,7 @@ struct TemplateEditorForm: View {
                 }
                 .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
                 .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+                .scrollDismissesKeyboard(.interactively)
             }
         }
         .screenBackground()
@@ -179,18 +171,19 @@ struct TemplateEditorForm: View {
 
     private var nameField: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            Text("Name")
-                .sectionLabelStyle(Opacity.medium)
+            Text("Workout name")
+                .panelLegend()
+                .accessibilityHidden(true)
 
-            TextField("", text: $draft.name, prompt: Text("e.g. Push Day A")
-                .foregroundStyle(Ink.quaternary))
-                .font(Typography.title)
+            TextField("", text: $draft.name, prompt: Text("Push Day A")
+                .foregroundStyle(Ink.tertiary))
+                .font(.system(.largeTitle, weight: .semibold))
                 .foregroundStyle(Ink.primary)
                 .textInputAutocapitalization(.words)
                 .focused($nameFieldFocused)
                 .submitLabel(.done)
                 .onSubmit { nameFieldFocused = false }
-                .padding(.vertical, Space.sm)
+                .frame(minHeight: Space.tapMin)
                 .accessibilityLabel("Name")
 
             Rectangle()
@@ -206,14 +199,16 @@ struct TemplateEditorForm: View {
     /// on Today's "Up next" card. Optional; empty means unscheduled.
     private var scheduleSection: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            Text("Schedule")
-                .sectionLabelStyle(Opacity.medium)
+            HStack {
+                Text("Schedule")
+                Spacer()
+                let days = draft.scheduledWeekdays.count
+                Text(days == 0 ? "Optional" : "\(days)× week")
+                    .accessibilityLabel(days == 0 ? "Optional" : "\(days) times per week")
+            }
+            .panelLegend()
 
             WeekdayStrip { weekday in weekdayChip(weekday) }
-
-            Text("Choose repeat days or leave unscheduled.")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -260,10 +255,11 @@ struct TemplateEditorForm: View {
                 .padding(.vertical, Space.md)
         } label: {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Planned muscles").font(.headline)
-                Text([CountLabel.string(draft.exercises.count, "exercise"), CountLabel.string(training.sets, "set"), estimate]
+                Text([CountLabel.string(training.sets, "set"), estimate]
                     .compactMap(\.self).joined(separator: " · "))
-                    .font(.subheadline).foregroundStyle(Ink.secondary)
+                    .panelLegendType()
+                    .foregroundStyle(Ink.secondary)
+                Text("Planned muscles").font(.subheadline.weight(.medium))
             }
             .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
         }
@@ -273,9 +269,7 @@ struct TemplateEditorForm: View {
         VStack(alignment: .leading, spacing: Space.md) {
             exercisesHeader
 
-            if draft.exercises.isEmpty {
-                emptyPrompt
-            } else {
+            if !draft.exercises.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(draft.exercises.enumerated()), id: \.element.id) { idx, exercise in
                         if idx > 0 {
@@ -288,17 +282,23 @@ struct TemplateEditorForm: View {
         }
     }
 
-    @ViewBuilder
     private var exercisesHeader: some View {
-        if draft.exercises.isEmpty {
-            SectionHeader(title: "Exercises")
-        } else {
-            HStack(alignment: .center) {
-                SectionHeader(title: "Exercises")
-                Spacer(minLength: Space.sm)
+        HStack(spacing: Space.md) {
+            Text("Exercises")
+                .panelLegend()
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: Space.sm)
+            if !draft.exercises.isEmpty {
                 editToggle
-                    .padding(.top, Space.sm)
             }
+            Text(String(format: "%02d", draft.exercises.count))
+                .panelLegendType()
+                .foregroundStyle(Ink.secondary)
+                .accessibilityLabel(CountLabel.string(draft.exercises.count, "exercise"))
+        }
+        .padding(.bottom, draft.exercises.isEmpty ? Space.md : 0)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Surface.edge).frame(height: 1)
         }
     }
 
@@ -318,6 +318,7 @@ struct TemplateEditorForm: View {
     }
 
     private func setEditing(_ on: Bool) {
+        nameFieldFocused = false
         if reduceMotion {
             isEditing = on
         } else {
@@ -471,17 +472,13 @@ struct TemplateEditorForm: View {
         Haptics.soft()
     }
 
-    private var emptyPrompt: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text("No exercises yet")
-                .font(Typography.sectionHeading)
-                .foregroundStyle(Ink.secondary)
-            Text("Add a movement to start your workout plan.")
-                .font(Typography.body)
-                .foregroundStyle(Ink.tertiary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, Space.sm)
+    private func rowPrescription(_ exercise: ExerciseDraft, history: ExerciseHistorySummary?) -> String {
+        guard exercise.tracksResistance,
+              let weights = exercise.resolvedLoad(history: history).weights,
+              let weight = weights.first, weights.allSatisfy({ $0 == weight }),
+              let load = exercise.loadMode.summaryLoadLabel(weight, unit: unit)
+        else { return exercise.targetSummary }
+        return "\(exercise.targetSummary) · \(load)"
     }
 
     private func exerciseRow(_ exercise: ExerciseDraft, at index: Int) -> some View {
@@ -490,6 +487,7 @@ struct TemplateEditorForm: View {
         let tag = supersetTag(for: exercise)
         return HStack(spacing: Space.sm) {
             Button {
+                nameFieldFocused = false
                 if exercise.isPerSet {
                     setTarget = exercise
                 } else {
@@ -504,7 +502,7 @@ struct TemplateEditorForm: View {
                         Text(exercise.name)
                             .font(.body.weight(.semibold))
                             .foregroundStyle(Ink.studio)
-                        Text(preview ? exercise.group.displayName : summary)
+                        Text(preview ? exercise.group.displayName : rowPrescription(exercise, history: history))
                             .font(.subheadline.monospacedDigit())
                             .foregroundStyle(Ink.secondary)
                     }
@@ -523,6 +521,7 @@ struct TemplateEditorForm: View {
                 rowActions(exercise, at: index)
             } label: {
                 Image(systemName: "ellipsis")
+                    .foregroundStyle(Ink.secondary)
                     .frame(width: Space.tapMin, height: Space.tapMin)
                     .contentShape(Rectangle())
             }
@@ -534,6 +533,7 @@ struct TemplateEditorForm: View {
     private func rowActions(_ exercise: ExerciseDraft, at index: Int) -> some View {
         Button("Individual sets", systemImage: "list.number") { setTarget = exercise }
         Button("Replace exercise", systemImage: "arrow.triangle.2.circlepath") {
+            nameFieldFocused = false
             replacingID = exercise.id
             showPicker = true
         }
@@ -542,21 +542,18 @@ struct TemplateEditorForm: View {
     }
 
     private var addExerciseButton: some View {
-        Button {
+        let primary = !draft.canSave
+        return Button {
+            nameFieldFocused = false
             replacingID = nil
             showPicker = true
         } label: {
-            HStack(spacing: Space.sm) {
-                Image(systemName: "plus")
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(Tint.primaryText)
-                Text("Add exercise")
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(Ink.primary)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 52)
-            .coloredGlassControl(cornerRadius: Radius.pill, fill: nil)
+            Label("Add exercise", systemImage: "plus")
+                .font(Typography.sectionHeading)
+                .foregroundStyle(primary ? Tint.onAccent : Ink.primary)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(primary ? Tint.primary : Surface.cardTint, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }

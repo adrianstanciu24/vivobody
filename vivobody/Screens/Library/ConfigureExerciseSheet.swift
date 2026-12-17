@@ -8,10 +8,7 @@
 //  the catalog (.adding) or by tapping an already-configured row to
 //  revise it (.editing).
 //
-//  Same instrument language as the rest of the app: huge monospaced
-//  numerals you scrub with a vertical drag (BareScrubber), a quiet
-//  kicker header, starting-load controls, a target preview, and a single lime
-//  CTA. Nothing is persisted here — the sheet hands a value-type
+//  Nothing is persisted here — the sheet hands a value-type
 //  ExerciseDraft back to the builder via `onCommit`, and the builder
 //  decides when (and whether) to write it through to SwiftData.
 //
@@ -50,6 +47,7 @@ struct ConfigureExerciseSheet: View {
     let target: ConfigureExerciseTarget
     let onCommit: (ExerciseDraft) -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage(SettingsKey.weightUnit)
@@ -183,59 +181,67 @@ struct ConfigureExerciseSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.section) {
+                VStack(alignment: .leading, spacing: Space.lg) {
                     header
 
-                    EditorValueRow(label: "Sets") {
-                        BareScrubber(
-                            value: setsBinding,
-                            range: 1 ... 12,
-                            step: 1,
-                            pointsPerStep: 18,
-                            fontSize: 56,
-                            numberColor: Ink.primary,
-                            accessibilityLabel: "Sets",
-                            showsScrubHint: true
-                        )
+                    Divider()
+                    let layout = typeSize.isAccessibilitySize || mode == .duration
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.lg))
+                        : AnyLayout(HStackLayout(alignment: .top, spacing: Space.lg))
+                    layout {
+                        setsRow
+                        targetRow
                     }
-
-                    SectionDivider()
-
-                    targetRow
 
                     if tracksResistance {
-                        SectionDivider()
+                        Divider()
                         TemplateLoadControls(policy: $loadPolicy, weight: $weight, hasStartingLoad: $hasStartingLoad,
                                              loadMode: loadMode, unit: unit, lastWeights: lastWeights, lastDate: lastDate,
-                                             showsScrubHint: true, showsMissingLoadNote: false)
+                                             showsScrubHint: true)
                     }
                 }
-                .padding(.top, Space.lg)
-                .padding(.bottom, Space.xxl)
+                .padding(.vertical, Space.lg)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .screenBackground()
-            .safeAreaBar(edge: .bottom) { commitBar }
-            .navigationTitle(isEditing ? "Edit Exercise" : "Configure")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    EditorCancelButton(hasChanges: hasChanges) { dismiss() }
-                }
+            .composerToolbar(
+                title: isEditing ? "Edit Exercise" : "Add Exercise",
+                hasChanges: hasChanges, canSave: canCommit,
+                actionLabel: isEditing ? "Save changes" : "Add to template",
+                inputLabels: isEditing ? ["Save changes", "Save", "Done"] : ["Add to template", "Add", "Save"],
+                onDiscard: { dismiss() }
+            ) {
+                onCommit(buildDraft())
+                dismiss()
             }
         }
-        .presentationDetents([.large])
+        .presentationDetents(typeSize.isAccessibilitySize || mode == .duration ? [.large] : [.height(tracksResistance ? 530 : 360), .large])
         .presentationDragIndicator(hasChanges ? .hidden : .visible)
         .interactiveDismissDisabled(hasChanges)
+    }
+
+    private var setsRow: some View {
+        EditorValueRow(label: "Sets") {
+            BareScrubber(
+                value: setsBinding,
+                range: 1 ... 12,
+                step: 1,
+                pointsPerStep: 18,
+                fontSize: 56,
+                numberColor: Ink.primary,
+                accessibilityLabel: "Sets",
+                showsScrubHint: true
+            )
+        }
     }
 
     @ViewBuilder
     private var targetRow: some View {
         switch mode {
         case .reps:
-            EditorValueRow(label: "Target reps") {
+            EditorValueRow(label: "Reps") {
                 BareScrubber(
                     value: repsBinding,
                     range: RepCount.range,
@@ -269,62 +275,16 @@ struct ConfigureExerciseSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(group.displayName)
-                .sectionLabelStyle(Opacity.soft)
+                .panelLegend()
             Text(name)
-                .font(Typography.title)
+                .font(.system(.largeTitle, weight: .semibold))
                 .foregroundStyle(Ink.primary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    // MARK: - Commit bar
-
-    private var commitBar: some View {
-        VStack(spacing: Space.sm) {
-            commitButton
-            if !canCommit {
-                Text(commitRequirement)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        .padding(.horizontal, Space.gutter)
-        .padding(.top, Space.md)
-        .padding(.bottom, Space.sm)
-    }
-
-    private var commitButton: some View {
-        PrimaryActionButton(
-            title: isEditing ? "Save changes" : "Add to template",
-            subtitle: Text(previewLine),
-            inputLabels: isEditing
-                ? ["Save changes", "Save", "Done"]
-                : ["Add to template", "Add", "Save"]
-        ) {
-            onCommit(buildDraft())
-            dismiss()
-        }
-        .disabled(!canCommit)
-        .opacity(canCommit ? 1 : Opacity.soft)
-        .accessibilityHint(canCommit ? "" : commitRequirement)
-    }
-
-    private var commitRequirement: String {
-        loadPolicy == .fixed
-            ? "Set the \(loadMode.inputLabel.lowercased()) to continue"
-            : "Set the first workout \(loadMode.inputLabel.lowercased()) to continue"
     }
 
     private var canCommit: Bool {
         !tracksResistance || hasStartingLoad || (loadPolicy == .lastWorkout && !lastWeights.isEmpty)
-    }
-
-    private var previewLine: String {
-        mode == .reps ? "\(CountLabel.string(sets, "set")) · \(CountLabel.string(reps, "rep"))"
-            : "\(CountLabel.string(sets, "set")) · \(DurationFormatter.string(duration)) \(modality.durationLabelLowercased)"
     }
 
     // MARK: - Bindings

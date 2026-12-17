@@ -18,56 +18,37 @@ struct TemplateLoadControls: View {
     let lastWeights: [Double]
     let lastDate: Date?
     var showsScrubHint: Bool = false
-    /// Off where the caller states the requirement beside its own button.
-    var showsMissingLoadNote: Bool = true
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text(loadMode.inputLabel)
-                .sectionLabelStyle(Opacity.medium)
-            Menu {
-                ForEach(TemplateLoadPolicy.allCases, id: \.self) { choice in
-                    Button {
-                        policy = choice
-                    } label: {
-                        if choice == policy {
-                            Label(choice.title, systemImage: "checkmark")
-                        } else {
-                            Text(choice.title)
-                        }
-                    }
-                }
-            } label: {
-                HStack(spacing: Space.sm) {
-                    Text(policy.title)
-                        .font(Typography.sectionHeading)
-                    Spacer(minLength: Space.sm)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(Typography.caption)
-                }
-                .foregroundStyle(Ink.primary)
-                .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-                .contentShape(Rectangle())
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+                : AnyLayout(HStackLayout(spacing: Space.md))
+            layout {
+                Text(loadMode.inputLabel)
+                    .panelLegend()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                policyMenu
             }
-            .accessibilityLabel("\(loadMode.inputLabel) source")
-            .accessibilityValue(policy.title)
-            .accessibilityIdentifier("templateLoadPolicy")
 
             if policy == .lastWorkout, !lastWeights.isEmpty {
-                Text(TemplateLoadResolution(weights: lastWeights, source: "Last used", date: lastDate)
-                    .summary(loadMode: loadMode, unit: unit))
-                    .font(Typography.body)
-                    .foregroundStyle(Ink.secondary)
+                Text(previousLoads)
+                    .font(.title2.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Ink.primary)
+                    .accessibilityLabel(TemplateLoadResolution(weights: lastWeights, source: "Last used", date: lastDate)
+                        .summary(loadMode: loadMode, unit: unit))
                     .accessibilityIdentifier("templateLastUsedLoad")
             } else {
                 if policy == .lastWorkout {
-                    Text("No previous \(loadMode.inputLabel.lowercased()) found")
-                        .font(Typography.body)
+                    Text("First workout")
+                        .font(.subheadline)
                         .foregroundStyle(Ink.secondary)
+                        .accessibilityRepresentation {
+                            Text("No previous \(loadMode.inputLabel.lowercased()) found")
+                            Text("First workout \(loadMode.inputLabel.lowercased())")
+                        }
                 }
-
-                Text(manualLoadLabel)
-                    .sectionLabelStyle(Opacity.medium)
                 // Any scrub counts as an explicit entry, so a missing load
                 // is set without a separate confirmation step.
                 BareScrubber(
@@ -91,7 +72,7 @@ struct TemplateLoadControls: View {
                     tickTone: .deep
                 )
 
-                if !hasStartingLoad, showsMissingLoadNote {
+                if !hasStartingLoad {
                     Text(missingLoadNote)
                         .font(Typography.caption)
                         .foregroundStyle(Ink.secondary)
@@ -100,8 +81,40 @@ struct TemplateLoadControls: View {
         }
     }
 
-    private var manualLoadLabel: String {
-        policy == .fixed ? loadMode.inputLabel : "First workout \(loadMode.inputLabel.lowercased())"
+    private var policyMenu: some View {
+        Menu {
+            ForEach(TemplateLoadPolicy.allCases, id: \.self) { choice in
+                Button {
+                    policy = choice
+                } label: {
+                    if choice == policy {
+                        Label(choice.title, systemImage: "checkmark")
+                    } else {
+                        Text(choice.title)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: Space.sm) {
+                Text(policy.title)
+                    .font(Typography.sectionHeading)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(Typography.caption)
+            }
+            .foregroundStyle(Ink.primary)
+            .frame(minHeight: Space.tapMin)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(loadMode.inputLabel) source")
+        .accessibilityValue(policy.title)
+        .accessibilityIdentifier("templateLoadPolicy")
+    }
+
+    private var previousLoads: String {
+        let labels = lastWeights.map {
+            loadMode.summaryLoadLabel($0, unit: unit) ?? WeightFormatter.string($0, unit: unit, includeUnit: true)
+        }
+        return Set(labels).count == 1 ? labels[0] : labels.joined(separator: " · ")
     }
 
     private var missingLoadNote: String {
