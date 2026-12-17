@@ -9,7 +9,7 @@
 //  One prominent action reflects the most relevant start path: today's
 //  scheduled plan first, otherwise Repeat Last, otherwise Start Fresh.
 //  Fresh, repeat, and remaining saved templates sit below as one neutral
-//  family. The featured scheduled template is never listed twice.
+//  list. The featured scheduled template is never listed twice.
 //
 //  The sheet never starts the workout directly: it reports the chosen
 //  intent to the caller and dismisses itself. WorkoutStartFlow runs the
@@ -60,146 +60,146 @@ struct StartWorkoutSheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                Surface.background.ignoresSafeArea()
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Space.section) {
-                        if let scheduledTemplate {
-                            scheduledSection(scheduledTemplate)
-                        } else if lastSession != nil {
-                            repeatSection
+    var body: some View {
+        let routines = alternateTemplates
+        VStack(spacing: 0) {
+            HStack {
+                Text("START WORKOUT")
+                    .font(.system(.title2, weight: .bold))
+                    .tracking(-0.8)
+                    .accessibilityLabel("Start workout")
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("Cancel", systemImage: "xmark", role: .cancel) {
+                    dismiss()
+                }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .accessibilityInputLabels(["Close", "Cancel"])
+            }
+            .padding(.horizontal, Space.gutter)
+            .padding(.vertical, Space.md)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    featuredStart
+
+                    if scheduledTemplate != nil || lastSession != nil {
+                        VStack(spacing: 0) {
+                            Divider()
+                            if scheduledTemplate != nil, lastSession != nil {
+                                startRow("Repeat last workout", icon: "arrow.counterclockwise") {
+                                    select(.repeatLast)
+                                }
+                                .accessibilityHint("Starts a workout matching your last workout")
+                            }
+                            startRow("Start fresh", icon: "plus") {
+                                select(.fresh)
+                            }
+                            .accessibilityHint("Opens the exercise picker for a fresh workout")
+                            .accessibilityInputLabels(["Start fresh", "Fresh", "New workout"])
                         }
-                        startFromSection
                     }
-                    .padding(.top, Space.md)
-                    .padding(.bottom, Space.xxl)
-                }
-                .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-                .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-            }
-            .navigationTitle("Start workout")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) {
-                        dismiss()
+
+                    if !routines.isEmpty {
+                        VStack(spacing: 0) {
+                            HStack {
+                                Text("Saved routines")
+                                Spacer()
+                                Text(routines.count, format: .number.precision(.integerLength(2...)))
+                            }
+                            .instrumentCaption()
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.bottom, Space.sm)
+
+                            ForEach(routines, id: \.id) { template in
+                                let summary = templateSubtitle(template)
+                                startRow(template.name, subtitle: summary) {
+                                    select(.template(template))
+                                }
+                                .accessibilityLabel("Start \(template.name)")
+                                .accessibilityValue(summary)
+                                .accessibilityHint("Starts this workout now")
+                            }
+                        }
                     }
-                    .tint(Tint.primary)
                 }
+                .padding(.top, Space.sm)
+                .padding(.bottom, Space.xxl)
             }
+            .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
+            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
         }
-        .presentationDetents([.medium, .large])
+        .foregroundStyle(Ink.training)
+        .presentationBackground(Surface.instrument)
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
     }
 
-    // MARK: - Sections
-
-    /// The plan due today is the sheet's one visual anchor. "Plan" is the
-    /// user's concept; the authored template name remains visible underneath.
-    private func scheduledSection(_ template: WorkoutTemplate) -> some View {
-        PrimaryActionButton(
-            title: "Start today's workout",
-            subtitle: Text(template.name),
-            icon: nil,
-            inputLabels: ["Start today's workout", "Start scheduled workout", "Start workout"]
-        ) {
-            select(.template(template))
+    @ViewBuilder
+    private var featuredStart: some View {
+        if let scheduledTemplate {
+            heading("Today's routine", title: scheduledTemplate.name, summary: templateSubtitle(scheduledTemplate))
+            PrimaryActionButton(
+                instrument: true,
+                title: "Start workout",
+                accent: Ink.studio,
+                inputLabels: ["Start workout", "Start today's workout", "Start scheduled workout"]
+            ) {
+                select(.template(scheduledTemplate))
+            }
+            .accessibilityLabel("Start today's workout, \(scheduledTemplate.name)")
+            .accessibilityHint("Starts the workout scheduled for today")
+            .accessibilityIdentifier("scheduledWorkoutStartButton")
+        } else if let lastSession {
+            heading("Last workout", title: lastSession.routineName ?? lastSession.distinctMuscleGroupsInOrder.workoutTitle,
+                    summary: CountLabel.string(lastSession.orderedExercises.count, "exercise"))
+            PrimaryActionButton(
+                instrument: true,
+                title: "Repeat workout",
+                accent: Ink.studio,
+                inputLabels: ["Repeat workout", "Repeat last workout", "Repeat", "Repeat last"]
+            ) {
+                select(.repeatLast)
+            }
+            .accessibilityLabel("Repeat last workout")
+            .accessibilityHint("Starts a workout matching your last workout")
+        } else {
+            heading("New workout", title: "Start fresh")
+            PrimaryActionButton(
+                instrument: true,
+                title: "Choose exercises",
+                accent: Ink.studio,
+                inputLabels: ["Choose exercises", "Start fresh", "Fresh", "New workout"]
+            ) {
+                select(.fresh)
+            }
+            .accessibilityHint("Opens the exercise picker for a fresh workout")
         }
-        .accessibilityLabel("Start today's workout, \(template.name)")
-        .accessibilityHint("Starts the workout scheduled for today")
-        .accessibilityIdentifier("scheduledWorkoutStartButton")
     }
 
-    /// The single prominent action: repeat the most recent workout.
-    /// No "last time" header or plan summary — the CTA carries the
-    /// meaning on its own.
-    private var repeatSection: some View {
-        PrimaryActionButton(
-            title: "Repeat last workout",
-            inputLabels: ["Repeat last workout", "Repeat", "Repeat last"]
-        ) {
-            select(.repeatLast)
-        }
-        .accessibilityHint("Starts a workout matching your last workout")
-    }
-
-    /// Every remaining way to start, as one family of tiles. Without a
-    /// scheduled plan or history, Start Fresh promotes itself so the sheet
-    /// still has exactly one visual anchor.
-    private var startFromSection: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: startFromTitle)
-
-            GlassEffectContainer(spacing: Space.md) {
-                VStack(spacing: Space.md) {
-                    if scheduledTemplate != nil, lastSession != nil {
-                        startTile(
-                            title: "Repeat last workout",
-                            icon: "arrow.counterclockwise",
-                            accessibility: "Repeat last workout"
-                        ) {
-                            select(.repeatLast)
-                        }
-                        .accessibilityHint("Starts a workout matching your last workout")
-                    }
-
-                    if lastSession == nil, scheduledTemplate == nil {
-                        PrimaryActionButton(
-                            title: "Start fresh",
-                            icon: "plus",
-                            inputLabels: ["Start fresh", "Fresh", "New workout"]
-                        ) {
-                            select(.fresh)
-                        }
-                        .accessibilityHint("Opens the exercise picker for a fresh workout")
-                    } else {
-                        startTile(
-                            title: "Start fresh",
-                            icon: "plus",
-                            accessibility: "Start fresh"
-                        ) {
-                            select(.fresh)
-                        }
-                        .accessibilityHint("Opens the exercise picker for a fresh workout")
-                        .accessibilityInputLabels([Text("Start fresh"), Text("Fresh"), Text("New workout")])
-                    }
-
-                    ForEach(alternateTemplates, id: \.id) { template in
-                        startTile(
-                            title: template.name,
-                            subtitle: templateSubtitle(template),
-                            icon: "arrow.right",
-                            accessibility: "Start \(template.name)",
-                            filled: true
-                        ) {
-                            select(.template(template))
-                        }
-                        .accessibilityHint("Starts this workout now")
-                    }
-                }
+    private func heading(_ caption: String, title: String, summary: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(caption).instrumentCaption()
+            Text(title)
+                .font(.system(.largeTitle, weight: .semibold))
+                .tracking(-1.2)
+                .accessibilityAddTraits(.isHeader)
+            if let summary {
+                Text(summary).instrumentCaption()
             }
         }
     }
 
-    /// The shared tile shell for Start Fresh and every template.
-    /// Tapping a tile starts that workout immediately, so the trailing
-    /// glyph is an action affordance (plus / arrow), never a navigation
-    /// chevron.
-    ///
-    /// Two surfaces, so the tiers read apart at a glance: Start Fresh
-    /// is a neutral outlined glass control (it *looks* empty — fitting
-    /// a blank canvas), while saved templates sit on a filled glass
-    /// card (a solid piece of material — they already hold a plan). No
-    /// second colour; the distinction is fill vs. outline.
-    private func startTile(
-        title: String,
+    private func startRow(
+        _ title: String,
+        icon: String? = nil,
         subtitle: String? = nil,
-        icon: String,
-        accessibility: String,
-        filled: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button {
@@ -207,44 +207,31 @@ struct StartWorkoutSheet: View {
             action()
         } label: {
             HStack(spacing: Space.md) {
-                VStack(alignment: .leading, spacing: 3) {
+                if let icon {
+                    Image(systemName: icon)
+                        .frame(width: Space.xl)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Text(title)
-                        .font(Typography.title)
-                        .foregroundStyle(Ink.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .font(.system(.headline, weight: .medium))
+                        .tracking(-0.3)
                     if let subtitle {
-                        Text(subtitle)
-                            .font(Typography.caption)
-                            .foregroundStyle(Ink.tertiary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                        Text(subtitle).instrumentCaption()
                     }
                 }
-
                 Spacer(minLength: Space.sm)
-
-                Image(systemName: icon)
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(Ink.tertiary)
+                Image(systemName: "arrow.right")
+                    .foregroundStyle(Ink.secondary)
+                    .accessibilityHidden(true)
             }
-            .padding(.horizontal, Space.gutter)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: Space.actionMin)
-            .modifier(StartTileSurface(filled: filled))
-            .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, Space.md)
+            .frame(minHeight: Space.rowMin)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(accessibility)
-    }
-
-    // MARK: - Helpers
-
-    private var startFromTitle: String {
-        if scheduledTemplate != nil {
-            return "Other options"
-        }
-        return lastSession == nil ? "Start from" : "Or start from"
+        .overlay(alignment: .bottom) { Divider() }
     }
 
     private var alternateTemplates: [WorkoutTemplate] {
@@ -264,29 +251,6 @@ struct StartWorkoutSheet: View {
         let base = "\(CountLabel.string(count, "exercise")) · \(CountLabel.string(template.totalPlannedSets, "set"))"
         let groups = template.muscleGroups.prefix(3).map(\.displayName).joined(separator: " · ")
         return groups.isEmpty ? base : "\(base) · \(groups)"
-    }
-}
-
-/// The two start-tile surfaces. `filled` templates ride the standard
-/// glass card; the hollow Start Fresh uses neutral interactive glass
-/// with a fine outline so the empty start and the saved plans never
-/// blur together.
-private struct StartTileSurface: ViewModifier {
-    let filled: Bool
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        if filled {
-            content.glassCard(cornerRadius: Radius.card, interactive: true)
-        } else {
-            content
-                .glassTinted(interactive: true, in: shape)
-                .overlay {
-                    shape.stroke(Surface.edge, lineWidth: 1)
-                }
-                .containerShape(shape)
-                .contentShape(shape)
-        }
     }
 }
 
