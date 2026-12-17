@@ -1,47 +1,26 @@
 {
   "name": "insights-muscle-focus",
   "launch": {
-    "reset": true, "tab": "insights",
-    "arguments": ["--ui-test-insights-showcase"]
+    "reset": true,
+    "tab": "insights",
+    "arguments": [
+      "--ui-test-insights-showcase"
+    ]
   },
   "steps": [
     { "wait": { "identifier": "insightsAnatomy" } },
-    { "tapIn": {
-      "selector": { "identifier": "insightsAnatomy" },
-      "xFraction": 0.535, "yFraction": 0.255
-    } },
-    { "assert": { "required": [
-      { "identifier": "insightsMuscleName", "label": "Mid / Lower Chest" },
-      { "identifier": "insightsTimeline", "labelContains": "Mid / Lower Chest" },
-      { "label": "Last trained 2 days earlier" },
-      { "labelRegex": "^8[.,]3 Effective sets$" }
-    ] } },
-    { "tapIn": {
-      "selector": { "identifier": "insightsTimeline" },
-      "xFraction": 0.208, "yFraction": 0.5
-    } },
-    { "assert": { "required": [
-      { "identifier": "insightsAnatomy", "value": "Mid / Lower Chest, No history, 0 effective sets in 14 days" },
-      { "label": "No training through this date" }
-    ] } },
-    { "tap": { "label": "Next day" } },
-    { "assert": { "required": [
-      { "label": "Trained on the selected date" },
-      { "identifier": "insightsSelectedDay", "valueRegex": "^4[.,]2 effective sets on this day$" },
-      { "labelRegex": "^4[.,]2 Effective sets$" }
-    ] } },
-    { "tap": { "identifier": "insightsCloseMuscle" } },
-    { "wait": { "identifier": "insightsTimeline", "label": "Training timeline, 12 weeks" } },
-    { "tapIn": {
-      "selector": { "identifier": "insightsAnatomy" },
-      "xFraction": 0.535, "yFraction": 0.255
-    } },
+    { "tapIn": { "selector": { "identifier": "insightsAnatomy" }, "xFraction": 0.535, "yFraction": 0.255 } },
+    { "wait": { "identifier": "insightsMuscleName", "label": "Mid / Lower Chest" } },
+    { "wait": { "label": "4 Workouts" } },
+    { "tap": { "label": "Last 7 days" } },
+    { "wait": { "identifier": "insightsAnatomy", "valueRegex": "Mid / Lower Chest, 4[.,]2 effective sets in 7 days$" } },
+    { "wait": { "label": "1 Workout" } },
+    { "wait": { "identifier": "insightsMuscleTrend", "label": "NO CHANGE VS PRIOR 7 DAYS" } },
     { "swipe": { "direction": "up" } }
   ],
   "required": [
-    { "identifier": "insightsMuscleExercise", "label": "Barbell Bench Press", "valueRegex": "^3[.,]3 effective sets in 14 days$" },
-    { "identifier": "insightsMuscleExercise", "label": "Lat Pulldown", "valueRegex": "^0[.,]9 effective sets in 14 days$" },
-    { "label": "Trained on the selected date" }
+    { "identifier": "insightsMuscleExercise", "label": "Barbell Bench Press", "valueRegex": "^3[.,]3 effective sets in 7 days$" },
+    { "identifier": "insightsMuscleExercise", "label": "Lat Pulldown", "valueRegex": "^0[.,]9 effective sets in 7 days$" }
   ],
   "forbidden": [
     { "identifier": "insightsMuscleEmpty" }

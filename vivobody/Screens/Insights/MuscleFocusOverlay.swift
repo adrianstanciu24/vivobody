@@ -11,7 +11,7 @@ import VivoKit
 
 struct MuscleFocusOverlay: View {
     let pick: ThermalFocus.Pick
-    let band: MuscleDevelopmentBand
+    let trend: String
     let offset: CGFloat
     let bleed: CGFloat
     let close: () -> Void
@@ -45,7 +45,7 @@ struct MuscleFocusOverlay: View {
             VStack(alignment: .leading) {
                 HStack {
                     Button(action: close) {
-                        Label("Training map", systemImage: "chevron.left")
+                        Label("Training heatmap", systemImage: "chevron.left")
                             .font(.system(.subheadline, design: .rounded, weight: .semibold))
                             .frame(minHeight: Space.tapMin)
                             .contentShape(Rectangle())
@@ -61,7 +61,7 @@ struct MuscleFocusOverlay: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 Spacer()
                 if !typeSize.isAccessibilitySize {
-                    MuscleFocusCaption(muscle: pick.muscle, band: band)
+                    MuscleFocusCaption(muscle: pick.muscle, trend: trend)
                         .padding(.bottom, Space.md)
                         .allowsHitTesting(false)
                 }
@@ -99,7 +99,7 @@ struct MuscleFocusOverlay: View {
 
 struct MuscleFocusCaption: View {
     let muscle: Muscle
-    let band: MuscleDevelopmentBand
+    let trend: String
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -111,9 +111,9 @@ struct MuscleFocusCaption: View {
                 .minimumScaleFactor(0.70)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("insightsMuscleName")
-            Text("Development: \(band.displayName)")
+            Text(trend)
                 .instrumentCaption()
-                .accessibilityIdentifier("insightsMuscleDevelopment")
+                .accessibilityIdentifier("insightsMuscleTrend")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

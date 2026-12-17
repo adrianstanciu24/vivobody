@@ -13,7 +13,7 @@
       "xFraction": 0.57, "yFraction": 0.37
     } },
     { "wait": { "identifier": "insightsMuscleName", "label": "Mid / Lower Chest" } },
-    { "tap": { "label": "Previous day" } },
+    { "tap": { "label": "Last 7 days" } },
     { "tap": { "identifier": "insightsCloseMuscle" } },
     { "wait": { "identifier": "insightsResetZoom" } },
     { "tapIn": {
@@ -29,7 +29,7 @@
   "required": [
     { "identifier": "insightsShapeInstrument" },
     { "identifier": "insightsZoomIn", "enabled": true },
-    { "identifier": "insightsTimeline", "value": "82" }
+    { "identifier": "insightsAnatomy", "valueContains": "in 7 days" }
   ],
   "forbidden": [
     { "identifier": "insightsResetZoom" },

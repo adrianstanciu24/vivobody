@@ -68,7 +68,7 @@ struct InsightsReport: View {
         return ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(spacing: 0) {
-                    InsightsAnatomy(timeline: reports.deep.anatomy, lanes: lanes, pastMap: $pastMap)
+                    InsightsAnatomy(heatmap: reports.deep.anatomy, lanes: lanes, pastMap: $pastMap)
                         .padding(.top, lanes == nil ? Space.sm : Space.lg)
 
                     ForEach(InsightsChapter.allCases) { chapter in

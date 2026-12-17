@@ -216,7 +216,7 @@ extension SessionAnalytics {
 
     /// Reports whose only app consumer is Insights.
     nonisolated struct DeepReports {
-        let anatomy: AnatomyTimeline
+        let anatomy: AnatomyHeatmap
         let dominance: ExerciseDominanceBoard
         let intensity: IntensityMix
         let intensityWeeks: [IntensityWeek]
@@ -248,7 +248,7 @@ extension SessionAnalytics {
             isCancelled: @Sendable () -> Bool,
             checkpoint: @Sendable () throws -> Void
         ) rethrows -> DeepReports {
-            let anatomy = AnatomyTimeline(from: common, now: now, isCancelled: isCancelled)
+            let anatomy = AnatomyHeatmap(from: common, now: now, isCancelled: isCancelled)
             try checkpoint()
             let dominance = common.exerciseDominance(
                 now: now,

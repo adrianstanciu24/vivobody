@@ -2,19 +2,15 @@
 //  InsightsAnatomy.swift
 //  vivobody
 //
-//  The date cursor belongs to this instrument alone. The archive's
-//  lifetime split and the other reports keep their own time windows.
-//
-
 import SwiftUI
 import VivoKit
 
 struct InsightsAnatomy: View {
-    let timeline: AnatomyTimeline
+    let heatmap: AnatomyHeatmap
     var lanes: DashboardLanes?
     @Binding var pastMap: Bool
 
-    @State private var selectedDate: Date?
+    @State private var period = AnatomyHeatmap.Period.month
     @State private var pick: ThermalFocus.Pick?
     @State private var zoom = AnatomyZoom()
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -23,38 +19,65 @@ struct InsightsAnatomy: View {
     @Environment(\.appDisplayLayout) private var layout
 
     var body: some View {
-        let days = timeline.days
-        if let index = days.firstIndex(where: { $0.date == selectedDate }) ?? days.indices.last {
-            let day = days[index]
-            let detail = pick.map { day.muscles[$0.muscle] ?? AnatomyTimeline.Detail() }
-            InsightsColumns(lanes: lanes, spacing: Space.sm) {
-                stage(day, detail: detail)
-                    .onGeometryChange(for: Bool.self) {
-                        $0.frame(in: .named("insightsViewport")).maxY <= 0
-                    } action: { pastMap = $0 }
-            } trailing: {
-                if let pick, let detail, typeSize.isAccessibilitySize {
-                    MuscleFocusCaption(muscle: pick.muscle, band: detail.band)
-                }
-                AnatomyScrubber(days: days, index: index, muscle: pick?.muscle) { position in
-                    selectedDate = position == days.count - 1 ? nil : days[position].date
-                }
-                totals(day.fortnight, detail: detail)
-                    .padding(.top, Space.sm)
-                if let pick, let detail {
-                    MuscleContributors(muscle: pick.muscle, detail: detail)
-                        .padding(.top, Space.md)
-                }
+        let snapshot = heatmap[period]
+        let detail = pick.map { snapshot.muscles[$0.muscle] ?? AnatomyHeatmap.Detail() }
+        InsightsColumns(lanes: lanes, spacing: Space.sm) {
+            stage(snapshot, detail: detail)
+                .onGeometryChange(for: Bool.self) {
+                    $0.frame(in: .named("insightsViewport")).maxY <= 0
+                } action: { pastMap = $0 }
+        } trailing: {
+            if let pick, let detail, typeSize.isAccessibilitySize {
+                MuscleFocusCaption(muscle: pick.muscle, trend: trend(snapshot, detail))
             }
-            .onChange(of: days.last?.date) {
-                if !days.contains(where: { $0.date == selectedDate }) {
-                    selectedDate = nil
-                }
+            SegmentedPicker(selection: $period, options: AnatomyHeatmap.Period.allCases,
+                            accessibilityLabel: { "Last \($0.label)" })
+            { option, selected in
+                SegmentedPickerText(text: option.shortLabel, font: .body, isSelected: selected)
+            }
+            if pick == nil {
+                legend(snapshot)
+            }
+            totals(snapshot, detail: detail)
+                .padding(.top, Space.sm)
+            if let pick, let detail {
+                MuscleContributors(muscle: pick.muscle, detail: detail, period: period)
+                    .padding(.top, Space.md)
             }
         }
     }
 
-    private func stage(_ day: AnatomyTimeline.Day, detail: AnatomyTimeline.Detail?) -> some View {
+    @ViewBuilder
+    private func legend(_ snapshot: AnatomyHeatmap.Snapshot) -> some View {
+        if snapshot.channels.isEmpty {
+            Text("No muscle work logged in the last \(period.label).")
+                .font(Typography.caption)
+                .foregroundStyle(Ink.secondary)
+        } else {
+            HStack(spacing: Space.sm) {
+                Text("No sets")
+                Capsule()
+                    .fill(LinearGradient(colors: [Surface.cardTint, Color(red: 0.47, green: 0.14, blue: 0.04), Tint.primary],
+                                         startPoint: .leading, endPoint: .trailing))
+                    .frame(height: 4)
+                Text("Most sets")
+            }
+            .font(Typography.caption)
+            .foregroundStyle(Ink.secondary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Brighter muscles received more effective sets in the selected period.")
+        }
+    }
+
+    private func trend(_ snapshot: AnatomyHeatmap.Snapshot, _ detail: AnatomyHeatmap.Detail) -> String {
+        guard snapshot.hasPreviousWorkouts else { return "No prior period logged" }
+        let delta = detail.sets - detail.previousSets
+        let amount = InsightsFormat.setsLabel(abs(delta))
+        let change = abs(delta) < 0.05 ? "No change" : "\(delta > 0 ? "+" : "−")\(amount) sets"
+        return "\(change) vs prior \(period.label)"
+    }
+
+    private func stage(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?) -> some View {
         let wide = layout.showsDashboardColumns
         let inset = wide ? 0 : Space.gutter
         let bleed: CGFloat = wide ? 0 : 140
@@ -65,10 +88,10 @@ struct InsightsAnatomy: View {
                 masthead(width)
                     .opacity(pick == nil && !zoom.enlarged ? 1 : 0)
                     .animation(fade, value: pick == nil && !zoom.enlarged)
-                sculpture(day, detail: detail, height: max(0, proxy.size.height - offset))
+                sculpture(snapshot, detail: detail, height: max(0, proxy.size.height - offset))
                     .padding(.top, offset)
                 if let pick, let detail {
-                    MuscleFocusOverlay(pick: pick, band: detail.band, offset: offset, bleed: bleed, close: clearSelection)
+                    MuscleFocusOverlay(pick: pick, trend: trend(snapshot, detail), offset: offset, bleed: bleed, close: clearSelection)
                 } else {
                     cameraControls(width: width)
                 }
@@ -102,7 +125,7 @@ struct InsightsAnatomy: View {
                 .accessibilityLabel("Reset zoom")
                 .accessibilityIdentifier("insightsResetZoom")
             } else {
-                Text("Training\nmap")
+                Text("Training\nheatmap")
                     .instrumentCaption()
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
@@ -149,10 +172,10 @@ struct InsightsAnatomy: View {
         reduceMotion || RotatableBodyModel.isStaticBodyForced || ProcessInfo.processInfo.isLowPowerModeEnabled ? nil : .easeOut(duration: 0.18)
     }
 
-    private func sculpture(_ day: AnatomyTimeline.Day, detail: AnatomyTimeline.Detail?, height: CGFloat) -> some View {
+    private func sculpture(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?, height: CGFloat) -> some View {
         let focus = ThermalFocus(pose: zoom.pose, exerciseID: nil, history: true, pick: pick, timeline: true)
         let model = RotatableBodyModel(
-            renderHeight: height, channels: day.channels, thermal: focus,
+            renderHeight: height, channels: snapshot.channels, thermal: focus,
             thermalVisible: !pastMap,
             onPick: handlePick, anatomyZoom: $zoom
         )
@@ -160,9 +183,9 @@ struct InsightsAnatomy: View {
             .mask { sculptureMask }
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("insightsAnatomy")
-            .accessibilityLabel(Text("Training map"))
-            .accessibilityValue(Text(description(day, detail: detail)))
-            .accessibilityHint(Text("Brighter fibers reflect sustained training. Use actions to explore muscles. The timeline follows the selection."))
+            .accessibilityLabel(Text("Training heatmap"))
+            .accessibilityValue(Text(description(snapshot, detail: detail)))
+            .accessibilityHint(Text("Use actions to explore each muscle’s sets, workouts and top exercises."))
         return map
             .accessibilityAction(named: Text("Next muscle")) { inspect(forward: true) }
             .accessibilityAction(named: Text("Previous muscle")) { inspect(forward: false) }
@@ -211,44 +234,18 @@ struct InsightsAnatomy: View {
         pick = next
     }
 
-    private func description(_ day: AnatomyTimeline.Day, detail: AnatomyTimeline.Detail?) -> String {
-        guard let pick, let detail else {
-            return day.channels.isEmpty ? "No muscle history yet" : "Training attention through \(day.date.formatted(date: .long, time: .omitted))"
-        }
-        return "\(pick.muscle.displayName), \(detail.band.displayName), \(InsightsFormat.setsLabel(detail.fortnightSets)) effective sets in 14 days"
+    private func description(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?) -> String {
+        let subject = pick?.muscle.displayName ?? "Full body"
+        return "\(subject), \(InsightsFormat.setsLabel(detail?.sets ?? snapshot.sets)) effective sets in \(period.label)"
     }
 
-    private func stats(_ work: AnatomyTimeline.Work, detail: AnatomyTimeline.Detail?) -> [Stat] {
-        let sets = Stat(value: InsightsFormat.setsLabel(detail?.fortnightSets ?? work.sets), label: "Effective sets")
-        guard let detail else {
-            return [sets, Stat(value: work.workouts.formatted(), label: work.workouts == 1 ? "Workout" : "Workouts")]
-        }
-        let elapsed = detail.daysSinceTraining
-        let spoken = switch elapsed {
-        case nil: "No training through this date"
-        case 0: "Trained on the selected date"
-        case 1: "Last trained 1 day earlier"
-        case let days?: "Last trained \(days) days earlier"
-        }
-        return [sets, Stat(value: elapsed?.formatted(), label: "Days since training", accessibilityLabel: spoken)]
-    }
-
-    private func totals(_ work: AnatomyTimeline.Work, detail: AnatomyTimeline.Detail?) -> some View {
-        let header = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
-            : AnyLayout(HStackLayout())
-        return VStack(alignment: .leading, spacing: Space.md) {
-            header {
-                Text("14 days")
-                    .instrumentCaption()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text("Through selected date")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
-            }
-            StatStrip(stats: stats(work, detail: detail), edgeAligned: true)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("insightsAnatomyTotals")
-        }
+    private func totals(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?) -> some View {
+        let workouts = detail?.workouts ?? snapshot.workouts
+        return StatStrip(stats: [
+            Stat(value: InsightsFormat.setsLabel(detail?.sets ?? snapshot.sets), label: "Effective sets"),
+            Stat(value: workouts.formatted(), label: workouts == 1 ? "Workout" : "Workouts"),
+        ], edgeAligned: true)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("insightsAnatomyTotals")
     }
 }
