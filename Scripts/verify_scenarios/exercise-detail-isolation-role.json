@@ -36,6 +36,16 @@
       }
     },
     {
+      "tap": {
+        "label": "More options"
+      }
+    },
+    {
+      "tap": {
+        "label": "Movement details"
+      }
+    },
+    {
       "wait": {
         "label": "Movement"
       }

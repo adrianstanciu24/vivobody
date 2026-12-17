@@ -29,9 +29,7 @@ struct ExerciseDetailRecentSessionsSection: View {
                     recentRow(row)
                 }
             }
-            .padding(.horizontal, Space.lg)
             .padding(.vertical, Space.xs)
-            .contentCard()
         }
     }
 

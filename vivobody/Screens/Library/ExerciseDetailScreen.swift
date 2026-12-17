@@ -1,59 +1,3 @@
-//
-//  ExerciseDetailScreen.swift
-//  vivobody
-//
-//  Drill-down view for an ExerciseCatalogItem. Reached by tapping
-//  a row in the ExercisePickerSheet — replaces the previous "tap =
-//  immediate pick" behavior with "tap = explore, then commit via
-//  CTA at the bottom." Long-press on the picker row preserves quick
-//  ownership-aware catalog actions. The toolbar menu offers the same
-//  actions: bundled exercises expose
-//  defaults, duplication, and hiding, while custom exercises expose editing
-//  and deletion.
-//  Comparison is entered through the toolbar menu and opens a "Compare With"
-//  picker, then a comparison sheet. The active-workout
-//  add host suppresses comparison so logging stays focused.
-//
-//  Surfaces (when data exists):
-//    • Hero    — orange modality eyebrow + exercise name, plus a
-//                plateau / load-mode-aware readiness status pill;
-//                the inline nav title stays hidden until this scrolls off
-//    • Figure  — the staged anatomy model in a card under the hero text;
-//                primary/secondary/stabilizer roles use distinct visual
-//                intensities without changing development calculations
-//    • Movement — how the lift moves: shared body illustrations of the
-//                authored planes beside pattern / mechanic / planes /
-//                laterality rows; absorbs the classification facts the
-//                hero meta line once carried (now equipment-only)
-//    • Steps   — a dedicated, numbered how-to screen built from the
-//                catalog's authored movement instructions
-//    • Stats   — a focal Best-set card (huge monospaced record numeral)
-//                with a sessions / per-week / last-performed frequency
-//                footer behind a hairline
-//    • Load    — Bodyweight/assistance-only effective-load breakdown,
-//                using the historical workout snapshot behind the record
-//    • 1RM     — Dedicated, tappable tested-max row (dynamic strength
-//                only). Estimated strength belongs to the trend curve;
-//                this row stays an explicit user-entered measurement.
-//    • Week    — per-muscle hard-set contribution over the trailing 7
-//                days against each muscle's weekly band
-//    • Rhythm  — median time between load increases + rhythm strip
-//                (comparable-load lifts with ≥2 increases)
-//    • Chart   — a bold estimated-strength trend instrument (including
-//                its four-workout build-up state), plus Load / Volume
-//                history modes, range chips, PR dots, and endpoint values
-//    • Effort  — average RIR + progression verdict (dynamic strength
-//                only, gated on having ≥3 logged RIR readings)
-//    • Recents — Last 5 sessions, top set + date + PR flag
-//    • CTA     — "+ Add to workout" pinned to the bottom safe area
-//
-//  Empty-state behavior: when the user has never logged this
-//  exercise, the stats row shows em-dashes while an eligible strength
-//  exercise still shows the dormant trend card so the user can see what
-//  their next workouts will unlock. Other history sections stay hidden.
-//  The rest of the screen still functions (CTA, edit/duplicate/delete).
-//
-
 import SwiftData
 import SwiftUI
 import VivoKit
@@ -134,8 +78,7 @@ struct ExerciseDetailScreen: View {
     @State private var pendingComparisonTarget: ExerciseCatalogItem? = nil
     @State private var comparisonTarget: ExerciseCatalogItem? = nil
     @State var isEditingOneRepMax: Bool = false
-    @State var range: ExerciseDetailChartRange = .all
-    @State var chartMetric: ExerciseDetailChartMetric = .weight
+    @State private var showsMovement = false
     @State private var saveError: SaveErrorBox? = nil
     /// Drives the inline nav title's fade: the hero owns the name at
     /// rest, so the bar only claims it once the hero has scrolled under.
@@ -161,101 +104,49 @@ struct ExerciseDetailScreen: View {
 
     // MARK: - Layout
 
+    @State private var selectedMuscle: Muscle?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private func detailScrollView(readModel: ExerciseDetailReadModel) -> some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: Space.xxl) {
-                overviewSections(readModel: readModel)
-                historySections(readModel: readModel)
+        let involvement = item.muscleInvolvement
+        return ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: Space.lg) {
+                    if involvement.contributions.contains(where: \.muscle.isVisualized) {
+                        ExercisePortrait(involvement: involvement, compact: !allowsComparison, selected: $selectedMuscle)
+                            .id("exercise-portrait")
+                    }
+                    ExerciseHeroHeader(
+                        name: readModel.exercise.name,
+                        modality: readModel.exercise.modality,
+                        equipment: item.equipment
+                    )
+                    .onScrollVisibilityChange(threshold: 0.1) { visible in
+                        showsInlineTitle = !visible
+                    }
+                    ExerciseDetailAnatomySection(
+                        involvement: involvement,
+                        selected: $selectedMuscle
+                    )
+                    instructionsLink
+                    ExerciseDetailPerformanceSection(readModel: readModel, unit: unit, compact: !allowsComparison)
+                    SimilarExercises(item: item, allowsComparison: allowsComparison, onPickAndDismiss: onPickAndDismiss)
+                }
+                .padding(.bottom, Space.xxl)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.top, 8)
-            .padding(.bottom, Space.xxl)
-            // Keep intrinsically wide detail sections from expanding the
-            // scroll content and turning this vertical screen into a
-            // horizontally pannable canvas. The zero minimum holds the
-            // content to the offered width. containerRelativeFrame could
-            // keep the narrower width of a push's first layout pass.
-            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-        }
-        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .onScrollGeometryChange(
-            for: CGFloat.self,
-            of: { $0.contentOffset.y + $0.contentInsets.top }
-        ) { _, offset in
-            let show = offset > 56
-            guard show != showsInlineTitle else { return }
-            withAnimation(.smooth(duration: 0.2)) {
-                showsInlineTitle = show
+            .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
+            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+            .onChange(of: selectedMuscle) { _, muscle in
+                if muscle != nil {
+                    withAnimation(reduceMotion ? nil : .smooth) {
+                        proxy.scrollTo("exercise-portrait", anchor: .top)
+                    }
+                }
             }
         }
         .screenBackground()
         .scrollEdgeEffectStyle(.soft, for: .bottom)
-    }
-
-    /// What the exercise is and how it moves, plus the record numbers.
-    @ViewBuilder
-    private func overviewSections(readModel: ExerciseDetailReadModel) -> some View {
-        ExerciseHeroHeader(
-            name: readModel.exercise.name,
-            modality: readModel.exercise.modality,
-            supportsEstimatedOneRepMax: readModel.exercise.supportsEstimatedOneRepMax,
-            plateauStatus: readModel.plateauStatus,
-            readinessAction: readModel.effort?.verdict.progressionAction(
-                for: readModel.exercise.loadMode
-            )
-        )
-        ExerciseDetailAnatomySection(
-            exerciseName: readModel.exercise.name,
-            involvement: item.muscleInvolvement
-        )
-        MovementClassificationCard(
-            mechanic: item.mechanic,
-            movementLabel: item.movementLabel,
-            trainingRole: item.trainingRole,
-            planes: item.planes,
-            laterality: item.laterality
-        )
-        instructionsLink
-        ExerciseBestHeroCard(
-            bestSet: readModel.bestSet,
-            frequency: readModel.frequency
-        )
-        if readModel.effectiveLoad != nil
-            || readModel.exercise.supportsEstimatedOneRepMax
-        {
-            ExerciseDetailPerformanceSection(
-                effectiveLoad: readModel.effectiveLoad,
-                measuredOneRepMax: readModel.exercise.measuredOneRepMax,
-                supportsEstimatedOneRepMax: readModel.exercise.supportsEstimatedOneRepMax,
-                unit: unit,
-                onEditOneRepMax: { isEditingOneRepMax = true }
-            )
-        }
-    }
-
-    /// Training history instruments.
-    @ViewBuilder
-    private func historySections(readModel: ExerciseDetailReadModel) -> some View {
-        ExerciseDetailWeeklyVolumeSection(volume: readModel.weeklyVolume)
-        ExerciseDetailProgressSection(
-            readModel: readModel,
-            unit: unit,
-            selectedMetric: $chartMetric,
-            selectedRange: $range
-        )
-        ExerciseDetailRhythmSection(
-            cadence: readModel.cadence,
-            now: readModel.now
-        )
-        ExerciseDetailEffortSection(effort: readModel.effort)
-        if allowsComparison {
-            ExerciseStaminaSection(report: readModel.stamina)
-        }
-        if readModel.hasHistory {
-            ExerciseDetailRecentSessionsSection(
-                rows: readModel.recentSessions
-            )
-        }
     }
 
     private var bottomBar: some View {
@@ -308,13 +199,24 @@ struct ExerciseDetailScreen: View {
                     )
                 }
             }
-            Button {
-                editorTarget = .edit(item)
-            } label: {
-                Label(
-                    ExerciseCatalogActionCopy.editTitle(for: item),
-                    systemImage: "pencil"
-                )
+            Section("Exercise settings") {
+                Button {
+                    editorTarget = .edit(item)
+                } label: {
+                    Label(ExerciseCatalogActionCopy.editTitle(for: item), systemImage: "pencil")
+                }
+                if item.modality.supportsEstimatedOneRepMax(for: item.trackingMode, loadMode: item.loadMode) {
+                    Button {
+                        isEditingOneRepMax = true
+                    } label: {
+                        Label("Edit tested 1RM", systemImage: "scalemass")
+                    }
+                }
+                Button {
+                    showsMovement = true
+                } label: {
+                    Label("Movement details", systemImage: "figure.strengthtraining.traditional")
+                }
             }
             if canDuplicateAsCustom {
                 Button {
@@ -346,6 +248,29 @@ struct ExerciseDetailScreen: View {
         readModel: ExerciseDetailReadModel
     ) -> some View {
         content
+            .sheet(isPresented: $showsMovement) {
+                NavigationStack {
+                    ScrollView {
+                        MovementClassificationCard(
+                            mechanic: item.mechanic,
+                            movementLabel: item.movementLabel,
+                            trainingRole: item.trainingRole,
+                            planes: item.planes,
+                            laterality: item.laterality
+                        )
+                        .padding(Space.gutter)
+                    }
+                    .screenBackground()
+                    .navigationTitle("Movement details")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showsMovement = false }
+                        }
+                    }
+                }
+                .presentationDetents([.medium, .large])
+            }
             .sheet(item: $editorTarget) { target in
                 CustomExerciseEditorSheet(target: target)
             }
@@ -445,6 +370,57 @@ struct ExerciseDetailScreen: View {
             onRemoved()
         } else {
             dismiss()
+        }
+    }
+}
+
+private struct SimilarExercises: View {
+    let item: ExerciseCatalogItem
+    let allowsComparison: Bool
+    let onPickAndDismiss: ((ExerciseCatalogItem) -> Void)?
+
+    @Query private var catalog: [ExerciseCatalogItem]
+
+    var body: some View {
+        let matches = ExerciseSubstitution.rank(anchor: item, candidates: catalog, limit: 4).map(\.candidate)
+        if !matches.isEmpty {
+            VStack(alignment: .leading, spacing: Space.md) {
+                Text("SIMILAR EXERCISES")
+                    .font(Typography.metricUnit)
+                    .tracking(1.4)
+                    .foregroundStyle(Ink.secondary)
+                ScrollView(.horizontal) {
+                    HStack(alignment: .top, spacing: Space.lg) {
+                        ForEach(matches) { match in
+                            NavigationLink {
+                                ExerciseDetailScreen(item: match, allowsComparison: allowsComparison,
+                                                     onPickAndDismiss: onPickAndDismiss)
+                            } label: {
+                                VStack(alignment: .leading, spacing: Space.sm) {
+                                    Divider()
+                                    HStack {
+                                        Text(match.equipment.displayName)
+                                            .font(Typography.caption)
+                                            .foregroundStyle(Ink.secondary)
+                                        Spacer()
+                                        Image(systemName: "arrow.up.right").foregroundStyle(Tint.primaryText)
+                                    }
+                                    Text(match.name)
+                                        .font(Typography.sectionHeading)
+                                        .foregroundStyle(Ink.primary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .containerRelativeFrame(.horizontal) { width, _ in min(260, width * 0.58) }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollIndicators(.hidden)
+                .scrollTargetBehavior(.viewAligned)
+            }
         }
     }
 }

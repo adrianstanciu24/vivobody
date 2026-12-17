@@ -24,35 +24,34 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Load",
-          "value": "Selected"
+          "label": "SIMILAR EXERCISES"
         },
         "direction": "up"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "labelContains": "Progress chart unavailable"
-        },
-        "direction": "up"
-      }
-    },
-    {
-      "wait": {
-        "labelContains": "Progress chart unavailable"
       }
     }
   ],
   "required": [
     {
-      "labelContains": "Progress chart unavailable. Complete this exercise in another workout"
+      "label": "SIMILAR EXERCISES"
     }
   ],
   "forbidden": [
     {
       "label": "All",
       "role": "AXButton"
+    },
+    {
+      "labelContains": "Progress chart unavailable"
+    },
+    {
+      "label": "Load",
+      "value": "Selected"
+    },
+    {
+      "identifier": "exercise-view-progress"
+    },
+    {
+      "label": "YOUR PERFORMANCE"
     }
   ]
 }

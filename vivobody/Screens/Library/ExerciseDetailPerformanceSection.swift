@@ -1,118 +1,103 @@
-//
-//  ExerciseDetailPerformanceSection.swift
-//  vivobody
-//
-//  Stateless effective-load explanation and tested one-rep-max action for
-//  Exercise Detail. Archive-derived load copy arrives from the read model;
-//  editing remains an explicit action owned by the root screen.
-//
-
 import SwiftUI
 import VivoKit
 
 struct ExerciseDetailPerformanceSection: View {
-    let effectiveLoad: ExerciseDetailReadModel.EffectiveLoad?
-    let measuredOneRepMax: Double?
-    let supportsEstimatedOneRepMax: Bool
+    let readModel: ExerciseDetailReadModel
     let unit: WeightUnit
-    let onEditOneRepMax: () -> Void
+    let compact: Bool
 
     var body: some View {
-        VStack(spacing: Space.sm) {
-            if let effectiveLoad {
-                effectiveLoadRow(effectiveLoad)
-            }
-            if supportsEstimatedOneRepMax {
-                oneRepMaxRow
+        if readModel.hasHistory {
+            VStack(alignment: .leading, spacing: Space.sm) {
+                if !compact {
+                    Text("YOUR PERFORMANCE")
+                        .font(Typography.metricUnit)
+                        .tracking(1.4)
+                        .foregroundStyle(Ink.secondary)
+                }
+                if let latest = readModel.recentSessions.first {
+                    metric("Last workout", value: latest.metric.display)
+                        .accessibilityLabel("Last workout, \(latest.accessibilityLabel)")
+                }
+                if !compact {
+                    let best = readModel.bestSet
+                    if best.date != nil, best.value != "—" {
+                        let value = [best.value, best.unit, best.detail].compactMap(\.self).joined(separator: " ")
+                        metric(readModel.exercise.supportsPerformanceRecord ? "Personal best" : "Best set", value: value)
+                            .accessibilityLabel(best.accessibilityLabel)
+                    }
+                    NavigationLink {
+                        ExerciseProgressScreen(readModel: readModel, unit: unit)
+                    } label: {
+                        HStack {
+                            Text("View progress").font(Typography.headline)
+                            Spacer()
+                            Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                        }
+                        .foregroundStyle(Tint.primaryText)
+                        .frame(minHeight: Space.tapMin)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("exercise-view-progress")
+                }
             }
         }
     }
 
-    /// The standing record's absolute resistance beside the exact
-    /// bodyweight snapshot, movement coefficient, and logged resistance
-    /// that produced it.
-    private func effectiveLoadRow(
-        _ effectiveLoad: ExerciseDetailReadModel.EffectiveLoad
-    ) -> some View {
-        KitRow(
-            title: "Effective load",
-            subtitle: effectiveLoad.explanationText
-        ) {
-            Text(effectiveLoad.valueText)
-                .font(Typography.statValue)
-                .foregroundStyle(Ink.primary)
+    private func metric(_ title: String, value: String) -> some View {
+        LabeledContent {
+            Text(value)
+                .font(Typography.metricInline)
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .foregroundStyle(Ink.primary)
+        } label: {
+            Text(title).font(Typography.headline).foregroundStyle(Ink.secondary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(effectiveLoad.accessibilityLabel)
-    }
-
-    /// Dedicated, tappable tested-1RM row. Estimated strength remains
-    /// owned by the trend card, so this action is an explicit measurement.
-    private var oneRepMaxRow: some View {
-        Button {
-            Haptics.soft()
-            onEditOneRepMax()
-        } label: {
-            HStack(alignment: .center, spacing: Space.md) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("1RM")
-                        .sectionLabelStyle(Opacity.soft)
-                    Text(measuredOneRepMax == nil ? "Tap to enter your tested max" : "Tested")
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.quaternary)
-                }
-
-                Spacer(minLength: Space.sm)
-
-                if let measuredOneRepMax {
-                    Text(WeightFormatter.string(measuredOneRepMax, unit: unit))
-                        .font(Typography.statValue)
-                        .foregroundStyle(Ink.primary)
-                        .monospacedDigit()
-                } else {
-                    Text("Add")
-                        .font(Typography.sectionHeading)
-                        .foregroundStyle(Tint.primaryText)
-                }
-
-                Image(systemName: "chevron.right")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.quaternary)
-            }
-            .padding(Space.lg)
-            .frame(maxWidth: .infinity)
-            .contentCard()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("One-rep max")
     }
 }
 
-#if DEBUG
-    #Preview("Exercise performance") {
-        VStack(spacing: Space.sm) {
-            ExerciseDetailPerformanceSection(
-                effectiveLoad: ExerciseDetailReadModel.EffectiveLoad(
-                    value: 205,
-                    valueText: "205 lb",
-                    formulaText: "180 lb BW × 100% + 25 lb",
-                    explanationText: "180 lb BW × 100% + 25 lb",
-                    accessibilityLabel: "Effective load, 205 lb. 180 lb body weight at 100 percent plus 25 lb"
-                ),
-                measuredOneRepMax: 225,
-                supportsEstimatedOneRepMax: true,
-                unit: .lb,
-                onEditOneRepMax: {}
-            )
+private struct ExerciseProgressScreen: View {
+    let readModel: ExerciseDetailReadModel
+    let unit: WeightUnit
+    @State private var range: ExerciseDetailChartRange = .all
+    @State private var chartMetric: ExerciseDetailChartMetric = .weight
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                Text(readModel.exercise.name)
+                    .font(Typography.display)
+                    .foregroundStyle(Ink.primary)
+                    .accessibilityAddTraits(.isHeader)
+                ExerciseBestHeroCard(bestSet: readModel.bestSet, frequency: readModel.frequency)
+                if let load = readModel.effectiveLoad {
+                    KitRow(title: "Effective load", subtitle: load.explanationText) {
+                        Text(load.valueText)
+                            .font(Typography.statValue)
+                            .foregroundStyle(Ink.primary)
+                            .monospacedDigit()
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(load.accessibilityLabel)
+                }
+                ExerciseDetailProgressSection(
+                    readModel: readModel, unit: unit,
+                    selectedMetric: $chartMetric, selectedRange: $range
+                )
+                ExerciseDetailWeeklyVolumeSection(volume: readModel.weeklyVolume)
+                ExerciseDetailRhythmSection(cadence: readModel.cadence, now: readModel.now)
+                ExerciseDetailEffortSection(effort: readModel.effort)
+                ExerciseStaminaSection(report: readModel.stamina)
+                ExerciseDetailRecentSessionsSection(rows: readModel.recentSessions)
+            }
+            .padding(.bottom, Space.xxl)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
-        .padding(Space.gutter)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.black)
-        .preferredColorScheme(.dark)
+        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
+        .navigationTitle("Progress")
+        .navigationBarTitleDisplayMode(.inline)
+        .screenBackground()
     }
-#endif
+}

@@ -15,48 +15,45 @@ struct ExerciseBestHeroCard: View {
     let bestSet: ExerciseDetailReadModel.BestSet
     let frequency: ExerciseDetailReadModel.Frequency?
 
-    /// The standing record gets a hero card with the huge monospaced
-    /// numeral — the screen's one editorial moment.
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            Text("Best set")
-                .sectionLabelStyle(Opacity.soft)
+            if let date = bestSet.dateText {
+                Text("Best set")
+                    .sectionLabelStyle(Opacity.soft)
 
-            HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                Text(bestSet.value)
-                    .font(Typography.metricHero)
-                    .foregroundStyle(Ink.primary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.45)
-                if let unit = bestSet.unit {
-                    Text(unit)
-                        .font(Typography.statValueCompact)
-                        .foregroundStyle(Ink.tertiary)
-                }
-                if let fragment = bestSet.detail {
-                    Text(fragment)
-                        .font(Typography.statValueCompact)
-                        .foregroundStyle(Ink.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                    Text(bestSet.value)
+                        .font(Typography.metricHero)
+                        .foregroundStyle(Ink.primary)
                         .monospacedDigit()
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.45)
+                    if let unit = bestSet.unit {
+                        Text(unit)
+                            .font(Typography.statValueCompact)
+                            .foregroundStyle(Ink.tertiary)
+                    }
+                    if let fragment = bestSet.detail {
+                        Text(fragment)
+                            .font(Typography.statValueCompact)
+                            .foregroundStyle(Ink.secondary)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+
+                Text(date)
+                    .font(Typography.caption)
+                    .foregroundStyle(Ink.quaternary)
             }
-
-            Text(bestSet.dateText ?? " ")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.quaternary)
-
             if let frequency {
                 frequencyFooter(frequency)
             }
         }
-        .padding(Space.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard(bright: true)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     // MARK: - Frequency footer
@@ -121,7 +118,6 @@ struct ExerciseBestHeroCard: View {
         Rectangle()
             .fill(Surface.edge)
             .frame(width: 0.5, height: 26)
-            .padding(.horizontal, Space.md)
             .accessibilityHidden(true)
     }
 }

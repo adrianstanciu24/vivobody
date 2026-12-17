@@ -1,71 +1,40 @@
-//
-//  ExerciseAnatomyRoleRow.swift
-//  vivobody
-//
-//  Adaptive leaf row for an exercise-detail anatomy legend. Standard
-//  text sizes retain the compact keyed layout; accessibility sizes
-//  stack each key above its muscles so labels stay intact.
-//
-
 import SwiftUI
 import VivoKit
 
-/// One keyed legend row: the role's color dot (same ramp the model
-/// renders), role label, and the muscle names that carry it.
 struct ExerciseAnatomyRoleRow: View {
     let role: MuscleRole
     let muscles: [Muscle]
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Binding var selected: Muscle?
 
     var body: some View {
         let rgb = MuscleColor.rgb(for: role.anatomyMapChannels)
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    roleLabel(rgb: rgb)
-                    muscleNames
+        VStack(alignment: .leading, spacing: 0) {
+            Text(role.displayName.uppercased())
+                .font(Typography.metricMicro)
+                .foregroundStyle(Ink.secondary)
+            ForEach(muscles, id: \.self) { muscle in
+                Button {
+                    Haptics.selection()
+                    selected = selected == muscle ? nil : muscle
+                } label: {
+                    HStack {
+                        Circle()
+                            .fill(Color(red: rgb.red, green: rgb.green, blue: rgb.blue))
+                            .frame(width: 9, height: 9)
+                        Text(muscle.displayName).font(Typography.sectionHeading)
+                        Spacer()
+                        if selected == muscle {
+                            Image(systemName: "scope")
+                        }
+                    }
+                    .foregroundStyle(selected == muscle ? Tint.primaryText : Ink.primary)
+                    .frame(minHeight: Space.tapMin)
+                    .contentShape(Rectangle())
                 }
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                    roleLabel(rgb: rgb)
-                        .frame(width: 100, alignment: .leading)
-                    muscleNames
-                }
+                .buttonStyle(.plain)
+                .disabled(!muscle.isVisualized)
+                .accessibilityAddTraits(selected == muscle ? .isSelected : [])
             }
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func roleLabel(rgb: MuscleColor.RGB) -> some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(Color(red: rgb.red, green: rgb.green, blue: rgb.blue))
-                .frame(width: 9, height: 9)
-            Text(role.displayName)
-                .sectionLabelStyle(Opacity.soft)
-                .fixedSize(horizontal: true, vertical: false)
-        }
-    }
-
-    private var muscleNames: some View {
-        Text(muscles.map(\.displayName).joined(separator: " · "))
-            .font(Typography.sectionHeading)
-            .foregroundStyle(role == .primary ? Ink.secondary : Ink.tertiary)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
-#if DEBUG
-    #Preview("Exercise anatomy role") {
-        ExerciseAnatomyRoleRow(
-            role: .primary,
-            muscles: [.pectoralisMajorClavicular, .pectoralisMajorSternocostal]
-        )
-        .padding(Space.gutter)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.black)
-        .preferredColorScheme(.dark)
-    }
-#endif

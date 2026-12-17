@@ -196,15 +196,20 @@ extension ExerciseDetailScreen {
             NavigationLink {
                 ExerciseInstructionsScreen(item: item)
             } label: {
-                KitRow(
-                    title: "How to perform",
-                    leading: Image(systemName: "figure.strengthtraining.traditional")
-                ) {
-                    Image(systemName: "chevron.right")
+                HStack {
+                    Text("How to perform")
+                        .font(Typography.sectionHeading)
+                        .foregroundStyle(Ink.primary)
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
                         .font(Typography.sectionHeading)
                         .foregroundStyle(Ink.tertiary)
                         .accessibilityHidden(true)
                 }
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
+                .overlay(alignment: .top) { Surface.edge.frame(height: 0.5) }
+                .overlay(alignment: .bottom) { Surface.edge.frame(height: 0.5) }
             }
             .buttonStyle(.plain)
             .accessibilityHint("Opens how-to-perform instructions")

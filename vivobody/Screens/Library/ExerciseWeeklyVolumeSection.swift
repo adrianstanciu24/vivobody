@@ -41,9 +41,7 @@ struct ExerciseDetailWeeklyVolumeSection: View {
                     .padding(.top, Space.md)
                     .padding(.bottom, Space.xs)
             }
-            .padding(.horizontal, Space.lg)
             .padding(.vertical, Space.xs)
-            .contentCard()
         }
     }
 

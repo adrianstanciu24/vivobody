@@ -17,7 +17,7 @@ struct ExerciseDetailProgressSection: View {
     @Binding var selectedRange: ExerciseDetailChartRange
 
     var body: some View {
-        if readModel.hasHistory || readModel.exercise.supportsEstimatedOneRepMax {
+        if readModel.sessionCount > 1 {
             progressSection
         }
     }
@@ -125,8 +125,6 @@ struct ExerciseDetailProgressSection: View {
         .chartXAxis { progressAxisMarks }
         .chartYAxis { progressAxisMarks }
         .frame(height: 200)
-        .padding(Space.md)
-        .contentCard()
         .accessibilityLabel(presentation.chartAccessibilityLabel)
         .accessibilityValue(presentation.chartAccessibilityValue)
     }

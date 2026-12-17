@@ -24,37 +24,45 @@
       }
     },
     {
-      "scrollTo": {
-        "selector": {
-          "label": "Load",
-          "value": "Selected"
-        },
-        "direction": "up"
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Progress chart unavailable"
+          "labelContains": "Last workout,"
         },
         "direction": "up"
-      }
-    },
-    {
-      "wait": {
-        "labelContains": "Progress chart unavailable"
       }
     }
   ],
   "required": [
     {
-      "labelContains": "Progress chart unavailable. Complete this exercise in another workout"
+      "labelContains": "Last workout,"
+    },
+    {
+      "identifier": "exercise-view-progress"
+    },
+    {
+      "labelContains": "Best set"
     }
   ],
   "forbidden": [
     {
       "label": "All",
       "role": "AXButton"
+    },
+    {
+      "labelContains": "Progress chart unavailable"
+    },
+    {
+      "label": "Load",
+      "value": "Selected"
+    },
+    {
+      "label": "Recent workouts"
     }
   ]
 }

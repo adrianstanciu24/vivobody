@@ -5,7 +5,11 @@
     "tab": "library"
   },
   "steps": [
-    { "wait": { "identifier": "libraryFilters" } },
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
     {
       "scrollTo": {
         "selector": {
@@ -21,7 +25,7 @@
     },
     {
       "wait": {
-        "label": "Movement"
+        "label": "STRENGTH · REPS"
       }
     },
     {

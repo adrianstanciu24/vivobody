@@ -17,14 +17,33 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Barbell Bench Press, Barbell \u00b7 Horizontal Push"
+          "labelRegex": "^Barbell Bench Press,"
         },
         "direction": "up"
       }
     },
     {
       "tap": {
-        "labelContains": "Barbell Bench Press, Barbell \u00b7 Horizontal Push"
+        "labelRegex": "^Barbell Bench Press,"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-view-progress"
+        },
+        "direction": "up"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-view-progress"
       }
     },
     {
@@ -38,6 +57,18 @@
     {
       "wait": {
         "labelContains": "weighted sets from this exercise"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "labelRegex": "6[.,]0 weighted sets from this exercise in the last 7 days"
+          },
+          {
+            "labelContains": "weighted sets across all exercises"
+          }
+        ]
       }
     },
     {
@@ -55,12 +86,6 @@
     }
   ],
   "required": [
-    {
-      "labelRegex": "6[.,]0 weighted sets from this exercise in the last 7 days"
-    },
-    {
-      "labelContains": "weighted sets across all exercises"
-    },
     {
       "labelContains": "4 workouts"
     },

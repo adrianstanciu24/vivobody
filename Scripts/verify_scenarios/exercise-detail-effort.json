@@ -17,7 +17,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Barbell Bench Press, Barbell \u00b7 Horizontal Push"
+          "labelRegex": "^Barbell Bench Press,"
         },
         "direction": "up",
         "maxSwipes": 20
@@ -25,7 +25,26 @@
     },
     {
       "tap": {
-        "labelContains": "Barbell Bench Press, Barbell \u00b7 Horizontal Push"
+        "labelRegex": "^Barbell Bench Press,"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-view-progress"
+        },
+        "direction": "up"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-view-progress"
       }
     },
     {
@@ -57,10 +76,10 @@
       "labelContains": "hold or deload"
     },
     {
-      "labelContains": "Ready \u00b7"
+      "labelContains": "Ready ·"
     },
     {
-      "labelContains": "Push \u00b7"
+      "labelContains": "Push ·"
     }
   ]
 }

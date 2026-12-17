@@ -32,9 +32,7 @@ struct ExerciseDetailEffortSection: View {
 
                     Spacer(minLength: 8)
                 }
-                .padding(Space.lg)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .contentCard()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(effort.accessibilityLabel)
             }

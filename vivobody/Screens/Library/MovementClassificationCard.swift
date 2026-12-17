@@ -1,18 +1,3 @@
-//
-//  MovementClassificationCard.swift
-//  vivobody
-//
-//  Stateless Movement section for Exercise Detail. The shared Insights body
-//  illustrations show each authored plane beside compact classification rows.
-//  Accessibility sizes stack the illustrations above full-width fields.
-//
-//  Every catalog item can render this — mechanic and planes are
-//  non-optional, custom exercises included. Rows with nothing to say
-//  hide themselves: compound pattern is nil for isolation work, where
-//  the separately authored training role takes its place; bilateral
-//  laterality is the unremarkable default.
-//
-
 import SwiftUI
 import VivoKit
 
@@ -29,50 +14,22 @@ struct MovementClassificationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text("Movement")
-                .sectionLabelStyle(Opacity.medium)
-
-            classificationLayout {
-                VStack(spacing: Space.xs) {
-                    ForEach(MovementPlane.canonicalized(planes), id: \.self) { plane in
-                        MovementPlaneIllustration(plane: plane)
-                            .frame(width: 80, height: 90)
-                    }
-                }
-                .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: dynamicTypeSize.isAccessibilitySize ? Space.md : Space.sm) {
-                    if let movementLabel {
-                        classificationRow(label: "Pattern", value: movementLabel)
-                    } else if mechanic == .isolation, let trainingRole {
-                        classificationRow(label: "Training", value: trainingRole.displayName)
-                    }
-                    classificationRow(label: "Mechanic", value: mechanic.displayName)
-                    classificationRow(
-                        label: "Planes",
-                        value: planes.map(\.displayName).joined(separator: " · ")
-                    )
-                    if laterality == .unilateral {
-                        classificationRow(label: "Laterality", value: laterality.displayName)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if let movementLabel {
+                classificationRow(label: "Pattern", value: movementLabel)
+            } else if mechanic == .isolation, let trainingRole {
+                classificationRow(label: "Training", value: trainingRole.displayName)
             }
-            .padding(Space.lg)
-            .contentCard()
+            classificationRow(label: "Mechanic", value: mechanic.displayName)
+            classificationRow(label: "Planes", value: planes.map(\.displayName).joined(separator: " · "))
+            if laterality == .unilateral {
+                classificationRow(label: "Laterality", value: laterality.displayName)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Movement")
         .accessibilityValue(accessibilitySummary)
     }
 
-    private var classificationLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.lg))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: Space.xl))
-    }
-
-    /// Accessibility sizes give each label and value the full card width.
     private func classificationRow(label: String, value: String) -> some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))

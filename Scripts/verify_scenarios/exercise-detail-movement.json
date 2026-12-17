@@ -24,16 +24,18 @@
       }
     },
     {
-      "wait": {
-        "label": "Movement"
+      "tap": {
+        "label": "More options"
       }
     },
     {
-      "scrollTo": {
-        "selector": {
-          "identifier": "exercise-how-to-perform"
-        },
-        "direction": "up"
+      "tap": {
+        "label": "Movement details"
+      }
+    },
+    {
+      "wait": {
+        "label": "Movement"
       }
     }
   ],

@@ -2,9 +2,10 @@
   "name": "exercise-detail-hero",
   "launch": {
     "reset": true,
-    "tab": "library"
+    "tab": "today"
   },
   "steps": [
+    { "tap": { "label": "Library", "role": "AXRadioButton" } },
     {
       "wait": {
         "identifier": "libraryFilters"
@@ -27,9 +28,19 @@
       "wait": {
         "label": "STRENGTH · REPS"
       }
-    }
+    },
+    { "tap": { "label": "Show full body" } },
+    { "tap": { "label": "Zoom in" } },
+    { "tap": { "identifier": "exercise-muscle-summary", "labelContains": "supporting muscles" } },
+    { "swipe": { "direction": "up", "count": 1 } },
+    { "tap": { "label": "Front Delts" } },
+    { "wait": { "label": "Muscles used", "value": "Front Delts" } },
+    { "tap": { "identifier": "exercise-muscle-summary", "labelContains": "supporting muscles" } },
+    { "wait": { "label": "Muscles used", "value": "Upper Chest" } }
   ],
   "required": [
+    { "identifier": "exercise-muscle-summary", "value": "Collapsed" },
+    { "labelContains": "Drag to rotate" },
     {
       "label": "STRENGTH · REPS"
     },

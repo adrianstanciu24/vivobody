@@ -67,8 +67,6 @@ struct ExerciseStrengthTrendCard: View {
                     / Double(StrengthOutlookBoard.minimumSpanDays)
             )
         }
-        .padding(Space.xl)
-        .contentCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(state.accessibilityLabel(exerciseName: exerciseName))
     }
@@ -160,8 +158,6 @@ struct ExerciseStrengthTrendCard: View {
                 rangePlaceholder
             }
         }
-        .padding(Space.xl)
-        .contentCard()
     }
 
     private func currentValue(_ stat: StrengthOutlookStat) -> some View {
@@ -353,7 +349,6 @@ struct ExerciseStrengthTrendCard: View {
                 .font(Typography.caption)
                 .foregroundStyle(Ink.tertiary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, Space.xl)
         }
         .frame(height: 190)
         .accessibilityLabel("Choose a longer range to draw the estimated strength curve")
