@@ -2,7 +2,7 @@
 //  BreathingTimer.swift
 //  vivobody
 //
-//  Rest gestures and warnings follow the session deadline, independent of animation frames.
+//  Rest controls and warnings follow the session deadline, independent of animation frames.
 //
 
 import SwiftUI
@@ -27,18 +27,11 @@ struct BreathingTimer: View {
     @State private var endTime: Date
     @State private var totalDuration: TimeInterval
     @State private var hasFinished: Bool = false
-    /// Set once the user skips, so a second tap, a late pull, or the
+    /// Set once the user skips, so a second tap or the
     /// deadline firing during the dismissal can't end rest twice.
     @State private var hasEnded: Bool = false
     @State private var hasFiredWarning: Bool = false
     @State private var lastTickSecond: Int = -1
-
-    @State private var dragOffset: CGFloat = 0
-    @State private var pastSkipThreshold: Bool = false
-    @State private var pastExtendThreshold: Bool = false
-
-    private let threshold: CGFloat = 90
-    private let maxDrag: CGFloat = 140
 
     init(
         duration: TimeInterval,
@@ -118,7 +111,7 @@ struct BreathingTimer: View {
                     Button(action: onMinimize) {
                         Image(systemName: "chevron.down")
                             .frame(width: Space.tapMin, height: Space.tapMin)
-                            .background(.thinMaterial, in: Circle())
+                            .contentShape(Rectangle())
                     }
                     .foregroundStyle(Ink.secondary)
                     .accessibilityLabel("Minimize workout")
@@ -144,34 +137,34 @@ struct BreathingTimer: View {
                 .padding(.bottom, Space.sm)
         }
         .background(Surface.instrument.ignoresSafeArea())
-        .contentShape(Rectangle())
-        .gesture(skipOrExtendGesture)
         .accessibilityElement(children: .contain)
     }
 
     private func readout(progress: Double, remaining: TimeInterval) -> some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
+            let size = proxy.size
+            let typeSize = min(160, size.width * 0.38, size.height * 0.32)
             let seconds = Self.wholeSeconds(remaining)
-            ZStack {
-                RestResonance(remaining: 1 - progress, finalSeconds: seconds <= 10,
-                              pull: dragOffset, impulse: lastExtension)
-                VStack(spacing: min(14, side * 0.035)) {
+            VStack(spacing: 0) {
+                VStack(spacing: 0) {
                     Text(formatted(Double(seconds)))
-                        .font(.system(size: min(96, side * 0.206), weight: .semibold, design: .rounded))
+                        .font(.system(size: typeSize, weight: .light))
                         .monospacedDigit()
-                        .tracking(-side * 0.008)
+                        .tracking(-typeSize * 0.055)
                         .lineLimit(1)
                         .minimumScaleFactor(0.35)
-                        .frame(width: side * 0.45)
                         .foregroundStyle(seconds <= 10 ? Tint.primaryText : Ink.training)
                         .animation(reduceMotion ? nil : .easeOut(duration: 0.32), value: seconds <= 10)
                     Text("Of \(formatted(totalDuration))")
                         .instrumentCaption()
                         .lineLimit(1)
                         .minimumScaleFactor(0.55)
-                        .frame(maxWidth: side * 0.4)
                 }
+                .padding(.horizontal, Space.gutter)
+                .frame(height: size.height * 0.56)
+                RestResonance(remaining: 1 - progress, finalSeconds: seconds <= 10,
+                              impulse: lastExtension)
+                    .padding(.bottom, size.height * 0.06)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -205,7 +198,7 @@ struct BreathingTimer: View {
             .instrumentCaption()
             .padding(.bottom, Space.sm)
             Text(name)
-                .font(.system(size: nextSize, weight: .semibold, design: .rounded))
+                .font(.system(size: nextSize, weight: .semibold))
                 .tracking(-0.65)
                 .foregroundStyle(Ink.primary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -218,32 +211,33 @@ struct BreathingTimer: View {
     }
 
     private var controls: some View {
-        HStack(spacing: Space.md) {
+        HStack(spacing: 0) {
             Button(action: extendWithFeedback) {
-                Label("30 sec", systemImage: "plus")
-                    .padding(.horizontal, Space.xl)
-                    .frame(minWidth: 132, minHeight: Space.actionMin)
+                Label("30 SEC", systemImage: "plus")
+                    .frame(maxWidth: .infinity, minHeight: Space.actionMin)
                     .contentShape(Rectangle())
-                    .overlay { RoundedRectangle(cornerRadius: Radius.chip).strokeBorder(pastExtendThreshold ? Tint.primary : Ink.tertiary.opacity(0.4)) }
+                    .foregroundStyle(Tint.primaryText)
             }
             .accessibilityLabel("Add 30 seconds")
             .accessibilityIdentifier("restExtendButton")
 
+            Divider().frame(height: Space.actionMin * 0.45)
             Button(action: skipWithFeedback) {
                 HStack {
-                    Text(skipAccessibilityLabel)
+                    Text(skipAccessibilityLabel.uppercased())
                     Image(systemName: "arrow.right")
                 }
                 .frame(maxWidth: .infinity, minHeight: Space.actionMin)
-                .foregroundStyle(Surface.instrument)
-                .background(pastSkipThreshold ? Tint.primaryText : Ink.training, in: RoundedRectangle(cornerRadius: Radius.chip))
+                .contentShape(Rectangle())
+                .foregroundStyle(Ink.training)
             }
             .accessibilityLabel(skipAccessibilityLabel)
             .accessibilityIdentifier("restSkipButton")
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Ink.primary)
-        .font(.system(.body, weight: .medium))
+        .overlay(alignment: .top) { Divider() }
+        .overlay(alignment: .bottom) { Divider() }
+        .font(.system(.callout, design: .monospaced, weight: .medium))
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -263,62 +257,6 @@ struct BreathingTimer: View {
         guard !hasEnded else { return }
         Haptics.tick()
         extend(by: 30)
-    }
-
-    // MARK: - Gesture
-
-    private var skipOrExtendGesture: some Gesture {
-        DragGesture(minimumDistance: 6)
-            .onChanged { v in
-                let raw = v.translation.height
-                dragOffset = clampWithRubber(raw)
-
-                let down = raw > threshold
-                let up = raw < -threshold
-                if down, !pastSkipThreshold {
-                    pastSkipThreshold = true
-                    Haptics.selection()
-                }
-                if !down {
-                    pastSkipThreshold = false
-                }
-                if up, !pastExtendThreshold {
-                    pastExtendThreshold = true
-                    Haptics.selection()
-                }
-                if !up {
-                    pastExtendThreshold = false
-                }
-            }
-            .onEnded { v in
-                let raw = v.translation.height
-                if raw > threshold {
-                    skipWithFeedback()
-                } else if raw < -threshold {
-                    extendWithFeedback()
-                }
-                if reduceMotion {
-                    dragOffset = 0
-                } else {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.62)) {
-                        dragOffset = 0
-                    }
-                }
-                pastSkipThreshold = false
-                pastExtendThreshold = false
-            }
-    }
-
-    private func clampWithRubber(_ raw: CGFloat) -> CGFloat {
-        // Linear up to threshold, asymptotic decay past it.
-        let sign: CGFloat = raw >= 0 ? 1 : -1
-        let mag = abs(raw)
-        if mag <= threshold {
-            return raw
-        }
-        let extra = mag - threshold
-        let decayed = maxDrag - threshold - (maxDrag - threshold) / (extra / 40 + 1)
-        return sign * (threshold + decayed)
     }
 
     // MARK: - State transitions
