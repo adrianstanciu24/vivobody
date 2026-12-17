@@ -205,7 +205,8 @@ struct LibraryTemplatesContent: View {
     // MARK: - List
 
     private var list: some View {
-        let firstUnscheduled = rows.first { !$0.isScheduled }?.id
+        let cards = rows.map(TemplateRow.init)
+        let firstUnscheduled = cards.first { $0.scheduledWeekdays.isEmpty }?.id
         return List {
             if !searching {
                 RoutineWeek(templates: templates, weekday: $weekday)
@@ -213,14 +214,15 @@ struct LibraryTemplatesContent: View {
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: Space.md, leading: Space.gutter, bottom: Space.xl, trailing: Space.gutter))
             }
-            ForEach(rows) { template in
+            ForEach(cards) { row in
+                let template = row.template
                 VStack(alignment: .leading, spacing: Space.sm) {
-                    if !searching, template.id == firstUnscheduled {
+                    if !searching, row.id == firstUnscheduled {
                         JournalHeading(title: "Unscheduled", trailing: nil)
                     }
                     TemplateCard(
-                        template: template,
-                        isSelected: showsDetailBeside && selectedID == template.id,
+                        row: row,
+                        isSelected: showsDetailBeside && selectedID == row.id,
                         isWorkoutActive: isWorkoutActive,
                         onOpen: { open(template) },
                         onStart: { startWorkout(from: template) }
@@ -367,8 +369,27 @@ struct LibraryTemplatesContent: View {
     }
 }
 
-struct TemplateCard: View {
+/// List can rebuild a departing row after SwiftData detaches its template.
+private struct TemplateRow: Identifiable {
+    let id: UUID
     let template: WorkoutTemplate
+    let name: String
+    let scheduledWeekdays: [Int]
+    let exerciseCount: Int
+    let totalPlannedSets: Int
+
+    init(_ template: WorkoutTemplate) {
+        id = template.id
+        self.template = template
+        name = template.name
+        scheduledWeekdays = template.scheduledWeekdays
+        exerciseCount = template.exercises.count
+        totalPlannedSets = template.totalPlannedSets
+    }
+}
+
+private struct TemplateCard: View {
+    let row: TemplateRow
     let isSelected: Bool
     let isWorkoutActive: Bool
     let onOpen: () -> Void
@@ -377,12 +398,12 @@ struct TemplateCard: View {
     @AppStorage(SettingsKey.defaultRestSeconds) private var rest = SettingsDefaults.defaultRestSeconds
 
     var body: some View {
-        let today = template.isScheduled(on: Calendar.current.component(.weekday, from: Date()))
+        let today = row.scheduledWeekdays.contains(Calendar.current.component(.weekday, from: Date()))
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
             : AnyLayout(HStackLayout(spacing: Space.sm))
         VStack(spacing: 0) {
-            if template.isScheduled {
+            if !row.scheduledWeekdays.isEmpty {
                 Divider()
             }
             layout {
@@ -401,9 +422,9 @@ struct TemplateCard: View {
                         .fixedSize(horizontal: true, vertical: false)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityIdentifier("templateStart.\(template.name)")
-                .accessibilityLabel(isWorkoutActive ? "Resume workout" : "Start \(template.name)")
-                .disabled(template.exercises.isEmpty && !isWorkoutActive)
+                .accessibilityIdentifier("templateStart.\(row.name)")
+                .accessibilityLabel(isWorkoutActive ? "Resume workout" : "Start \(row.name)")
+                .disabled(row.exerciseCount == 0 && !isWorkoutActive)
             }
             .padding(.vertical, Space.xl)
         }
@@ -411,19 +432,19 @@ struct TemplateCard: View {
     }
 
     private func details(today: Bool) -> some View {
-        let duration = TodayUpNextPresentation.durationEstimate(sets: template.totalPlannedSets, defaultRestSeconds: rest)
-        let schedule = WeekdayLabels.summary(template.scheduledWeekdays)
+        let duration = TodayUpNextPresentation.durationEstimate(sets: row.totalPlannedSets, defaultRestSeconds: rest)
+        let schedule = WeekdayLabels.summary(row.scheduledWeekdays)
         return VStack(alignment: .leading, spacing: Space.sm) {
-            if template.isScheduled {
-                Text(today ? (template.scheduledWeekdays.count == 1 ? "Today" : "Today  ·  \(schedule)") : schedule)
+            if !row.scheduledWeekdays.isEmpty {
+                Text(today ? (row.scheduledWeekdays.count == 1 ? "Today" : "Today  ·  \(schedule)") : schedule)
                     .font(.system(.caption, design: .monospaced, weight: .medium))
                     .textCase(.uppercase)
                     .foregroundStyle(today ? Tint.primaryText : Ink.secondary)
             }
-            Text(template.name)
+            Text(row.name)
                 .font(.system(.title3, design: .rounded, weight: .semibold))
                 .foregroundStyle(Ink.studio)
-            Text([CountLabel.string(template.exercises.count, "exercise"), CountLabel.string(template.totalPlannedSets, "set"), duration]
+            Text([CountLabel.string(row.exerciseCount, "exercise"), CountLabel.string(row.totalPlannedSets, "set"), duration]
                 .compactMap(\.self).joined(separator: " · "))
                 .font(.subheadline)
                 .foregroundStyle(Ink.secondary)
@@ -431,9 +452,9 @@ struct TemplateCard: View {
         .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([template.name, CountLabel.string(template.exercises.count, "exercise"),
-                             CountLabel.string(template.totalPlannedSets, "set"), duration,
-                             template.isScheduled ? "Scheduled \(schedule)" : nil].compactMap(\.self).joined(separator: ", "))
+        .accessibilityLabel([row.name, CountLabel.string(row.exerciseCount, "exercise"),
+                             CountLabel.string(row.totalPlannedSets, "set"), duration,
+                             !row.scheduledWeekdays.isEmpty ? "Scheduled \(schedule)" : nil].compactMap(\.self).joined(separator: ", "))
     }
 }
 

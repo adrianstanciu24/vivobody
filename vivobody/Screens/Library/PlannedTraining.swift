@@ -5,11 +5,13 @@
 //  Planned sets are counted by main group, separate from logged muscle credits.
 //
 
+import SwiftData
 import SwiftUI
 import VivoKit
 
 private extension WorkoutTemplate {
     func occurrences(on weekday: Int?) -> Int {
+        guard modelContext != nil else { return 0 }
         if let weekday {
             return isScheduled(on: weekday) ? 1 : 0
         }
@@ -210,7 +212,7 @@ struct RoutineWeek: View {
     }
 
     private func dayButton(_ day: Int) -> some View {
-        let count = templates.count { $0.isScheduled(on: day) }
+        let count = templates.count { $0.occurrences(on: day) > 0 }
         let selected = weekday == day
         let today = Calendar.current.component(.weekday, from: .now) == day
         return Button {
