@@ -69,6 +69,9 @@ final class WorkoutSession: Identifiable {
     /// does not show a workout before the user taps Done / Save.
     var completedAt: Date?
 
+    /// Nil means unknown before V4. An empty name marks a free workout.
+    var routineName: String?
+
     /// Duration (seconds) of each rest interval between sets. Stored
     /// per-session so the user could change defaults over time.
     var restDuration: TimeInterval = 90

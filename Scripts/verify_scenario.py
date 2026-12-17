@@ -939,6 +939,18 @@ class ScenarioRunner:
             if not isinstance(payload, Mapping):
                 raise ScenarioFailure(f"Step {index} tapIn payload must be an object.")
             self.tap(payload["selector"], payload["xFraction"], payload["yFraction"])
+        elif action == "pinch":
+            tree, match = self.wait_for_stable_selector(payload["selector"])
+            point = element_point(match.node, tree, payload["xFraction"], payload["yFraction"])
+            x, y = framebuffer_point(tree, self.interface_rotation, *point)
+            width, height = framebuffer_size(tree, self.interface_rotation)
+            self.command([
+                self.baguette, "pinch", "--udid", self.udid,
+                "--cx", str(x), "--cy", str(y),
+                "--start-spread", str(payload["startSpread"]),
+                "--end-spread", str(payload["endSpread"]),
+                "--width", str(width), "--height", str(height),
+            ])
         elif action == "relaunchTap":
             if not isinstance(payload, Mapping):
                 raise ScenarioFailure(
@@ -1228,13 +1240,16 @@ def validate_scenario_definition(scenario: Mapping[str, Any]) -> None:
                 )
         elif action == "tapAt":
             _validate_fraction_payload(index, action, payload, {"xFraction", "yFraction"})
-        elif action == "tapIn":
-            _validate_fraction_payload(
-                index, action, payload, {"selector", "xFraction", "yFraction"}
-            )
+        elif action in {"tapIn", "pinch"}:
+            spreads = {"startSpread", "endSpread"} if action == "pinch" else set()
+            _validate_fraction_payload(index, action, payload, {"selector", "xFraction", "yFraction"} | spreads)
+            for field in spreads:
+                value = payload.get(field)
+                if type(value) not in (int, float) or value <= 0:
+                    raise ScenarioFailure(f"Step {index} pinch.{field} must be positive.")
             selector = payload.get("selector")
             if not isinstance(selector, Mapping):
-                raise ScenarioFailure(f"Step {index} tapIn.selector must be an object.")
+                raise ScenarioFailure(f"Step {index} {action}.selector must be an object.")
             validate_selector(selector)
         elif action == "assert":
             if not isinstance(payload, Mapping):

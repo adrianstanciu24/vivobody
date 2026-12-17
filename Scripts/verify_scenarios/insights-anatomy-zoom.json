@@ -5,33 +5,40 @@
     "arguments": ["--ui-test-insights-showcase", "--static-body"]
   },
   "steps": [
-    { "wait": { "identifier": "insightsZoomIn" } },
-    { "tap": { "identifier": "insightsZoomIn" } },
-    { "wait": { "identifier": "insightsResetZoom", "label": "Reset zoom" } },
+    { "pinch": {
+      "selector": { "identifier": "insightsAnatomy" },
+      "xFraction": 0.535, "yFraction": 0.25, "startSpread": 50, "endSpread": 100
+    } },
+    { "assert": {
+      "required": [{ "identifier": "insightsAnatomy", "valueContains": "zoom " }],
+      "forbidden": [{ "identifier": "insightsResetZoom" }, { "identifier": "insightsZoomIn" }]
+    } },
     { "tapIn": {
       "selector": { "identifier": "insightsAnatomy" },
-      "xFraction": 0.57, "yFraction": 0.37
+      "xFraction": 0.535, "yFraction": 0.25
     } },
     { "wait": { "identifier": "insightsMuscleName", "label": "Mid / Lower Chest" } },
     { "tap": { "label": "Last 7 days" } },
     { "tap": { "identifier": "insightsCloseMuscle" } },
-    { "wait": { "identifier": "insightsResetZoom" } },
+    { "wait": { "identifier": "insightsAnatomy", "valueContains": "zoom " } },
     { "tapIn": {
       "selector": { "identifier": "insightsAnatomy" },
-      "xFraction": 0.57, "yFraction": 0.37
+      "xFraction": 0.535, "yFraction": 0.25
     } },
     { "wait": { "identifier": "insightsMuscleName", "label": "Mid / Lower Chest" } },
     { "tap": { "identifier": "insightsCloseMuscle" } },
-    { "tap": { "identifier": "insightsZoomIn" } },
-    { "wait": { "identifier": "insightsZoomIn", "enabled": false } },
-    { "tap": { "identifier": "insightsResetZoom" } }
+    { "pinch": {
+      "selector": { "identifier": "insightsAnatomy" },
+      "xFraction": 0.5, "yFraction": 0.5, "startSpread": 120, "endSpread": 40
+    } }
   ],
   "required": [
     { "identifier": "insightsShapeInstrument" },
-    { "identifier": "insightsZoomIn", "enabled": true },
     { "identifier": "insightsAnatomy", "valueContains": "in 7 days" }
   ],
   "forbidden": [
+    { "identifier": "insightsAnatomy", "valueContains": "zoom " },
+    { "identifier": "insightsZoomIn" },
     { "identifier": "insightsResetZoom" },
     { "identifier": "insightsCloseMuscle" }
   ]

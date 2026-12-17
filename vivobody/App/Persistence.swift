@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  The versioned SwiftData schema, migration plan, production container
-//  factory, and storage-health state. SchemaV1 and SchemaV2 freeze earlier model
+//  factory, and storage-health state. SchemaV1 through SchemaV3 freeze earlier model
 //  graphs; every future model change must add a new version and migration stage.
 //
 
@@ -48,7 +48,7 @@ enum VivobodySchemaV2: VersionedSchema {
     }
 }
 
-/// The live models. V3 makes every to-many relationship optional in storage,
+/// V3 makes every to-many relationship optional in storage,
 /// which CloudKit mirroring requires.
 enum VivobodySchemaV3: VersionedSchema {
     static var versionIdentifier: Schema.Version {
@@ -69,22 +69,42 @@ enum VivobodySchemaV3: VersionedSchema {
     }
 }
 
+enum VivobodySchemaV4: VersionedSchema {
+    static var versionIdentifier: Schema.Version {
+        Schema.Version(4, 0, 0)
+    }
+
+    static var models: [any PersistentModel.Type] {
+        [
+            WorkoutSession.self,
+            Exercise.self,
+            WorkoutSet.self,
+            WorkoutTemplate.self,
+            TemplateExercise.self,
+            TemplateSet.self,
+            ExerciseCatalogItem.self,
+            BodyWeightEntry.self,
+        ]
+    }
+}
+
 enum VivobodyMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [VivobodySchemaV1.self, VivobodySchemaV2.self, VivobodySchemaV3.self]
+        [VivobodySchemaV1.self, VivobodySchemaV2.self, VivobodySchemaV3.self, VivobodySchemaV4.self]
     }
 
     static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: VivobodySchemaV1.self, toVersion: VivobodySchemaV2.self),
             .lightweight(fromVersion: VivobodySchemaV2.self, toVersion: VivobodySchemaV3.self),
+            .lightweight(fromVersion: VivobodySchemaV3.self, toVersion: VivobodySchemaV4.self),
         ]
     }
 }
 
 enum VivobodyStore {
     static var schema: Schema {
-        Schema(versionedSchema: VivobodySchemaV3.self)
+        Schema(versionedSchema: VivobodySchemaV4.self)
     }
 
     /// Whether the production store mirrors into the user's private iCloud

@@ -92,8 +92,15 @@ struct InsightsAnatomy: View {
                     .padding(.top, offset)
                 if let pick, let detail {
                     MuscleFocusOverlay(pick: pick, trend: trend(snapshot, detail), offset: offset, bleed: bleed, close: clearSelection)
-                } else {
-                    cameraControls(width: width)
+                } else if !zoom.enlarged {
+                    Text("Training\nheatmap")
+                        .instrumentCaption()
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+                        .padding(.horizontal, Space.gutter)
+                        .padding(.top, width * 0.22)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
         }
@@ -109,46 +116,6 @@ struct InsightsAnatomy: View {
             .accessibilityHidden(true)
         }
         .padding(.horizontal, -inset)
-    }
-
-    private func cameraControls(width: CGFloat) -> some View {
-        HStack {
-            if zoom.enlarged {
-                Button {
-                    Haptics.selection()
-                    zoom = AnatomyZoom()
-                } label: {
-                    Text("Full body")
-                        .frame(minHeight: Space.tapMin)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Reset zoom")
-                .accessibilityIdentifier("insightsResetZoom")
-            } else {
-                Text("Training\nheatmap")
-                    .instrumentCaption()
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-            Spacer()
-            Button {
-                Haptics.selection()
-                zoom.magnify()
-            } label: {
-                Text("Zoom in")
-                    .frame(minWidth: Space.tapMin, minHeight: Space.tapMin)
-                    .contentShape(Rectangle())
-            }
-            .disabled(zoom.scale >= 4)
-            .accessibilityValue(Text(Double(zoom.scale).formatted(.percent.precision(.fractionLength(0)))))
-            .accessibilityIdentifier("insightsZoomIn")
-        }
-        .buttonStyle(.plain)
-        .font(.system(.subheadline, design: .rounded, weight: .semibold))
-        .foregroundStyle(Ink.studio)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(.horizontal, Space.gutter)
-        .padding(.top, zoom.enlarged ? 0 : width * 0.22)
     }
 
     private func masthead(_ width: CGFloat) -> some View {
@@ -193,7 +160,11 @@ struct InsightsAnatomy: View {
                 if pick != nil {
                     Button("Clear muscle selection", action: clearSelection)
                 }
+                if pick == nil, zoom.scale < 4 {
+                    Button("Zoom in") { zoom.magnify() }
+                }
                 if zoom.enlarged, pick == nil {
+                    Button("Reset zoom") { zoom = AnatomyZoom() }
                     Button("Pan up") { zoom.move(x: 0, y: 0.25) }
                     Button("Pan down") { zoom.move(x: 0, y: -0.25) }
                     Button("Pan left") { zoom.move(x: -0.25, y: 0) }
@@ -236,7 +207,9 @@ struct InsightsAnatomy: View {
 
     private func description(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?) -> String {
         let subject = pick?.muscle.displayName ?? "Full body"
-        return "\(subject), \(InsightsFormat.setsLabel(detail?.sets ?? snapshot.sets)) effective sets in \(period.label)"
+        let summary = "\(subject), \(InsightsFormat.setsLabel(detail?.sets ?? snapshot.sets)) effective sets in \(period.label)"
+        guard zoom.enlarged else { return summary }
+        return "\(summary), zoom \(Double(zoom.scale).formatted(.percent.precision(.fractionLength(0))))"
     }
 
     private func totals(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?) -> some View {

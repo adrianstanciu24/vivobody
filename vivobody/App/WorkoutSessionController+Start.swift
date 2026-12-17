@@ -90,7 +90,7 @@ extension WorkoutSessionController {
         } else {
             []
         }
-        beginActiveWorkout(with: plan)
+        beginActiveWorkout(with: plan, routineName: template == nil ? "" : template?.routineName)
     }
 
     /// Start a fresh workout with the user's first catalog selection
@@ -140,7 +140,7 @@ extension WorkoutSessionController {
                 history: history?[templateExercise.historyKey]
             )
         }
-        beginActiveWorkout(with: plan) {
+        beginActiveWorkout(with: plan, routineName: template.name) {
             template.lastUsedAt = Date()
         }
     }
@@ -167,6 +167,7 @@ extension WorkoutSessionController {
     /// a model context (previews), falls back to an in-memory session.
     private func beginActiveWorkout(
         with plan: [Exercise],
+        routineName: String? = "",
         beforeSave: (() -> Void)? = nil
     ) {
         guard editingSession == nil else { return }
@@ -175,6 +176,7 @@ extension WorkoutSessionController {
                 exercises: plan,
                 restDuration: preferredRestDuration
             )
+            session.routineName = routineName
             beforeSave?()
             activeSession = session
             isWorkoutExpanded = true
@@ -194,6 +196,7 @@ extension WorkoutSessionController {
             bodyweightAtStart: bodyweight
         )
 
+        session.routineName = routineName
         context.insert(session)
         beforeSave?()
         do {

@@ -152,7 +152,8 @@ struct TodayScreen: View {
             visible: appState.selectedTab == .today && !appState.workout.isWorkoutExpanded
                 && !isStartRequested,
             workout: TodayBodyWorkout(
-                upNext: upNext, active: barSession, latest: latestSession, restSeconds: defaultRestSeconds
+                upNext: upNext, active: barSession, latest: latestSession,
+                templates: templates, restSeconds: defaultRestSeconds
             )
         )
     }

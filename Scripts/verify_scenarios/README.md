@@ -109,6 +109,8 @@ during a run, and the simulator reports the fold division as inactive.
   visible frame. Use it when the element is wider than its hit target, such as a
   native `Toggle` row whose title does not toggle; the switch sits at the
   trailing edge.
+- `pinch`: center a two-finger gesture at `xFraction` and `yFraction` within
+  `selector`, moving from `startSpread` to `endSpread` in points.
 - `relaunchTap`: resolve its semantic `selector` on the current deterministic
   screen, terminate and relaunch with the scenario's original launch options,
   then tap the calibrated position after `delaySeconds` without querying the

@@ -105,10 +105,12 @@ PERSISTENCE_VERSIONING_PATTERNS = (
     "enum VivobodyMigrationPlan: SchemaMigrationPlan",
     "enum VivobodySchemaV2: VersionedSchema",
     "enum VivobodySchemaV3: VersionedSchema",
-    "Schema(versionedSchema: VivobodySchemaV3.self)",
-    "[VivobodySchemaV1.self, VivobodySchemaV2.self, VivobodySchemaV3.self]",
+    "enum VivobodySchemaV4: VersionedSchema",
+    "Schema(versionedSchema: VivobodySchemaV4.self)",
+    "[VivobodySchemaV1.self, VivobodySchemaV2.self, VivobodySchemaV3.self, VivobodySchemaV4.self]",
     ".lightweight(fromVersion: VivobodySchemaV1.self, toVersion: VivobodySchemaV2.self)",
     ".lightweight(fromVersion: VivobodySchemaV2.self, toVersion: VivobodySchemaV3.self)",
+    ".lightweight(fromVersion: VivobodySchemaV3.self, toVersion: VivobodySchemaV4.self)",
     "migrationPlan: VivobodyMigrationPlan.self",
 )
 
@@ -596,7 +598,7 @@ def check_persistence_versioning(root: Path) -> list[Violation]:
         PERSISTENCE_BOUNDARY,
         1,
         "ARCH013",
-        "Retain SchemaV1 and SchemaV2, migrate to SchemaV3, and wire the migration plan through every production container.",
+        "Retain SchemaV1 through SchemaV3, migrate to SchemaV4, and wire the migration plan through every production container.",
     )]
 
 

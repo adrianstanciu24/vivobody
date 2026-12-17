@@ -178,7 +178,7 @@ Scenario files: 232.
 | [history-edit-add-exercise](history-edit-add-exercise.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
 | [insights-accessibility](insights-accessibility.json) | insights | `--ui-test-insights-showcase -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [insights-anatomy](insights-anatomy.json) | insights | `--ui-test-insights-showcase` |
-| [insights-anatomy-zoom](insights-anatomy-zoom.json) | insights | `--ui-test-insights-showcase --static-body` |
+| [insights-anatomy-zoom](insights-anatomy-zoom.json) (pinch in and out) | insights | `--ui-test-insights-showcase --static-body` |
 | [insights-balance-shares](insights-balance-shares.json) | insights | `--ui-test-insights-showcase --static-body` |
 | [insights-chapters](insights-chapters.json) | insights | `--ui-test-insights-showcase` |
 | [insights-dimensions-building](insights-dimensions-building.json) | insights | `--ui-test-insights-empty-instruments` |

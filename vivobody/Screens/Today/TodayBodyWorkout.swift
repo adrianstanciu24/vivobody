@@ -41,7 +41,10 @@ struct TodayBodyWorkout {
         return Muscle.Involvement(contributions: movements.flatMap(\.involvement.contributions))
     }
 
-    init(upNext: UpNext, active: WorkoutSession?, latest: WorkoutSession?, restSeconds: Int) {
+    init(
+        upNext: UpNext, active: WorkoutSession?, latest: WorkoutSession?,
+        templates: [WorkoutTemplate], restSeconds: Int
+    ) {
         if let active {
             phase = .active
             name = "Current workout"
@@ -54,14 +57,8 @@ struct TodayBodyWorkout {
             return
         }
 
-        // The pinned plan stays startable even when the portrait switches
-        // to today's receipt. The routine only names the receipt when most
-        // of its lifts were logged; the muscles always come from the log.
         if let latest, Calendar.current.isDateInToday(latest.date) {
-            var routine: String?
-            if case let .scheduled(template, _, _) = upNext.kind, Self.follows(latest, template) {
-                routine = template.name
-            }
+            let routine = latest.routineName ?? Self.legacyRoutine(for: latest, templates: templates, upNext: upNext)
             self = Self(archive: latest, routine: routine)
             return
         }
@@ -96,17 +93,37 @@ struct TodayBodyWorkout {
             guard count > 0 else { return nil }
             return Movement(id: exercise.id, name: exercise.name, sets: count, involvement: exercise.muscleInvolvement)
         }
-        name = routine ?? "Workout logged"
+        if let routine, !routine.isEmpty {
+            name = routine
+        } else {
+            name = archive.distinctMuscleGroupsInOrder.workoutTitle
+        }
     }
 
-    /// Sessions keep no link to the template they started from, so the
-    /// match compares lifts: at least half of the routine must be logged.
-    private static func follows(_ session: WorkoutSession, _ template: WorkoutTemplate) -> Bool {
-        let planned = template.orderedExercises.map { $0.catalogID ?? $0.name }
-        guard !planned.isEmpty else { return false }
+    private static func legacyRoutine(
+        for session: WorkoutSession, templates: [WorkoutTemplate], upNext: UpNext
+    ) -> String? {
         let logged = Set(session.orderedExercises
             .filter { $0.sets.contains(where: \.isCompleted) }
             .map { $0.catalogID ?? $0.name })
-        return planned.count(where: logged.contains) * 2 >= planned.count
+        guard !logged.isEmpty else { return nil }
+        var bestScore = 0.0
+        var name: String?
+        for template in templates {
+            let planned = Set(template.orderedExercises.map { $0.catalogID ?? $0.name })
+            let matches = planned.intersection(logged).count
+            guard matches > 0, matches * 2 >= planned.count else { continue }
+            if matches * 2 < logged.count {
+                guard case let .scheduled(scheduled, _, _) = upNext.kind, scheduled.id == template.id else { continue }
+            }
+            let score = Double(matches) / Double(planned.union(logged).count)
+            if score > bestScore {
+                bestScore = score
+                name = template.name
+            } else if score == bestScore {
+                name = nil
+            }
+        }
+        return name
     }
 }
