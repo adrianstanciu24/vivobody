@@ -1,33 +1,3 @@
-//
-//  SessionDetailScreen.swift
-//  vivobody
-//
-//  The view a history row pushes into — the permanent record of a
-//  past workout, rendered in the same carded-ledger language as the
-//  History list it opens from: one focal hero card, then the
-//  exercises as a stack of cards beneath it.
-//
-//  Layout, top to bottom:
-//
-//    • SESSION HERO — the screen's one focal card. The date and the
-//      derived workout title (e.g. "Full body") carry the entry's
-//      identity, with the outlined PR capsule beside the title when
-//      the session set an all-time record; comparable volume or the
-//      honest unloaded work metric follows as a huge monospaced numeral in the completion
-//      accent; Duration / Sets / Reps close as a stat strip, with
-//      the Top set detail above the load comparison.
-//    • EXERCISES — one card per exercise: group label + per-exercise
-//      volume or unloaded work (+ the PR capsule when earned), the contribution
-//      waterfall, then the set grid of `1   135 × 8` rows in tabular
-//      monospace. The top set's numerals render in the completion
-//      accent; incomplete sets dim with a hollow status pip.
-//    • LOAD COMPARISON — inside the hero below a separator, the selected
-//      workout's cumulative comparable volume against the archive average.
-//
-//  The toolbar's options menu offers Edit and Delete when the presenter
-//  supplies them. Edit opens the workout in the workout screen.
-//
-
 import SwiftUI
 import VivoKit
 
@@ -52,38 +22,131 @@ struct SessionDetailScreen: View {
         WeightUnit(rawValue: unitRaw) ?? .lb
     }
 
+    @State private var collapsed = false
+
     var body: some View {
         let presentation = SessionDetailPresentation(session: session, unit: unit)
         let prExerciseIDs = sessionAnalytics?.prExerciseIDs(for: session.id) ?? []
-        let sessionHasPR = !prExerciseIDs.isEmpty
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    header(presentation)
+                        .padding(.top, proxy.safeAreaInsets.top + Space.md)
+                        .background(HistoryPrintBackground())
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        if let comparison = loadComparison(for: presentation) {
+                            WorkoutLoadComparisonChart(
+                                comparison: comparison, unit: unit, receipt: presentation.receiptMetric
+                            )
+                        } else {
+                            ReceiptReadout(metric: presentation.receiptMetric)
+                        }
+                        HStack {
+                            Text("TOP SET").font(.subheadline.monospaced()).foregroundStyle(Ink.secondary)
+                            Spacer()
+                            Text(presentation.topSetValue).font(Typography.metricInline)
+                        }
+                        .padding(.vertical, Space.md)
+                        .overlay(alignment: .top) { Divider() }
+                        .overlay(alignment: .bottom) { Divider() }
+                        .accessibilityElement(children: .combine)
 
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.section) {
-                heroCard(presentation: presentation, sessionHasPR: sessionHasPR)
-                    .settleIn(0)
-                exercisesSection(
-                    presentation: presentation,
-                    prExerciseIDs: prExerciseIDs
-                )
-                .settleIn(1)
+                        VStack(alignment: .leading, spacing: Space.md) {
+                            Text("Exercises")
+                                .font(.largeTitle.bold()).tracking(-1.5)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(Array(presentation.exerciseRows.enumerated()), id: \.element.exercise.id) { index, row in
+                                ExerciseDetailRow(
+                                    presentation: row, unit: unit,
+                                    isPR: prExerciseIDs.contains(row.exercise.id),
+                                    number: index + 1,
+                                    showsContribution: presentation.exerciseRows.count > 1
+                                )
+                            }
+                        }
+                    }
+                    .padding(.horizontal, Space.gutter)
+                    .padding(.bottom, Space.xxl)
+                }
             }
-            .padding(.top, Space.xs)
-            .padding(.bottom, Space.xxl)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > 84
+            } action: { _, value in
+                collapsed = value
+            }
+            .scrollEdgeEffectHidden(!collapsed, for: .top)
+            .ignoresSafeArea(edges: .top)
         }
-        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .scrollEdgeEffectStyle(.soft, for: .bottom)
         .screenBackground()
-        .navigationTitle("Workout")
+        .navigationTitle(collapsed ? presentation.workoutTitle : "Workout")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(collapsed ? .visible : .hidden, for: .navigationBar)
+        .toolbarColorScheme(collapsed ? .dark : .light, for: .navigationBar)
         .toolbar {
             if onEdit != nil || onDelete != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    optionsMenu
+                    optionsMenu.tint(collapsed ? Tint.primaryText : .black)
                 }
             }
         }
+    }
+
+    private func header(_ presentation: SessionDetailPresentation) -> some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            Text(presentation.workoutTitle.uppercased())
+                .font(.system(size: 68, weight: .bold))
+                .tracking(-2.5)
+                .lineLimit(2)
+                .minimumScaleFactor(0.53)
+                .accessibilityLabel(presentation.workoutTitle)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Text(WorkoutDateLine.day(session.date).uppercased())
+                Spacer()
+                Text(WorkoutDateLine.time(session.date))
+            }
+            .font(.subheadline.monospaced())
+            Rectangle().frame(height: 1)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                    firstStats(presentation)
+                    Spacer(minLength: 0)
+                    lastStats(presentation)
+                }
+                VStack(spacing: Space.md) {
+                    HStack { firstStats(presentation) }
+                    HStack { lastStats(presentation) }
+                }
+            }
+        }
+        .foregroundStyle(.black)
+        .padding(.horizontal, Space.gutter)
+        .padding(.bottom, Space.xl)
+    }
+
+    @ViewBuilder private func firstStats(_ presentation: SessionDetailPresentation) -> some View {
+        stat("DURATION", presentation.durationMinutes, minutes: true)
+        Spacer(minLength: Space.sm)
+        stat("SETS", presentation.totalSets)
+    }
+
+    @ViewBuilder private func lastStats(_ presentation: SessionDetailPresentation) -> some View {
+        stat("REPS", presentation.totalReps)
+        Spacer(minLength: Space.sm)
+        stat("EXERCISES", presentation.exerciseRows.count, alignment: .trailing)
+    }
+
+    private func stat(_ label: String, _ value: Int, minutes: Bool = false, alignment: HorizontalAlignment = .leading) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            HStack(alignment: .lastTextBaseline, spacing: 3) {
+                Text("\(value)").font(.largeTitle).tracking(-1.5)
+                if minutes {
+                    Text("min").font(.subheadline.monospaced())
+                }
+            }
+            Text(label).font(.footnote.monospaced())
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var optionsMenu: some View {
@@ -108,103 +171,6 @@ struct SessionDetailScreen: View {
         .accessibilityIdentifier("sessionDetailOptions")
     }
 
-    // MARK: - Session hero
-
-    /// The session as one physical object, mirroring History's week
-    /// hero: identity on top, the lead numeral next, counts as a
-    /// strip, the standout set as the footer note.
-    private func heroCard(
-        presentation: SessionDetailPresentation,
-        sessionHasPR: Bool
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            header(presentation: presentation, sessionHasPR: sessionHasPR)
-            heroMetric(
-                presentation: presentation,
-                sessionHasPR: sessionHasPR
-            )
-            StatStrip(
-                stats: [
-                    Stat(value: "\(presentation.durationMinutes)", unit: "min", label: "Duration"),
-                    Stat(value: "\(presentation.totalSets)", label: "Sets"),
-                    Stat(value: "\(presentation.totalReps)", label: "Reps"),
-                ],
-                valueFont: Typography.statValue,
-                edgeAligned: true
-            )
-            .padding(.top, Space.xs)
-
-            topSetDetail(
-                value: presentation.topSetValue,
-                sessionHasPR: sessionHasPR
-            )
-
-            if let loadComparison = loadComparison(for: presentation) {
-                Rectangle()
-                    .fill(Surface.edge)
-                    .frame(height: 1)
-                    .accessibilityHidden(true)
-
-                WorkoutLoadComparisonChart(
-                    comparison: loadComparison,
-                    unit: unit
-                )
-            }
-        }
-        .padding(Space.lg)
-        .contentCard()
-    }
-
-    private func header(
-        presentation: SessionDetailPresentation,
-        sessionHasPR: Bool
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text(presentation.dateLine)
-                .panelLegendType()
-                .foregroundStyle(Ink.primary.opacity(Opacity.soft))
-            HStack(spacing: Space.sm) {
-                Text(presentation.workoutTitle)
-                    .font(Typography.title)
-                    .foregroundStyle(Ink.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                if sessionHasPR {
-                    PRTag()
-                }
-            }
-        }
-    }
-
-    private func heroMetric(
-        presentation: SessionDetailPresentation,
-        sessionHasPR: Bool
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
-                Text(presentation.receiptMetric.value + (presentation.receiptMetric.qualifier ?? ""))
-                    .font(Typography.metricHero)
-                    .foregroundStyle(sessionHasPR ? Tint.primaryText : Ink.primary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                if let metricUnit = presentation.receiptMetric.unit {
-                    Text(metricUnit)
-                        .font(Typography.metricInline)
-                        .foregroundStyle(Ink.tertiary)
-                }
-            }
-            Text(receiptMetricLabel(
-                presentation.receiptMetric,
-                sessionHasPR: sessionHasPR
-            ))
-            .panelLegendType()
-            .foregroundStyle(sessionHasPR ? Tint.primaryText : Ink.tertiary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(presentation.receiptMetric.accessibilityLabel)
-    }
-
     private func loadComparison(
         for presentation: SessionDetailPresentation
     ) -> WorkoutLoadComparison? {
@@ -214,69 +180,14 @@ struct SessionDetailScreen: View {
             baseline: sessionAnalytics.workoutLoadBaseline
         )
     }
-
-    private func receiptMetricLabel(
-        _ metric: WorkoutReceiptMetric,
-        sessionHasPR: Bool
-    ) -> String {
-        if sessionHasPR, case .volume(.complete) = metric.kind {
-            return "\(metric.label) · personal record"
-        }
-        return metric.label
-    }
-
-    private func topSetDetail(
-        value: String,
-        sessionHasPR: Bool
-    ) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-            Text("Top set")
-                .panelLegend()
-            Spacer(minLength: Space.lg)
-            Text(value)
-                .font(Typography.metricInline)
-                .foregroundStyle(sessionHasPR ? Tint.primaryText : Ink.secondary)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value) top set")
-    }
-
-    // MARK: - Exercises
-
-    private func exercisesSection(
-        presentation: SessionDetailPresentation,
-        prExerciseIDs: Set<UUID>
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            SectionHeader(
-                title: "Exercises",
-                trailing: presentation.exercisesSubtitle
-            )
-
-            VStack(alignment: .leading, spacing: Space.xxl) {
-                ForEach(presentation.exerciseRows, id: \.exercise.id) { row in
-                    ExerciseDetailRow(
-                        presentation: row,
-                        unit: unit,
-                        isPR: prExerciseIDs.contains(row.exercise.id),
-                        showsContributionBar: presentation.exerciseRows.count > 1
-                    )
-                }
-            }
-        }
-    }
 }
-
-// MARK: - Per-exercise row
 
 private struct ExerciseDetailRow: View {
     let presentation: SessionDetailPresentation.ExerciseRow
     let unit: WeightUnit
     let isPR: Bool
-    var showsContributionBar: Bool = false
+    let number: Int
+    let showsContribution: Bool
 
     private var exercise: Exercise {
         presentation.exercise
@@ -290,59 +201,110 @@ private struct ExerciseDetailRow: View {
         presentation.orderedSets
     }
 
-    /// The exercise's standout completed set, singled out with the
-    /// gold completion accent. The domain selector preserves load-mode
-    /// polarity and avoids inventing an absolute load when bodyweight
-    /// is unknown.
+    private var summary: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+            volumeCluster
+            if showsContribution, let contribution = presentation.contribution, contribution.metric > 0 {
+                let percentage = Int((contribution.share * 100).rounded())
+                Text("· \(percentage)%")
+                    .font(.footnote.monospaced())
+                    .foregroundStyle(Ink.secondary)
+                    .accessibilityLabel("\(percentage) percent of workout \(contribution.isDuration ? "timed work" : "volume")")
+            }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            header
-            if showsContributionBar,
-               let contribution = presentation.contribution,
-               contribution.metric > 0
-            {
-                WaterfallRow(share: contribution.share, isDuration: contribution.isDuration)
+            VStack(alignment: .leading, spacing: Space.sm) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(exercise.name)
+                        .font(.title3.weight(.semibold)).tracking(-0.5)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if isPR {
+                        Text("PR").font(.footnote.monospaced().bold())
+                            .padding(.horizontal, 5).padding(.vertical, 2)
+                            .foregroundStyle(.black).background(Tint.primary)
+                            .accessibilityLabel("Personal record")
+                    }
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) {
+                        category
+                        Spacer()
+                        summary
+                    }
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        category
+                        summary
+                    }
+                }
             }
-            setsGrid
+            .accessibilityElement(children: .combine)
+            if !orderedSets.isEmpty {
+                Divider()
+                VStack(spacing: Space.md) {
+                    ForEach(Array(orderedSets.enumerated()), id: \.element.id) { index, set in
+                        setRow(set, number: index + 1)
+                    }
+                }
+            }
+            if let adherence = presentation.adherence, !adherence.isOnPlan {
+                Divider()
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Top set vs plan").font(.subheadline).foregroundStyle(Ink.secondary)
+                    Spacer()
+                    AdherenceBadge(adherence: adherence, unit: unit)
+                }
+                .accessibilityElement(children: .combine)
+            }
         }
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Space.lg)
         .contentCard()
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                HStack(spacing: Space.sm) {
-                    Text(exercise.group.displayName)
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.tertiary)
-                    if isPR {
-                        PRTag()
-                    }
-                    if let supersetTag = presentation.supersetTag {
-                        SupersetTag(tag: supersetTag)
-                    }
-                }
-
-                Spacer(minLength: Space.sm)
-
-                VStack(alignment: .trailing, spacing: 3) {
-                    volumeCluster
-                    if let adherence = presentation.adherence,
-                       !adherence.isOnPlan
-                    {
-                        AdherenceBadge(adherence: adherence, unit: unit)
-                    }
-                }
+    private var category: some View {
+        HStack {
+            Text(String(format: "%02d / %@", number, exercise.group.displayName.uppercased()))
+                .font(.footnote.monospaced())
+                .foregroundStyle(Ink.secondary)
+            if let tag = presentation.supersetTag {
+                SupersetTag(tag: tag)
             }
-
-            Text(exercise.name)
-                .font(Typography.headline)
-                .foregroundStyle(Ink.primary)
-                .lineLimit(2)
         }
+    }
+
+    @ScaledMetric(relativeTo: .body) private var repsWidth = 30.0
+
+    private func setRow(_ set: WorkoutSet, number: Int) -> some View {
+        let best = set.id == presentation.topSetID
+        let weight = exercise.trackedWeight(set.weight)
+        let load = exercise.loadMode.loggedLoadLabel(weight, unit: unit, includeUnit: true)
+        return HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+            Text(String(format: "SET %02d", number))
+                .font(.footnote.monospaced())
+                .foregroundStyle(best ? Tint.primaryText : Ink.secondary)
+                .accessibilityLabel("Set \(number)\(best ? ", top set" : "")")
+            Spacer(minLength: 0)
+            if !set.isCompleted {
+                Text("Skipped").foregroundStyle(Ink.tertiary)
+            } else if mode == .duration {
+                if weight > 0, let load {
+                    Text(load)
+                    Text("·").foregroundStyle(Ink.tertiary)
+                }
+                Text(DurationFormatter.string(set.duration))
+            } else if let load {
+                Text(load)
+                Text("×").foregroundStyle(best ? Tint.primaryText : Ink.tertiary)
+                Text("\(set.reps)").frame(minWidth: repsWidth, alignment: .trailing)
+            } else {
+                Text(CountLabel.string(set.reps, "rep"))
+            }
+        }
+        .font(.body.monospacedDigit().weight(best ? .semibold : .regular))
+        .foregroundStyle(best ? Tint.primaryText : Ink.primary)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -380,111 +342,6 @@ private struct ExerciseDetailRow: View {
                         .foregroundStyle(Ink.quaternary)
                 }
             }
-        }
-    }
-
-    /// Sets table. Each row is a thin 3-column line: index, weight,
-    /// reps. The top set's numerals render in the gold completion
-    /// accent — typographic, no badge. Incomplete sets dim, with a
-    /// hollow status pip in place of the filled dot so "lifted" vs
-    /// "planned but skipped" stays legible.
-    private var setsGrid: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(orderedSets.enumerated()), id: \.element.id) { idx, set in
-                setRow(index: idx + 1, set: set)
-            }
-        }
-    }
-
-    private func setRow(index: Int, set: WorkoutSet) -> some View {
-        let isTopSet = set.id == presentation.topSetID
-        let textColor: Color = isTopSet ? Tint.primaryText : (set.isCompleted ? Ink.primary : Ink.quaternary)
-
-        return HStack(spacing: 0) {
-            HStack(spacing: Space.md) {
-                statusPip(isCompleted: set.isCompleted, isTopSet: isTopSet)
-                Text("\(index)")
-                    .font(Typography.metricUnit)
-                    .foregroundStyle(set.isCompleted ? Ink.tertiary : Ink.quaternary)
-                    .minimumScaleFactor(0.6)
-                    .frame(width: 24, alignment: .leading)
-            }
-
-            Spacer(minLength: 12)
-
-            setValue(set: set, textColor: textColor)
-        }
-        .padding(.vertical, Space.sm)
-        .frame(maxWidth: .infinity)
-    }
-
-    /// The trailing metric cluster of a set row. Reps render as
-    /// "135 lb × 8"; holds render as "0:45" — prefixed with the
-    /// load ("25 lb · 0:45") only when the hold was weighted.
-    @ViewBuilder
-    private func setValue(set: WorkoutSet, textColor: Color) -> some View {
-        switch mode {
-        case .reps:
-            if let load = exercise.loadMode.loggedLoadLabel(
-                exercise.trackedWeight(set.weight),
-                unit: unit,
-                includeUnit: true
-            ) {
-                Text(load)
-                    .font(Typography.metricInline)
-                    .foregroundStyle(textColor)
-                    .monospacedDigit()
-
-                Text("×")
-                    .font(Typography.metricUnit)
-                    .foregroundStyle(Ink.quaternary)
-                    .padding(.horizontal, Space.md)
-
-                Text("\(set.reps)")
-                    .font(Typography.metricInline)
-                    .foregroundStyle(textColor)
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .frame(width: 40, alignment: .trailing)
-            } else {
-                Text(CountLabel.string(set.reps, "rep"))
-                    .font(Typography.metricInline)
-                    .foregroundStyle(textColor)
-                    .monospacedDigit()
-            }
-
-        case .duration:
-            if exercise.trackedWeight(set.weight) > 0 {
-                Text(exercise.loadMode.loggedLoadLabel(
-                    exercise.trackedWeight(set.weight),
-                    unit: unit,
-                    includeUnit: true
-                ) ?? "")
-                    .font(Typography.metricInline)
-                    .foregroundStyle(textColor)
-                    .monospacedDigit()
-                Text("·")
-                    .font(Typography.metricUnit)
-                    .foregroundStyle(Ink.quaternary)
-                    .padding(.horizontal, Space.md)
-            }
-
-            Text(DurationFormatter.string(set.duration))
-                .font(Typography.metricInline)
-                .foregroundStyle(textColor)
-                .monospacedDigit()
-                .frame(minWidth: 48, alignment: .trailing)
-        }
-    }
-
-    private func statusPip(isCompleted: Bool, isTopSet: Bool) -> some View {
-        ZStack {
-            Circle()
-                .fill(isCompleted ? (isTopSet ? Tint.complete : Ink.tertiary) : Color.clear)
-                .frame(width: 8, height: 8)
-            Circle()
-                .strokeBorder(isCompleted ? Color.clear : Ink.quaternary, lineWidth: 1.5)
-                .frame(width: 8, height: 8)
         }
     }
 }

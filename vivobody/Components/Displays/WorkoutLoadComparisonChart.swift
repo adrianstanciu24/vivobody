@@ -10,19 +10,143 @@ import Charts
 import SwiftUI
 import VivoKit
 
+struct ReceiptReadout: View {
+    let metric: WorkoutReceiptMetric
+    var selectedValue: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(spacing: Space.xs) {
+                Circle().frame(width: 8, height: 8)
+                Text(metric.label.uppercased()).font(.subheadline.monospaced())
+            }
+            .foregroundStyle(Tint.primaryText)
+            HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+                Text(selectedValue ?? (metric.value + (metric.qualifier ?? "")))
+                    .font(.system(size: 54, weight: .light)).tracking(-2)
+                    .monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.55)
+                if let symbol = metric.unit {
+                    Text(symbol).font(.body.monospaced()).foregroundStyle(Ink.secondary)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(metric.accessibilityLabel)
+    }
+}
+
 struct WorkoutLoadComparisonChart: View {
     let comparison: WorkoutLoadComparison
     let unit: WeightUnit
 
+    var receipt: WorkoutReceiptMetric?
+    @State private var selection: Double?
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            readouts
-            chart
+            if let receipt {
+                receiptReadouts(receipt)
+            } else {
+                readouts.accessibilityHidden(true)
+            }
+            VStack(spacing: Space.xs) {
+                if receipt != nil {
+                    plot
+                        .chartXSelection(value: $selection)
+                        .chartPlotStyle { plot in
+                            plot.background { halftone }
+                        }
+                } else {
+                    plot
+                }
+                HStack {
+                    Text("Start")
+                    Spacer()
+                    if let selectedPoint {
+                        Text("Progress: \(selectedPoint.progress.formatted(.percent.precision(.fractionLength(0))))")
+                    }
+                    Spacer()
+                    Text("Finish")
+                }
+                .textCase(receipt == nil ? nil : .uppercase)
+                .font(Typography.metricMicro)
+                .foregroundStyle(Ink.secondary)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Workout load comparison")
+            .accessibilityValue(accessibilityValue)
+            .accessibilityIdentifier("workoutLoadComparisonChart")
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Workout load comparison")
-        .accessibilityValue(accessibilityValue)
-        .accessibilityIdentifier("workoutLoadComparisonChart")
+    }
+
+    private var selectedPoint: WorkoutLoadPoint? {
+        guard let selection else { return nil }
+        return comparison.currentPoints.min { abs($0.progress - selection) < abs($1.progress - selection) }
+    }
+
+    private var averageValue: Double {
+        guard let selectedPoint else { return comparison.averageTotal }
+        let points = comparison.averagePoints
+        guard let end = points.firstIndex(where: { $0.progress >= selectedPoint.progress }), end > 0 else { return 0 }
+        let a = points[end - 1]
+        let b = points[end]
+        let fraction = (selectedPoint.progress - a.progress) / (b.progress - a.progress)
+        return a.value + fraction * (b.value - a.value)
+    }
+
+    private func receiptReadouts(_ metric: WorkoutReceiptMetric) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .bottom) {
+                ReceiptReadout(metric: metric, selectedValue: selectedPoint.map { WeightFormatter.volumeValue($0.value, unit: unit) })
+                Spacer(minLength: Space.md)
+                average
+            }
+            VStack(alignment: .leading, spacing: Space.sm) {
+                ReceiptReadout(metric: metric, selectedValue: selectedPoint.map { WeightFormatter.volumeValue($0.value, unit: unit) })
+                average
+            }
+        }
+    }
+
+    private var average: some View {
+        VStack(alignment: .trailing, spacing: Space.xs) {
+            Text("┄ AVERAGE").font(.subheadline.monospaced())
+            HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+                Text(WeightFormatter.volumeValue(averageValue, unit: unit)).font(.title2.monospacedDigit())
+                Text(unit.symbol).font(.subheadline.monospaced())
+            }
+        }
+        .foregroundStyle(Ink.secondary)
+        .accessibilityHidden(true)
+    }
+
+    private var halftone: some View {
+        Canvas { context, size in
+            let width = max(0, size.width - 8)
+            var grid = Path()
+            for fraction in [0.0, 0.5, 1.0] {
+                let y = size.height * (1 - fraction / 1.08)
+                grid.move(to: CGPoint(x: 4, y: y))
+                grid.addLine(to: CGPoint(x: 4 + width, y: y))
+            }
+            context.stroke(grid, with: .color(Ink.tertiary.opacity(0.4)), style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
+            var fill = Path()
+            fill.move(to: CGPoint(x: 4, y: size.height))
+            for point in comparison.currentPoints {
+                fill.addLine(to: CGPoint(x: 4 + point.progress * width, y: size.height * (1 - point.value / comparison.scaleMaximum)))
+            }
+            fill.addLine(to: CGPoint(x: 4 + width, y: size.height))
+            fill.closeSubpath()
+            context.clip(to: fill)
+            var dots = Path()
+            for x in stride(from: 4.0, to: size.width, by: 5) {
+                for y in stride(from: 0.0, to: size.height, by: 5) {
+                    dots.addEllipse(in: CGRect(x: x, y: y, width: 2, height: 2))
+                }
+            }
+            context.fill(dots, with: .color(Tint.primary.opacity(0.58)))
+        }
     }
 
     private var readouts: some View {
@@ -81,54 +205,46 @@ struct WorkoutLoadComparisonChart: View {
         }
     }
 
-    private var chart: some View {
-        VStack(spacing: Space.xs) {
-            Chart {
-                ForEach(comparison.averagePoints) { point in
-                    LineMark(
-                        x: .value("Workout progress", point.progress),
-                        y: .value("Average load", displayValue(point.value)),
-                        series: .value("Series", "Average")
-                    )
-                    .foregroundStyle(Ink.tertiary)
-                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.linear)
-                }
-
-                ForEach(comparison.currentPoints) { point in
-                    LineMark(
-                        x: .value("Workout progress", point.progress),
-                        y: .value("This workout load", displayValue(point.value)),
-                        series: .value("Series", "This workout")
-                    )
-                    .foregroundStyle(Tint.primary)
-                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.linear)
-                }
-
-                if let averageEnd = comparison.averagePoints.last {
-                    endpoint(averageEnd, color: Ink.tertiary, label: "Average finish")
-                }
-                if let currentEnd = comparison.currentPoints.last {
-                    endpoint(currentEnd, color: Tint.primary, label: "This workout finish")
-                }
+    private var plot: some View {
+        Chart {
+            ForEach(comparison.averagePoints) { point in
+                LineMark(
+                    x: .value("Workout progress", point.progress),
+                    y: .value("Average load", displayValue(point.value)),
+                    series: .value("Series", "Average")
+                )
+                .foregroundStyle(Ink.tertiary)
+                .lineStyle(StrokeStyle(lineWidth: receipt == nil ? 3 : 2, lineCap: .round, lineJoin: .round, dash: receipt == nil ? [] : [6, 5]))
+                .interpolationMethod(.linear)
             }
-            .chartXScale(domain: 0 ... 1, range: .plotDimension(startPadding: 4, endPadding: 4))
-            .chartYScale(domain: 0 ... displayValue(comparison.scaleMaximum))
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .frame(height: 126)
 
-            HStack {
-                Text("Start")
-                Spacer()
-                Text("Finish")
+            ForEach(comparison.currentPoints) { point in
+                LineMark(
+                    x: .value("Workout progress", point.progress),
+                    y: .value("This workout load", displayValue(point.value)),
+                    series: .value("Series", "This workout")
+                )
+                .foregroundStyle(Tint.primary)
+                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                .interpolationMethod(.linear)
             }
-            .font(Typography.metricMicro)
-            .foregroundStyle(Ink.tertiary)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+
+            if let selectedPoint {
+                RuleMark(x: .value("Progress", selectedPoint.progress)).foregroundStyle(Ink.secondary)
+                endpoint(selectedPoint, color: Tint.primary, label: "Selected load")
+            }
+            if let averageEnd = comparison.averagePoints.last {
+                endpoint(averageEnd, color: Ink.tertiary, label: "Average finish")
+            }
+            if let currentEnd = comparison.currentPoints.last {
+                endpoint(currentEnd, color: Tint.primary, label: "This workout finish")
+            }
         }
-        .frame(height: 150)
+        .chartXScale(domain: 0 ... 1, range: .plotDimension(startPadding: 4, endPadding: 4))
+        .chartYScale(domain: 0 ... displayValue(comparison.scaleMaximum))
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .frame(height: receipt == nil ? 126 : 112)
     }
 
     private func endpoint(

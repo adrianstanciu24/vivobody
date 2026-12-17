@@ -27,15 +27,10 @@ struct SessionDetailPresentation {
     let currentLoadTrace: WorkoutLoadTrace
     let exerciseRows: [ExerciseRow]
     let workoutTitle: String
-    let dateLine: String
     let durationMinutes: Int
     let totalSets: Int
     let totalReps: Int
     let topSetValue: String
-
-    var exercisesSubtitle: String {
-        CountLabel.string(exerciseRows.count, "exercise")
-    }
 
     init(session: WorkoutSession, unit: WeightUnit) {
         let orderedExercises = session.orderedExercises
@@ -97,13 +92,11 @@ struct SessionDetailPresentation {
 
         workoutTitle = orderedExercises.distinctMuscleGroupsInOrder.workoutTitle
 
-        let date = session.date
-        dateLine = WorkoutDateLine.dayAndTime(date)
         durationMinutes = max(0, Int(session.duration / 60))
         totalSets = setCount
         totalReps = repCount
         exerciseRows = rows
-        receiptMetric = session.primaryReceiptMetric(unit: unit)
+        receiptMetric = session.primaryReceiptMetric(unit: unit, volumeDisplayStyle: .full)
         let loadAvailability: ComparableTonnageAvailability = if hasMissingComparableLoad {
             comparableSetLoads.isEmpty ? .unavailable : .partial
         } else {

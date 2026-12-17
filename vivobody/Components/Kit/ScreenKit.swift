@@ -402,40 +402,6 @@ struct ShareBar: View {
     }
 }
 
-/// One row of the session "waterfall": a proportion bar plus a
-/// trailing percentage. `isDuration` dims the bar to mark hold-time,
-/// which is normalised against the session's holds rather than its
-/// weight-volume (a separate pool).
-struct WaterfallRow: View {
-    let share: Double
-    var isDuration: Bool = false
-
-    private var percentageLabel: String {
-        "\(Int((share * 100).rounded()))%"
-    }
-
-    private var accessibilityText: String {
-        "\(Int((share * 100).rounded())) percent of workout \(isDuration ? "timed work" : "volume")"
-    }
-
-    var body: some View {
-        HStack(spacing: Space.sm) {
-            ShareBar(
-                fraction: share,
-                tint: isDuration ? Tint.complete.opacity(Opacity.medium) : Tint.complete
-            )
-            Text(percentageLabel)
-                .font(Typography.metricMicro)
-                .foregroundStyle(Ink.quaternary)
-                .monospacedDigit()
-                .minimumScaleFactor(0.6)
-                .frame(width: 38, alignment: .trailing)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
-    }
-}
-
 // MARK: - Adherence badge
 
 /// The planned-vs-actual delta chip for an exercise row — "+5 lb",
