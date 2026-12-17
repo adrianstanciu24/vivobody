@@ -158,10 +158,15 @@ struct RoutineWeek: View {
                 }
             }
             if totals.workouts > 0 {
-                let duration = TodayUpNextPresentation.durationEstimate(sets: totals.sets, defaultRestSeconds: rest)
-                Text([CountLabel.string(totals.workouts, "workout"), CountLabel.string(totals.sets, "set"), duration]
-                    .compactMap(\.self).joined(separator: " · "))
-                    .monospacedDigit()
+                layout {
+                    metric("\(totals.workouts)", totals.workouts == 1 ? "Workout" : "Workouts")
+                    metric("\(totals.sets)", totals.sets == 1 ? "Set" : "Sets")
+                    if let minutes = TodayUpNextPresentation.estimatedMinutes(sets: totals.sets, defaultRestSeconds: rest) {
+                        metric("~\(minutes)", "Minutes")
+                            .accessibilityLabel("About \(minutes) minutes")
+                    }
+                }
+                .padding(.top, Space.sm)
             } else {
                 Text(weekday == nil ? "Open a workout to choose its training days." : "No workout scheduled for this day.")
             }
@@ -189,9 +194,20 @@ struct RoutineWeek: View {
         }
     }
 
+    private func metric(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(value)
+                .font(.title.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Ink.studio)
+            Text(label).instrumentCaption()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
     private var heading: some View {
         let text = Text(title)
-            .font(.system(.title, design: .rounded, weight: .semibold))
+            .font(.title.weight(.semibold))
             .foregroundStyle(Ink.studio)
         return Group {
             if weekday == nil {
@@ -220,11 +236,12 @@ struct RoutineWeek: View {
             Haptics.selection()
         } label: {
             VStack(spacing: Space.sm) {
-                Text(WeekdayLabels.short(day))
+                Text(WeekdayLabels.short(day).uppercased())
                     .font(.system(.caption, design: .monospaced, weight: .semibold))
                     .foregroundStyle(selected ? Tint.onAccent : today ? Tint.primaryText : Ink.secondary)
-                Circle().fill(selected ? Tint.onAccent : count > 0 ? Tint.primary : Surface.edge)
-                    .frame(width: 7, height: 7)
+                Rectangle()
+                    .fill(selected ? Tint.onAccent : count > 0 ? Tint.primary : Surface.edge)
+                    .frame(width: 26, height: 3)
             }
             .frame(minWidth: Space.tapMin, maxWidth: .infinity, minHeight: 56)
             .background(selected ? Tint.primary : .clear, in: Capsule())

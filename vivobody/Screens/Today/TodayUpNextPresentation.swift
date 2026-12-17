@@ -15,13 +15,16 @@ enum TodayUpNextPresentation {
         sets: Int,
         defaultRestSeconds: Int
     ) -> String? {
+        estimatedMinutes(sets: sets, defaultRestSeconds: defaultRestSeconds).map { "~\($0) min" }
+    }
+
+    static func estimatedMinutes(sets: Int, defaultRestSeconds: Int) -> Int? {
         guard sets > 0 else { return nil }
         let rest = defaultRestSeconds > 0
             ? defaultRestSeconds
             : SettingsDefaults.defaultRestSeconds
         let workSecondsPerSet = 45.0
         let total = Double(sets) * (Double(rest) + workSecondsPerSet)
-        let minutes = max(5, Int((total / 60 / 5).rounded()) * 5)
-        return "~\(minutes) min"
+        return max(5, Int((total / 60 / 5).rounded()) * 5)
     }
 }

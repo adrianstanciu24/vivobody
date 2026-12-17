@@ -413,13 +413,16 @@ private struct TemplateCard: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 Button(action: onStart) {
-                    Text(isWorkoutActive ? "Resume" : "Start")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(today ? Tint.onAccent : Ink.primary)
-                        .padding(.horizontal, Space.xl)
-                        .frame(minHeight: Space.tapMin)
-                        .background(today ? Tint.primary : Surface.cardTint, in: Capsule())
-                        .fixedSize(horizontal: true, vertical: false)
+                    HStack(spacing: Space.xs) {
+                        Image(systemName: "play.fill").font(.caption2)
+                        Text(isWorkoutActive ? "Resume" : "Start")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Ink.primary)
+                    .padding(.horizontal, Space.md)
+                    .frame(minHeight: Space.tapMin)
+                    .background(Surface.cardTint, in: Capsule())
+                    .fixedSize(horizontal: true, vertical: false)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("templateStart.\(row.name)")
@@ -442,7 +445,7 @@ private struct TemplateCard: View {
                     .foregroundStyle(today ? Tint.primaryText : Ink.secondary)
             }
             Text(row.name)
-                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(Ink.studio)
             Text([CountLabel.string(row.exerciseCount, "exercise"), CountLabel.string(row.totalPlannedSets, "set"), duration]
                 .compactMap(\.self).joined(separator: " · "))
