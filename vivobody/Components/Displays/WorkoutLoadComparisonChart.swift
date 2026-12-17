@@ -13,6 +13,7 @@ import VivoKit
 struct ReceiptReadout: View {
     let metric: WorkoutReceiptMetric
     var selectedValue: String?
+    var readoutSize: CGFloat = 54
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
@@ -23,7 +24,7 @@ struct ReceiptReadout: View {
             .foregroundStyle(Tint.primaryText)
             HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
                 Text(selectedValue ?? (metric.value + (metric.qualifier ?? "")))
-                    .font(.system(size: 54, weight: .light)).tracking(-2)
+                    .font(.system(size: readoutSize, weight: .light)).tracking(-2)
                     .monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.55)
                 if let symbol = metric.unit {
@@ -41,6 +42,7 @@ struct WorkoutLoadComparisonChart: View {
     let unit: WeightUnit
 
     var receipt: WorkoutReceiptMetric?
+    var readoutSize: CGFloat = 54
     @State private var selection: Double?
 
     var body: some View {
@@ -96,14 +98,19 @@ struct WorkoutLoadComparisonChart: View {
     }
 
     private func receiptReadouts(_ metric: WorkoutReceiptMetric) -> some View {
-        ViewThatFits(in: .horizontal) {
+        let current = ReceiptReadout(
+            metric: metric,
+            selectedValue: selectedPoint.map { WeightFormatter.volumeValue($0.value, unit: unit) },
+            readoutSize: readoutSize
+        )
+        return ViewThatFits(in: .horizontal) {
             HStack(alignment: .bottom) {
-                ReceiptReadout(metric: metric, selectedValue: selectedPoint.map { WeightFormatter.volumeValue($0.value, unit: unit) })
+                current
                 Spacer(minLength: Space.md)
                 average
             }
             VStack(alignment: .leading, spacing: Space.sm) {
-                ReceiptReadout(metric: metric, selectedValue: selectedPoint.map { WeightFormatter.volumeValue($0.value, unit: unit) })
+                current
                 average
             }
         }
@@ -111,7 +118,7 @@ struct WorkoutLoadComparisonChart: View {
 
     private var average: some View {
         VStack(alignment: .trailing, spacing: Space.xs) {
-            Text("┄ AVERAGE").font(.subheadline.monospaced())
+            Text("┄ ARCHIVE AVG").font(.subheadline.monospaced())
             HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
                 Text(WeightFormatter.volumeValue(averageValue, unit: unit)).font(.title2.monospacedDigit())
                 Text(unit.symbol).font(.subheadline.monospaced())

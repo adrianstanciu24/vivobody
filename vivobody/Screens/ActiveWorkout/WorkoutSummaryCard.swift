@@ -7,31 +7,6 @@
 //  same instrument language as the exercise pages: full-bleed on
 //  black, no card, type and whitespace doing the work.
 //
-//  Architecture:
-//    • A tiny status kicker — "In progress" (Volt) / "Complete" (gold).
-//    • The HERO: comparable volume, unloaded repetitions, or timed work
-//      as a huge monospaced numeral, with partial/unavailable state kept
-//      explicit and shown immediately at its final value.
-//    • A StatStrip for the core counts (duration, sets, reps, timed) —
-//      the same grammar as the History receipt, ruled top and bottom
-//      into a band — with the intensity line (density, hard sets) as
-//      a dim footer note beneath.
-//    • On a completed receipt, a cumulative comparable-load chart against
-//      the cached archive average, separated from the receipt metrics.
-//    • The exercise list as type rows divided by hairlines, each with
-//      its honest work metric and the same gold/dim set pips used on the pages.
-//    • The live completion view pulls back to the whole sculpture.
-//      On phones the finish action stays outside the scrolling receipt.
-//
-//  Two modes share the layout: in-progress (swiped here mid-workout;
-//  "Finish early" opens the end-workout confirmation) and complete
-//  (every set logged → "Finish workout" appears, success haptic).
-//
-//  On a wide window the receipt (status through the load comparison)
-//  leads and the exercise list with its actions trails; each lane scrolls
-//  alone.
-//
-
 import SwiftUI
 import VivoKit
 
@@ -39,7 +14,6 @@ struct WorkoutSummaryCard: View {
     @Bindable var session: WorkoutSession
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     @AppStorage(SettingsKey.weightUnit)
     private var unitRaw: String = SettingsDefaults.weightUnit
@@ -61,11 +35,12 @@ struct WorkoutSummaryCard: View {
     /// historical), an "Add exercise" word-button renders above the finish button.
     var onAddExercise: (() -> Void)? = nil
 
+    var onSelectExercise: ((Int) -> Void)?
+
     /// When true, renders the real final totals without the count-up
     /// or success haptic. Reserved for non-celebratory review.
     var isHistorical: Bool = false
 
-    /// An archived workout open for changes: the status reads "Editing" and
     /// Done always closes the editor, whatever is left unlogged.
     var isEditing: Bool = false
 
@@ -95,7 +70,7 @@ struct WorkoutSummaryCard: View {
     }
 
     private var displayMinutes: Double {
-        isHistorical || reduceMotion ? session.duration / 60 : animatedMinutes
+        isHistorical || isEditing || reduceMotion ? session.duration / 60 : animatedMinutes
     }
 
     private var receiptMetric: WorkoutReceiptMetric {
@@ -121,7 +96,7 @@ struct WorkoutSummaryCard: View {
             } else {
                 VStack(spacing: Space.sm) {
                     column
-                    if showsReveal, let onDone {
+                    if isComplete, !isEditing, let onDone {
                         doneButton(onDone: onDone)
                             .padding(.horizontal, Space.gutter)
                     }
@@ -133,7 +108,7 @@ struct WorkoutSummaryCard: View {
         // its previous partial totals over the completed ones during the slide.
         .animation(nil, value: showsReveal)
         .onChange(of: session.activeExerciseIndex, initial: true) { _, newIndex in
-            if !isHistorical, newIndex == session.orderedExercises.count {
+            if !isHistorical, !isEditing, newIndex == session.orderedExercises.count {
                 playEntrance()
             }
         }
@@ -158,11 +133,9 @@ struct WorkoutSummaryCard: View {
         }
     }
 
-    /// Status, hero metric, stat band, intensity line, and the completed
-    /// load comparison.
     private var receipt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            statusKicker
+            receiptHeader
                 .padding(.top, Space.xs)
                 .powerOn(0)
 
@@ -183,21 +156,6 @@ struct WorkoutSummaryCard: View {
                     .padding(.top, Space.md)
                     .powerOn(2)
             }
-
-            if isComplete, let loadComparison {
-                Rectangle()
-                    .fill(Surface.edge)
-                    .frame(height: 1)
-                    .padding(.top, Space.xl)
-                    .accessibilityHidden(true)
-
-                WorkoutLoadComparisonChart(
-                    comparison: loadComparison,
-                    unit: unit
-                )
-                .padding(.top, Space.lg)
-                .powerOn(3)
-            }
         }
     }
 
@@ -205,55 +163,63 @@ struct WorkoutSummaryCard: View {
     private var exercisesAndActions: some View {
         VStack(alignment: .leading, spacing: 0) {
             exerciseList
-                .powerOn(4)
+                .powerOn(3)
 
             Spacer(minLength: Space.xl)
 
             actionArea
                 .padding(.top, Space.xl)
-                .powerOn(5)
+                .powerOn(4)
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: - Status + hero
 
-    private var statusKicker: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(isEditing ? "Editing" : (isComplete ? "Complete" : "In progress"))
-                .panelLegendType()
-                .foregroundStyle(Tint.primaryText)
-            if isHistorical {
-                Text(dateString)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
+    private var receiptHeader: some View {
+        let title = session.distinctMuscleGroupsInOrder.workoutTitle
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            if !isEditing {
+                Text(isComplete ? "Workout complete" : "In progress")
+                    .panelLegendType()
+                    .foregroundStyle(Tint.primaryText)
             }
+            Text(title.uppercased())
+                .font(.largeTitle.bold())
+                .tracking(-1.2)
+                .foregroundStyle(Ink.primary)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
+            Text(WorkoutDateLine.dayAndTime(session.date))
+                .font(.subheadline.monospaced())
+                .foregroundStyle(Ink.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            Canvas { context, size in
+                var dots = Path()
+                for x in stride(from: size.width - 3, through: 0, by: -6) {
+                    for y in stride(from: 0.0, to: size.height, by: 6) {
+                        dots.addEllipse(in: CGRect(x: x, y: y, width: 2, height: 2))
+                    }
+                }
+                context.fill(dots, with: .linearGradient(
+                    Gradient(colors: [.clear, Tint.primary.opacity(0.55)]),
+                    startPoint: CGPoint(x: size.width * 0.45, y: 0),
+                    endPoint: CGPoint(x: size.width, y: 0)
+                ))
+            }
+            .accessibilityHidden(true)
         }
     }
 
-    private var heroMetric: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(alignment: .lastTextBaseline, spacing: Space.sm) {
-                Text(receiptMetric.value)
-                    .font(showsReveal ? .system(.largeTitle, design: .rounded, weight: .bold) : Typography.metricHero)
-                    .foregroundStyle(Ink.training)
-                    .monospacedDigit()
-                if let qualifier = receiptMetric.qualifier {
-                    Text(qualifier)
-                        .font(Typography.metricInline)
-                        .foregroundStyle(Ink.secondary)
-                }
-                if let metricUnit = receiptMetric.unit {
-                    Text(metricUnit)
-                        .font(Typography.metricInline)
-                        .foregroundStyle(Ink.tertiary)
-                }
-            }
-            Text(receiptMetric.label)
-                .panelLegend()
+    @ViewBuilder private var heroMetric: some View {
+        let metric = receiptMetric
+        if isComplete, metric.kind == .volume(.complete), let loadComparison {
+            WorkoutLoadComparisonChart(comparison: loadComparison, unit: unit, receipt: metric, readoutSize: 64)
+        } else {
+            ReceiptReadout(metric: metric, readoutSize: 64)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(receiptMetric.accessibilityLabel)
     }
 
     /// The stat strip bracketed by hairlines — a ruled band on the
@@ -311,6 +277,17 @@ struct WorkoutSummaryCard: View {
 
     private var exerciseList: some View {
         VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Exercises")
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(String(format: "%02d", session.orderedExercises.count))
+                    .font(Typography.metricUnit)
+                    .foregroundStyle(Ink.secondary)
+            }
+            .padding(.bottom, Space.sm)
+            Divider()
             ForEach(Array(session.orderedExercises.enumerated()), id: \.element.id) { idx, exercise in
                 if idx > 0 {
                     // A linked seam wears the superset accent so the
@@ -320,7 +297,7 @@ struct WorkoutSummaryCard: View {
                         .frame(height: 1)
                         .accessibilityHidden(true)
                 }
-                exerciseRow(for: exercise)
+                exerciseRow(for: exercise, index: idx)
             }
         }
     }
@@ -329,59 +306,57 @@ struct WorkoutSummaryCard: View {
         SupersetGrouping.isSeamLinked(at: index - 1, in: session.orderedExercises)
     }
 
-    private func exerciseRow(for exercise: Exercise) -> some View {
-        let exerciseSets = exercise.orderedSets
-        let completedSetCount = exerciseSets.filter(\.isCompleted).count
-
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm))
-            : AnyLayout(HStackLayout(spacing: Space.md))
-        return layout {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(exercise.group.displayName)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
-                HStack(spacing: Space.xs) {
-                    // The same chain glyph + A1 tag the cards and the
-                    // template editor use — superset membership is part
-                    // of the record, so the receipt shows it too.
-                    if let tag = session.supersetTag(for: exercise) {
-                        Image(systemName: "link")
-                            .font(Typography.caption)
-                            .foregroundStyle(Tint.primaryText)
-                            .accessibilityHidden(true)
-                        Text(tag)
-                            .font(Typography.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(Tint.primaryText)
-                            .accessibilityLabel("Superset position \(tag)")
+    private func exerciseRow(for exercise: Exercise, index: Int) -> some View {
+        let sets = exercise.orderedSets
+        let completed = sets.filter(\.isCompleted).count
+        let total = exerciseTotalLabel(for: exercise)
+        let tag = session.supersetTag(for: exercise)
+        return Button {
+            onSelectExercise?(index)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                Text(String(format: "%02d", index + 1))
+                    .font(Typography.metricMicro)
+                    .foregroundStyle(Ink.secondary)
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                        if let tag {
+                            Label(tag, systemImage: "link")
+                                .font(Typography.caption)
+                                .foregroundStyle(Tint.primaryText)
+                        }
+                        Text(exercise.name)
+                            .font(Typography.sectionHeading)
+                            .foregroundStyle(Ink.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(Ink.tertiary)
                     }
-                    Text(exercise.name)
-                        .font(Typography.sectionHeading)
-                        .foregroundStyle(Ink.primary)
-                        .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            summaryPips(for: sets)
+                            Spacer()
+                            Text(total)
+                        }
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text("\(completed)/\(sets.count) sets")
+                            Text(total)
+                        }
+                    }
+                    .font(Typography.metricUnit)
+                    .foregroundStyle(Ink.secondary)
                 }
             }
-            .layoutPriority(1)
-
-            if !typeSize.isAccessibilitySize {
-                Spacer(minLength: Space.sm)
-            }
-
-            Text(exerciseTotalLabel(for: exercise))
-                .font(Typography.metricUnit)
-                .foregroundStyle(Ink.secondary)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
-
-            summaryPips(for: exerciseSets)
+            .padding(.vertical, Space.md)
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, Space.md)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue("\(completedSetCount) of \(exerciseSets.count) sets completed")
+        .buttonStyle(.plain)
+        .accessibilityLabel([exercise.group.displayName, tag.map { "Superset position \($0)" }, exercise.name, total]
+            .compactMap(\.self).joined(separator: ", "))
+        .accessibilityValue("\(completed) of \(sets.count) sets completed")
+        .accessibilityHint("Go to exercise")
     }
 
     private func exerciseTotalLabel(for exercise: Exercise) -> String {
@@ -419,7 +394,7 @@ struct WorkoutSummaryCard: View {
                 addExerciseButton(onAddExercise: onAddExercise)
             }
             if isEditing || isComplete, let onDone {
-                if lanes != nil || !showsReveal {
+                if lanes != nil || isEditing {
                     doneButton(onDone: onDone)
                 }
             } else if !isHistorical, let onFinishEarly {
@@ -492,12 +467,6 @@ struct WorkoutSummaryCard: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityValue(detail)
-    }
-
-    // MARK: - Derived strings
-
-    private var dateString: String {
-        WorkoutDateLine.dayAndTime(session.date)
     }
 
     // MARK: - Entrance animation

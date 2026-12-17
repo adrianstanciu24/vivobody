@@ -534,6 +534,7 @@ struct ActiveWorkoutScreen: View {
                     onDone: isEditingArchive ? finishEditing : { finishScrubbing(then: onDismiss) },
                     onFinishEarly: onDiscard == nil ? nil : { showDiscardConfirm = true },
                     onAddExercise: { showAddExercisePicker = true },
+                    onSelectExercise: continueWorkout(toPage:),
                     isEditing: isEditingArchive,
                     loadComparison: summaryLoadComparison,
                     lanes: lanes,
@@ -551,6 +552,8 @@ struct ActiveWorkoutScreen: View {
             linkedRuns: SupersetGrouping.linkedRuns(in: session.orderedExercises)
         )
         .padding(.bottom, 4)
+        .frame(maxWidth: .infinity)
+        .background(activeExercise == nil ? Surface.instrument : Color.clear)
     }
 
     // MARK: - Derived
