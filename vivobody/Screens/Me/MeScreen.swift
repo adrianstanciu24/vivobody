@@ -1,230 +1,105 @@
-//
-//  MeScreen.swift
-//  vivobody
-//
-//  Personal-tab shell. Owns SwiftData queries, analytics readiness, AppState
-//  navigation, sheet presentation, section order, and settle timing. One
-//  immutable MePresentation feeds the focused dashboard sections. A wide
-//  window pairs the journey with the Insights portal and body weight with
-//  the monthly recap.
-//
-
 import SwiftData
 import SwiftUI
 import VivoKit
 
 struct MeScreen: View {
-    @Bindable var appState: AppState
-
-    /// One-row probe for the loading gate. Lifetime values come from the
-    /// shared analytics overview rather than faulting the full archive here.
+    let appState: AppState
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var latestSessions: [WorkoutSession]
-
-    /// Bounded newest-first input for the current value, latest delta, and
-    /// compact sparkline. Presentation copies values out of SwiftData once.
     @Query private var bodyWeightEntries: [BodyWeightEntry]
-
-    @AppStorage(SettingsKey.weightUnit)
-    private var weightUnitRaw: String = SettingsDefaults.weightUnit
-
+    @AppStorage(SettingsKey.weightUnit) private var weightUnitRaw = SettingsDefaults.weightUnit
     @State private var logTarget: BodyWeightLogTarget?
 
     init(appState: AppState) {
         self.appState = appState
-
         var latest = FetchDescriptor<WorkoutSession>(
             predicate: #Predicate { $0.completedAt != nil },
             sortBy: [SortDescriptor(\.completedAt, order: .reverse)]
         )
         latest.fetchLimit = 1
         _latestSessions = Query(latest)
-
-        var recentWeights = FetchDescriptor<BodyWeightEntry>(
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        recentWeights.fetchLimit = MePresentation.bodyWeightLimit
-        _bodyWeightEntries = Query(recentWeights)
-    }
-
-    private var hasHistory: Bool {
-        latestSessions.first != nil
-    }
-
-    private var weightUnit: WeightUnit {
-        WeightUnit(rawValue: weightUnitRaw) ?? .lb
-    }
-
-    private var presentation: MePresentation {
-        MePresentation.make(
-            hasHistory: hasHistory,
-            hasCoreReports: appState.analytics.hasCoreReports,
-            overview: appState.analytics.overview,
-            standingRecords: appState.analytics.standingRecords,
-            bodyWeightSamplesNewestFirst: bodyWeightEntries.map {
-                MePresentation.BodyWeightSample(
-                    date: $0.date,
-                    canonicalPounds: $0.weight
-                )
-            },
-            unit: weightUnit
-        )
+        var weights = FetchDescriptor<BodyWeightEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        weights.fetchLimit = 30
+        _bodyWeightEntries = Query(weights)
     }
 
     var body: some View {
-        content
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        SettingsScreen()
-                    } label: {
-                        Image(systemName: "gearshape")
-                            .foregroundStyle(Ink.secondary)
-                    }
-                    .tint(Ink.secondary)
-                    .accessibilityLabel("Settings")
-                }
-            }
-            .sheet(item: $logTarget) { target in
-                BodyWeightLogSheet(target: target)
-            }
-    }
-
-    private var content: some View {
+        let analytics = appState.analytics
+        let overview = analytics.overview
+        let loading = !latestSessions.isEmpty && overview.totalWorkouts == 0
         DashboardLanesReader { lanes in
-            scroll(lanes: lanes)
-        }
-    }
-
-    /// The content margins equal the lanes' outer gutters, so a paired row
-    /// starts at the leading lane.
-    private func scroll(lanes: DashboardLanes?) -> some View {
-        ScrollView {
-            switch presentation {
-            case .loading:
-                loadingState
-            case let .dashboard(dashboard):
-                dashboardContent(dashboard, lanes: lanes)
-            }
-        }
-        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .scrollEdgeEffectStyle(.soft, for: .bottom)
-    }
-
-    private var loadingState: some View {
-        ProgressView()
-            .controlSize(.large)
-            .frame(maxWidth: .infinity)
-            .padding(.top, Space.xxl)
-            .accessibilityLabel("Loading your training totals")
-    }
-
-    private func dashboardContent(
-        _ dashboard: MePresentation.Dashboard,
-        lanes: DashboardLanes?
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            pairedRow(lanes: lanes) {
-                MeJourneySection(presentation: dashboard.journey)
-                    .settleIn(0)
-            } trailing: {
-                MeInsightsPortal(presentation: dashboard.insights) {
-                    appState.presentInsights()
+            ScrollView {
+                let hero = MeJourneySection(overview: overview, loading: loading, besideDetail: lanes != nil)
+                ZStack(alignment: .topTrailing) {
+                    if let lanes {
+                        HStack(alignment: .top, spacing: lanes.separation) {
+                            hero.frame(width: lanes.width(of: .leading))
+                            sections(loading: loading).frame(width: lanes.width(of: .trailing))
+                                .padding(.top, Space.tapMin)
+                        }
+                    } else {
+                        VStack(spacing: Space.lg) {
+                            hero
+                            sections(loading: loading)
+                        }
+                    }
+                    settings
                 }
-                .settleIn(1)
+                .id(typeSize)
             }
-
-            GroupSeparator(verticalPadding: Space.lg)
-            MeMilestonesSection(presentation: dashboard.milestones)
-                .settleIn(2)
-
-            if dashboard.records.hasRecords {
-                GroupSeparator(verticalPadding: Space.lg)
-                recordsSection(dashboard.records)
-                    .settleIn(3)
-            }
-
-            GroupSeparator(verticalPadding: Space.lg)
-            pairedRow(lanes: lanes) {
-                bodyWeightSection(dashboard.bodyWeight)
-                    .settleIn(dashboard.records.hasRecords ? 4 : 3)
-            } trailing: {
-                MeMonthlyRecapSection(presentation: dashboard.recap)
-                    .settleIn(dashboard.records.hasRecords ? 5 : 4)
-            }
+            .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
+            .contentMargins(.bottom, Space.section, for: .scrollContent)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(.top, Space.sm)
-        .padding(.bottom, Space.section + Space.md)
+        .toolbar(.hidden, for: .navigationBar)
+        .screenBackground()
+        .sheet(item: $logTarget) { BodyWeightLogSheet(target: $0) }
     }
 
-    /// Side by side in the two lanes, with equal heights; otherwise stacked
-    /// with a separator between them.
-    @ViewBuilder
-    private func pairedRow(
-        lanes: DashboardLanes?,
-        @ViewBuilder leading: () -> some View,
-        @ViewBuilder trailing: () -> some View
-    ) -> some View {
-        if let lanes {
-            HStack(alignment: .top, spacing: lanes.separation) {
-                leading()
-                    .frame(width: lanes.width(of: .leading))
-                trailing()
-                    .frame(width: lanes.width(of: .trailing))
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        } else {
-            leading()
-            GroupSeparator(verticalPadding: Space.lg)
-            trailing()
+    private var settings: some View {
+        NavigationLink {
+            SettingsScreen()
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.title2)
+                .foregroundStyle(Ink.studio)
+                .frame(width: Space.tapMin, height: Space.tapMin)
+                .background(.ultraThinMaterial, in: Circle())
         }
+        .accessibilityLabel("Settings")
     }
 
-    private func recordsSection(
-        _ records: MePresentation.Records
-    ) -> some View {
-        MeRecordsSection(presentation: records) {
-            NavigationLink {
-                PersonalRecordsScreen()
-            } label: {
-                SectionHeader(
-                    title: "Personal records",
-                    trailing: records.trailingLabel
-                )
-                .frame(minHeight: Space.tapMin)
-                .contentShape(Rectangle())
+    private func sections(loading: Bool) -> some View {
+        let analytics = appState.analytics
+        let unit = WeightUnit(rawValue: weightUnitRaw) ?? .lb
+        return VStack(alignment: .leading, spacing: Space.lg) {
+            if !loading, !analytics.standingRecords.isEmpty {
+                MeRecordsSection(records: analytics.standingRecords, unit: unit)
+                Divider()
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens all personal records")
-        }
-    }
-
-    private func bodyWeightSection(
-        _ bodyWeight: MePresentation.BodyWeight
-    ) -> some View {
-        MeBodyWeightSection(
-            presentation: bodyWeight,
-            onLogWeight: {
+            MeBodyWeightSection(entries: bodyWeightEntries, unit: unit) {
                 Haptics.soft()
                 logTarget = .create
             }
-        ) { populated in
-            NavigationLink {
-                BodyWeightDetail()
-            } label: {
-                MeBodyWeightPopulatedCard(presentation: populated)
+            if !loading, !analytics.overview.milestones.isEmpty {
+                Divider()
+                MeMilestonesSection(events: analytics.overview.milestones)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens body weight details")
         }
     }
 }
 
-#Preview {
-    NavigationStack {
-        MeScreen(appState: AppState())
-            .navigationTitle("Me")
+struct MeHeading: View {
+    let title: String
+
+    var body: some View {
+        Text(title.uppercased())
+            .font(.system(.title, design: .rounded, weight: .bold))
+            .tracking(-1)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(Ink.studio)
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(.isHeader)
     }
-    .preferredColorScheme(.dark)
 }

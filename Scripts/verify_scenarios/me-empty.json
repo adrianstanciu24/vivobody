@@ -1,0 +1,38 @@
+{
+  "name": "me-empty",
+  "launch": {
+    "reset": true,
+    "tab": "me"
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "meTrainingPrint",
+        "role": "AXHeading"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "meTrainingPrint",
+      "role": "AXHeading"
+    },
+    {
+      "label": "Log weight",
+      "role": "AXButton"
+    },
+    {
+      "label": "Your training starts here."
+    }
+  ],
+  "forbidden": [
+    {
+      "label": "Personal records, See all",
+      "role": "AXButton"
+    },
+    {
+      "labelContains": "First workout",
+      "role": "AXButton"
+    }
+  ]
+}

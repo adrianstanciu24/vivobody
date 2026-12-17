@@ -13,7 +13,7 @@
   "steps": [
     {
       "wait": {
-        "label": "Your journey",
+        "identifier": "meTrainingPrint",
         "role": "AXHeading"
       }
     },

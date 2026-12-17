@@ -55,10 +55,12 @@ extension HistoryContent {
                         browsedMonth: $browsedMonth,
                         selectedDay: $selectedDay
                     )
-                    HistoryMonthStats(
+                    let records = monthSessions.reduce(0) { $0 + appState.analytics.prExerciseIDs(for: $1.id).count }
+                    TrainingTotals(
                         workouts: monthSessions.count,
                         seconds: monthSessions.reduce(0) { $0 + max(0, $1.duration) },
-                        records: monthSessions.reduce(0) { $0 + appState.analytics.prExerciseIDs(for: $1.id).count },
+                        count: records,
+                        label: records == 1 ? "Record" : "Records",
                         besideDetail: navigation.showsDetailBeside
                     )
                     .padding(.horizontal, Space.gutter)

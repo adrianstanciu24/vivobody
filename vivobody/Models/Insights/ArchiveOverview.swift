@@ -56,11 +56,16 @@ nonisolated struct ConsistencyHistory {
     }
 }
 
-/// The archive reduced to the handful of values the shell and tabs
-/// actually read: journey totals for Me, the streak, the month recap,
-/// the set of sessions that contained a strength PR at the moment it
-/// was logged, and the ambient forge temperature.
+nonisolated struct WorkoutMilestone: Identifiable, Hashable {
+    let id: UUID
+    let number: Int
+    let date: Date
+}
+
 nonisolated struct ArchiveOverview {
+    let trainingPrint: TrainingPrint
+    let trainingSeconds: TimeInterval
+    let milestones: [WorkoutMilestone]
     /// Lifetime archived-workout count.
     let totalWorkouts: Int
     /// Lifetime completed-set count (matches `WorkoutSession.totalSets`).
@@ -175,6 +180,10 @@ nonisolated extension AnalyticsAccumulator {
         let monthInterval = calendar.dateInterval(of: .month, for: now)
 
         var totalSets = 0
+        var trainingPrint = TrainingPrint()
+        trainingPrint.includeRecords(progress)
+        var trainingSeconds: TimeInterval = 0
+        var milestones: [WorkoutMilestone] = []
         var lifetimeTonnage = ComparableTonnageSummary.zero
         var trainingSince: Date?
         var dates: [Date] = []
@@ -189,7 +198,7 @@ nonisolated extension AnalyticsAccumulator {
         for replay in completed {
             guard !isCancelled() else { break }
             let session = replay.session
-            let sets = session.totalCompletedSets
+            let sets = trainingPrint.include(session, previous: dates.last, first: dates.first)
             let sessionTonnage = Self.accumulateExercises(
                 replay,
                 bestByExercise: &bestByExercise,
@@ -199,7 +208,12 @@ nonisolated extension AnalyticsAccumulator {
             )
 
             totalSets += sets
+            trainingSeconds += max(0, session.date.timeIntervalSince(session.startedAt))
             dates.append(session.date)
+            let number = dates.count
+            if number == 1 || number == 10 || number == 25 || number == 50 || number.isMultiple(of: 100) {
+                milestones.append(WorkoutMilestone(id: session.id, number: number, date: session.date))
+            }
             trainingSince = Self.earliest(trainingSince, session.completedAt)
 
             lifetimeTonnage = lifetimeTonnage.merging(sessionTonnage)
@@ -242,6 +256,9 @@ nonisolated extension AnalyticsAccumulator {
         )
 
         return ArchiveOverview(
+            trainingPrint: trainingPrint,
+            trainingSeconds: trainingSeconds,
+            milestones: milestones.reversed(),
             totalWorkouts: completed.count,
             totalSets: totalSets,
             lifetimeTonnage: lifetimeTonnage,

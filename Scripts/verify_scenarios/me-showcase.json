@@ -13,47 +13,19 @@
   "steps": [
     {
       "wait": {
-        "label": "Your journey",
-        "role": "AXHeading"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "label": "Insights",
-            "role": "AXButton"
-          },
-          {
-            "label": "Milestones",
-            "role": "AXHeading"
-          },
-          {
-            "label": "Next milestone, Week streak, 11 of 12",
-            "role": "AXGenericElement"
-          },
-          {
-            "label": "Personal records, See all",
-            "role": "AXButton"
-          }
-        ],
-        "forbidden": [
-          {
-            "label": "Loading your training totals"
-          }
-        ]
+        "label": "Personal records, See all",
+        "role": "AXButton"
       }
     },
     {
       "tap": {
-        "label": "Insights",
+        "label": "Personal records, See all",
         "role": "AXButton"
       }
     },
     {
       "wait": {
-        "identifier": "insightsShapeInstrument",
-        "role": "AXHeading"
+        "label": "Personal Records"
       }
     },
     {
@@ -70,42 +42,50 @@
     },
     {
       "wait": {
-        "label": "Your journey",
-        "role": "AXHeading"
+        "label": "Personal records, See all",
+        "role": "AXButton"
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "label": "Body weight",
-          "role": "AXHeading"
+          "label": "Log weight",
+          "role": "AXButton"
         },
         "direction": "up",
         "maxSwipes": 6
       }
     },
     {
-      "assert": {
-        "required": [
-          {
-            "label": "Body weight",
-            "role": "AXHeading"
-          },
-          {
-            "labelRegex": "^177[.,]6, lb, -1[.,]2 lb since last entry, Body weight trend$",
-            "role": "AXButton"
-          }
-        ]
+      "tap": {
+        "label": "Log weight",
+        "role": "AXButton"
+      }
+    },
+    {
+      "wait": {
+        "label": "Log Weight"
+      }
+    },
+    {
+      "tap": {
+        "label": "Cancel",
+        "role": "AXButton"
+      }
+    },
+    {
+      "waitAbsent": {
+        "label": "Log Weight"
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "label": "This month",
-          "role": "AXHeading"
+          "labelContains": "First workout",
+          "role": "AXButton"
         },
         "direction": "up",
-        "maxSwipes": 3
+        "maxSwipes": 6
       }
     },
     {
@@ -117,12 +97,16 @@
   ],
   "required": [
     {
-      "label": "This month",
-      "role": "AXHeading"
+      "labelRegex": "^177[.,]6, lb, -1[.,]2 lb since last entry, .*Body weight trend$",
+      "role": "AXButton"
     },
     {
-      "labelRegex": "^[0-9]+ workouts?$",
-      "role": "AXGenericElement"
+      "label": "Log weight",
+      "role": "AXButton"
+    },
+    {
+      "labelContains": "First workout",
+      "role": "AXButton"
     }
   ],
   "forbidden": [

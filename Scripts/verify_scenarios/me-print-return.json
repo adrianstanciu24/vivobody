@@ -1,0 +1,10 @@
+{
+  "name": "me-print-return",
+  "launch": {"reset": false, "tab": "me", "arguments": ["--static-body"]},
+  "steps": [{"wait": {"labelRegex": "^[0-9]+ Workouts?$"}}],
+  "required": [
+    {"identifier": "meTrainingPrint", "role": "AXHeading"},
+    {"labelContains": "Training time,"}
+  ],
+  "forbidden": [{"label": "Loading your training totals"}]
+}

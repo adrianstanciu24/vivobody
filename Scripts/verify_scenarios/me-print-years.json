@@ -1,0 +1,10 @@
+{
+  "name": "me-print-years",
+  "launch": {"reset": true, "tab": "me", "arguments": ["-years", "--static-body"]},
+  "steps": [{"wait": {"labelRegex": "^[0-9]{3,} Workouts$"}}],
+  "required": [
+    {"identifier": "meTrainingPrint", "role": "AXHeading"},
+    {"labelContains": "Training time,"}
+  ],
+  "forbidden": [{"label": "Loading your training totals"}]
+}

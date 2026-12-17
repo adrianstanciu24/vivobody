@@ -1,118 +1,67 @@
-//
-//  MeBodyWeightSection.swift
-//  vivobody
-//
-//  Body-weight empty and populated presentation for Me. The shell owns the
-//  log sheet and detail destination and injects those actions as explicit UI.
-//
-
 import SwiftUI
 import VivoKit
 
-struct MeBodyWeightSection<PopulatedContent: View>: View {
-    let presentation: MePresentation.BodyWeight
+struct MeBodyWeightSection: View {
+    let entries: [BodyWeightEntry]
+    let unit: WeightUnit
     let onLogWeight: () -> Void
-    @ViewBuilder let populatedContent: (MePresentation.BodyWeightSummary) -> PopulatedContent
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(
-                title: "Body weight",
-                trailing: presentation.trailingLabel
-            )
-
-            switch presentation {
-            case let .empty(empty):
-                MeBodyWeightEmptyCard(
-                    presentation: empty,
-                    action: onLogWeight
-                )
-            case let .populated(summary):
-                populatedContent(summary)
-            }
-        }
-    }
-}
-
-private struct MeBodyWeightEmptyCard: View {
-    let presentation: MePresentation.EmptyBodyWeight
-    let action: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            Text(presentation.detail)
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
-            Button(action: action) {
-                Text(presentation.actionLabel)
-            }
-            .primaryButtonStyle(compact: true)
-        }
-        .padding(Space.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
-    }
-}
-
-struct MeBodyWeightPopulatedCard: View {
-    let presentation: MePresentation.BodyWeightSummary
-
-    var body: some View {
-        HStack(alignment: .center, spacing: Space.lg) {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
-                    Text(presentation.value)
-                        .font(Typography.statValue)
-                        .foregroundStyle(Ink.primary)
-                        .monospacedDigit()
-                    Text(presentation.unit)
-                        .font(Typography.metricUnit)
-                        .foregroundStyle(Ink.tertiary)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        VStack(alignment: .leading, spacing: Space.sm) {
+            layout {
+                MeHeading(title: "Body weight")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onLogWeight) {
+                    Label("Log", systemImage: "plus")
+                        .font(Typography.headline)
+                        .foregroundStyle(Tint.primaryText)
+                        .frame(minWidth: Space.tapMin, minHeight: Space.tapMin)
+                        .contentShape(Rectangle())
                 }
-                if let delta = presentation.delta {
-                    HStack(spacing: Space.xs) {
-                        Image(
-                            systemName: delta.isIncrease
-                                ? "arrow.up.right"
-                                : "arrow.down.right"
-                        )
-                        .font(Typography.micro)
-                        .accessibilityHidden(true)
-                        Text(delta.label)
-                            .font(Typography.caption)
+                .accessibilityLabel("Log weight")
+            }
+            if let latest = entries.first {
+                NavigationLink {
+                    BodyWeightDetail()
+                } label: {
+                    layout {
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
+                                Text(WeightFormatter.string(latest.weight, unit: unit, fractionDigits: 1, includeUnit: false))
+                                    .font(.system(.largeTitle, weight: .semibold))
+                                    .monospacedDigit()
+                                Text(unit.symbol).font(Typography.metricUnit)
+                            }
+                            if entries.count > 1 {
+                                let delta = WeightFormatter.deltaString(latest.weight - entries[1].weight, unit: unit, fractionDigits: 1)
+                                Text("\(delta) since last entry")
+                                    .font(Typography.caption)
+                                    .foregroundStyle(Ink.secondary)
+                            }
+                            Text("Last logged \(latest.date.formatted(date: .abbreviated, time: .omitted))")
+                                .font(.caption.monospaced())
+                                .foregroundStyle(Ink.secondary)
+                        }
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        if entries.count > 1 {
+                            MiniChart(values: entries.reversed().map(\.weight), lineColor: Tint.inProgress,
+                                      fillColor: Tint.inProgress, accessibilityLabel: "Body weight trend")
+                                .frame(width: 96, height: 40)
+                        }
+                        if !typeSize.isAccessibilitySize {
+                            Image(systemName: "chevron.right").foregroundStyle(Ink.secondary).accessibilityHidden(true)
+                        }
                     }
-                    .foregroundStyle(Ink.secondary)
-                } else if let firstEntryLabel = presentation.firstEntryLabel {
-                    Text(firstEntryLabel)
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.tertiary)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens body weight details")
             }
-
-            Spacer(minLength: Space.sm)
-
-            if presentation.sparkValues.count >= 2 {
-                MiniChart(
-                    values: presentation.sparkValues,
-                    lineColor: Tint.inProgress,
-                    fillColor: Tint.inProgress,
-                    accessibilityLabel: "Body weight trend"
-                )
-                .frame(width: 96, height: 36)
-            }
-
-            Image(systemName: "chevron.right")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.quaternary)
-                .accessibilityHidden(true)
         }
-        .frame(minHeight: Space.rowMin)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.lg)
-        .contentCard(bright: true)
-        .contentShape(
-            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        )
-        .accessibilityElement(children: .combine)
     }
 }

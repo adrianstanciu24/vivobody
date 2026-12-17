@@ -209,6 +209,8 @@ extension [WorkoutSession] {
 /// receive the already-selected winning point instead of searching an
 /// exercise's lifetime progress series while rendering each row.
 nonisolated struct StandingRecord: Identifiable, Hashable {
+    let catalogID: String?
+    let catalogItemID: UUID?
     let id: String
     let name: String
     let group: MuscleGroup
@@ -221,6 +223,8 @@ nonisolated struct StandingRecord: Identifiable, Hashable {
     init?(_ progress: ExerciseProgress) {
         guard let point = progress.recordPoint else { return nil }
         id = progress.id
+        catalogID = progress.catalogID
+        catalogItemID = progress.catalogItemID
         name = progress.name
         group = progress.group
         self.point = point

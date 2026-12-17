@@ -228,6 +228,12 @@
       }
     },
     {
+      "swipe": {
+        "direction": "down",
+        "count": 1
+      }
+    },
+    {
       "tap": {
         "label": "90 second rest",
         "role": "AXButton"

@@ -14,58 +14,33 @@
   "steps": [
     {
       "wait": {
-        "label": "Your journey",
-        "role": "AXHeading"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "label": "Insights",
-            "role": "AXButton"
-          }
-        ],
-        "forbidden": [
-          {
-            "label": "Loading your training totals"
-          }
-        ]
+        "label": "Personal records, See all",
+        "role": "AXButton"
       }
     },
     {
       "scrollTo": {
         "selector": {
-          "label": "This month",
-          "role": "AXHeading"
+          "labelContains": "First workout",
+          "role": "AXButton"
         },
         "direction": "up",
         "maxSwipes": 6
-      }
-    },
-    {
-      "swipe": {
-        "direction": "up",
-        "count": 1
       }
     }
   ],
   "required": [
     {
-      "label": "Body weight",
-      "role": "AXHeading"
-    },
-    {
-      "labelRegex": "^177[.,]6, lb, -1[.,]2 lb since last entry, Body weight trend$",
+      "label": "Log weight",
       "role": "AXButton"
     },
     {
-      "label": "This month",
-      "role": "AXHeading"
+      "labelRegex": "^177[.,]6, lb, -1[.,]2 lb since last entry, .*Body weight trend$",
+      "role": "AXButton"
     },
     {
-      "labelRegex": "^[0-9]+ workouts?$",
-      "role": "AXGenericElement"
+      "labelContains": "First workout",
+      "role": "AXButton"
     }
   ],
   "forbidden": [

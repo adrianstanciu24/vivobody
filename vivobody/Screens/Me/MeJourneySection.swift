@@ -1,138 +1,104 @@
-//
-//  MeJourneySection.swift
-//  vivobody
-//
-//  Me dashboard journey hero and empty state, rendered entirely from the
-//  immutable presentation snapshot.
-//
-
 import SwiftUI
 import VivoKit
 
 struct MeJourneySection: View {
-    let presentation: MePresentation.Journey
+    let overview: ArchiveOverview
+    let loading: Bool
+    let besideDetail: Bool
 
     var body: some View {
-        switch presentation {
-        case let .empty(empty):
-            VStack(alignment: .leading, spacing: Space.lg) {
-                SectionHeader(title: "Your journey")
-                ContentUnavailableView(
-                    empty.title,
-                    systemImage: empty.systemImage,
-                    description: Text(empty.detail)
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 0) {
+            Color.clear
+                .aspectRatio(1.04, contentMode: .fit)
+                .overlay {
+                    GeometryReader { proxy in
+                        let w = proxy.size.width
+                        let h = proxy.size.height
+                        ZStack(alignment: .topLeading) {
+                            impression
+                                .frame(width: w * 1.02, height: w * 1.02)
+                                .rotationEffect(.degrees(angle))
+                                .saturation(1.12)
+                                .blendMode(.screen)
+                                .position(x: w * 0.655, y: h * 0.57)
+                                .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
+                                .accessibilityHidden(true)
+                            Text("ME")
+                                .font(.system(size: w * 0.43, weight: .bold, design: .rounded))
+                                .tracking(-w * 0.035)
+                                .foregroundStyle(Ink.studio)
+                                .offset(x: -w * 0.022, y: -w * 0.07)
+                                .accessibilityLabel("Me")
+                                .accessibilityAddTraits(.isHeader)
+                                .accessibilityIdentifier("meTrainingPrint")
+                        }
+                    }
+                }
+                .overlay(alignment: .bottomLeading) {
+                    if loading {
+                        ProgressView().accessibilityLabel("Loading your training totals")
+                    } else if let date = overview.trainingSince {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("TRAINING SINCE")
+                            Text(date.formatted(.dateTime.month(.abbreviated).year()).uppercased())
+                                .fontWeight(.bold)
+                        }
+                        .font(.caption.monospaced())
+                        .tracking(1)
+                        .foregroundStyle(Ink.studio)
+                        .shadow(color: .black, radius: 3)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            if !loading {
+                if overview.totalWorkouts > 0 {
+                    TrainingTotals(workouts: overview.totalWorkouts, seconds: overview.trainingSeconds,
+                                   count: overview.totalSets, label: overview.totalSets == 1 ? "Set" : "Sets",
+                                   besideDetail: besideDetail)
+                } else {
+                    Text("Your training starts here.")
+                        .font(Typography.title)
+                        .padding(.vertical, Space.lg)
+                    Divider()
+                }
             }
-        case let .populated(hero):
-            journeyHero(hero)
         }
     }
 
-    private func journeyHero(
-        _ hero: MePresentation.JourneyHero
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Your journey")
-                    .font(Typography.title)
-                    .foregroundStyle(Ink.primary.opacity(Opacity.strong))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Space.sm)
-                Text("All time")
-                    .panelLegend()
-            }
-
-            VStack(alignment: .leading, spacing: Space.xs) {
-                CarvedVolumeText(
-                    value: hero.volume.value,
-                    unit: hero.volume.unit ?? "",
-                    size: 56
-                )
-                Text(hero.volume.label)
-                    .panelLegend()
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(hero.volume.accessibilityLabel)
-
-            Text(lifetimeSummary(hero.lifetimeMetrics))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .accessibilityLabel(hero.lifetimeAccessibilityLabel)
-
-            if let ageText = hero.trainingAgeText {
-                MeJourneyTimeline(caption: ageText)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(Space.lg)
-        .contentCard()
+    private var angle: Double {
+        overview.trainingSince == nil ? 19 : 14 + Double(overview.trainingPrint.seed % 1200) / 100
     }
 
-    private func lifetimeSummary(
-        _ metrics: [MePresentation.Metric]
-    ) -> AttributedString {
-        var result = AttributedString()
-        for (index, metric) in metrics.enumerated() {
-            if index > 0 {
-                var separator = AttributedString("   ·   ")
-                separator.foregroundColor = Ink.quaternary
-                result += separator
+    @ViewBuilder
+    private var impression: some View {
+        if loading || overview.trainingSince == nil {
+            Image(.trainingPrint).resizable().scaledToFit()
+        } else {
+            GeometryReader { proxy in
+                Rectangle().fill(.white)
+                    .colorEffect(printShader(size: proxy.size))
             }
-            var value = AttributedString(metric.value)
-            value.font = Typography.sectionHeading
-            value.foregroundColor = metric.accent ? Tint.primaryText : Ink.primary
-            result += value
-
-            var label = AttributedString(" " + metric.label)
-            label.font = Typography.body
-            label.foregroundColor = Ink.tertiary
-            result += label
         }
-        return result
     }
-}
 
-/// A qualitative start-to-now rail. It gives the lifetime caption a physical
-/// origin and live endpoint without pretending training age is goal progress.
-private struct MeJourneyTimeline: View {
-    let caption: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(spacing: 0) {
-                Circle()
-                    .fill(Ink.quaternary)
-                    .frame(width: 6, height: 6)
-
-                Rectangle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Ink.quaternary, Tint.primary.opacity(0.86)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(height: 1)
-
-                Circle()
-                    .fill(Tint.primary)
-                    .frame(width: 7, height: 7)
-                    .shadow(color: Tint.primary.opacity(0.42), radius: 4)
-            }
-
-            HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                Text(caption)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Spacer(minLength: Space.sm)
-                Text("Today")
-                    .panelLegend()
-            }
+    private func printShader(size: CGSize) -> Shader {
+        let print = overview.trainingPrint
+        func part(_ shift: Int) -> Float {
+            Float((print.seed >> shift) & 0xFFFF) / 65535
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(caption)
+        func share(_ group: MuscleGroup) -> Float {
+            Float(print.sets[group, default: 0]) / Float(max(1, overview.totalSets))
+        }
+        let workouts = Float(overview.totalWorkouts)
+        let intervals = Float(print.closeIntervals)
+        let records = Float(print.records)
+        return ShaderLibrary.trainingImpression(
+            .float2(size),
+            .float4(part(0), part(16), part(32), part(48)),
+            .float4(workouts / (workouts + 80), intervals / (intervals + 18),
+                    records / (records + 12), Float(print.grain >> 48) / 65535),
+            .float3(share(.chest), share(.back), share(.shoulders)),
+            .float3(share(.legs), share(.arms), share(.core))
+        )
     }
 }

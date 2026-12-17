@@ -1,0 +1,49 @@
+{
+  "name": "me-print",
+  "launch": {
+    "reset": true,
+    "tab": "me",
+    "arguments": [
+      "--ui-test-me-showcase",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "label": "Personal records, See all",
+        "role": "AXButton"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "meTrainingPrint",
+      "role": "AXHeading"
+    },
+    {
+      "label": "Personal records, See all",
+      "role": "AXButton"
+    },
+    {
+      "labelRegex": "^[0-9]+ Workouts?$"
+    },
+    {
+      "label": "Settings",
+      "role": "AXButton"
+    }
+  ],
+  "forbidden": [
+    {
+      "label": "Your journey"
+    },
+    {
+      "label": "This month"
+    },
+    {
+      "label": "Read your training"
+    }
+  ]
+}

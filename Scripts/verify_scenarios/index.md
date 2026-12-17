@@ -207,6 +207,11 @@ Scenario files: 232.
 | [library-combined-filters](library-combined-filters.json) | library | `--static-body` |
 | [library-training-role-filters](library-training-role-filters.json) | library | `--static-body` |
 | [me-body-weight-log](me-body-weight-log.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
+| [me-accessibility](me-accessibility.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
+| [me-empty](me-empty.json) | me | |
+| [me-print](me-print.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
+| [me-print-return](me-print-return.json) | me | `--static-body` (preserves data; run immediately after me-print to compare impressions) |
+| [me-print-years](me-print-years.json) | me | `-years --static-body` |
 | [me-showcase](me-showcase.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
 | [onboarding-first-workout-accessibility](onboarding-first-workout-accessibility.json) | today | `--ui-test-onboarding -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [onboarding-first-workout](onboarding-first-workout.json) | today | `--ui-test-onboarding` |

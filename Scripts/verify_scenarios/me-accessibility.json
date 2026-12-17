@@ -1,0 +1,43 @@
+{
+  "name": "me-accessibility",
+  "launch": {
+    "reset": true,
+    "tab": "me",
+    "arguments": [
+      "--ui-test-me-showcase",
+      "--static-body",
+      "-settings.weightUnit",
+      "lb",
+      "-UIPreferredContentSizeCategoryName",
+      "UICTContentSizeCategoryAccessibilityL"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "label": "Personal records, See all",
+        "role": "AXButton"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "labelContains": "Body weight trend",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 6
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Log weight",
+      "role": "AXButton"
+    },
+    {
+      "labelRegex": "^177[.,]6, lb, -1[.,]2 lb since last entry, .*Body weight trend$",
+      "role": "AXButton"
+    }
+  ]
+}
