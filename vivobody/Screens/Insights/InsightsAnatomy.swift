@@ -101,6 +101,14 @@ struct InsightsAnatomy: View {
                         .padding(.top, width * 0.22)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
+                    Text("Pinch to zoom")
+                        .instrumentCaption()
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        .padding(.horizontal, Space.gutter)
+                        .padding(.bottom, Space.xs)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
         }

@@ -37,6 +37,14 @@ struct LibraryExercisesContent: View {
                         .onScrollVisibilityChange(threshold: 0.01) { visible in
                             pastMap = !visible
                         }
+                    if exerciseFilter.selections[.bodyPart] == nil {
+                        Text("Tap a muscle to filter")
+                            .instrumentCaption()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, Space.gutter)
+                            .padding(.vertical, Space.xs)
+                            .accessibilityHidden(true)
+                    }
                 }
                 Section {
                     results

@@ -2,7 +2,7 @@
 //  LibraryListing.swift
 //  vivobody
 //
-//  Map highlights, visible sections and split selection use the same result set.
+//  Catalog sections, split selection and anatomy highlights.
 //
 
 import Foundation
@@ -60,20 +60,16 @@ struct LibraryListing {
         }
         ids = sections.flatMap { $0.items.map(\.id) }
 
-        // Light the actual targets of the remaining catalog, never workout history.
-        var targets: Set<Muscle> = []
-        if let muscle = filter.muscle {
-            targets.insert(muscle)
-        } else if !browser.isSearching {
-            for item in items {
-                for (key, value) in item.muscleInvolvementSnapshot where MuscleRole(snapshotValue: value) == .primary {
-                    if let muscle = Muscle(rawValue: key) {
-                        targets.insert(muscle)
-                    }
-                }
-            }
+        let targets: [Muscle]
+        switch filter.selections[.bodyPart] {
+        case let .muscle(muscle):
+            targets = [muscle]
+        case let .bodyPart(group):
+            targets = Muscle.allCases.filter { $0.group == group }
+        default:
+            targets = []
         }
-        let heat = MuscleMapChannels(intensity: filter.muscle == nil ? 0.55 : 1)
+        let heat = MuscleMapChannels(intensity: 1)
         channels = Dictionary(targets.flatMap(\.nodeNames).map { ($0, heat) }, uniquingKeysWith: { first, _ in first })
     }
 }
