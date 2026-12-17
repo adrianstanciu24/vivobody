@@ -17,6 +17,12 @@
     },
     {
       "tap": {
+        "identifier": "activeExerciseOptionsButton",
+        "role": "AXPopUpButton"
+      }
+    },
+    {
+      "tap": {
         "identifier": "endWorkoutButton",
         "role": "AXButton"
       }

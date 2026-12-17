@@ -132,6 +132,52 @@
       "waitAbsent": {
         "identifier": "editSetCancelButton"
       }
+    },
+    {
+      "tap": {
+        "label": "Weight",
+        "role": "AXSlider"
+      }
+    },
+    {
+      "tap": {
+        "label": "Reps",
+        "role": "AXSlider"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "activeSetOptionsButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "Weight increment",
+        "role": "AXPopUpButton"
+      }
+    },
+    {
+      "tap": {
+        "label": "1 lb"
+      }
+    },
+    {
+      "wait": {
+        "label": "Weight increment",
+        "value": "1 lb"
+      }
+    },
+    {
+      "wait": {
+        "label": "Sets",
+        "value": "5"
+      }
+    },
+    {
+      "tap": {
+        "label": "Done",
+        "role": "AXButton"
+      }
     }
   ],
   "required": [
@@ -150,10 +196,6 @@
     {
       "label": "Set 4",
       "value": "Current"
-    },
-    {
-      "label": "Sets",
-      "value": "5"
     },
     {
       "identifier": "completeSetButton",

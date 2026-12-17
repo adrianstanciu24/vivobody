@@ -11,8 +11,8 @@
   "steps": [],
   "required": [
     {
-      "identifier": "endWorkoutButton",
-      "role": "AXButton"
+      "identifier": "activeExerciseOptionsButton",
+      "role": "AXPopUpButton"
     },
     {
       "identifier": "completeSetButton",

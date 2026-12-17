@@ -14,6 +14,8 @@ extension ActiveExerciseCard {
     var nameRow: some View {
         ActiveExerciseNameSection(
             input: cardInput.identity,
+            page: $session.activeExerciseIndex,
+            usesPageCounter: lanes == nil && !isEditingArchive,
             position: exerciseIndex + 1,
             count: session.orderedExercises.count,
             group: exercise.group.displayName,
@@ -26,6 +28,8 @@ extension ActiveExerciseCard {
 
     var setPips: some View {
         ActiveSetStatusSection(
+            compact: lanes == nil,
+            settings: { configurationSection },
             input: cardInput.identity,
             actions: ActiveSetIndicatorActions(
                 tapCompleted: { id in

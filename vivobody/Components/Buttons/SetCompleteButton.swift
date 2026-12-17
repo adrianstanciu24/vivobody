@@ -148,7 +148,7 @@ struct SetCompleteButton: View {
         if let title {
             HStack {
                 Text(title)
-                    .font(.system(.title3, weight: .semibold))
+                    .font(.system(.title3, design: .rounded, weight: .bold))
                     .tracking(-0.5)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     .minimumScaleFactor(0.65)

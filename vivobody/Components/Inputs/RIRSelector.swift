@@ -40,7 +40,7 @@ struct RIRSelector: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             if instrument {
-                Text("Reps left in the tank").font(.system(.callout, weight: .medium))
+                Text("Reps left in the tank").font(.system(.callout, design: .rounded, weight: .semibold))
                 scale
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
@@ -80,29 +80,23 @@ struct RIRSelector: View {
     private var scale: some View {
         HStack(spacing: 0) {
             ForEach(options, id: \.self) { option in
-                if option != 0 {
-                    Rectangle()
-                        .fill(Ink.tertiary.opacity(0.35))
-                        .frame(height: 0.75)
-                }
                 Button {
                     value = option
                     Self.effortFeedback(for: option)
                 } label: {
                     Text(Self.displayLabel(option))
-                        .font(.system(.body, weight: value == option ? .semibold : .regular))
-                        .foregroundStyle(value == option ? Ink.primary : Ink.secondary)
+                        .font(.system(.title3, design: .rounded, weight: .bold))
+                        .foregroundStyle(value == option ? Color.black : Ink.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                         .frame(width: Space.tapMin, height: Space.tapMin)
-                        .contentShape(Rectangle())
                         .background {
                             if value == option {
-                                Circle().strokeBorder(Tint.primary, lineWidth: 1)
-                                    .shadow(color: Tint.primary.opacity(0.36), radius: 5)
-                                    .overlay(alignment: .top) { InstrumentLamp(size: 5).offset(y: -2) }
+                                CalendarDayStamp(trained: true, isToday: false, ink: Tint.primary)
                             }
                         }
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

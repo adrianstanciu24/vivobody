@@ -19,6 +19,12 @@
       }
     },
     {
+      "tap": {
+        "identifier": "activeExerciseOptionsButton",
+        "role": "AXPopUpButton"
+      }
+    },
+    {
       "wait": {
         "label": "Add an exercise",
         "role": "AXButton"
@@ -45,13 +51,13 @@
     },
     {
       "wait": {
-        "label": "DYNAMIC STRENGTH"
+        "label": "STRENGTH · REPS"
       }
     }
   ],
   "required": [
     {
-      "label": "DYNAMIC STRENGTH"
+      "label": "STRENGTH · REPS"
     },
     {
       "label": "Barbell Bench Press"

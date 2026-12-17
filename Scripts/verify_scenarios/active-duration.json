@@ -28,6 +28,11 @@
       }
     },
     {
+      "tap": {
+        "identifier": "activeSetOptionsButton"
+      }
+    },
+    {
       "wait": {
         "label": "Time increment",
         "role": "AXPopUpButton",
@@ -51,13 +56,18 @@
         "role": "AXPopUpButton",
         "value": "10 seconds"
       }
+    },
+    {
+      "tap": {
+        "label": "Done",
+        "role": "AXButton"
+      }
     }
   ],
   "required": [
     {
-      "label": "Time increment",
-      "role": "AXPopUpButton",
-      "value": "10 seconds"
+      "identifier": "activeSetOptionsButton",
+      "role": "AXButton"
     },
     {
       "label": "Weighted Hang Fixture"

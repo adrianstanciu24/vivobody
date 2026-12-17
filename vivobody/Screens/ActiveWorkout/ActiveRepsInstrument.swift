@@ -43,24 +43,20 @@ struct ActiveRepsInstrument: View {
                     range: input.instrument.unit.strengthRange,
                     step: input.instrument.weightStep,
                     pointsPerStep: 8,
-                    fontSize: density.heroFontSize(input.instrument.loadMode == .nonComparable ? 80 : 99),
+                    fontSize: density.heroFontSize(input.instrument.loadMode == .nonComparable ? 90 : 118),
                     unit: input.instrument.loadUnit(for: weight),
                     unitFontSize: 18,
                     numberColor: Ink.primary,
                     unitColor: Ink.secondary,
                     formatter: input.instrument.activeLoadFormatter,
                     accessibilityLabel: input.instrument.loadInputLabel,
-                    showsScrubHint: input.instrument.isActivePage,
-                    performsScrubNudge: input.instrument.isActivePage,
                     fitsWidth: true,
                     tickTone: .deep,
                     hitSlop: 12,
                     showsRail: true,
-                    keepsRailVisible: true,
                     railEdge: .leading,
                     cancellationID: input.instrument.scrubCancellationID,
                     readoutRole: .load,
-                    typedEntry: .decimal,
                     onScrubEnded: onScrubEnded
                 )
             }
@@ -98,16 +94,12 @@ struct ActiveRepsInstrument: View {
                     numberColor: Ink.secondary,
                     unitColor: Ink.secondary,
                     accessibilityLabel: input.instrument.loadInputLabel,
-                    showsScrubHint: input.instrument.isActivePage,
-                    performsScrubNudge: input.instrument.isActivePage,
                     fitsWidth: true,
                     tickTone: .deep,
                     hitSlop: 18,
                     showsRail: true,
-                    keepsRailVisible: true,
                     railEdge: .leading,
                     cancellationID: input.instrument.scrubCancellationID,
-                    typedEntry: .decimal,
                     onScrubEnded: onScrubEnded
                 )
             }
@@ -118,31 +110,23 @@ struct ActiveRepsInstrument: View {
 
     private var unloadedInstrument: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            Text("REPS")
-                .panelLegendType()
-                .foregroundStyle(Ink.secondary)
-                .accessibilityHidden(true)
             BareScrubber(
                 value: $reps,
                 range: RepCount.range,
                 step: 1,
                 pointsPerStep: 16,
-                fontSize: density.heroFontSize(99),
+                fontSize: density.heroFontSize(118),
                 unit: "reps",
                 unitFontSize: 18,
                 numberColor: Ink.primary,
                 unitColor: Ink.secondary,
                 accessibilityLabel: "Reps",
-                showsScrubHint: input.instrument.isActivePage,
-                performsScrubNudge: input.instrument.isActivePage,
                 fitsWidth: true,
                 hitSlop: 12,
                 showsRail: true,
-                keepsRailVisible: true,
                 railEdge: .leading,
                 cancellationID: input.instrument.scrubCancellationID,
                 readoutRole: .load,
-                typedEntry: .integer,
                 onScrubEnded: onScrubEnded
             )
         }
@@ -155,21 +139,17 @@ struct ActiveRepsInstrument: View {
                 range: RepCount.range,
                 step: 1,
                 pointsPerStep: 16,
-                fontSize: density.heroFontSize(62),
+                fontSize: density.heroFontSize(78),
                 unit: "reps",
                 unitFontSize: 14,
                 numberColor: Ink.primary.opacity(Opacity.strong),
                 unitColor: Ink.secondary,
-                compactPrefix: "×",
                 accessibilityLabel: "Reps",
-                showsScrubHint: input.instrument.isActivePage,
                 hitSlop: 6,
                 showsRail: true,
-                keepsRailVisible: true,
                 railEdge: .leading,
                 cancellationID: input.instrument.scrubCancellationID,
                 readoutRole: .count,
-                typedEntry: .integer,
                 onScrubEnded: onScrubEnded
             )
             Spacer(minLength: 0)

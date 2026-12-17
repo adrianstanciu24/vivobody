@@ -28,19 +28,16 @@ struct ActiveDurationInstrument: View {
                 range: DurationFormatter.loggedScrubRange,
                 step: input.instrument.durationStep,
                 pointsPerStep: 10,
-                fontSize: density.heroFontSize(99),
+                fontSize: density.heroFontSize(118),
                 numberColor: Ink.primary,
                 formatter: { DurationFormatter.string($0) },
                 accessibilityLabel: input.instrument.modality.durationLabel,
-                showsScrubHint: input.instrument.isActivePage,
-                performsScrubNudge: input.instrument.isActivePage,
                 fitsWidth: true,
                 hitSlop: 12,
                 showsRail: true,
-                keepsRailVisible: true,
                 cancellationID: input.instrument.scrubCancellationID,
                 readoutRole: .timer,
-                typedEntry: .duration,
+                allowsDurationEntry: true,
                 onScrubEnded: onScrubEnded
             )
 
@@ -86,14 +83,11 @@ struct ActiveDurationInstrument: View {
                     numberColor: Ink.secondary,
                     unitColor: Ink.secondary,
                     accessibilityLabel: input.instrument.loadInputLabel,
-                    showsScrubHint: input.instrument.isActivePage,
                     tickTone: .deep,
                     hitSlop: 18,
                     showsRail: true,
-                    keepsRailVisible: true,
                     railEdge: .leading,
                     cancellationID: input.instrument.scrubCancellationID,
-                    typedEntry: .decimal,
                     onScrubEnded: onScrubEnded
                 )
             }
@@ -127,14 +121,11 @@ struct ActiveDurationInstrument: View {
                         unitColor: Ink.secondary,
                         formatter: input.instrument.activeLoadFormatter,
                         accessibilityLabel: input.instrument.loadInputLabel,
-                        showsScrubHint: input.instrument.isActivePage,
                         tickTone: .deep,
                         hitSlop: 18,
                         showsRail: true,
-                        keepsRailVisible: true,
                         railEdge: .leading,
                         cancellationID: input.instrument.scrubCancellationID,
-                        typedEntry: .decimal,
                         onScrubEnded: onScrubEnded
                     )
                 }

@@ -21,11 +21,11 @@ struct ExerciseExposure: View {
     var body: some View {
         let involvement = exercise.muscleInvolvement
         GeometryReader { proxy in
-            let height = min(proxy.size.height * 0.76, proxy.size.width * 1.35)
+            let height = min(proxy.size.height * 0.78, proxy.size.width * 1.48)
             let pose = mark(involvement, aspect: height > 0 ? proxy.size.width / height : 1)
             ZStack {
-                RadialGradient(colors: [Ink.primary.opacity(0.22), .clear],
-                               center: UnitPoint(x: 0.88, y: 0.40),
+                RadialGradient(colors: [Ink.primary.opacity(0.11), .clear],
+                               center: UnitPoint(x: 0.82, y: 0.40),
                                startRadius: 0, endRadius: proxy.size.width * 0.66)
                 RotatableBodyModel(
                     renderHeight: height,
@@ -39,19 +39,32 @@ struct ExerciseExposure: View {
             .mask {
                 LinearGradient(stops: [
                     .init(color: .clear, location: 0.31),
-                    .init(color: .black.opacity(0.14), location: 0.52),
-                    .init(color: .black.opacity(0.36), location: 0.69),
-                    .init(color: .black, location: 0.85)
+                    .init(color: .black.opacity(0.19), location: 0.49),
+                    .init(color: .black.opacity(0.48), location: 0.67),
+                    .init(color: .black, location: 0.82)
                 ], startPoint: .leading, endPoint: .trailing)
             }
             .mask {
                 LinearGradient(stops: [
                     .init(color: .clear, location: 0),
-                    .init(color: .black, location: 0.28),
-                    .init(color: .black, location: 0.62),
-                    .init(color: .black.opacity(0.25), location: 0.82),
-                    .init(color: .clear, location: 0.96)
+                    .init(color: .black, location: 0.23),
+                    .init(color: .black, location: 0.60),
+                    .init(color: .black.opacity(0.25), location: 0.77),
+                    .init(color: .clear, location: 0.91)
                 ], startPoint: .top, endPoint: .bottom)
+            }
+            .mask {
+                Canvas { context, size in
+                    context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black))
+                    context.blendMode = .destinationOut
+                    var dots = Path()
+                    for row in 0 ..< Int(size.height / 4) {
+                        for column in 0 ..< Int(size.width / 4) {
+                            dots.addEllipse(in: CGRect(x: CGFloat(column * 4 + row % 2 * 2), y: CGFloat(row * 4), width: 1.6, height: 1.6))
+                        }
+                    }
+                    context.fill(dots, with: .color(.black.opacity(0.32)))
+                }
             }
             .opacity(opacity)
         }
@@ -95,6 +108,6 @@ struct ExerciseExposure: View {
         // Project the working area into the right third at any lane width.
         let span = 2 * 3.70 * tan(field * .pi / 360) * aspect
         let angle: Float = exercise.group == .back && !rear ? 2.72 : pose.angle
-        return ThermalFocus.Pose(angle: angle, y: y, field: field, x: -Float(span * 0.32) - offset)
+        return ThermalFocus.Pose(angle: angle, y: y, field: field, x: -Float(span * 0.265) - offset)
     }
 }

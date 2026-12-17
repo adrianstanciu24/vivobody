@@ -92,8 +92,8 @@
       "valueContains": "135"
     },
     {
-      "label": "Sets",
-      "value": "4"
+      "label": "Set 1 of 4",
+      "role": "AXButton"
     },
     {
       "label": "Reps",

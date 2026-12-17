@@ -24,10 +24,12 @@ struct ActiveExerciseConfigurationActions {
 
 struct ActiveExerciseNameSection<MenuContent: View>: View {
     let input: ActiveExerciseIdentityInput
+    @Binding var page: Int
+    let usesPageCounter: Bool
     let position: Int
     let count: Int
     let group: String
-    @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 38
+    @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 49
     let dynamicTypeSize: DynamicTypeSize
     var density: ActiveExerciseCardDensity = .regular
     let menu: () -> MenuContent
@@ -36,7 +38,15 @@ struct ActiveExerciseNameSection<MenuContent: View>: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(spacing: Space.md) {
                 Text(String(format: "%02d / %02d", position, count))
-                Rectangle().fill(Ink.tertiary).frame(width: 20, height: 1)
+                    .textCase(nil)
+                    .accessibilityRepresentation {
+                        if usesPageCounter {
+                            PageDots(count: count + 1, selection: $page)
+                                .textCase(nil)
+                        } else {
+                            Text("Exercise \(position) of \(count)")
+                        }
+                    }
                 Text(group)
             }
             .instrumentCaption()
@@ -49,9 +59,9 @@ struct ActiveExerciseNameSection<MenuContent: View>: View {
             }
             Text(input.name.replacingOccurrences(of: "-", with: "‑"))
                 .accessibilityLabel(input.name)
-                .font(.system(size: density == .compact ? min(nameSize, 30) : nameSize,
-                              weight: .semibold, design: .rounded))
-                .tracking(-1.2)
+                .font(.system(size: density == .compact ? min(nameSize, 36) : nameSize,
+                              weight: .heavy, design: .rounded))
+                .tracking(-1.9)
                 .foregroundStyle(Ink.training)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.7 : 0.62)
@@ -64,37 +74,65 @@ struct ActiveExerciseNameSection<MenuContent: View>: View {
     }
 }
 
-struct ActiveSetStatusSection: View {
+struct ActiveSetStatusSection<Settings: View>: View {
+    let compact: Bool
+    @ViewBuilder let settings: () -> Settings
     let input: ActiveExerciseIdentityInput
     let actions: ActiveSetIndicatorActions
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var showingSettings = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
-                : AnyLayout(HStackLayout(spacing: Space.sm))
-            layout {
-                if let current = input.sets.first(where: { $0.status == .current }) {
-                    let label = "Set \(current.number) of \(input.sets.count)"
-                    Text(label.uppercased())
-                        .accessibilityLabel(label)
+        let layout = dynamicTypeSize.isAccessibilitySize || !compact
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(spacing: Space.sm))
+        layout {
+            if let current = input.sets.first(where: { $0.status == .current }) {
+                let label = "Set \(current.number) of \(input.sets.count)"
+                if compact {
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        HStack(spacing: Space.sm) {
+                            Text(String(format: "SET %02d / %02d", current.number, input.sets.count))
+                                .font(.system(.subheadline, design: .monospaced, weight: .bold))
+                            Image(systemName: "chevron.down")
+                                .font(.caption.bold())
+                        }
                         .foregroundStyle(Ink.primary)
-                        .layoutPriority(1)
-                }
-                if !dynamicTypeSize.isAccessibilitySize {
-                    Spacer(minLength: 0)
-                }
-                if let last = input.sets.last(where: { $0.status == .completed })?.completedValue {
-                    Text("Last \(last)".uppercased())
-                        .foregroundStyle(Ink.secondary)
-                        .minimumScaleFactor(0.75)
+                        .frame(minHeight: Space.tapMin)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityLabel(label)
+                    .accessibilityHint("Manage sets and increments")
+                    .accessibilityIdentifier("activeSetOptionsButton")
+                    .popover(isPresented: $showingSettings) {
+                        VStack(alignment: .leading, spacing: Space.md) {
+                            HStack {
+                                Text("Set options").font(Typography.headline)
+                                Spacer()
+                                Button("Done") { showingSettings = false }
+                                    .frame(minHeight: Space.tapMin)
+                            }
+                            if let last = input.sets.last(where: { $0.status == .completed })?.completedValue {
+                                Text("Last \(last)").foregroundStyle(Ink.secondary)
+                            }
+                            settings()
+                        }
+                        .padding(Space.lg)
+                        .presentationCompactAdaptation(.popover)
+                    }
+                } else {
+                    Text(label.uppercased())
+                        .font(.system(.caption, design: .monospaced, weight: .bold))
+                        .accessibilityLabel(label)
                 }
             }
-            .font(.system(.caption, design: .monospaced, weight: .medium))
-            .tracking(0.8)
             timeline
         }
     }
@@ -106,10 +144,10 @@ struct ActiveSetStatusSection: View {
     private var timeline: some View {
         GeometryReader { proxy in
             let count = CGFloat(max(1, input.sets.count))
-            let width = max(Space.tapMin, (proxy.size.width + 6) / count - 6)
+            let width = max(Space.tapMin, proxy.size.width / count)
             ScrollViewReader { reader in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 0) {
                         ForEach(input.sets) { set in
                             indicator(set)
                                 .frame(width: width)
@@ -131,14 +169,10 @@ struct ActiveSetStatusSection: View {
 
     private func segment(_ set: ActiveSetIndicatorInput) -> some View {
         let current = set.status == .current
-        return Rectangle()
-            .fill(current ? Tint.primary : Ink.secondary.opacity(set.status == .completed ? 1 : 0.27))
-            .frame(height: 2)
-            .overlay {
-                if current {
-                    InstrumentLamp(size: 8)
-                }
-            }
+        return RoundedRectangle(cornerRadius: 2, style: .continuous)
+            .fill(current ? Tint.primary : set.status == .completed ? Ink.primary : Ink.tertiary.opacity(0.45))
+            .frame(height: 8)
+            .padding(.horizontal, 3)
             .frame(maxWidth: .infinity, minHeight: Space.tapMin)
             .contentShape(Rectangle())
     }

@@ -73,15 +73,19 @@ struct ActiveExerciseCard: View {
             if let lanes {
                 splitContent(lanes)
             } else if dynamicTypeSize.isAccessibilitySize || dynamicTypeSize >= .xxLarge || (pageHeight > 0 && pageHeight < 510) {
-                ScrollView(.vertical, showsIndicators: false) {
-                    cardContent(expandsVertically: false)
-                        .padding(.vertical, Space.sm)
+                VStack(spacing: Space.sm) {
+                    ScrollView(.vertical, showsIndicators: false) {
+                        cardContent(expandsVertically: false)
+                            .padding(.vertical, Space.sm)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    if cardInput.ledger == nil {
+                        actionArea
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, Space.xxl)
+                    }
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                // Keep enlarged controls above the pager's persistent page
-                // indicator instead of letting the viewport sit underneath
-                // that bottom safe-area bar.
-                .padding(.bottom, Space.tapMin)
+                .padding(.bottom, isEditingArchive ? Space.tapMin : Space.sm)
             } else {
                 cardContent(expandsVertically: true)
             }
@@ -140,18 +144,19 @@ struct ActiveExerciseCard: View {
                     .frame(maxHeight: expandsVertically ? .infinity : nil)
                     .powerOn(1, animated: isActive)
                 if !sets.isEmpty {
-                    configurationSection
-                    Divider()
                     setPips
-                        .padding(.top, density == .compact ? Space.xs : Space.md)
+                        .padding(.bottom, density == .compact ? Space.xs : Space.md)
                         .powerOn(2, animated: isActive)
                 }
                 effortSection
             }
 
-            actionArea
-                .padding(.top, Space.md)
-                .powerOn(showsRIRControl ? 4 : 3, animated: isActive)
+            if expandsVertically || cardInput.ledger != nil {
+                actionArea
+                    .padding(.top, density == .compact ? Space.md : Space.lg)
+                    .padding(.bottom, Space.sm)
+                    .powerOn(showsRIRControl ? 4 : 3, animated: isActive)
+            }
         }
         .padding(.horizontal, Space.xxl)
         .frame(

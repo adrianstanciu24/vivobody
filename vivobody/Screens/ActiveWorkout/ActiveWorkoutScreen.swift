@@ -152,6 +152,21 @@ struct ActiveWorkoutScreen: View {
             session.pendingPRValue != nil || showDiscardConfirm
                 || (isEditingArchive && session.totalSets == 0)
         )
+        .alert(endWorkoutAlertTitle, isPresented: $showDiscardConfirm) {
+            if session.totalSets > 0 {
+                Button("Finish workout") {
+                    Haptics.soft()
+                    finishScrubbing(then: onDismiss)
+                }
+            }
+            Button(discardButtonTitle, role: .destructive) {
+                Haptics.soft()
+                finishScrubbing(then: onDiscard)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(endWorkoutAlertMessage)
+        }
         .onAppear { Haptics.prepare() }
         .onDisappear { finishScrubbing() }
         .onChange(of: session.activeExerciseIndex) { _, _ in
@@ -194,7 +209,8 @@ struct ActiveWorkoutScreen: View {
     }
 
     private func content(lanes: ActiveWorkoutLanes?) -> some View {
-        ZStack {
+        let compactActions = lanes == nil && !isEditingArchive && activeExercise != nil
+        return ZStack {
             Surface.instrument.ignoresSafeArea()
 
             if !isEmpty {
@@ -215,9 +231,11 @@ struct ActiveWorkoutScreen: View {
                         }
                     }
                     .clipShape(PagerSideClip())
-                    .safeAreaBar(edge: .top, spacing: 8) { topBar }
-                    .safeAreaBar(edge: .bottom, spacing: Space.xs) {
-                        bottomBar.horizontallyPlaced(in: lanes?.viewportTrailing)
+                    .safeAreaInset(edge: .top, spacing: 0) { topBar(compactActions: compactActions) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        if !compactActions {
+                            bottomBar.horizontallyPlaced(in: lanes?.viewportTrailing)
+                        }
                     }
                     .accessibilityHidden(isBlockingOverlayPresented)
             }
@@ -324,55 +342,28 @@ struct ActiveWorkoutScreen: View {
 
     // MARK: - Bars
 
-    private var topBar: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(spacing: Space.xs) {
-                    HStack(spacing: Space.sm) {
-                        if onMinimize != nil {
-                            minimizeButton
-                        }
-                        workoutTitle
-                        Spacer(minLength: Space.sm)
-                    }
-                    if !isEmpty {
-                        HStack(spacing: Space.sm) {
-                            Spacer(minLength: Space.sm)
-                            addButton
-                            exerciseOptionsButton
-                            sessionActionButton
-                        }
-                    }
-                }
-            } else {
-                HStack(spacing: Space.xs) {
-                    if onMinimize != nil {
-                        minimizeButton
-                    }
-                    workoutTitle
-                    Spacer(minLength: Space.sm)
-                    if !isEmpty {
-                        addButton
-                    }
-                    exerciseOptionsButton
-                    sessionActionButton
-                }
+    private func topBar(compactActions: Bool) -> some View {
+        HStack(spacing: Space.sm) {
+            if onMinimize != nil {
+                minimizeButton
+            }
+            workoutTitle
+            Spacer(minLength: 0)
+            if !compactActions, !isEmpty {
+                addButton
+            }
+            if let exercise = activeExercise {
+                exerciseOptionsButton(exercise, compactActions: compactActions)
+            }
+            if isEditingArchive {
+                editDoneButton
+            } else if !compactActions, onDiscard != nil {
+                discardButton
             }
         }
-        // Pull the quiet workout label closer to the sheet's leading edge
-        // while the action controls keep their existing trailing alignment.
         .padding(.leading, Space.md)
         .padding(.trailing, Space.gutter)
         .padding(.vertical, 8)
-    }
-
-    @ViewBuilder
-    private var sessionActionButton: some View {
-        if isEditingArchive {
-            editDoneButton
-        } else if onDiscard != nil {
-            discardButton
-        }
     }
 
     @ViewBuilder
@@ -384,13 +375,10 @@ struct ActiveWorkoutScreen: View {
         } else {
             HStack(spacing: Space.sm) {
                 InstrumentLamp()
-                Text("ACTIVE")
-                    .instrumentCaption()
-                    .textCase(nil)
+                    .accessibilityHidden(false)
                     .accessibilityLabel("Active workout")
-                    .accessibilityAddTraits(.isHeader)
                 Text(timerInterval: min(session.startedAt, .now) ... Date.distantFuture, countsDown: false)
-                    .font(.system(.footnote, design: .monospaced))
+                    .font(.system(.subheadline, design: .monospaced, weight: .semibold))
                     .foregroundStyle(Ink.primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -414,36 +402,47 @@ struct ActiveWorkoutScreen: View {
         .accessibilityLabel("Add an exercise")
     }
 
-    @ViewBuilder
-    private var exerciseOptionsButton: some View {
-        if let exercise = activeExercise {
-            let linked = session.isInSuperset(exercise)
-            Menu {
-                ExerciseOptionsMenuContent(
-                    exercise: exercise,
-                    session: session,
-                    onReplace: onReplaceExercise == nil
-                        ? nil
-                        : { beginReplacement(of: exercise) },
-                    onLinkWithNext: { linkWithNextExercise(exercise) },
-                    onAddSupersetPartner: { beginAddingSupersetPartner(to: exercise) },
-                    onUnlink: { unlinkFromSuperset(exercise) },
-                    onRemove: canRemoveExercises
-                        ? { beginRemoving(exercise) }
-                        : nil
-                )
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(linked ? Tint.primaryText : Ink.secondary)
-                    .frame(width: 48, height: 32)
-                    .coloredGlassControl(cornerRadius: Radius.pill)
-                    .frame(minHeight: Space.tapMin)
-                    .contentShape(Rectangle())
+    private func exerciseOptionsButton(_ exercise: Exercise, compactActions: Bool) -> some View {
+        Menu {
+            if compactActions {
+                Button {
+                    Haptics.soft()
+                    showAddExercisePicker = true
+                } label: {
+                    Label("Add an exercise", systemImage: "plus")
+                }
+                Divider()
             }
-            .accessibilityLabel("Exercise options")
-            .accessibilityIdentifier("activeExerciseOptionsButton")
+            ExerciseOptionsMenuContent(
+                exercise: exercise,
+                session: session,
+                onReplace: onReplaceExercise == nil ? nil : { beginReplacement(of: exercise) },
+                onLinkWithNext: { linkWithNextExercise(exercise) },
+                onAddSupersetPartner: { beginAddingSupersetPartner(to: exercise) },
+                onUnlink: { unlinkFromSuperset(exercise) },
+                onRemove: canRemoveExercises ? { beginRemoving(exercise) } : nil
+            )
+            if compactActions, onDiscard != nil {
+                Divider()
+                Button(role: .destructive) {
+                    Haptics.caution()
+                    showDiscardConfirm = true
+                } label: {
+                    Label(session.totalSets > 0 ? "End workout" : "Cancel workout", systemImage: "stop.circle")
+                }
+                .accessibilityIdentifier("endWorkoutButton")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(Typography.sectionHeading)
+                .foregroundStyle(session.isInSuperset(exercise) ? Tint.primaryText : Ink.secondary)
+                .frame(width: 48, height: 32)
+                .coloredGlassControl(cornerRadius: Radius.pill)
+                .frame(minHeight: Space.tapMin)
+                .contentShape(Rectangle())
         }
+        .accessibilityLabel(compactActions ? "Workout and exercise options" : "Exercise options")
+        .accessibilityIdentifier("activeExerciseOptionsButton")
     }
 
     private var editDoneButton: some View {
@@ -494,21 +493,6 @@ struct ActiveWorkoutScreen: View {
         .accessibilityLabel(session.totalSets > 0 ? "End workout" : "Cancel workout")
         .accessibilityInputLabels([Text("End workout"), Text("End"), Text("Finish"), Text("Cancel workout"), Text("Cancel")])
         .accessibilityIdentifier("endWorkoutButton")
-        .alert(endWorkoutAlertTitle, isPresented: $showDiscardConfirm) {
-            if session.totalSets > 0 {
-                Button("Finish workout") {
-                    Haptics.soft()
-                    finishScrubbing(then: onDismiss)
-                }
-            }
-            Button(discardButtonTitle, role: .destructive) {
-                Haptics.soft()
-                finishScrubbing(then: onDiscard)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(endWorkoutAlertMessage)
-        }
     }
 
     // MARK: - Pager
