@@ -74,7 +74,7 @@ struct LibraryAnatomy: View {
             thermal: ThermalFocus(pose: zoom.pose, exerciseID: nil, history: true, pick: nil, timeline: true),
             onPick: { hit in
                 guard let muscle = hit?.muscle else { return }
-                Haptics.selection(playsSound: false)
+                Haptics.selection()
                 filter.toggle(.muscle(muscle))
             },
             anatomyZoom: $zoom
@@ -89,7 +89,7 @@ struct LibraryAnatomy: View {
 
     private var zoomButton: some View {
         Button {
-            Haptics.selection(playsSound: false)
+            Haptics.selection()
             zoom = zoom.enlarged ? AnatomyZoom() : .portrait
         } label: {
             Image(systemName: zoom.enlarged ? "arrow.up.left.and.arrow.down.right" : "viewfinder")

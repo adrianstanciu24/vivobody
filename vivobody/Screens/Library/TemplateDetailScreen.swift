@@ -22,9 +22,9 @@ struct TemplateDetailScreen: View {
                 PrimaryActionButton(instrument: true, title: active ? "Resume workout" : "Start workout",
                                     accent: Ink.studio, feedback: {
                                         if active {
-                                            Haptics.soft(playsSound: false)
+                                            Haptics.soft()
                                         } else {
-                                            Haptics.crescendo(sound: .commit)
+                                            Haptics.crescendo()
                                         }
                                     }) {
                     appState.workout.startWorkoutFromTemplate(template)

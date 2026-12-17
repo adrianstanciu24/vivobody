@@ -494,7 +494,7 @@ struct BareScrubber: View {
         for event in feedback {
             switch event {
             case let .wall(wall):
-                Haptics.rigid(playsSound: false)
+                Haptics.rigid()
                 fireWallFlash(wall == .maximum ? .top : .bottom)
             case .detent:
                 Haptics.scrubTick(tone: tickTone)
@@ -651,7 +651,7 @@ struct BareScrubber: View {
 
     // MARK: - Wall flash
 
-    /// Fires in the same frame as the rigid haptic and sound, so the wall
+    /// Fires in the same frame as the rigid haptic, so the wall
     /// reads as one event.
     private func fireWallFlash(_ edge: Edge) {
         guard presentation == .bare, !reduceMotion else { return }

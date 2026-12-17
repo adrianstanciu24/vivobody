@@ -31,7 +31,7 @@ struct RIRSelector: View {
         value >= 5 ? "5+" : "\(value)"
     }
 
-    /// Every value uses the same recorded click. The haptic remains graded
+    /// The haptic is graded
     /// by effort, with 0, to failure, landing as a heavier impact.
     private static func effortFeedback(for rir: Int) {
         Haptics.rir(rir)

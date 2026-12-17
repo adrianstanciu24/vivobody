@@ -34,7 +34,7 @@ struct SignatureSection: View {
 
                 SignatureAccessibilitySpectrum(signature: signature, selected: selected.group) { group in
                     guard group != selected.group else { return }
-                    Haptics.selection(playsSound: false)
+                    Haptics.selection()
                     selection = group
                 }
             }

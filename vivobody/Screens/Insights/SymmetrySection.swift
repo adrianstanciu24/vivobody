@@ -78,7 +78,7 @@ struct SymmetrySection: View {
                         : AnyLayout(HStackLayout(spacing: Space.md))
                     Button {
                         guard current?.id != pair.id else { return }
-                        Haptics.selection(playsSound: false)
+                        Haptics.selection()
                         selectedID = pair.id
                     } label: {
                         layout {

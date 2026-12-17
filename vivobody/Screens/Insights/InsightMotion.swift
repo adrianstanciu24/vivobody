@@ -29,7 +29,7 @@ private struct InsightDetents<Selection: Equatable>: ViewModifier {
                 return
             }
             last = now
-            Haptics.selection(playsSound: false)
+            Haptics.selection()
         }
     }
 }

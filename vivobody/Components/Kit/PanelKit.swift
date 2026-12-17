@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  The physical-device vocabulary: the pieces that make the app's
-//  pixels obey machine physics the way its haptics and sounds already
+//  pixels obey machine physics the way its haptics already
 //  do. No skeuomorphism — no leather, no brushed metal. Devices are
 //  evoked through behavior (light that overdrives and decays, discrete
 //  segments, silkscreened legends), never through texture.
@@ -228,7 +228,7 @@ struct LEDLamp: View {
 /// A discrete proportion bar: N segments, filled from the leading
 /// edge. The mechanical-honesty counterpart to a continuous capsule
 /// fill — state changes in visible clicks, matching the app's
-/// detent-based sound world. Any non-zero fraction lights at least
+/// scrubber detents. Any non-zero fraction lights at least
 /// one segment so "a little" never reads as "nothing."
 struct SegmentLadder: View {
     /// 0…1 portion of the ladder to light.

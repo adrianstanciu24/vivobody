@@ -22,8 +22,8 @@ struct SettingsScreen: View {
     @AppStorage(SettingsKey.hapticsEnabled)
     private var hapticsEnabled: Bool = SettingsDefaults.hapticsEnabled
 
-    @AppStorage(SettingsKey.soundsEnabled)
-    private var soundsEnabled: Bool = SettingsDefaults.soundsEnabled
+    @AppStorage(SettingsKey.restTimerSoundEnabled)
+    private var restTimerSoundEnabled: Bool = SettingsDefaults.restTimerSoundEnabled
 
     @AppStorage(SettingsKey.defaultRestSeconds)
     private var defaultRestSeconds: Int = SettingsDefaults.defaultRestSeconds
@@ -69,7 +69,7 @@ struct SettingsScreen: View {
                     weightUnit: weightUnitBinding,
                     defaultRestSeconds: defaultRestBinding,
                     hapticsEnabled: hapticsBinding,
-                    soundsEnabled: soundsBinding,
+                    restTimerSoundEnabled: restTimerSoundBinding,
                     restNotificationsEnabled: restNotificationsBinding,
                     restOptions: SettingsInteractionPolicy.restOptions,
                     restNotificationsPresentation: restNotificationsPresentation,
@@ -168,10 +168,10 @@ struct SettingsScreen: View {
         )
     }
 
-    private var soundsBinding: Binding<Bool> {
+    private var restTimerSoundBinding: Binding<Bool> {
         Binding(
-            get: { soundsEnabled },
-            set: { perform(SettingsInteractionPolicy.setSounds($0)) }
+            get: { restTimerSoundEnabled },
+            set: { perform(SettingsInteractionPolicy.setRestTimerSound($0)) }
         )
     }
 
@@ -205,7 +205,7 @@ struct SettingsScreen: View {
                 restNotificationsEnabled = await RestNotificationController.requestAuthorization()
                 await refreshRestNotificationAuthorization()
                 if restNotificationsEnabled {
-                    Haptics.soft(playsSound: false)
+                    Haptics.soft()
                 }
             }
         }
@@ -249,10 +249,8 @@ struct SettingsScreen: View {
         switch command {
         case .playSelectionHaptic:
             Haptics.selection()
-        case let .playSoftHaptic(playsSound):
-            Haptics.soft(playsSound: playsSound)
-        case .playButtonSound:
-            Sounds.playButton()
+        case .playSoftHaptic:
+            Haptics.soft()
         default:
             return false
         }
@@ -269,8 +267,8 @@ struct SettingsScreen: View {
             defaultRestSeconds = value
         case let .setHapticsEnabled(value):
             hapticsEnabled = value
-        case let .setSoundsEnabled(value):
-            soundsEnabled = value
+        case let .setRestTimerSoundEnabled(value):
+            restTimerSoundEnabled = value
         default:
             return false
         }

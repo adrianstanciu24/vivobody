@@ -104,8 +104,7 @@ struct StartWorkoutSheet: View {
             title: "Start today's workout",
             subtitle: Text(template.name),
             icon: nil,
-            inputLabels: ["Start today's workout", "Start scheduled workout", "Start workout"],
-            sound: .commit
+            inputLabels: ["Start today's workout", "Start scheduled workout", "Start workout"]
         ) {
             select(.template(template))
         }
@@ -120,8 +119,7 @@ struct StartWorkoutSheet: View {
     private var repeatSection: some View {
         PrimaryActionButton(
             title: "Repeat last workout",
-            inputLabels: ["Repeat last workout", "Repeat", "Repeat last"],
-            sound: .commit
+            inputLabels: ["Repeat last workout", "Repeat", "Repeat last"]
         ) {
             select(.repeatLast)
         }
@@ -152,8 +150,7 @@ struct StartWorkoutSheet: View {
                         PrimaryActionButton(
                             title: "Start fresh",
                             icon: "plus",
-                            inputLabels: ["Start fresh", "Fresh", "New workout"],
-                            sound: .commit
+                            inputLabels: ["Start fresh", "Fresh", "New workout"]
                         ) {
                             select(.fresh)
                         }
@@ -206,7 +203,7 @@ struct StartWorkoutSheet: View {
         action: @escaping () -> Void
     ) -> some View {
         Button {
-            Haptics.soft(sound: .commit)
+            Haptics.soft()
             action()
         } label: {
             HStack(spacing: Space.md) {

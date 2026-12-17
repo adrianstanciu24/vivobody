@@ -580,9 +580,9 @@ struct RotatableBodyModel: UIViewRepresentable {
             let quadrant = Int((angle / (.pi / 2)).rounded(.down))
             if withHaptics, let last = lastQuadrant, quadrant != last {
                 if focus != nil {
-                    Haptics.selection(playsSound: false)
+                    Haptics.selection()
                 } else {
-                    Haptics.tick(playsSound: false)
+                    Haptics.tick()
                 }
             }
             lastQuadrant = quadrant

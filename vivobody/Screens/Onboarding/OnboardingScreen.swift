@@ -275,8 +275,7 @@ struct OnboardingScreen: View {
         PrimaryActionButton(
             title: "Continue",
             icon: "arrow.right",
-            inputLabels: ["Continue", "Start", "Get started"],
-            sound: .finale
+            inputLabels: ["Continue", "Start", "Get started"]
         ) {
             // Pins the region-derived default so a later locale change
             // cannot silently switch the unit of an existing install.
@@ -288,8 +287,7 @@ struct OnboardingScreen: View {
     }
 
     private func prepareFeedback() async {
-        // Commit the first frame before warming feedback. Audio buffers decode
-        // on a utility task, so preparation cannot hold up the first tap.
+        // Commit the first frame before warming feedback.
         await Task.yield()
         Haptics.prepare()
     }

@@ -105,7 +105,7 @@
                     reduceMotion: reduceMotion
                 )
                 if playsHandoffFeedback {
-                    Haptics.soft(playsSound: false)
+                    Haptics.soft()
                 }
             }
         }

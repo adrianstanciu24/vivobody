@@ -13,9 +13,6 @@
 //  Behavior:
 //    • Crescendo haptic is queued on tap without delaying the action (same
 //      beat as SetCompleteButton's "this is a deliberate action" feedback).
-//      `sound` swaps the voice that rides along — Today's START WORKOUT uses
-//      its own. `feedback` replaces the crescendo for a button that only
-//      navigates.
 //    • The surface is the system prominent glass button through
 //      `primaryButtonStyle`, shared by every primary CTA in the app. The
 //      system owns the glass, press feedback, and Reduce Motion handling.
@@ -39,7 +36,6 @@ struct PrimaryActionButton: View {
     /// importance (first = primary). Lets a user say "Start" instead
     /// of the full "Start workout" to activate this button.
     var inputLabels: [String]? = nil
-    var sound: Sounds.Effect = .crescendo
     /// Replaces the crescendo for an action that only navigates.
     var feedback: (() -> Void)? = nil
     let action: () -> Void
@@ -70,7 +66,7 @@ struct PrimaryActionButton: View {
             if let feedback {
                 feedback()
             } else {
-                Haptics.crescendo(sound: sound)
+                Haptics.crescendo()
             }
         } label: {
             HStack(spacing: 12) {

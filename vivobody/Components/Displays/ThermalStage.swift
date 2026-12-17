@@ -202,9 +202,9 @@ struct ThermalStage: View {
     private func select(_ next: ThermalFocus.Pick?) {
         guard next != pick else { return }
         if next == nil {
-            Haptics.selection(playsSound: false)
+            Haptics.selection()
         } else {
-            Haptics.soft(playsSound: false)
+            Haptics.soft()
         }
         sourceIndex = 0
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
@@ -222,7 +222,7 @@ struct ThermalStage: View {
             guard count > 1 else { return }
             preview = (page + direction + count) % count
         }
-        Haptics.tick(playsSound: false)
+        Haptics.tick()
     }
 
     private var sources: [TodayBodyWorkout.Movement] {

@@ -103,8 +103,7 @@ struct LibraryTemplatesEmptyDetail: View {
         PrimaryActionButton(
             title: "Create a workout",
             icon: "plus",
-            inputLabels: ["Create a workout", "New template", "Create"],
-            sound: .click
+            inputLabels: ["Create a workout", "New template", "Create"]
         ) {
             onCreate()
         }

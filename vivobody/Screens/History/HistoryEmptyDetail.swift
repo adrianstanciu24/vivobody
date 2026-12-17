@@ -121,8 +121,7 @@ struct HistoryEmptyDetail: View {
                     icon: startsFreshDirectly ? "plus" : "chevron.up",
                     inputLabels: startsFreshDirectly
                         ? ["Start fresh workout", "Start fresh", "New workout"]
-                        : ["Start workout", "Start", "Begin"],
-                    sound: .commit
+                        : ["Start workout", "Start", "Begin"]
                 ) {
                     onStart()
                 }

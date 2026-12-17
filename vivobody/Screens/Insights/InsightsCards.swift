@@ -112,7 +112,7 @@ struct InsightsReport: View {
                         InsightsNavigator(current: destination ?? current, lanes: lanes, height: barHeight) { chapter in
                             let instant = reduceMotion || voiceOver
                             if chapter != (destination ?? current) {
-                                Haptics.selection(playsSound: false)
+                                Haptics.selection()
                             }
                             // Skip the intermediate underlines on a multi-chapter jump.
                             destination = instant || chapter == current ? nil : chapter

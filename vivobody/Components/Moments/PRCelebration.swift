@@ -11,7 +11,7 @@
 //    • A tiny "Personal record" kicker above, a mono detail line below,
 //      and a single gold hairline that draws in under the number.
 //
-//  The "moment" comes from motion + sound + haptics, not ornament: the
+//  The "moment" comes from motion and haptics, not ornament: the
 //  authored PR progression and swell begin together on entrance, the
 //  number lands with a silent haptic slam, then detail settles and the
 //  prompt takes a calm breath. Tap anywhere to continue.
@@ -288,7 +288,7 @@ struct PRCelebration: View {
 
     private func startSequence() {
         sequenceTask = Task { @MainActor in
-            Haptics.swell(sound: .personalRecord)
+            Haptics.swell()
             revealBackdrop()
             guard await wait(milliseconds: 180) else { return }
             revealTitle()
@@ -297,7 +297,7 @@ struct PRCelebration: View {
             guard await wait(milliseconds: 120) else { return }
             // Keep the physical landing without layering the synthesized
             // slam over the authored PR recording.
-            Haptics.slam(playsSound: false)
+            Haptics.slam()
             revealValue()
 
             // Gold hairline draws in under the number.

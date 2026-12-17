@@ -106,7 +106,7 @@ struct RestTimerOverlay: View {
 
     private func dismissNotificationPrimer() {
         hasSeenNotificationPrimer = true
-        Haptics.soft(playsSound: false)
+        Haptics.soft()
     }
 
     private func enableRestNotifications() {
@@ -115,7 +115,7 @@ struct RestTimerOverlay: View {
             restNotificationsEnabled = await RestNotificationController.requestAuthorization()
             notificationAuthorization = await RestNotificationController.authorizationStatus()
             if restNotificationsEnabled {
-                Haptics.soft(playsSound: false)
+                Haptics.soft()
             }
         }
     }

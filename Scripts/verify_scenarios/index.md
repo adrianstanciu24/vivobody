@@ -223,7 +223,7 @@ Scenario files: 232.
 | [replace-active-exercise](replace-active-exercise.json) | today | `--ui-test-active-replaceable` |
 | [routine-individual-sets](routine-individual-sets.json) | today | `--static-body --ui-test-template-starting-loads -settings.weightUnit lb` |
 | [routine-schedule-options](routine-schedule-options.json) | library | `--seed-templates --ui-test-strength-routine-builder --static-body` |
-| [settings-preferences](settings-preferences.json) | me | `--static-body -settings.hapticsEnabled YES -settings.soundsEnabled YES` |
+| [settings-preferences](settings-preferences.json) (includes Rest timer sound persistence) | me | `--static-body -settings.hapticsEnabled YES -settings.soundsEnabled YES` |
 | [start-complete-rest](start-complete-rest.json) | today | `--ui-test-scheduled-template` |
 | [strength-routine-builder-entry](strength-routine-builder-entry.json) | today | `--static-body` |
 | [strength-routine-builder-insufficient-catalog](strength-routine-builder-insufficient-catalog.json) | library | `--ui-test-strength-routine-builder` |

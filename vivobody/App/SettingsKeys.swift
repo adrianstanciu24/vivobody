@@ -12,11 +12,8 @@ import VivoKit
 
 nonisolated enum SettingsKey {
     static let hapticsEnabled = "settings.hapticsEnabled"
-    /// Bool — whether UI sounds accompany the haptic atoms/patterns.
-    /// Read fresh by Sounds on every emission, independent of the
-    /// haptics toggle. The .ambient audio session means the ring/
-    /// silent switch still mutes sounds even when this is on.
-    static let soundsEnabled = "settings.soundsEnabled"
+    /// Keep the original synced key so existing mute choices survive the change to rest-only audio.
+    static let restTimerSoundEnabled = "settings.soundsEnabled"
     static let defaultRestSeconds = "settings.defaultRestSeconds"
     /// Bool — whether Vivobody should schedule a local alert when a rest
     /// finishes while the app is backgrounded. Fresh installs remain off
@@ -98,7 +95,7 @@ nonisolated enum SettingsKey {
 
 nonisolated enum SettingsDefaults {
     static let hapticsEnabled = true
-    static let soundsEnabled = true
+    static let restTimerSoundEnabled = true
     static let defaultRestSeconds = 120
     static let restNotificationsEnabled = false
     static let hasSeenRestNotificationPrimer = false
@@ -121,8 +118,8 @@ nonisolated extension UserDefaults {
         object(forKey: SettingsKey.hapticsEnabled) as? Bool ?? SettingsDefaults.hapticsEnabled
     }
 
-    var soundsEnabled: Bool {
-        object(forKey: SettingsKey.soundsEnabled) as? Bool ?? SettingsDefaults.soundsEnabled
+    var restTimerSoundEnabled: Bool {
+        object(forKey: SettingsKey.restTimerSoundEnabled) as? Bool ?? SettingsDefaults.restTimerSoundEnabled
     }
 
     var defaultRestSeconds: Int {

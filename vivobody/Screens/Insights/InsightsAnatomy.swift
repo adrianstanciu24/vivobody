@@ -92,7 +92,7 @@ struct InsightsAnatomy: View {
         HStack {
             if zoom.enlarged {
                 Button {
-                    Haptics.selection(playsSound: false)
+                    Haptics.selection()
                     zoom = AnatomyZoom()
                 } label: {
                     Text("Full body")
@@ -109,7 +109,7 @@ struct InsightsAnatomy: View {
             }
             Spacer()
             Button {
-                Haptics.selection(playsSound: false)
+                Haptics.selection()
                 zoom.magnify()
             } label: {
                 Text("Zoom in")
@@ -207,7 +207,7 @@ struct InsightsAnatomy: View {
 
     private func select(_ next: ThermalFocus.Pick?) {
         guard pick != next else { return }
-        Haptics.selection(playsSound: false)
+        Haptics.selection()
         pick = next
     }
 

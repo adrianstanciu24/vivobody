@@ -75,7 +75,7 @@ extension ActiveWorkoutScreen {
         case let .guardedDelayed(targetIndex, playsHandoffFeedback):
             setActiveExerciseIndex(targetIndex, animated: true)
             if playsHandoffFeedback {
-                Haptics.soft(playsSound: false)
+                Haptics.soft()
             }
         }
     }

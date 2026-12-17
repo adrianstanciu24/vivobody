@@ -3,7 +3,7 @@
 //  vivobody
 //
 //  Pure Settings presentation branches and ordered interaction plans.
-//  SettingsScreen applies each command so UserDefaults, haptic/audio,
+//  SettingsScreen applies each command so UserDefaults, haptic,
 //  and sheet effects retain one integration owner.
 //
 
@@ -15,18 +15,17 @@ nonisolated struct SettingsPreferenceDefaults: Equatable {
     let weightUnit: WeightUnit
     let defaultRestSeconds: Int
     let hapticsEnabled: Bool
-    let soundsEnabled: Bool
+    let restTimerSoundEnabled: Bool
 }
 
 nonisolated enum SettingsInteractionCommand: Equatable {
     case playSelectionHaptic
-    case playSoftHaptic(playsSound: Bool)
-    case playButtonSound
+    case playSoftHaptic
     case setBodyDriftSpeed(BodyDriftSpeed)
     case setWeightUnit(WeightUnit)
     case setDefaultRestSeconds(Int)
     case setHapticsEnabled(Bool)
-    case setSoundsEnabled(Bool)
+    case setRestTimerSoundEnabled(Bool)
     case showCatalogResetConfirmation
 }
 
@@ -40,7 +39,7 @@ nonisolated enum SettingsInteractionPolicy {
             weightUnit: WeightUnit(rawValue: SettingsDefaults.weightUnit) ?? .lb,
             defaultRestSeconds: SettingsDefaults.defaultRestSeconds,
             hapticsEnabled: SettingsDefaults.hapticsEnabled,
-            soundsEnabled: SettingsDefaults.soundsEnabled
+            restTimerSoundEnabled: SettingsDefaults.restTimerSoundEnabled
         )
     }
 
@@ -59,20 +58,16 @@ nonisolated enum SettingsInteractionPolicy {
     static func setHaptics(_ isEnabled: Bool) -> [SettingsInteractionCommand] {
         var commands: [SettingsInteractionCommand] = [.setHapticsEnabled(isEnabled)]
         if isEnabled {
-            commands.append(.playSoftHaptic(playsSound: true))
+            commands.append(.playSoftHaptic)
         }
         return commands
     }
 
-    static func setSounds(_ isEnabled: Bool) -> [SettingsInteractionCommand] {
-        var commands: [SettingsInteractionCommand] = [.setSoundsEnabled(isEnabled)]
-        if isEnabled {
-            commands.append(.playButtonSound)
-        }
-        return commands
+    static func setRestTimerSound(_ isEnabled: Bool) -> [SettingsInteractionCommand] {
+        [.setRestTimerSoundEnabled(isEnabled)]
     }
 
     static func requestCatalogReset() -> [SettingsInteractionCommand] {
-        [.playSoftHaptic(playsSound: true), .showCatalogResetConfirmation]
+        [.playSoftHaptic, .showCatalogResetConfirmation]
     }
 }

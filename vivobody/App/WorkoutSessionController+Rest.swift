@@ -28,7 +28,7 @@ extension WorkoutSessionController {
         else { return false }
 
         if playsFeedback {
-            Haptics.swell()
+            Haptics.restComplete()
             UIAccessibility.post(
                 notification: .announcement,
                 argument: "Rest complete. Ready for the next set."

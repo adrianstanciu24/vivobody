@@ -232,12 +232,9 @@ struct SetCompleteButton: View {
         if isComplete {
             Haptics.soft()
         } else {
-            // `.peak` is the exercise's last set, where the button
-            // reads FINISH EXERCISE. Both actions share one completion
-            // voice; the heavier haptic makes the final set land bigger.
             switch intensity {
-            case .standard: Haptics.crescendo(sound: .setCompletion)
-            case .peak: Haptics.swell(sound: .setCompletion)
+            case .standard: Haptics.crescendo()
+            case .peak: Haptics.swell()
             }
         }
         rippleId &+= 1

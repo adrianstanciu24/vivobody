@@ -70,7 +70,7 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Sounds",
+          "label": "Rest timer sound",
           "role": "AXCheckBox"
         },
         "direction": "up",
@@ -81,7 +81,7 @@
       "assert": {
         "required": [
           {
-            "label": "Sounds",
+            "label": "Rest timer sound",
             "role": "AXCheckBox",
             "value": "1"
           }
@@ -96,7 +96,7 @@
     {
       "tapIn": {
         "selector": {
-          "label": "Sounds",
+          "label": "Rest timer sound",
           "role": "AXCheckBox"
         },
         "xFraction": 0.92,
@@ -177,7 +177,7 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Sounds",
+          "label": "Rest timer sound",
           "role": "AXCheckBox"
         },
         "direction": "up",
@@ -188,7 +188,7 @@
       "assert": {
         "required": [
           {
-            "label": "Sounds",
+            "label": "Rest timer sound",
             "role": "AXCheckBox",
             "value": "0"
           }
@@ -203,7 +203,7 @@
     {
       "tapIn": {
         "selector": {
-          "label": "Sounds",
+          "label": "Rest timer sound",
           "role": "AXCheckBox"
         },
         "xFraction": 0.92,
@@ -212,7 +212,7 @@
     },
     {
       "wait": {
-        "label": "Sounds",
+        "label": "Rest timer sound",
         "role": "AXCheckBox",
         "value": "1"
       }
@@ -336,7 +336,7 @@
     {
       "scrollTo": {
         "selector": {
-          "label": "Sounds",
+          "label": "Rest timer sound",
           "role": "AXCheckBox"
         },
         "direction": "up",
@@ -347,7 +347,7 @@
       "assert": {
         "required": [
           {
-            "label": "Sounds",
+            "label": "Rest timer sound",
             "role": "AXCheckBox",
             "value": "1"
           }

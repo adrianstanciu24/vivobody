@@ -17,8 +17,6 @@
                 VStack(alignment: .leading, spacing: Space.section) {
                     header
 
-                    // Every atom speaks the same click; the rows differ
-                    // in feel, which only a device can show.
                     section(title: "ATOMS") {
                         HapticRow(label: "tick", subtitle: "stepper increments") { Haptics.tick() }
                         HapticRow(label: "thunk", subtitle: "set complete") { Haptics.thunk() }
@@ -26,9 +24,8 @@
                         HapticRow(label: "rigid", subtitle: "hard stops") { Haptics.rigid() }
                         HapticRow(label: "soft", subtitle: "subtle transitions") { Haptics.soft() }
                         HapticRow(label: "selection", subtitle: "picker, segments") { Haptics.selection() }
-                        HapticRow(label: "silent tick", subtitle: "gesture detent, no click") {
-                            Haptics.tick(playsSound: false)
-                        }
+                        HapticRow(label: "reps", subtitle: "light detent") { Haptics.scrubTick() }
+                        HapticRow(label: "load", subtitle: "heavy detent") { Haptics.scrubTick(tone: .deep) }
                     }
 
                     section(title: "RIR SCALE") {
@@ -45,7 +42,7 @@
                             Haptics.success()
                         }
                         HapticRow(label: "timer expired", subtitle: "visible rest reaches zero") {
-                            Haptics.success(sound: .timerExpired)
+                            Haptics.restComplete()
                         }
                     }
 
@@ -53,7 +50,7 @@
                         HapticRow(label: "crescendo", subtitle: "set complete (signature)") { Haptics.crescendo() }
                         HapticRow(label: "breath", subtitle: "rest timer warning") { Haptics.breath() }
                         HapticRow(label: "swell", subtitle: "PR celebration") {
-                            Haptics.swell(sound: .personalRecord)
+                            Haptics.swell()
                         }
                         HapticRow(label: "finale", subtitle: "workout done") { Haptics.finale() }
                     }

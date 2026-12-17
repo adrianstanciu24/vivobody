@@ -359,9 +359,9 @@ struct LibraryTemplatesContent: View {
     private func startWorkout(from template: WorkoutTemplate) {
         guard isWorkoutActive || !template.exercises.isEmpty else { return }
         if isWorkoutActive {
-            Haptics.soft(playsSound: false)
+            Haptics.soft()
         } else {
-            Haptics.crescendo(sound: .commit)
+            Haptics.crescendo()
         }
         appState.workout.startWorkoutFromTemplate(template)
     }

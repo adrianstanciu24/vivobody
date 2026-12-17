@@ -10,10 +10,6 @@
 //  scene returns — so in the foreground the BreathingTimer remains the
 //  only voice, and the notification never double-fires behind it.
 //
-//  The chime is sfx-rest-done.caf, the
-//  same synth voice as the in-app sounds, so the identity carries to
-//  the lock screen instead of falling back to the stock tri-tone.
-//
 //  Authorization is requested only after an explicit user action in
 //  the contextual first-rest primer or Settings. Fresh installs never
 //  receive a system permission prompt merely for starting a workout.
@@ -93,9 +89,9 @@ enum RestNotificationController {
             let content = UNMutableNotificationContent()
             content.title = "Rest over"
             content.body = "Time for your next set."
-            content.sound = UNNotificationSound(
-                named: UNNotificationSoundName("sfx-rest-done.caf")
-            )
+            if defaults.restTimerSoundEnabled {
+                content.sound = UNNotificationSound(named: UNNotificationSoundName(SoundEngine.restCue))
+            }
 
             let request = UNNotificationRequest(
                 identifier: requestID,

@@ -96,7 +96,7 @@ struct BreathingTimer: View {
             }
             guard !Task.isCancelled, endTime == deadline, !hasFinished, !hasEnded else { return }
             hasFinished = true
-            Haptics.success(sound: .timerExpired)
+            Haptics.restComplete()
             UIAccessibility.post(notification: .announcement, argument: "Rest complete. Go.")
             onComplete()
         }
@@ -277,14 +277,14 @@ struct BreathingTimer: View {
                 let up = raw < -threshold
                 if down, !pastSkipThreshold {
                     pastSkipThreshold = true
-                    Haptics.selection(playsSound: false)
+                    Haptics.selection()
                 }
                 if !down {
                     pastSkipThreshold = false
                 }
                 if up, !pastExtendThreshold {
                     pastExtendThreshold = true
-                    Haptics.selection(playsSound: false)
+                    Haptics.selection()
                 }
                 if !up {
                     pastExtendThreshold = false

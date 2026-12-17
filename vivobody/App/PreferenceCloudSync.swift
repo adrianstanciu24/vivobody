@@ -15,7 +15,7 @@ import VivoKit
 enum PreferenceCloudSync {
     private static let syncedKeys: Set<String> = [
         SettingsKey.hapticsEnabled,
-        SettingsKey.soundsEnabled,
+        SettingsKey.restTimerSoundEnabled,
         SettingsKey.defaultRestSeconds,
         SettingsKey.weightUnit,
         SettingsKey.bodyDriftSpeed,

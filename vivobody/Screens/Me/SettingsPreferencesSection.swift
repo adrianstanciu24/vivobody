@@ -45,7 +45,7 @@ struct SettingsPreferencesSection: View {
     @Binding var weightUnit: WeightUnit
     @Binding var defaultRestSeconds: Int
     @Binding var hapticsEnabled: Bool
-    @Binding var soundsEnabled: Bool
+    @Binding var restTimerSoundEnabled: Bool
     @Binding var restNotificationsEnabled: Bool
 
     let restOptions: [Int]
@@ -88,10 +88,10 @@ struct SettingsPreferencesSection: View {
                 )
                 rowDivider
                 toggleRow(
-                    title: "Sounds",
-                    subtitle: "Feedback sounds paired with haptics",
-                    accessibilityLabel: "Sounds",
-                    isOn: $soundsEnabled
+                    title: "Rest timer sound",
+                    subtitle: "Play a chime when rest ends, including in rest alerts",
+                    accessibilityLabel: "Rest timer sound",
+                    isOn: $restTimerSoundEnabled
                 )
                 rowDivider
                 restNotificationsRow
