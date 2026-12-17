@@ -26,7 +26,7 @@
     },
     {
       "wait": {
-        "label": "Preferences",
+        "label": "Workout",
         "role": "AXHeading"
       }
     },
@@ -38,12 +38,6 @@
         },
         "direction": "up",
         "maxSwipes": 6
-      }
-    },
-    {
-      "swipe": {
-        "direction": "up",
-        "count": 1
       }
     },
     {
@@ -126,7 +120,7 @@
     },
     {
       "wait": {
-        "label": "Preferences",
+        "label": "Workout",
         "role": "AXHeading"
       }
     },
@@ -138,12 +132,6 @@
         },
         "direction": "up",
         "maxSwipes": 6
-      }
-    },
-    {
-      "swipe": {
-        "direction": "up",
-        "count": 1
       }
     },
     {
@@ -241,8 +229,9 @@
     },
     {
       "wait": {
-        "label": "90s",
-        "role": "AXStaticText"
+        "label": "90 second rest",
+        "role": "AXButton",
+        "value": "Selected"
       }
     },
     {
@@ -302,7 +291,7 @@
     },
     {
       "wait": {
-        "label": "Preferences",
+        "label": "Workout",
         "role": "AXHeading"
       }
     },
@@ -314,12 +303,6 @@
         },
         "direction": "up",
         "maxSwipes": 6
-      }
-    },
-    {
-      "swipe": {
-        "direction": "up",
-        "count": 1
       }
     },
     {
@@ -381,26 +364,30 @@
       }
     },
     {
-      "scrollTo": {
-        "selector": {
-          "identifier": "settingsICloudSync"
-        },
-        "direction": "up",
-        "maxSwipes": 8
+      "wait": {
+        "label": "About",
+        "role": "AXHeading"
       }
     }
   ],
   "required": [
     {
-      "label": "iCloud",
+      "label": "Workout",
       "role": "AXHeading"
     },
     {
-      "identifier": "settingsICloudSync",
-      "label": "iCloud Sync"
+      "label": "About",
+      "role": "AXHeading"
     }
   ],
   "forbidden": [
+    {
+      "label": "App",
+      "role": "AXHeading"
+    },
+    {
+      "identifier": "settingsICloudSync"
+    },
     {
       "labelContains": "Apple Health"
     }

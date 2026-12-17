@@ -37,17 +37,10 @@ struct SettingsScreen: View {
     @AppStorage(SettingsKey.weightUnit)
     private var weightUnitRaw: String = SettingsDefaults.weightUnit
 
-    @AppStorage(SettingsKey.bodyDriftSpeed)
-    private var bodyDriftSpeedRaw: String = SettingsDefaults.bodyDriftSpeed
-
     @State private var isConfirmingCatalogReset: Bool = false
     @State private var catalogSaveError: SaveErrorBox?
     @State private var isComposingSupportMail: Bool = false
     @State private var restNotificationAuthorization: RestNotificationAuthorization?
-
-    private var bodyDriftSpeed: BodyDriftSpeed {
-        BodyDriftSpeed(rawValue: bodyDriftSpeedRaw) ?? .low
-    }
 
     private var weightUnit: WeightUnit {
         WeightUnit(rawValue: weightUnitRaw) ?? .lb
@@ -55,48 +48,51 @@ struct SettingsScreen: View {
 
     private var content: some View {
         DashboardLanesReader { lanes in
-            scroll(lanes: lanes)
+            ScrollView {
+                VStack(spacing: Space.section) {
+                    SettingsSyncWarning(state: cloudSync?.state ?? .localOnly)
+                    if let lanes {
+                        HStack(alignment: .top, spacing: lanes.separation) {
+                            workoutSection.frame(width: lanes.width(of: .leading))
+                            aboutSection.frame(width: lanes.width(of: .trailing))
+                        }
+                    } else {
+                        workoutSection
+                        aboutSection
+                    }
+                    Text("VIVOBODY  \(SupportMail.appVersion)")
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(Ink.tertiary)
+                }
+                .font(.body)
+                .foregroundStyle(Ink.primary)
+                .padding(.top, Space.md)
+                .padding(.bottom, Space.section)
+            }
+            .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
+            .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
         }
     }
 
-    /// The content margins equal the lanes' outer gutters, so a paired row
-    /// starts at the leading lane.
-    private func scroll(lanes: DashboardLanes?) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                SettingsPreferencesSection(
-                    bodyDriftSpeed: bodyDriftSpeedBinding,
-                    weightUnit: weightUnitBinding,
-                    defaultRestSeconds: defaultRestBinding,
-                    hapticsEnabled: hapticsBinding,
-                    restTimerSoundEnabled: restTimerSoundBinding,
-                    restNotificationsEnabled: restNotificationsBinding,
-                    restOptions: SettingsInteractionPolicy.restOptions,
-                    restNotificationsPresentation: restNotificationsPresentation,
-                    bundledExerciseCount: CatalogData.records.count,
-                    lanes: lanes,
-                    onRequestCatalogReset: requestCatalogReset
-                )
-                .settleIn(0)
+    private var workoutSection: some View {
+        SettingsPreferencesSection(
+            weightUnit: weightUnitBinding,
+            defaultRestSeconds: defaultRestBinding,
+            hapticsEnabled: hapticsBinding,
+            restTimerSoundEnabled: restTimerSoundBinding,
+            restNotificationsEnabled: restNotificationsBinding,
+            restOptions: SettingsInteractionPolicy.restOptions,
+            restNotificationsPresentation: restNotificationsPresentation
+        )
+    }
 
-                SettingsSyncSection(state: cloudSync?.state ?? .localOnly)
-                    .padding(.top, Space.section)
-                    .settleIn(1)
-
-                SettingsAboutSection(
-                    lanes: lanes,
-                    onOpenPrivacyPolicy: { openURL(PublicLinks.privacyPolicy, prefersInApp: true) },
-                    onComposeSupportMail: composeSupportMail
-                )
-                .padding(.top, Space.section)
-                .settleIn(2)
-            }
-            .padding(.top, Space.sm)
-            .padding(.bottom, Space.section + Space.md)
-        }
-        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .scrollEdgeEffectStyle(.soft, for: .bottom)
+    private var aboutSection: some View {
+        SettingsAboutSection(
+            onOpenPrivacyPolicy: { openURL(PublicLinks.privacyPolicy, prefersInApp: true) },
+            onComposeSupportMail: composeSupportMail,
+            onRequestCatalogReset: requestCatalogReset
+        )
     }
 
     var body: some View {
@@ -138,13 +134,6 @@ struct SettingsScreen: View {
                 )
                 .ignoresSafeArea()
             }
-    }
-
-    private var bodyDriftSpeedBinding: Binding<BodyDriftSpeed> {
-        Binding(
-            get: { bodyDriftSpeed },
-            set: { perform(SettingsInteractionPolicy.selectBodyDriftSpeed($0)) }
-        )
     }
 
     private var weightUnitBinding: Binding<WeightUnit> {
@@ -259,8 +248,6 @@ struct SettingsScreen: View {
 
     private func applyPreference(_ command: SettingsInteractionCommand) -> Bool {
         switch command {
-        case let .setBodyDriftSpeed(value):
-            bodyDriftSpeedRaw = value.rawValue
         case let .setWeightUnit(value):
             weightUnitRaw = value.rawValue
         case let .setDefaultRestSeconds(value):

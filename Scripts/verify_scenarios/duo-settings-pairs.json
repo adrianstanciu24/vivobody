@@ -25,7 +25,7 @@
     },
     {
       "wait": {
-        "label": "Preferences",
+        "label": "Workout",
         "role": "AXHeading"
       }
     },
@@ -46,7 +46,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Contact & Support",
+          "labelContains": "Contact support",
           "role": "AXButton"
         },
         "direction": "up",
@@ -60,11 +60,11 @@
       "role": "AXHeading"
     },
     {
-      "labelContains": "Privacy Policy",
+      "labelContains": "Privacy policy",
       "role": "AXButton"
     },
     {
-      "labelContains": "Contact & Support",
+      "labelContains": "Contact support",
       "role": "AXButton"
     }
   ]

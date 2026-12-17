@@ -10,89 +10,41 @@ import SwiftUI
 import VivoKit
 
 struct SettingsAboutSection: View {
-    /// Places the two rows side by side when the window splits into lanes.
-    let lanes: DashboardLanes?
     let onOpenPrivacyPolicy: () -> Void
     let onComposeSupportMail: () -> Void
+    let onRequestCatalogReset: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: "About")
-
-            if let lanes {
-                SettingsCardPair(lanes: lanes) {
-                    privacyPolicyRow
-                } trailing: {
-                    supportRow
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    privacyPolicyRow
-                    rowDivider
-                    supportRow
-                }
-                .contentCard()
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(title: "About")
+                .padding(.bottom, Space.sm)
+            link("Privacy policy", action: onOpenPrivacyPolicy)
+                .accessibilityHint("Opens in this app")
+            link("Contact support", action: onComposeSupportMail)
+                .accessibilityHint("Opens a new email")
+            Divider().padding(.vertical, Space.sm)
+            Button(role: .destructive, action: onRequestCatalogReset) {
+                Text("Reset exercise catalog")
+                    .foregroundStyle(Tint.danger)
+                    .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+                    .contentShape(Rectangle())
             }
+            .accessibilityHint("Asks before removing custom exercises and edits")
         }
+        .buttonStyle(.plain)
     }
 
-    private var privacyPolicyRow: some View {
-        aboutRow(
-            title: "Privacy Policy",
-            subtitle: "Your data stays on your device and in your iCloud",
-            icon: "arrow.up.right",
-            hint: "Opens in this app",
-            action: onOpenPrivacyPolicy
-        )
-    }
-
-    private var supportRow: some View {
-        aboutRow(
-            title: "Contact & Support",
-            subtitle: "Questions, bugs, feature requests",
-            icon: "envelope",
-            hint: "Opens a new email",
-            action: onComposeSupportMail
-        )
-    }
-
-    private func aboutRow(
-        title: String,
-        subtitle: String,
-        icon: String,
-        hint: String,
-        action: @escaping () -> Void
-    ) -> some View {
+    private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(title)
-                        .font(Typography.sectionHeading)
-                        .foregroundStyle(Ink.primary)
-                    Text(subtitle)
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.tertiary)
-                }
+                Text(title)
                 Spacer()
-                Image(systemName: icon)
-                    .font(Typography.sectionLabel)
+                Image(systemName: "arrow.up.right")
                     .foregroundStyle(Ink.tertiary)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, Space.lg)
-            .padding(.vertical, Space.md)
-            .frame(maxWidth: .infinity, minHeight: Space.rowMin, alignment: .leading)
+            .frame(minHeight: Space.tapMin)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(hint)
-    }
-
-    private var rowDivider: some View {
-        Rectangle()
-            .fill(Surface.edge)
-            .frame(height: 0.5)
-            .padding(.horizontal, Space.lg)
-            .accessibilityHidden(true)
     }
 }
