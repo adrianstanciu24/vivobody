@@ -16,6 +16,7 @@ enum ThermalSculpture {
     private static let scaleKey = "fiberScale"
     private static let breathKey = "breathAmplitude"
     private static let portraitKey = "workoutPortrait"
+    private static let activationKey = "muscleActivation"
 
     static func install(in scene: SCNScene) {
         guard let pivot = scene.rootNode.childNode(withName: "bodyPivot", recursively: true) else { return }
@@ -24,42 +25,48 @@ enum ThermalSculpture {
             .flatMap { try? PropertyListDecoder().decode([String: Data].self, from: $0) } ?? [:]
         let filaments = UIImage(named: "ThermalFilaments")
         pivot.enumerateChildNodes { node, _ in
-            guard let name = node.name, let geometry = node.geometry else { return }
-            let material = SCNMaterial()
-            material.lightingModel = .blinn
-            material.shaderModifiers = [.geometry: respiration, .fragment: studio]
-            material.diffuse.contents = UIColor.black
-            material.setValue(Float(0), forKey: travelKey)
-            material.setValue(Float(1), forKey: lightKey)
-            material.setValue(Float(0), forKey: breathKey)
-            material.setValue(Float(0), forKey: portraitKey)
-            if let flow = flows[name], let filaments, let mapped = mappedGeometry(geometry, flow: flow) {
-                // Each mesh occupies a different, sometimes negative, interval
-                // of the repeating U axis. Normalize travel, not the weave.
-                let bounds = flow.withUnsafeBytes { bytes in
-                    let values = bytes.bindMemory(to: Float.self)
-                    var low = values[0], high = values[0]
-                    for i in stride(from: 0, to: values.count, by: 6) {
-                        low = min(low, values[i])
-                        high = max(high, values[i])
-                    }
-                    return (low, high)
-                }
-                material.setValue(bounds.0, forKey: originKey)
-                material.setValue(1 / max(0.001, bounds.1 - bounds.0), forKey: scaleKey)
-                node.geometry = mapped
-                material.emission.contents = filaments
-                material.emission.wrapS = .repeat
-                material.emission.wrapT = .repeat
-                material.emission.mipFilter = .linear
-                material.emission.maxAnisotropy = 4
-            } else {
-                material.setValue(Float(0), forKey: originKey)
-                material.setValue(Float(0), forKey: scaleKey)
-                material.emission.contents = UIColor(white: 0.46, alpha: 1)
-            }
-            node.geometry?.materials = [material]
+            guard let name = node.name else { return }
+            install(on: node, flow: flows[name], filaments: filaments)
         }
+    }
+
+    static func install(on node: SCNNode, flow: Data?, filaments: UIImage?) {
+        guard let geometry = node.geometry else { return }
+        let material = SCNMaterial()
+        material.lightingModel = .blinn
+        material.shaderModifiers = [.geometry: respiration, .fragment: studio]
+        material.diffuse.contents = UIColor.black
+        material.setValue(Float(0), forKey: travelKey)
+        material.setValue(Float(1), forKey: lightKey)
+        material.setValue(Float(0), forKey: breathKey)
+        material.setValue(Float(0), forKey: portraitKey)
+        material.setValue(Float(1), forKey: activationKey)
+        if let flow, let filaments, let mapped = mappedGeometry(geometry, flow: flow) {
+            // Each mesh occupies a different, sometimes negative, interval
+            // of the repeating U axis. Normalize travel, not the weave.
+            let bounds = flow.withUnsafeBytes { bytes in
+                let values = bytes.bindMemory(to: Float.self)
+                var low = values[0], high = values[0]
+                for i in stride(from: 0, to: values.count, by: 6) {
+                    low = min(low, values[i])
+                    high = max(high, values[i])
+                }
+                return (low, high)
+            }
+            material.setValue(bounds.0, forKey: originKey)
+            material.setValue(1 / max(0.001, bounds.1 - bounds.0), forKey: scaleKey)
+            node.geometry = mapped
+            material.emission.contents = filaments
+            material.emission.wrapS = .repeat
+            material.emission.wrapT = .repeat
+            material.emission.mipFilter = .linear
+            material.emission.maxAnisotropy = 4
+        } else {
+            material.setValue(Float(0), forKey: originKey)
+            material.setValue(Float(0), forKey: scaleKey)
+            material.emission.contents = UIColor(white: 0.46, alpha: 1)
+        }
+        node.geometry?.materials = [material]
     }
 
     /// Silver flow UVs and the tendon fade share a 24-byte vertex record from
@@ -92,6 +99,10 @@ enum ThermalSculpture {
         func apply(heat: Float, light: Float) {
             let fraction = key == lightKey ? light : heat
             material.setValue(start + (end - start) * fraction, forKey: key)
+        }
+
+        func activate(_ level: Float) {
+            material.setValue(level, forKey: activationKey)
         }
     }
 
@@ -263,6 +274,7 @@ enum ThermalSculpture {
     float fiberOrigin;
     float fiberScale;
     float workoutPortrait;
+    float muscleActivation;
     #pragma body
     float3 n = normalize(float3(_surface.normal));
     float3 viewDir = normalize(-float3(_surface.position));
@@ -281,7 +293,7 @@ enum ThermalSculpture {
     float3 graphite = float3(0.0015, 0.0015, 0.0018) + 0.005 * key * key;
     float3 silver = float3(0.9, 0.94, 1.0) * (0.075 * blade + 0.57 * rim + 0.22 * crown);
     silver += float3(1.0, 0.94, 0.89) * (0.054 * strip + 0.041 * canopy);
-    float3 heat = float3(_surface.diffuse.rgb);
+    float3 heat = float3(_surface.diffuse.rgb) * muscleActivation;
     if (fiberTravel < 1.0) {
         float2 uv = float2(_surface.emissionTexcoord);
         float along = fiberScale > 0.0 ? saturate((uv.x - fiberOrigin) * fiberScale) : 0.5;

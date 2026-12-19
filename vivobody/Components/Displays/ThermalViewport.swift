@@ -23,7 +23,10 @@ final class ThermalViewport: MTKView {
     private let queue: MTLCommandQueue?
     private var presentedSize: CGSize = .zero
 
-    init(scene: SCNScene?) {
+    private let playback: Bool
+
+    init(scene: SCNScene?, playback: Bool = false) {
+        self.playback = playback
         let device = MTLCreateSystemDefaultDevice()
         renderer = SCNRenderer(device: device, options: nil)
         queue = device?.makeCommandQueue()
@@ -35,7 +38,14 @@ final class ThermalViewport: MTKView {
         colorPixelFormat = .bgra8Unorm_srgb
         depthStencilPixelFormat = .depth32Float_stencil8
         clearDepth = renderer.usesReverseZ ? 0 : 1
-        sampleCount = 4
+        // Simulator Metal can support 4× without exposing 2×.
+        sampleCount = playback && device?.supportsTextureSampleCount(2) == true ? 2 : 4
+        if playback {
+            autoResizeDrawable = false
+            #if !targetEnvironment(simulator)
+                depthStencilStorageMode = .memoryless
+            #endif
+        }
         renderer.autoenablesDefaultLighting = false
         renderer.scene = scene
         renderer.pointOfView = scene?.rootNode.childNodes.first { $0.camera != nil }
@@ -56,6 +66,15 @@ final class ThermalViewport: MTKView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        if playback, !bounds.isEmpty {
+            // Bound playback render targets on 3x displays. Anatomy zoom
+            // keeps the native drawable and the higher sample count.
+            let scale = min(2, traitCollection.displayScale)
+            let size = CGSize(width: ceil(bounds.width * scale), height: ceil(bounds.height * scale))
+            if drawableSize != size {
+                drawableSize = size
+            }
+        }
         if presentedSize != drawableSize {
             setNeedsDisplay()
         }

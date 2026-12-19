@@ -1,3 +1,10 @@
+//
+//  ExerciseDetailAnatomySection.swift
+//  vivobody
+//
+//  Coordinates the interactive anatomy portrait, muscle selection and the exercise role breakdown.
+//
+
 import SceneKit
 import SwiftUI
 import VivoKit
@@ -8,6 +15,7 @@ struct ExercisePortrait: View {
     @Binding var selected: Muscle?
     @Environment(\.displayScale) private var displayScale
     @State private var zoom: AnatomyZoom?
+    @State private var portraitVisible = true
 
     private var targets: Muscle.Involvement {
         guard let selected else { return involvement }
@@ -27,72 +35,76 @@ struct ExercisePortrait: View {
         let pose = ThermalFocus.Pose(angle: framing.angle, y: crop.y, field: crop.field, x: crop.x)
         return GeometryReader { proxy in
             let height = proxy.size.height
-            RotatableBodyModel(
-                renderHeight: height, channels: channels,
-                thermal: ThermalFocus(pose: pose, exerciseID: nil, history: true, pick: nil, timeline: true),
-                onPick: { hit in
-                    Haptics.selection()
-                    selected = hit?.muscle == selected ? nil : hit?.muscle
-                }, anatomyZoom: camera
-            )
-            .frame(height: height)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Muscles used")
-            .accessibilityValue(selected?.displayName ?? involvement.primary.map(\.displayName).joined(separator: ", "))
-            .accessibilityHint("Choose a muscle in the list below.")
-            .background {
-                GeometryReader { bounds in
-                    Rectangle().fill(.white)
-                        .colorEffect(ShaderLibrary.graphite(.float2(bounds.size), .float(displayScale)))
-                }
-                .padding(.top, -160)
-                .allowsHitTesting(false)
-            }
-            .mask(alignment: .bottom) {
-                LinearGradient(stops: [.init(color: .white, location: 0.77), .init(color: .clear, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-                    .padding(.top, -160)
-            }
-            .overlay(alignment: .bottom) {
-                HStack {
-                    if let selected {
-                        Button {
-                            self.selected = nil
-                        } label: {
-                            Label(selected.displayName, systemImage: "xmark.circle.fill")
-                                .font(Typography.headline)
-                                .padding(.horizontal, Space.md)
-                                .frame(minHeight: Space.tapMin)
-                                .background(.black.opacity(0.78), in: Capsule())
-                        }
-                        .accessibilityHint("Show all exercise muscles")
-                    } else {
-                        Text("Drag to rotate · Pinch to zoom")
-                            .font(Typography.caption)
-                            .foregroundStyle(Ink.secondary)
-                    }
-                    Spacer()
-                    Button {
+            if portraitVisible {
+                RotatableBodyModel(
+                    renderHeight: height, channels: channels,
+                    thermal: ThermalFocus(pose: pose, exerciseID: nil, history: true, pick: nil, timeline: true),
+                    onPick: { hit in
                         Haptics.selection()
-                        zoom = camera.wrappedValue.enlarged ? AnatomyZoom() : (initial.enlarged ? nil : .portrait)
-                    } label: {
-                        Image(systemName: camera.wrappedValue.enlarged ? "arrow.up.left.and.arrow.down.right" : "viewfinder")
-                            .frame(width: Space.tapMin, height: Space.tapMin)
-                            .background(.black.opacity(0.55), in: Circle())
-                            .overlay(Circle().strokeBorder(Ink.studio.opacity(0.4)))
+                        selected = hit?.muscle == selected ? nil : hit?.muscle
+                    }, anatomyZoom: camera
+                )
+                .frame(height: height)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Muscles used")
+                .accessibilityValue(selected?.displayName ?? involvement.primary.map(\.displayName).joined(separator: ", "))
+                .accessibilityHint("Choose a muscle in the list below.")
+                .background {
+                    GeometryReader { bounds in
+                        Rectangle().fill(.white)
+                            .colorEffect(ShaderLibrary.graphite(.float2(bounds.size), .float(displayScale)))
                     }
-                    .accessibilityLabel(camera.wrappedValue.enlarged ? "Show full body" : "Zoom in")
+                    .padding(.top, -160)
+                    .allowsHitTesting(false)
                 }
-                .foregroundStyle(Ink.studio)
-                .buttonStyle(.plain)
-                .padding(.horizontal, Space.gutter)
-                .padding(.bottom, Space.md)
+                .mask(alignment: .bottom) {
+                    LinearGradient(stops: [.init(color: .white, location: 0.77), .init(color: .clear, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .padding(.top, -160)
+                }
+                .overlay(alignment: .bottom) {
+                    HStack {
+                        if let selected {
+                            Button {
+                                self.selected = nil
+                            } label: {
+                                Label(selected.displayName, systemImage: "xmark.circle.fill")
+                                    .font(Typography.headline)
+                                    .padding(.horizontal, Space.md)
+                                    .frame(minHeight: Space.tapMin)
+                                    .background(.black.opacity(0.78), in: Capsule())
+                            }
+                            .accessibilityHint("Show all exercise muscles")
+                        } else {
+                            Text("Drag to rotate · Pinch to zoom")
+                                .font(Typography.caption)
+                                .foregroundStyle(Ink.secondary)
+                        }
+                        Spacer()
+                        Button {
+                            Haptics.selection()
+                            zoom = camera.wrappedValue.enlarged ? AnatomyZoom() : (initial.enlarged ? nil : .portrait)
+                        } label: {
+                            Image(systemName: camera.wrappedValue.enlarged ? "arrow.up.left.and.arrow.down.right" : "viewfinder")
+                                .frame(width: Space.tapMin, height: Space.tapMin)
+                                .background(.black.opacity(0.55), in: Circle())
+                                .overlay(Circle().strokeBorder(Ink.studio.opacity(0.4)))
+                        }
+                        .accessibilityLabel(camera.wrappedValue.enlarged ? "Show full body" : "Zoom in")
+                    }
+                    .foregroundStyle(Ink.studio)
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, Space.gutter)
+                    .padding(.bottom, Space.md)
+                }
             }
         }
         .containerRelativeFrame(.vertical) { height, _ in
             min(compact ? 320 : 560, max(205, height * (compact ? 0.39 : 0.49)))
         }
         .padding(.horizontal, -Space.gutter)
+        .onDisappear { portraitVisible = false }
+        .onAppear { portraitVisible = true }
         .onChange(of: selected) { zoom = nil }
     }
 }

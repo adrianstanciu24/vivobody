@@ -13,136 +13,123 @@ struct ExerciseInstructionsScreen: View {
     let exerciseName: String
     let execution: ExecutionInstructions?
 
+    let demonstration: Demonstration?
+    let involvement: Muscle.Involvement?
+    @State private var showingTechnique = false
+
     init(item: ExerciseCatalogItem) {
         exerciseName = item.name
         execution = item.execution
+        demonstration = item.catalogID.flatMap(Demonstration.init(rawValue:))
+        involvement = demonstration == nil ? nil : item.muscleInvolvement
     }
 
     init(exerciseName: String, execution: ExecutionInstructions) {
         self.exerciseName = exerciseName
         self.execution = execution
+        demonstration = nil
+        involvement = nil
+    }
+
+    private var steps: [(title: String, text: String, id: String)] {
+        guard let execution else { return [] }
+        var rows = [
+            ("Starting position", execution.startingPosition, "starting-position"),
+            ("Movement", execution.movement, "movement"),
+            ("Endpoint", execution.endpoint, "endpoint"),
+        ]
+        if let phase = execution.returnPhase {
+            rows.append(("Return", phase, "return"))
+        }
+        rows.append(("Keep controlled", execution.controlledJoints, "controlled-joints"))
+        rows.append(("Support and posture", execution.supportAndPosture, "support-posture"))
+        if let side = execution.sideOrDirection {
+            rows.append(("Sides and direction", side, "side-direction"))
+        }
+        return rows
     }
 
     var body: some View {
+        if let demonstration, let involvement, execution != nil {
+            MovementDemo(movement: demonstration, involvement: involvement, showingTechnique: $showingTechnique)
+                .navigationTitle(exerciseName)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .tabBar)
+                .toolbarBackground(.hidden, for: .navigationBar)
+                .sheet(isPresented: $showingTechnique) {
+                    NavigationStack {
+                        instructions
+                            .toolbar {
+                                ToolbarItem(placement: .confirmationAction) {
+                                    Button("Done") { showingTechnique = false }
+                                }
+                            }
+                    }
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                }
+        } else {
+            instructions
+        }
+    }
+
+    private var instructions: some View {
         ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: Space.section) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(exerciseName)
                     .font(Typography.display)
                     .foregroundStyle(Ink.primary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, Space.lg)
 
-                if let execution {
-                    instructionSection(
-                        title: "Starting position",
-                        body: execution.startingPosition,
-                        identifier: "exercise-execution-starting-position"
-                    )
-                    instructionSection(
-                        title: "Movement",
-                        body: execution.movement,
-                        identifier: "exercise-execution-movement"
-                    )
-                    instructionSection(
-                        title: "Endpoint",
-                        body: execution.endpoint,
-                        identifier: "exercise-execution-endpoint"
-                    )
-                    if let returnPhase = execution.returnPhase {
-                        instructionSection(
-                            title: "Return",
-                            body: returnPhase,
-                            identifier: "exercise-execution-return"
-                        )
+                ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        Text("\(String(format: "%02d", index + 1))  /  \(step.title.uppercased())")
+                            .font(Typography.metricUnit)
+                            .tracking(1)
+                            .foregroundStyle(Tint.primaryText)
+                            .accessibilityLabel(step.title)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(step.text)
+                            .font(Typography.body)
+                            .foregroundStyle(Ink.primary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    instructionSection(
-                        title: "Keep controlled",
-                        body: execution.controlledJoints,
-                        identifier: "exercise-execution-controlled-joints"
-                    )
-                    instructionSection(
-                        title: "Support and posture",
-                        body: execution.supportAndPosture,
-                        identifier: "exercise-execution-support-posture"
-                    )
-                    compensationsSection(execution.disqualifyingCompensations)
-                    if let sideOrDirection = execution.sideOrDirection {
-                        instructionSection(
-                            title: "Sides and direction",
-                            body: sideOrDirection,
-                            identifier: "exercise-execution-side-direction"
-                        )
+                    .padding(.vertical, Space.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .top) { Surface.edge.frame(height: 0.5) }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("exercise-execution-\(step.id)")
+                }
+
+                if let execution, !execution.disqualifyingCompensations.isEmpty {
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        Label("COMMON MISTAKES", systemImage: "exclamationmark.triangle")
+                            .font(Typography.metricUnit)
+                            .tracking(1)
+                            .foregroundStyle(Tint.primaryText)
+                        ForEach(execution.disqualifyingCompensations, id: \.self) { compensation in
+                            Text(compensation)
+                                .font(Typography.body)
+                                .foregroundStyle(Ink.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .padding(.vertical, Space.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .top) { Surface.edge.frame(height: 0.5) }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("exercise-execution-compensations")
                 }
             }
             .padding(.top, Space.sm)
             .padding(.bottom, Space.section)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
         .scrollBounceBehavior(.basedOnSize, axes: .vertical)
         .screenBackground()
         .navigationTitle("How to perform")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func instructionSection(
-        title: String,
-        body: String,
-        identifier: String
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            Text(title)
-                .font(Typography.title)
-                .foregroundStyle(Tint.primaryText)
-                .accessibilityAddTraits(.isHeader)
-
-            Text(body)
-                .font(Typography.body)
-                .foregroundStyle(Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(Space.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(identifier)
-    }
-
-    private func compensationsSection(_ compensations: [String]) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(spacing: Space.xs) {
-                PulsingWarningIcon()
-
-                Text("Compensations")
-            }
-            .font(Typography.title)
-            .foregroundStyle(Tint.primaryText)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Warning: Compensations")
-            .accessibilityAddTraits(.isHeader)
-
-            ForEach(compensations, id: \.self) { compensation in
-                Text(compensation)
-                    .font(Typography.body)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(Space.xl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentCard()
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("exercise-execution-compensations")
-    }
-}
-
-private struct PulsingWarningIcon: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        Image(systemName: "exclamationmark.triangle.fill")
-            .symbolEffect(.breathe, isActive: !reduceMotion)
-            .accessibilityHidden(true)
     }
 }
 

@@ -1,0 +1,158 @@
+{
+  "name": "exercise-demo-curl",
+  "launch": {
+    "reset": true,
+    "tab": "library",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "Dumbbell Curl"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Dumbbell Curl,"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Dumbbell Curl,"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-how-to-perform"
+        },
+        "direction": "up"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "label": "Play demonstration"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "exercise-demo-cue",
+            "labelContains": "by your sides"
+          },
+          {
+            "identifier": "exercise-demo-technique"
+          }
+        ],
+        "forbidden": [
+          {
+            "identifier": "exercise-execution-starting-position"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Playback speed"
+      }
+    },
+    {
+      "tap": {
+        "label": "Play demonstration"
+      }
+    },
+    {
+      "wait": {
+        "label": "Pause demonstration"
+      }
+    },
+    {
+      "tap": {
+        "label": "Pause demonstration"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-execution-compensations"
+        },
+        "direction": "up"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "exercise-execution-compensations",
+            "labelContains": "Swinging"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Done"
+      }
+    },
+    {
+      "wait": {
+        "label": "Play demonstration"
+      }
+    }
+  ],
+  "required": [
+    {
+      "label": "Play demonstration"
+    },
+    {
+      "identifier": "exercise-demo-cue"
+    },
+    {
+      "identifier": "exercise-demo-technique"
+    }
+  ],
+  "forbidden": [
+    {
+      "identifier": "exercise-execution-starting-position"
+    }
+  ]
+}

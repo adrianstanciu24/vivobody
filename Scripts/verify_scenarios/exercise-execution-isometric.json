@@ -6,15 +6,9 @@
   },
   "steps": [
     { "wait": { "identifier": "libraryFilters" } },
-    {
-      "scrollTo": {
-        "selector": {
-          "labelRegex": "^Side Plank,"
-        },
-        "direction": "up",
-        "maxSwipes": 40
-      }
-    },
+    { "tap": { "role": "AXTextField", "value": "Search exercises" } },
+    { "typeText": "Side Plank" },
+    { "wait": { "labelRegex": "^Side Plank," } },
     {
       "tap": {
         "labelRegex": "^Side Plank,"
@@ -22,7 +16,7 @@
     },
     {
       "wait": {
-        "label": "Movement"
+        "label": "STRENGTH · HOLD"
       }
     },
     {
