@@ -9,31 +9,38 @@
   },
   "steps": [
     {
-      "scrollTo": {
-        "selector": {
-          "labelRegex": "^Low-Handle Trap-Bar Deadlift,.*Trap Bar"
-        },
-        "direction": "up",
-        "maxSwipes": 24
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "labelRegex": "^Low-Handle Trap-Bar Deadlift,.*Trap Bar"
-          }
-        ]
-      }
-    },
-    {
-      "tap": {
-        "labelRegex": "^Low-Handle Trap-Bar Deadlift,.*Trap Bar"
+      "wait": {
+        "identifier": "libraryFilters"
       }
     },
     {
       "wait": {
-        "label": "Movement"
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "Low-Handle Trap-Bar Deadlift"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Low-Handle Trap-Bar Deadlift,"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Low-Handle Trap-Bar Deadlift,"
+      }
+    },
+    {
+      "wait": {
+        "label": "STRENGTH · REPS"
       }
     },
     {
@@ -43,27 +50,54 @@
             "label": "Low-Handle Trap-Bar Deadlift"
           },
           {
-            "labelContains": "Muscles used by Low-Handle Trap-Bar Deadlift"
+            "label": "Muscles used"
           }
-        ]
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "labelContains": "Primary, Vasti · Glute Max"
-        },
-        "direction": "up"
+        ],
+        "forbidden": []
       }
     },
     {
       "assert": {
         "required": [
           {
-            "labelContains": "Primary, Vasti · Glute Max"
+            "identifier": "exercise-muscle-summary",
+            "labelContains": "Vasti"
           },
           {
-            "labelContains": "Secondary, Rectus Femoris · Gastrocnemius · Soleus"
+            "identifier": "exercise-muscle-summary",
+            "labelContains": "Glute Max"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-muscle-summary"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Vasti"
+          },
+          {
+            "label": "Glute Max"
+          },
+          {
+            "label": "Rectus Femoris"
+          },
+          {
+            "label": "Gastrocnemius"
+          },
+          {
+            "label": "Soleus"
           }
         ]
       }
@@ -71,7 +105,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Finger Flexors · Triceps · Abs · Obliques · Biceps Femoris · Medial Hamstrings"
+          "label": "Medial Hamstrings"
         },
         "direction": "up"
       }
@@ -80,9 +114,37 @@
       "assert": {
         "required": [
           {
-            "labelContains": "Finger Flexors · Triceps · Abs · Obliques · Biceps Femoris · Medial Hamstrings"
+            "label": "Finger Flexors"
+          },
+          {
+            "label": "Triceps"
+          },
+          {
+            "label": "Abs"
+          },
+          {
+            "label": "Obliques"
+          },
+          {
+            "label": "Biceps Femoris"
+          },
+          {
+            "label": "Medial Hamstrings"
           }
         ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-muscle-summary"
+        },
+        "direction": "down"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-muscle-summary"
       }
     },
     {
@@ -94,8 +156,35 @@
       }
     },
     {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {

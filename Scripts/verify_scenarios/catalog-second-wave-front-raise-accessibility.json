@@ -38,7 +38,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelRegex": "^Two-Dumbbell Front Raise,"
+          "labelRegex": "^Front Raise,"
         },
         "direction": "up",
         "maxSwipes": 65
@@ -46,7 +46,7 @@
     },
     {
       "tap": {
-        "labelRegex": "^Two-Dumbbell Front Raise,"
+        "labelRegex": "^Front Raise,"
       }
     },
     {
@@ -58,10 +58,13 @@
       "assert": {
         "required": [
           {
-            "label": "Two-Dumbbell Front Raise"
+            "label": "Front Raise"
           },
           {
-            "labelContains": "Muscles used by Two-Dumbbell Front Raise"
+            "label": "Muscles used"
+          },
+          {
+            "labelContains": "Front Delts"
           }
         ]
       }
@@ -76,8 +79,32 @@
       }
     },
     {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-execution-starting-position"
+        },
+        "direction": "up"
       }
     },
     {

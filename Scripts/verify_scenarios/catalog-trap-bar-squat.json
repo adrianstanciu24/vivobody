@@ -10,27 +10,32 @@
   "steps": [
     {
       "wait": {
-        "role": "AXTextField",
-        "value": "Search exercises"
+        "identifier": "libraryFilters"
       }
-    },
-    {
-      "tap": {
-        "role": "AXTextField",
-        "value": "Search exercises"
-      }
-    },
-    {
-      "typeText": "trap bar squat"
     },
     {
       "wait": {
-        "labelRegex": "^Trap-Bar Squat, Trap Bar"
+        "role": "AXTextField",
+        "value": "Search exercises"
       }
     },
     {
       "tap": {
-        "labelRegex": "^Trap-Bar Squat, Trap Bar"
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "Trap-Bar Squat"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Trap-Bar Squat,"
+      }
+    },
+    {
+      "tap": {
+        "labelRegex": "^Trap-Bar Squat,"
       }
     },
     {
@@ -45,12 +50,52 @@
             "label": "Trap-Bar Squat"
           },
           {
-            "labelContains": "Muscles used by Trap-Bar Squat"
+            "label": "Muscles used"
           }
         ],
         "forbidden": [
           {
-            "labelContains": "Muscles used by Low-Handle Trap-Bar Deadlift"
+            "label": "Low-Handle Trap-Bar Deadlift"
+          }
+        ]
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "identifier": "exercise-muscle-summary",
+            "labelContains": "Vasti"
+          },
+          {
+            "identifier": "exercise-muscle-summary",
+            "labelContains": "Glute Max"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-muscle-summary"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Vasti"
+          },
+          {
+            "label": "Glute Max"
+          },
+          {
+            "label": "Rectus Femoris"
           }
         ]
       }
@@ -58,21 +103,14 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Primary, Vasti · Glute Max"
+          "identifier": "exercise-muscle-summary"
         },
-        "direction": "up"
+        "direction": "down"
       }
     },
     {
-      "assert": {
-        "required": [
-          {
-            "labelContains": "Primary, Vasti · Glute Max"
-          },
-          {
-            "labelContains": "Secondary, Rectus Femoris"
-          }
-        ]
+      "tap": {
+        "identifier": "exercise-muscle-summary"
       }
     },
     {
@@ -84,8 +122,35 @@
       }
     },
     {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {

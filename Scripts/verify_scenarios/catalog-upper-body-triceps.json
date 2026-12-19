@@ -1,7 +1,7 @@
 {
   "name": "catalog-upper-body-triceps",
   "launch": {
-    "reset": false,
+    "reset": true,
     "tab": "library",
     "arguments": [
       "--static-body"
@@ -59,7 +59,7 @@
             "label": "Overhead Rope Cable Triceps Extension"
           },
           {
-            "labelContains": "Muscles used by Overhead Rope Cable Triceps Extension"
+            "label": "Muscles used"
           }
         ]
       }
@@ -158,7 +158,7 @@
             "label": "Two-Handed Dumbbell Overhead Triceps Extension"
           },
           {
-            "labelContains": "Muscles used by Two-Handed Dumbbell Overhead Triceps Extension"
+            "label": "Muscles used"
           }
         ]
       }
@@ -181,6 +181,16 @@
     {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
       }
     },
     {

@@ -49,7 +49,7 @@
     },
     {
       "wait": {
-        "label": "STRENGTH \u00b7 REPS"
+        "label": "STRENGTH · REPS"
       }
     },
     {
@@ -59,7 +59,7 @@
             "label": "Cable Rear-Delt Fly"
           },
           {
-            "labelContains": "Muscles used by Cable Rear-Delt Fly"
+            "label": "Muscles used"
           }
         ]
       }
@@ -148,7 +148,7 @@
     },
     {
       "wait": {
-        "label": "STRENGTH \u00b7 REPS"
+        "label": "STRENGTH · REPS"
       }
     },
     {
@@ -158,7 +158,7 @@
             "label": "Bent-Over Dumbbell Reverse Fly"
           },
           {
-            "labelContains": "Muscles used by Bent-Over Dumbbell Reverse Fly"
+            "label": "Muscles used"
           }
         ]
       }
@@ -181,6 +181,27 @@
     {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {

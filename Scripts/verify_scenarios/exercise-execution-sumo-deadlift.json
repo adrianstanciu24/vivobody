@@ -9,12 +9,28 @@
   },
   "steps": [
     {
-      "scrollTo": {
-        "selector": {
-          "labelRegex": "^Dead-Stop Barbell Sumo Deadlift,"
-        },
-        "direction": "up",
-        "maxSwipes": 24
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "Dead-Stop Barbell Sumo Deadlift"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Dead-Stop Barbell Sumo Deadlift,"
       }
     },
     {
@@ -24,7 +40,7 @@
     },
     {
       "wait": {
-        "label": "Movement"
+        "label": "STRENGTH · REPS"
       }
     },
     {
@@ -34,27 +50,57 @@
             "label": "Dead-Stop Barbell Sumo Deadlift"
           },
           {
-            "labelContains": "Muscles used by Dead-Stop Barbell Sumo Deadlift"
+            "label": "Muscles used"
           }
-        ]
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "labelContains": "Primary, Vasti · Glute Max"
-        },
-        "direction": "up"
+        ],
+        "forbidden": []
       }
     },
     {
       "assert": {
         "required": [
           {
-            "labelContains": "Primary, Vasti · Glute Max"
+            "identifier": "exercise-muscle-summary",
+            "labelContains": "Vasti"
           },
           {
-            "labelContains": "Secondary, Rectus Femoris · Gastrocnemius · Soleus"
+            "identifier": "exercise-muscle-summary",
+            "labelContains": "Glute Max"
+          }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-muscle-summary"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Vasti"
+          },
+          {
+            "label": "Glute Max"
+          },
+          {
+            "label": "Rectus Femoris"
+          },
+          {
+            "label": "Gastrocnemius"
+          },
+          {
+            "label": "Soleus"
+          },
+          {
+            "label": "Adductor Magnus"
           }
         ]
       }
@@ -62,7 +108,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Biceps Femoris · Medial Hamstrings · Glute Med · Adductor Magnus · Tibialis Anterior"
+          "label": "Tibialis Anterior"
         },
         "direction": "up"
       }
@@ -71,9 +117,31 @@
       "assert": {
         "required": [
           {
-            "labelContains": "Biceps Femoris · Medial Hamstrings · Glute Med · Adductor Magnus · Tibialis Anterior"
+            "label": "Biceps Femoris"
+          },
+          {
+            "label": "Medial Hamstrings"
+          },
+          {
+            "label": "Glute Med"
+          },
+          {
+            "label": "Tibialis Anterior"
           }
         ]
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-muscle-summary"
+        },
+        "direction": "down"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-muscle-summary"
       }
     },
     {
@@ -85,8 +153,35 @@
       }
     },
     {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {

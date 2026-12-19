@@ -9,12 +9,28 @@
   },
   "steps": [
     {
-      "scrollTo": {
-        "selector": {
-          "labelRegex": "^Conventional Barbell Deadlift,"
-        },
-        "direction": "up",
-        "maxSwipes": 24
+      "wait": {
+        "identifier": "libraryFilters"
+      }
+    },
+    {
+      "wait": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "tap": {
+        "role": "AXTextField",
+        "value": "Search exercises"
+      }
+    },
+    {
+      "typeText": "Conventional Barbell Deadlift"
+    },
+    {
+      "wait": {
+        "labelRegex": "^Conventional Barbell Deadlift,"
       }
     },
     {
@@ -24,7 +40,20 @@
     },
     {
       "wait": {
-        "label": "Movement"
+        "label": "STRENGTH · REPS"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          {
+            "label": "Conventional Barbell Deadlift"
+          },
+          {
+            "label": "Muscles used"
+          }
+        ],
+        "forbidden": []
       }
     },
     {
@@ -36,8 +65,35 @@
       }
     },
     {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {

@@ -22,8 +22,26 @@ struct MovementDemo: View {
     @State private var rotation = 0.0
     private var angle: Double {
         switch movement {
-        case .squat, .pushUp, .romanianDeadlift, .row, .walkingLunge, .pushdown: 1.10
-        case .benchPress, .hipThrust: 1.22
+        case .smithSquat, .smithRow, .seatedSmith, .barShrug, .preacher, .ezCurl: 0.94
+        case .seatedBar: 0.31
+        case .shrug: 2.62
+        case .declineSmith, .declineBar, .smithBench, .smithIncline: 0.74
+        case .declineDumbbell, .skullCrusher, .barPullover, .dumbbellPullover, .overheadExtension,
+             .wristCurl, .reverseWrist, .straightPulldown, .cableRow, .hangingLeg, .hangingKnee: 1.23
+        case .wideCableRow, .scapular: 2.55
+        case .ropeCurl, .uprightRow: 0.96
+        case .squat, .pushUp, .romanianDeadlift, .row, .walkingLunge, .pushdown, .handsElevated, .feetElevated,
+             .kneePushUp, .frontRaise, .cableCurl, .reverseCableCurl: 1.10
+        case .hipThrust, .dumbbellBench, .inclineDumbbell, .neutralBench, .floorDumbbell: 1.22
+        case .benchPress, .inclineBench, .closeBench, .floorBar: 0.69
+        case .barRow, .underhandRow, .barOverhead, .barCurl, .backSquat, .frontSquat, .goodMorning,
+             .wideRow, .deadlift, .stiffLeg, .goblet: 0.93
+        case .wheel, .barRollout, .sitUp, .calfRaise, .bridge, .curlUp, .reverseCrunch, .ballSitUp: 1.27
+        case .barBridge: 0.76
+        case .flatFly: 0.51
+        case .supportedRow: 1.97
+        case .proneFly, .supportedWideRow: .pi
+        case .reverseFly: 0.40
         case .lateralRaise: 0.22
         default: 0.68
         }
@@ -37,8 +55,8 @@ struct MovementDemo: View {
     var body: some View {
         VStack(spacing: 0) {
             TimelineView(.animation(minimumInterval: 1 / 60, paused: !playing)) { time in
-                let stride = (seconds(at: time.date) / 4).truncatingRemainder(dividingBy: 2)
-                let phase = stride.truncatingRemainder(dividingBy: 1)
+                let stride = (seconds(at: time.date) / movement.duration).truncatingRemainder(dividingBy: 2)
+                let phase = movement.phase(at: stride.truncatingRemainder(dividingBy: 1))
                 VStack(spacing: Space.md) {
                     GeometryReader { bounds in
                         MovementViewport(movement: movement, involvement: involvement,
@@ -47,7 +65,8 @@ struct MovementDemo: View {
                                          aspect: Float(bounds.size.width / max(1, bounds.size.height)))
                     }
                     .accessibilityHidden(true)
-                    cue(returning: phase >= 0.5)
+                    cue(returning: phase >= 0.5, holding: (movement == .bridge && phase == 0.5)
+                        || (movement.hangingRaise && (phase == 0.5 || phase == 1)))
                 }
             }
             controls
@@ -120,17 +139,17 @@ struct MovementDemo: View {
         }
     }
 
-    private func cue(returning: Bool) -> some View {
+    private func cue(returning: Bool, holding: Bool) -> some View {
         let cues = movement.cues
         return VStack(spacing: Space.xs) {
-            Text(returning ? cues.back.phase : cues.out.phase)
+            Text(holding ? "HOLD" : returning ? cues.back.phase : cues.out.phase)
                 .font(Typography.panelLegend)
                 .tracking(Typography.panelLegendTracking)
                 .foregroundStyle(Tint.primaryText)
             // Reserve the taller cue's height so the camera never jumps mid-rep.
             ZStack {
                 Text(cues.out.text).opacity(returning ? 0 : 1).accessibilityHidden(returning)
-                Text(cues.back.text).opacity(returning ? 1 : 0).accessibilityHidden(!returning)
+                Text(holding ? "Hold for one second." : cues.back.text).opacity(returning ? 1 : 0).accessibilityHidden(!returning)
             }
             .font(Typography.headline)
             .foregroundStyle(Ink.primary)
@@ -188,13 +207,49 @@ struct MovementDemo: View {
 }
 
 private extension Demonstration {
+    var duration: Double {
+        switch self {
+        case .ezCurl, .preacher: 3
+        case .hangingKnee, .hangingLeg: 6
+        case .sitUp, .bridge, .ballSitUp: 5
+        case .sumo, .trapLow, .trapHigh: 4.5
+        default: 4
+        }
+    }
+
+    func phase(at fraction: Double) -> Double {
+        let seconds = fraction * duration
+        switch self {
+        case .preacher:
+            return seconds < 1 ? seconds / 2 : 0.5 + (seconds - 1) / 4
+        case .hangingKnee, .hangingLeg:
+            return seconds < 2 ? seconds / 4 : min(1, max(0.5, (seconds - 1) / 4))
+        case .scapular:
+            return seconds < 1.9 ? seconds / 3.8 : max(0.5, (seconds - 0.2) / 3.8)
+        case .bridge:
+            return seconds < 2 ? seconds / 4 : max(0.5, (seconds - 1) / 4)
+        case .sitUp:
+            return seconds < 2 ? seconds / 4 : 0.5 + (seconds - 2) / 6
+        case .sumo:
+            return seconds < 1.5 ? seconds / 3 : min(1, 0.5 + (seconds - 1.5) / 4.5)
+        case .trapLow, .trapHigh:
+            return min(1, seconds / 4)
+        default:
+            return fraction
+        }
+    }
+
     /// Illustrative effort envelopes, not measured EMG. The catalog's role
     /// colors retain the distinction between prime movers and assists.
     func activation(phase: Float) -> Float {
         let peak: Float = switch self {
-        case .squat, .pushUp, .romanianDeadlift, .walkingLunge, .benchPress: 0.60
-        case .curl, .pullUp, .row, .lateralRaise, .hipThrust, .pushdown: 0.46
-        case .press, .overheadPress: 0.38
+        case .smithSquat, .smithBench, .smithIncline, .skullCrusher, .dip, .ringDip, .barPullover, .dumbbellPullover: 0.60
+        case .squat, .pushUp, .romanianDeadlift, .walkingLunge, .benchPress, .closeBench, .inclineBench,
+             .floorBar, .floorDumbbell, .handsElevated, .feetElevated, .kneePushUp, .frontSquat, .backSquat,
+             .goblet, .goodMorning, .wheel, .barRollout, .flatFly, .ballSitUp: 0.60
+        case .deadlift, .stiffLeg, .sumo, .trapLow, .trapHigh, .trapSquat: 0.23
+        case .press, .overheadPress, .barOverhead, .dumbbellBench, .neutralBench, .inclineDumbbell: 0.38
+        default: 0.46
         }
         let t = phase < peak ? phase / peak : (1 - phase) / (1 - peak)
         return 0.14 + 0.86 * t * t * (3 - 2 * t)
@@ -204,6 +259,66 @@ private extension Demonstration {
 
     var cues: (out: Cue, back: Cue) {
         switch self {
+        case .declineBar:
+            (("PRESS", "Press from the lower chest."), ("LOWER", "Return toward your lower chest."))
+        case .declineDumbbell:
+            (("PRESS", "Press up and slightly inward."), ("LOWER", "Keep your forearms under the weights."))
+        case .declineSmith:
+            (("PRESS", "Guide the bar up the rails."), ("LOWER", "Keep your legs secured."))
+        case .smithBench:
+            (("LOWER", "Follow the rails to your lower chest."), ("PRESS", "Keep both shoulders on the bench."))
+        case .smithIncline:
+            (("LOWER", "Guide the bar to your upper chest."), ("PRESS", "Keep your shoulders supported."))
+        case .seatedDumbbell:
+            (("PRESS", "Press up with palms forward."), ("LOWER", "Return to shoulder height."))
+        case .seatedBar:
+            (("PRESS", "Clear your face before pressing overhead."), ("LOWER", "Return to your upper chest."))
+        case .seatedSmith:
+            (("PRESS", "Press straight up along the rails."), ("LOWER", "Keep your feet planted."))
+        case .smithSquat:
+            (("LOWER", "Bend until your thighs are parallel."), ("STAND", "Keep your feet under the bar."))
+        case .smithRow:
+            (("ROW", "Pull along the rails to your lower ribs."), ("LOWER", "Keep your hinge still."))
+        case .barPullover:
+            (("LOWER", "Reach behind your head with soft elbows."), ("RETURN", "Keep the elbow angle fixed."))
+        case .dumbbellPullover:
+            (("LOWER", "Lower one dumbbell behind your head."), ("RETURN", "Keep your back against the bench."))
+        case .overheadExtension:
+            (("EXTEND", "Straighten both elbows above your head."), ("LOWER", "Keep your upper arms still."))
+        case .skullCrusher:
+            (("LOWER", "Bend the elbows toward your forehead."), ("EXTEND", "Keep your upper arms vertical."))
+        case .ezCurl:
+            (("CURL", "Curl both angled grips together."), ("LOWER", "Keep your trunk still."))
+        case .preacher:
+            (("CURL", "Keep both upper arms on the pad."), ("LOWER", "Take two seconds to lower."))
+        case .reverseWrist:
+            (("LIFT", "Lift the backs of your hands."), ("LOWER", "Keep your palms down."))
+        case .wristCurl:
+            (("CURL", "Curl both palms upward."), ("LOWER", "Keep your forearms on the bench."))
+        case .shrug:
+            (("SHRUG", "Lift both shoulders with straight elbows."), ("LOWER", "Hold your split stance."))
+        case .barShrug:
+            (("SHRUG", "Raise your shoulders straight up."), ("LOWER", "Keep the bar in front of your thighs."))
+        case .scapular:
+            (("PULL", "Draw your shoulders down and back."), ("RELEASE", "Keep your elbows straight."))
+        case .hangingKnee:
+            (("RAISE", "Bend your hips and knees to 90 degrees."), ("LOWER", "Straighten both legs without swinging."))
+        case .hangingLeg:
+            (("RAISE", "Raise both straight legs to hip height."), ("LOWER", "Keep your knees straight."))
+        case .dip:
+            (("LOWER", "Bend both elbows without swinging."), ("PRESS", "Push down on the bars."))
+        case .ringDip:
+            (("LOWER", "Keep both rings beside your torso."), ("PRESS", "Straighten your elbows without kicking."))
+        case .ropeCurl:
+            (("CURL", "Keep your palms facing inward."), ("LOWER", "Keep your arms by your sides."))
+        case .uprightRow:
+            (("ROW", "Lead with elbows to shoulder height."), ("LOWER", "Avoid shrugging your shoulders."))
+        case .straightPulldown:
+            (("PULL", "Sweep the bar down to your thighs."), ("RETURN", "Keep the same elbow angle."))
+        case .cableRow:
+            (("ROW", "Pull the narrow grip to your lower ribs."), ("RETURN", "Keep your torso upright."))
+        case .wideCableRow:
+            (("ROW", "Pull to your upper chest with wide elbows."), ("RETURN", "Let your shoulder blades move forward."))
         case .press:
             (("PRESS", "Keep your back against the pad."), ("RETURN", "Bring the handles back slowly."))
         case .curl:
@@ -230,6 +345,92 @@ private extension Demonstration {
             (("EXTEND", "Keep your upper arms still."), ("RETURN", "Bend your elbows under control."))
         case .walkingLunge:
             (("LOWER", "Track your front knee over your foot."), ("STEP", "Drive through your lead foot and step through."))
+        case .hammerCurl:
+            (("CURL", "Keep your palms facing inward."), ("LOWER", "Straighten both arms together."))
+        case .frontRaise:
+            (("RAISE", "Lift forward to shoulder height."), ("LOWER", "Keep your torso still."))
+        case .chinUp:
+            (("PULL", "Keep palms toward you and clear the bar."), ("LOWER", "Return to a full hang."))
+        case .handsElevated:
+            (("LOWER", "Bring your chest toward the platform."), ("PRESS", "Push the platform away."))
+        case .feetElevated:
+            (("LOWER", "Keep your feet on the platform."), ("PRESS", "Lift your body as one unit."))
+        case .kneePushUp:
+            (("LOWER", "Stay straight from knees to shoulders."), ("PRESS", "Push through both hands."))
+        case .barCurl, .cableCurl:
+            (("CURL", "Keep your palms up and elbows still."), ("LOWER", "Lower the bar under control."))
+        case .reverseCableCurl:
+            (("CURL", "Keep your palms down and wrists straight."), ("LOWER", "Keep both elbows by your sides."))
+        case .barRow:
+            (("ROW", "Pull the bar toward your lower ribs."), ("LOWER", "Keep your hinge steady."))
+        case .underhandRow:
+            (("ROW", "Keep your elbows tucked and palms forward."), ("LOWER", "Hold your torso angle."))
+        case .barOverhead:
+            (("PRESS", "Clear your face and stack the bar overhead."), ("LOWER", "Return the bar to your upper chest."))
+        case .ropePushdown:
+            (("EXTEND", "Press the rope down without leaning."), ("RETURN", "Keep your upper arms still."))
+        case .closeBench:
+            (("LOWER", "Keep your narrow grip as the bar touches your chest."), ("PRESS", "Press without bouncing."))
+        case .inclineBench:
+            (("LOWER", "Guide the bar to your upper chest."), ("PRESS", "Keep your shoulders against the bench."))
+        case .dumbbellBench:
+            (("PRESS", "Keep each forearm under its weight."), ("LOWER", "Lower beside your chest."))
+        case .neutralBench:
+            (("PRESS", "Keep your palms facing each other."), ("LOWER", "Keep your elbows close."))
+        case .inclineDumbbell:
+            (("PRESS", "Press upward and slightly inward."), ("LOWER", "Return beside your upper chest."))
+        case .floorBar, .floorDumbbell:
+            (("LOWER", "Let your upper arms touch the floor."), ("PRESS", "Press without bouncing."))
+        case .backSquat:
+            (("LOWER", "Keep the bar across your upper back."), ("STAND", "Drive through both feet."))
+        case .frontSquat:
+            (("LOWER", "Keep your elbows high."), ("STAND", "Keep the bar on your shoulders."))
+        case .goblet:
+            (("LOWER", "Cup the weight at your chest."), ("STAND", "Keep the dumbbell upright."))
+        case .goodMorning:
+            (("HINGE", "Move your hips back with soft knees."), ("STAND", "Bring your torso upright."))
+        case .deadlift:
+            (("LIFT", "Straighten hips and knees together."), ("LOWER", "Return the plates to the floor."))
+        case .sumo:
+            (("LIFT", "Drive up with your arms inside your knees."), ("RESET", "Let the bar settle before lifting."))
+        case .stiffLeg:
+            (("LIFT", "Extend your hips with straight knees."), ("HINGE", "Lower slowly to the floor."))
+        case .trapSquat:
+            (("STAND", "Keep your chest up inside the frame."), ("LOWER", "Sit down until the plates touch."))
+        case .trapLow:
+            (("LIFT", "Drive through both feet with straight arms."), ("RESET", "Set the low handles down under control."))
+        case .trapHigh:
+            (("LIFT", "Stand tall using the raised handles."), ("RESET", "Return the plates to the platform."))
+        case .calfRaise:
+            (("RISE", "Lift both heels with straight knees."), ("LOWER", "Keep both forefeet on the step."))
+        case .reverseFly:
+            (("RAISE", "Sweep your arms out with soft elbows."), ("LOWER", "Keep the same elbow bend."))
+        case .wideRow:
+            (("ROW", "Lead with wide elbows toward your upper chest."), ("LOWER", "Keep your torso steady."))
+        case .wheel, .barRollout:
+            (("ROLL OUT", "Reach forward without arching your back."), ("RETURN", "Pull back with your knees planted."))
+        case .sitUp:
+            (("SIT UP", "Reach toward the ceiling with straight arms."), ("LOWER", "Take three seconds to lie back."))
+        case .bridge:
+            (("LIFT", "Press through both feet without straightening your knees."), ("LOWER", "Lower your hips over two seconds."))
+        case .barBridge:
+            (("LIFT", "Raise the padded bar with your hips."), ("LOWER", "Keep your upper back down until the plates touch."))
+        case .curlUp:
+            (("CURL", "Lift your upper back about 30 degrees."), ("LOWER", "Keep your pelvis still as you uncurl."))
+        case .reverseCrunch:
+            (("CURL", "Roll your pelvis toward your ribs."), ("LOWER", "Keep your knees bent at 90 degrees."))
+        case .ballSitUp:
+            (("LOWER", "Hug the ball against your chest."), ("SIT UP", "Keep both legs straight and together."))
+        case .flatFly:
+            (("OPEN", "Open your arms to shoulder height."), ("SWEEP", "Bring the weights together without pressing."))
+        case .proneFly:
+            (("RAISE", "Sweep both arms out at shoulder height."), ("LOWER", "Keep the bend in your elbows fixed."))
+        case .supportedRow:
+            (("ROW", "Pull your elbows toward your waist."), ("LOWER", "Keep your chest against the pad."))
+        case .supportedWideRow:
+            (("ROW", "Lead with wide elbows and squeeze your shoulder blades."), ("LOWER", "Keep your forearms beneath your elbows."))
+        case .inclineCurl:
+            (("CURL", "Keep your upper arms behind your torso."), ("LOWER", "Lower both weights with palms up."))
         }
     }
 }
@@ -311,17 +512,51 @@ private final class MovementStudio {
 
     func update(_ progress: Float, phase: Float, angle: Float, aspect: Float) {
         let (target, halfHeight, halfWidth, elevation): (Point3, Float, Float, Float) = switch movement {
+        case .declineBar, .declineSmith, .declineDumbbell: ([0, 0.63, -0.05], 0.96, 1.23, 0.29)
+        case .smithBench, .smithIncline: ([0, 0.72, -0.04], 1.03, 1.18, 0.26)
+        case .seatedSmith, .seatedBar, .seatedDumbbell, .overheadExtension:
+            ([0, 0.85, 0.08], 1.04, movement == .seatedDumbbell || movement == .overheadExtension ? 0.66 : 0.96, 0.10)
+        case .barPullover, .dumbbellPullover, .skullCrusher: ([0, 0.56, -0.16], 0.92, 1.22, 0.32)
+        case .wristCurl, .reverseWrist: ([0, 0.49, 0.45], 0.84, 0.99, 0.43)
+        case .preacher: ([0, 0.66, 0.20], 0.86, 0.96, 0.16)
+        case .ezCurl, .barShrug, .smithSquat, .smithRow: ([0, 0.88, 0.07], 1.12, 0.99, 0.12)
+        case .dip, .ringDip: ([0, 1.14, 0], 1.27, 0.72, 0.11)
+        case .scapular, .hangingKnee, .hangingLeg: ([0, 1.16, movement.hangingRaise ? 0.28 : 0], 1.26, 0.87, 0.06)
+        case .ropeCurl, .uprightRow, .straightPulldown: ([0, 1.04, 0.39], 1.24, 0.85, 0.065)
+        case .cableRow, .wideCableRow: ([0, 0.76, 0.15], 1.02, 0.99, 0.16)
         case .press: ([0, 0.68, 0.105], 0.79, 0.69, 0.065)
         case .pushUp: ([0, 0.32, -0.08], 0.65, 1.01, 0.28)
-        case .pullUp: ([0, 1.20, 0], 1.27, 0.71, 0.035)
+        case .pullUp, .chinUp: ([0, 1.20, 0], 1.27, 0.71, 0.035)
+        case .kneePushUp: ([0, 0.31, -0.06], 0.68, 0.99, 0.25)
+        case .handsElevated, .feetElevated: ([0, 0.44, -0.16], 0.87, 1.09, 0.22)
+        case .frontRaise: ([0, 0.91, 0.20], 1.04, 0.70, 0.055)
+        case .barRow, .underhandRow: ([0, 0.74, 0.04], 0.91, 1.01, 0.15)
+        case .barCurl: ([0, 0.90, 0.10], 1.05, 1.01, 0.065)
+        case .barOverhead: ([0, 1.12, 0.035], 1.39, 1.02, 0.035)
         case .row: ([0, 0.74, 0.04], 0.87, 0.65, 0.10)
         case .lateralRaise: ([0, 0.90, 0], 1.04, 0.94, 0.06)
         case .overheadPress: ([0, 1.06, 0], 1.19, 0.61, 0.035)
-        case .benchPress: ([0, 0.52, -0.06], 0.86, 1.15, 0.32)
+        case .benchPress, .closeBench: ([0, 0.52, -0.06], 0.86, 1.15, 0.32)
+        case .inclineBench: ([0, 0.70, -0.06], 1.03, 1.15, 0.27)
+        case .dumbbellBench, .neutralBench, .inclineDumbbell: ([0, 0.61, -0.02], 0.94, 0.94, 0.28)
+        case .floorBar, .floorDumbbell: ([0, 0.34, 0.10], 0.75, 1.11, 0.32)
         case .hipThrust: ([0, 0.42, 0], 0.76, 1.01, 0.26)
-        case .pushdown: ([0, 1.04, 0.39], 1.24, 0.80, 0.065)
+        case .pushdown, .ropePushdown, .cableCurl, .reverseCableCurl: ([0, 1.04, 0.39], 1.24, 0.85, 0.065)
         case .walkingLunge: ([0, 0.86, 0.08], 1.03, 0.86, 0.075)
         case .romanianDeadlift: ([0, 0.89, 0.08], 1.06, max(0.64, 1.02 * abs(cos(angle)) + 0.15 * abs(sin(angle))), 0.065)
+        case .backSquat, .frontSquat, .goodMorning, .sumo, .deadlift, .stiffLeg, .trapLow, .trapHigh, .trapSquat:
+            ([0, 0.88, 0], 1.08, max(0.72, 1.01 * abs(cos(angle)) + 0.30 * abs(sin(angle))), 0.11)
+        case .wideRow, .reverseFly: ([0, 0.68, 0.12], 0.89, 1.04, 0.24)
+        case .wheel, .barRollout: ([0, 0.50, 0.01], 0.92, 1.21, 0.23)
+        case .sitUp: ([0, 0.65, 0], 0.88, 1.05, 0.16)
+        case .bridge, .curlUp, .reverseCrunch: ([0, 0.33, -0.04], 0.69, 0.99, 0.31)
+        case .barBridge: ([0, 0.30, 0], 0.70, 1.10, 0.48)
+        case .ballSitUp: ([0, 0.47, -0.02], 0.72, 1.02, 0.24)
+        case .flatFly: ([0, 0.62, 0], 0.95, 1.14, 0.49)
+        case .proneFly, .supportedWideRow: ([0, 0.64, -0.08], 0.96, 1.01, 0.70)
+        case .supportedRow: ([0, 0.64, -0.08], 0.89, 0.92, 0.24)
+        case .inclineCurl: ([0, 0.60, 0], 0.83, 0.82, 0.18)
+        case .calfRaise: ([0, 0.97, 0.04], 1.12, 0.56, 0.055)
         default: ([0, 0.89, 0.025], 1.025, 0.60, 0.035)
         }
         let radius = max(halfHeight, halfWidth / max(0.25, aspect)) / tan(13 * Float.pi / 180)

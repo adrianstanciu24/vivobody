@@ -59,7 +59,7 @@
             "label": "Barbell Good Morning"
           },
           {
-            "labelContains": "Muscles used by Barbell Good Morning"
+            "label": "Muscles used"
           }
         ],
         "forbidden": []
@@ -82,6 +82,27 @@
     {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 1
       }
     },
     {

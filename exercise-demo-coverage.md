@@ -8,102 +8,87 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Bilateral | Back extension | MedX Isolated Lumbar Extension | machine | `medx-isolated-lumbar-extension` |
 | Bilateral | Back extension | Roman-Chair Back Extension | other | `45-degree-roman-chair-back-extension` |
 | Bilateral | Ball circles | Swiss-Ball Stir the Pot | stabilityBall | `swiss-ball-stir-the-pot` |
-| Bilateral | Bench press | Decline Barbell Bench Press | barbell | `decline-barbell-bench-press` |
-| Bilateral | Bench press | Decline Dumbbell Bench Press | dumbbell | `decline-dumbbell-bench-press` |
-| Bilateral | Bench press | Decline Smith Machine Bench Press | machine | `decline-smith-machine-bench-press` |
-| Bilateral | Bench press | Incline Smith Machine Bench Press | machine | `incline-smith-machine-bench-press` |
-| Bilateral | Bench press | Smith Machine Bench Press | machine | `smith-machine-bench-press` |
+| Live | Bench press | Decline Barbell Bench Press | barbell | `decline-barbell-bench-press` |
+| Live | Bench press | Decline Dumbbell Bench Press | dumbbell | `decline-dumbbell-bench-press` |
+| Live | Bench press | Decline Smith Machine Bench Press | machine | `decline-smith-machine-bench-press` |
+| Live | Bench press | Incline Smith Machine Bench Press | machine | `incline-smith-machine-bench-press` |
+| Live | Bench press | Smith Machine Bench Press | machine | `smith-machine-bench-press` |
 | Bilateral | Body row | Inverted Row | bodyweight | `inverted-row` |
 | Bilateral | Body row | TRX High Row | suspensionTrainer | `trx-high-row` |
 | Bilateral | Body row | TRX Low Row | suspensionTrainer | `trx-low-row` |
 | Bilateral | Cable chest press | Standing Cable Chest Press | cable | `standing-cable-chest-press` |
-| Bilateral | Cable row | Seated Cable Row | cable | `seated-cable-row` |
+| Live | Cable row | Seated Cable Row | cable | `seated-cable-row` |
 | Bilateral | Calf raise | Leg-Press Calf Raise | machine | `leg-press-calf-raise` |
 | Bilateral | Calf raise | Seated Machine Calf Raise | machine | `bilateral-seated-thigh-pad-machine-calf-raise` |
-| Bilateral | Calf raise | Standing Dumbbell Calf Raise | dumbbell | `standing-dumbbell-calf-raise` |
 | Bilateral | Calf raise | Standing Machine Calf Raise | machine | `bilateral-standing-shoulder-pad-machine-calf-raise` |
-| Bilateral | Chest fly | Flat Dumbbell Fly | dumbbell | `flat-dumbbell-fly` |
+| Live | Chest fly | Flat Dumbbell Fly | dumbbell | `flat-dumbbell-fly` |
 | Bilateral | Chest fly | Seated Machine Chest Fly (Handles) | machine | `seated-handled-lever-machine-chest-fly` |
 | Bilateral | Chest fly | Standing Band Fly | band | `standing-band-fly` |
-| Bilateral | Curl | Incline Dumbbell Curl | dumbbell | `bilateral-incline-dumbbell-curl` |
-| Bilateral | Curl | Neutral-Grip Rope Cable Curl | cable | `neutral-rope-cable-curl` |
-| Bilateral | Curl | Standing EZ-Bar Curl | barbell | `standing-ez-bar-curl` |
+| Live | Curl | Incline Dumbbell Curl | dumbbell | `bilateral-incline-dumbbell-curl` |
+| Live | Curl | Neutral-Grip Rope Cable Curl | cable | `neutral-rope-cable-curl` |
+| Live | Curl | Standing EZ-Bar Curl | barbell | `standing-ez-bar-curl` |
 | Bilateral | Dip press | Seated Machine Dip Press | machine | `ergo-fit-vector-seated-dip-press` |
 | Bilateral | Dip | Machine-Assisted Dip | machine | `life-fitness-pro2-assisted-dip-machine` |
-| Bilateral | Dip | Parallel-Bar Dip | bodyweight | `bar-dip` |
-| Bilateral | Dip | Ring Dip | bodyweight | `ring-dip` |
+| Live | Dip | Parallel-Bar Dip | bodyweight | `bar-dip` |
+| Live | Dip | Ring Dip | bodyweight | `ring-dip` |
 | Bilateral | Dorsiflexion | Wall-Supported Tibialis Raise | bodyweight | `wall-supported-tibialis-raise` |
 | Bilateral | Fixed-bar pull | Band-Assisted Pull-Up | band | `band-assisted-pull-up` |
 | Bilateral | Fixed-bar pull | Machine-Assisted Chin-Up | machine | `assisted-chin-up-machine` |
 | Bilateral | Fixed-bar pull | Machine-Assisted Pull-Up | machine | `assisted-pull-up-machine` |
-| Bilateral | Floor pull | Conventional Barbell Deadlift | barbell | `conventional-barbell-deadlift` |
-| Bilateral | Floor pull | Dead-Stop Barbell Sumo Deadlift | barbell | `barefoot-dead-stop-sumo-barbell-deadlift` |
-| Bilateral | Floor pull | High-Handle Trap-Bar Deadlift | trapBar | `high-handle-trap-bar-deadlift` |
-| Bilateral | Floor pull | Low-Handle Trap-Bar Deadlift | trapBar | `low-handle-trap-bar-deadlift` |
-| Bilateral | Glute bridge | Barbell Glute Bridge | barbell | `barbell-glute-bridge` |
-| Bilateral | Glute bridge | Bodyweight Glute Bridge | bodyweight | `bodyweight-supine-glute-bridge-90-degrees` |
+| Live | Glute bridge | Barbell Glute Bridge | barbell | `barbell-glute-bridge` |
+| Live | Glute bridge | Bodyweight Glute Bridge | bodyweight | `bodyweight-supine-glute-bridge-90-degrees` |
 | Bilateral | Glute bridge | Life Fitness Insignia Machine Glute Bridge | machine | `life-fitness-insignia-ss-glb-glute-bridge` |
-| Bilateral | Hanging raise | Hanging Knee Raise | bodyweight | `hanging-knee-raise` |
-| Bilateral | Hanging raise | Hanging Straight-Leg Raise | bodyweight | `hanging-straight-leg-raise` |
+| Live | Hanging raise | Hanging Knee Raise | bodyweight | `hanging-knee-raise` |
+| Live | Hanging raise | Hanging Straight-Leg Raise | bodyweight | `hanging-straight-leg-raise` |
 | Bilateral | Hinged row | Landmine T-Bar Row | barbell | `landmine-t-bar-row` |
-| Bilateral | Hinged row | Smith Machine Bent-Over Row | machine | `smith-machine-bent-over-row` |
+| Live | Hinged row | Smith Machine Bent-Over Row | machine | `smith-machine-bent-over-row` |
 | Bilateral | Hip abduction | Technogym Seated Hip Abduction Machine | machine | `technogym-bilateral-seated-hip-abduction` |
 | Bilateral | Hip adduction | Technogym Seated Hip Adduction Machine | machine | `technogym-bilateral-seated-hip-adduction` |
-| Bilateral | Hip hinge | Barbell Good Morning | barbell | `barbell-good-morning` |
-| Bilateral | Hip hinge | Barbell Stiff-Leg Deadlift | barbell | `barbell-stiff-leg-deadlift` |
 | Bilateral | Hip hinge | Cable Pull-Through | cable | `cable-pull-through` |
 | Bilateral | Knee curl | Seated Leg Curl | machine | `johnson-sl160-bilateral-seated-leg-curl` |
 | Bilateral | Knee curl | TRX Hamstring Curl | suspensionTrainer | `trx-hamstring-curl` |
 | Bilateral | Knee extension | Upright Machine Leg Extension | machine | `upright-bilateral-lever-machine-leg-extension` |
-| Bilateral | Lying extension | EZ-Bar Skull Crusher | barbell | `ez-bar-skull-crusher` |
+| Live | Lying extension | EZ-Bar Skull Crusher | barbell | `ez-bar-skull-crusher` |
 | Bilateral | Machine chest press | Decline Machine Chest Press | machine | `decline-machine-chest-press` |
 | Bilateral | Machine chest press | Incline Machine Chest Press | machine | `incline-machine-chest-press` |
 | Bilateral | Machine elbow extension | Seated Machine Triceps Extension | machine | `life-fitness-pro2-seated-triceps-extension` |
 | Bilateral | Overhead extension | Overhead Rope Cable Triceps Extension | cable | `overhead-rope-cable-triceps-extension` |
-| Bilateral | Overhead extension | Two-Handed Dumbbell Overhead Triceps Extension | dumbbell | `two-handed-dumbbell-overhead-triceps-extension` |
+| Live | Overhead extension | Two-Handed Dumbbell Overhead Triceps Extension | dumbbell | `two-handed-dumbbell-overhead-triceps-extension` |
 | Bilateral | Overhead press | Machine Shoulder Press | machine | `machine-shoulder-press` |
-| Bilateral | Overhead press | Seated Barbell Overhead Press | barbell | `seated-barbell-overhead-press` |
-| Bilateral | Overhead press | Seated Dumbbell Overhead Press | dumbbell | `seated-dumbbell-overhead-press` |
-| Bilateral | Overhead press | Seated Smith Machine Overhead Press | machine | `seated-smith-machine-overhead-press` |
+| Live | Overhead press | Seated Barbell Overhead Press | barbell | `seated-barbell-overhead-press` |
+| Live | Overhead press | Seated Dumbbell Overhead Press | dumbbell | `seated-dumbbell-overhead-press` |
+| Live | Overhead press | Seated Smith Machine Overhead Press | machine | `seated-smith-machine-overhead-press` |
 | Bilateral | Pivot press | Standing Two-Hand Landmine Press | barbell | `standing-two-hand-landmine-press` |
 | Bilateral | Pulldown | Lat Pulldown | cable | `cable-lat-pulldown` |
 | Bilateral | Pulldown | Machine Lat Pulldown | machine | `machine-lat-pulldown` |
-| Bilateral | Pullover | Barbell Pullover | barbell | `barbell-pullover` |
-| Bilateral | Pullover | Dumbbell Pullover | dumbbell | `two-hand-single-dumbbell-pullover` |
+| Live | Pullover | Barbell Pullover | barbell | `barbell-pullover` |
+| Live | Pullover | Dumbbell Pullover | dumbbell | `two-hand-single-dumbbell-pullover` |
 | Bilateral | Pullover | Hammer Strength PL-PO Plate-Loaded Pullover | machine | `hammer-strength-pl-po-plate-loaded-pullover` |
 | Bilateral | Push-up | Pike Push-Up | bodyweight | `pike-push-up` |
 | Bilateral | Push-up | TRX Feet-Suspended Push-Up | suspensionTrainer | `trx-suspended-push-up` |
-| Bilateral | Rear-delt row | Chest-Supported Dumbbell Rear-Delt Row | dumbbell | `chest-supported-dumbbell-rear-delt-row` |
+| Live | Rear-delt row | Chest-Supported Dumbbell Rear-Delt Row | dumbbell | `chest-supported-dumbbell-rear-delt-row` |
 | Bilateral | Rear-delt row | Chest-Supported Machine Rear-Delt Row | machine | `chest-supported-machine-rear-delt-row` |
-| Bilateral | Rear-delt row | Wide-Grip Barbell Rear-Delt Row | barbell | `wide-grip-barbell-rear-delt-row` |
-| Bilateral | Rear-delt row | Wide-Grip Seated Cable Rear-Delt Row | cable | `wide-grip-seated-cable-rear-delt-row` |
-| Bilateral | Reverse crunch | Supine Reverse Crunch | bodyweight | `supine-reverse-crunch` |
-| Bilateral | Reverse fly | Bent-Over Dumbbell Reverse Fly | dumbbell | `bent-over-dumbbell-reverse-fly` |
+| Live | Rear-delt row | Wide-Grip Seated Cable Rear-Delt Row | cable | `wide-grip-seated-cable-rear-delt-row` |
+| Live | Reverse crunch | Supine Reverse Crunch | bodyweight | `supine-reverse-crunch` |
 | Bilateral | Reverse fly | Cable Rear-Delt Fly | cable | `cable-rear-delt-fly` |
 | Bilateral | Reverse fly | Machine Reverse Fly | machine | `neutral-grip-machine-reverse-fly` |
-| Bilateral | Reverse fly | Prone Dumbbell Reverse Fly | dumbbell | `prone-dumbbell-reverse-fly` |
+| Live | Reverse fly | Prone Dumbbell Reverse Fly | dumbbell | `prone-dumbbell-reverse-fly` |
 | Bilateral | Reverse fly | Standing Band Reverse Fly | band | `standing-band-reverse-fly` |
-| Bilateral | Rollout | Kneeling Ab-Wheel Rollout | abWheel | `kneeling-ab-wheel-rollout` |
-| Bilateral | Rollout | Kneeling Barbell Rollout | barbell | `kneeling-barbell-rollout` |
 | Bilateral | Rollout | TRX Standing Rollout | suspensionTrainer | `trx-standing-rollout` |
-| Bilateral | Scapular glide | Scapular Pull-Up | bodyweight | `scapular-pull-up` |
-| Bilateral | Shrug | Barbell Shrug | barbell | `standing-bilateral-barbell-shrug` |
-| Bilateral | Shrug | Shrug | dumbbell | `bilateral-dumbbell-shrug` |
+| Live | Scapular glide | Scapular Pull-Up | bodyweight | `scapular-pull-up` |
+| Live | Shrug | Barbell Shrug | barbell | `standing-bilateral-barbell-shrug` |
+| Live | Shrug | Shrug | dumbbell | `bilateral-dumbbell-shrug` |
 | Bilateral | Sled press | Horizontal Leg Press | machine | `horizontal-leg-press` |
 | Bilateral | Sled press | Incline Leg Press | machine | `45-degree-incline-leg-press` |
 | Bilateral | Squat to press | Goblet Squat to Press | dumbbell | `two-hand-single-dumbbell-goblet-squat-to-press` |
-| Bilateral | Squat | Barbell Back Squat | barbell | `barbell-back-squat` |
-| Bilateral | Squat | Barbell Front Squat | barbell | `barbell-front-squat` |
-| Bilateral | Squat | Goblet Squat | dumbbell | `single-dumbbell-goblet-squat` |
 | Bilateral | Squat | Prisoner Squat with Overhead Reach | bodyweight | `bodyweight-prisoner-box-squat-overhead-reach` |
-| Bilateral | Squat | Smith Machine Upper-Back Squat | machine | `smith-machine-upper-back-squat` |
+| Live | Squat | Smith Machine Upper-Back Squat | machine | `smith-machine-upper-back-squat` |
 | Bilateral | Squat | TRX Squat | suspensionTrainer | `trx-squat` |
-| Bilateral | Squat | Trap-Bar Squat | trapBar | `trap-bar-squat` |
 | Bilateral | Squat | Two-Hand Landmine Squat | barbell | `two-hand-landmine-squat` |
-| Bilateral | Straight-arm pulldown | Straight-Arm Pulldown | cable | `shoulder-width-straight-arm-cable-pulldown` |
-| Bilateral | Supported curl | Barbell Preacher Curl | barbell | `barbell-preacher-curl` |
+| Live | Straight-arm pulldown | Straight-Arm Pulldown | cable | `shoulder-width-straight-arm-cable-pulldown` |
+| Live | Supported curl | Barbell Preacher Curl | barbell | `barbell-preacher-curl` |
 | Bilateral | Supported curl | Machine Preacher Curl | machine | `machine-preacher-curl` |
-| Bilateral | Supported row | Chest-Supported Dumbbell Row | dumbbell | `chest-supported-dumbbell-row` |
+| Live | Supported row | Chest-Supported Dumbbell Row | dumbbell | `chest-supported-dumbbell-row` |
 | Bilateral | Supported row | Chest-Supported Machine Row | machine | `chest-supported-machine-row` |
 | Bilateral | Suspended curl | TRX Biceps Curl | suspensionTrainer | `trx-biceps-curl` |
 | Bilateral | Suspended extension | TRX Triceps Press | suspensionTrainer | `trx-triceps-press` |
@@ -111,13 +96,12 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Bilateral | Suspended tuck | TRX Knee Tuck | suspensionTrainer | `trx-knee-tuck` |
 | Bilateral | Suspended tuck | TRX Pike | suspensionTrainer | `trx-pike` |
 | Bilateral | Trunk curl | Kneeling Cable Crunch | cable | `kneeling-cable-crunch` |
-| Bilateral | Trunk curl | Medicine-Ball Straight-Leg Sit-Up | medicineBall | `medicine-ball-straight-leg-sit-up` |
-| Bilateral | Trunk curl | Partial Curl-Up | bodyweight | `30-degree-curl-up` |
-| Bilateral | Trunk curl | Straight-Arm Straight-Leg Sit-Up | bodyweight | `straight-arm-straight-leg-sit-up` |
+| Live | Trunk curl | Medicine-Ball Straight-Leg Sit-Up | medicineBall | `medicine-ball-straight-leg-sit-up` |
+| Live | Trunk curl | Partial Curl-Up | bodyweight | `30-degree-curl-up` |
 | Bilateral | Trunk rotation | Two-Hand Landmine Rotation | barbell | `standing-two-hand-landmine-rotation` |
-| Bilateral | Upright row | Standing Low-Cable Upright Row | cable | `standing-low-cable-upright-row` |
-| Bilateral | Wrist curl | Seated Barbell Reverse Wrist Curl | barbell | `seated-barbell-reverse-wrist-curl` |
-| Bilateral | Wrist curl | Seated Barbell Wrist Curl | barbell | `seated-barbell-wrist-curl` |
+| Live | Upright row | Standing Low-Cable Upright Row | cable | `standing-low-cable-upright-row` |
+| Live | Wrist curl | Seated Barbell Reverse Wrist Curl | barbell | `seated-barbell-reverse-wrist-curl` |
+| Live | Wrist curl | Seated Barbell Wrist Curl | barbell | `seated-barbell-wrist-curl` |
 | Independent | Anti-rotation | Cable Pallof Press | cable | `cable-pallof-press` |
 | Independent | Band walk | Above-Knee Band Lateral Walk | band | `above-knee-band-side-walk` |
 | Independent | Band walk | Ankle-Band Lateral Walk | band | `ankle-band-lateral-walk` |
@@ -209,18 +193,54 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Independent | Trunk rotation | Seated Medicine Ball Russian Twist | medicineBall | `seated-medicine-ball-russian-twist` |
 | Independent | Trunk rotation | Standing Band Torso Twist | band | `standing-band-torso-twist` |
 | Live | Bench press | Barbell Bench Press | barbell | `barbell-bench-press` |
+| Live | Bench press | Close-Grip Barbell Bench Press | barbell | `close-grip-barbell-bench-press` |
+| Live | Bench press | Dumbbell Bench Press | dumbbell | `dumbbell-bench-press` |
+| Live | Bench press | Incline Barbell Bench Press | barbell | `incline-barbell-bench-press` |
+| Live | Bench press | Incline Dumbbell Bench Press | dumbbell | `incline-dumbbell-bench-press` |
+| Live | Bench press | Neutral-Grip Dumbbell Bench Press | dumbbell | `neutral-grip-dumbbell-bench-press` |
+| Live | Calf raise | Standing Dumbbell Calf Raise | dumbbell | `standing-dumbbell-calf-raise` |
 | Live | Curl | Dumbbell Curl | dumbbell | `standing-bilateral-supinated-dumbbell-curl` |
+| Live | Curl | Dumbbell Hammer Curl | dumbbell | `bilateral-dumbbell-hammer-curl` |
+| Live | Curl | Pronated Straight-Bar Cable Curl | cable | `pronated-straight-bar-cable-curl` |
+| Live | Curl | Standing Straight-Bar Barbell Curl | barbell | `standing-straight-bar-barbell-curl` |
+| Live | Curl | Supinated Straight-Bar Cable Curl | cable | `supinated-straight-bar-cable-curl` |
+| Live | Fixed-bar pull | Chin-Up | bodyweight | `chin-up` |
 | Live | Fixed-bar pull | Pull-Up | bodyweight | `pull-up` |
+| Live | Floor press | Barbell Floor Press | barbell | `barbell-floor-press` |
+| Live | Floor press | Dumbbell Floor Press | dumbbell | `dumbbell-floor-press` |
+| Live | Floor pull | Conventional Barbell Deadlift | barbell | `conventional-barbell-deadlift` |
+| Live | Floor pull | Dead-Stop Barbell Sumo Deadlift | barbell | `barefoot-dead-stop-sumo-barbell-deadlift` |
+| Live | Floor pull | High-Handle Trap-Bar Deadlift | trapBar | `high-handle-trap-bar-deadlift` |
+| Live | Floor pull | Low-Handle Trap-Bar Deadlift | trapBar | `low-handle-trap-bar-deadlift` |
+| Live | Hinged row | Barbell Bent-Over Row | barbell | `barbell-bent-over-row` |
 | Live | Hinged row | Dumbbell Bent-Over Row | dumbbell | `dumbbell-bent-over-row` |
+| Live | Hinged row | Underhand Barbell Row | barbell | `underhand-barbell-row` |
+| Live | Hip hinge | Barbell Good Morning | barbell | `barbell-good-morning` |
+| Live | Hip hinge | Barbell Stiff-Leg Deadlift | barbell | `barbell-stiff-leg-deadlift` |
 | Live | Hip hinge | Romanian Deadlift | barbell | `continuous-top-start-barbell-romanian-deadlift` |
 | Live | Hip thrust | Barbell Hip Thrust | barbell | `barbell-hip-thrust` |
 | Live | Machine chest press | Machine Chest Press | machine | `machine-chest-press` |
+| Live | Overhead press | Standing Barbell Overhead Press | barbell | `standing-barbell-overhead-press` |
 | Live | Overhead press | Standing Dumbbell Overhead Press | dumbbell | `standing-dumbbell-overhead-press` |
+| Live | Push-up | Feet-Elevated Push-Up | bodyweight | `feet-elevated-push-up-30-48-cm` |
+| Live | Push-up | Hands-Elevated Push-Up | bodyweight | `hands-elevated-push-up-30-48-cm` |
+| Live | Push-up | Knee Push-Up | bodyweight | `knee-push-up` |
 | Live | Push-up | Push-Up | bodyweight | `push-up` |
+| Live | Pushdown | Rope Cable Triceps Pushdown | cable | `bilateral-rope-cable-triceps-pushdown` |
 | Live | Pushdown | Straight-Bar Cable Triceps Pushdown | cable | `bilateral-straight-bar-cable-triceps-pushdown` |
+| Live | Rear-delt row | Wide-Grip Barbell Rear-Delt Row | barbell | `wide-grip-barbell-rear-delt-row` |
+| Live | Reverse fly | Bent-Over Dumbbell Reverse Fly | dumbbell | `bent-over-dumbbell-reverse-fly` |
+| Live | Rollout | Kneeling Ab-Wheel Rollout | abWheel | `kneeling-ab-wheel-rollout` |
+| Live | Rollout | Kneeling Barbell Rollout | barbell | `kneeling-barbell-rollout` |
+| Live | Shoulder raise | Front Raise | dumbbell | `simultaneous-bilateral-dumbbell-front-raise` |
 | Live | Shoulder raise | Lateral Raise | dumbbell | `simultaneous-bilateral-dumbbell-lateral-raise` |
+| Live | Squat | Barbell Back Squat | barbell | `barbell-back-squat` |
+| Live | Squat | Barbell Front Squat | barbell | `barbell-front-squat` |
 | Live | Squat | Bodyweight Squat | bodyweight | `bodyweight-floor-squat-100-degrees` |
+| Live | Squat | Goblet Squat | dumbbell | `single-dumbbell-goblet-squat` |
+| Live | Squat | Trap-Bar Squat | trapBar | `trap-bar-squat` |
 | Live | Stepping lunge | Walking Lunge | dumbbell | `two-dumbbell-continuous-walking-lunge` |
+| Live | Trunk curl | Straight-Arm Straight-Leg Sit-Up | bodyweight | `straight-arm-straight-leg-sit-up` |
 | Power | Box jump | Box Jump | bodyweight | `box-jump-20-40-cm` |
 | Power | Clean and jerk | Barbell Clean and Jerk | barbell | `barbell-clean-and-jerk` |
 | Power | Clean pull | Barbell Mid-Thigh Clean Pull | barbell | `barbell-mid-thigh-clean-pull` |
@@ -268,23 +288,3 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Timed | T-Y-W sequence | Prone T-Y-W Holds | bodyweight | `prone-tyw-hold-sequence` |
 | Timed | Wall press | Isometric Wall Press Hold | bodyweight | `isometric-wall-press-hold` |
 | Timed | Wall squat | Wall Sit | bodyweight | `wall-sit` |
-| Variants | Bench press | Close-Grip Barbell Bench Press | barbell | `close-grip-barbell-bench-press` |
-| Variants | Bench press | Dumbbell Bench Press | dumbbell | `dumbbell-bench-press` |
-| Variants | Bench press | Incline Barbell Bench Press | barbell | `incline-barbell-bench-press` |
-| Variants | Bench press | Incline Dumbbell Bench Press | dumbbell | `incline-dumbbell-bench-press` |
-| Variants | Bench press | Neutral-Grip Dumbbell Bench Press | dumbbell | `neutral-grip-dumbbell-bench-press` |
-| Variants | Curl | Dumbbell Hammer Curl | dumbbell | `bilateral-dumbbell-hammer-curl` |
-| Variants | Curl | Pronated Straight-Bar Cable Curl | cable | `pronated-straight-bar-cable-curl` |
-| Variants | Curl | Standing Straight-Bar Barbell Curl | barbell | `standing-straight-bar-barbell-curl` |
-| Variants | Curl | Supinated Straight-Bar Cable Curl | cable | `supinated-straight-bar-cable-curl` |
-| Variants | Fixed-bar pull | Chin-Up | bodyweight | `chin-up` |
-| Variants | Floor press | Barbell Floor Press | barbell | `barbell-floor-press` |
-| Variants | Floor press | Dumbbell Floor Press | dumbbell | `dumbbell-floor-press` |
-| Variants | Hinged row | Barbell Bent-Over Row | barbell | `barbell-bent-over-row` |
-| Variants | Hinged row | Underhand Barbell Row | barbell | `underhand-barbell-row` |
-| Variants | Overhead press | Standing Barbell Overhead Press | barbell | `standing-barbell-overhead-press` |
-| Variants | Push-up | Feet-Elevated Push-Up | bodyweight | `feet-elevated-push-up-30-48-cm` |
-| Variants | Push-up | Hands-Elevated Push-Up | bodyweight | `hands-elevated-push-up-30-48-cm` |
-| Variants | Push-up | Knee Push-Up | bodyweight | `knee-push-up` |
-| Variants | Pushdown | Rope Cable Triceps Pushdown | cable | `bilateral-rope-cable-triceps-pushdown` |
-| Variants | Shoulder raise | Front Raise | dumbbell | `simultaneous-bilateral-dumbbell-front-raise` |
