@@ -47,7 +47,7 @@ struct LibraryScreen: View {
                     browser: browser,
                     listing: listing,
                     actions: actions,
-                    navigation: navigation,
+                    presentation: .library(navigation),
                     searchText: $searchText,
                     customExerciseTarget: $customExerciseTarget,
                     exerciseFilter: $exerciseFilter

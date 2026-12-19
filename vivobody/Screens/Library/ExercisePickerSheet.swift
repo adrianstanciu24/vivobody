@@ -19,17 +19,8 @@
 //  Routine-planning purposes instead expose only compatible bundled strength
 //  records and suppress every catalog mutation affordance.
 //
-//  Favorited exercises carry a star next to their name, and the chip
-//  strip always offers a Favorites scope.
-//
-//  Sectioned by muscle group for browsing; while a search query is
-//  active the sections collapse into a flat, relevance-ranked list
-//  (see ExerciseSearchIndex) so "pull" surfaces "Pull-Up" first instead
-//  of respecting muscle-group enum order. Search uses
-//  .searchable(placement: .toolbar) without .minimize: the sheet has no
-//  other bottom toolbar items, so a minimized search button would float
-//  alone in the center. The full-width field stays thumb-reachable.
-//
+//  Workout browsing shares Library’s pinned search and personalized list.
+//  Direct selection keeps purpose-specific filter chips and row accessories.
 //  ExerciseCatalogBrowserHost owns the shared catalog/history projection and
 //  persisted row actions; this file owns purpose-specific selection and layout.
 //
@@ -69,14 +60,37 @@ struct ExercisePickerSheet: View {
             onDuplicate: { editorTarget = .duplicate($0) }
         ) { browser, actions in
             NavigationStack {
-                ZStack {
-                    Surface.background.ignoresSafeArea()
-                    catalogList(browser, actions: actions)
+                Group {
+                    switch purpose {
+                    case .explore, .addToActiveWorkout:
+                        LibraryExercisesContent(
+                            browser: browser,
+                            listing: LibraryListing(browser: browser, filter: filter),
+                            actions: actions,
+                            presentation: .workout(allowsComparison: purpose.allowsComparison) { picked in
+                                onPick(picked)
+                                dismiss()
+                            },
+                            searchText: $query,
+                            customExerciseTarget: $editorTarget,
+                            exerciseFilter: $filter
+                        )
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Close", systemImage: "xmark") { dismiss() }
+                                    .labelStyle(.iconOnly)
+                                    .tint(Ink.primary)
+                            }
+                        }
+                    case .addToTemplate, .compare, .routineInclude, .routineAvoid, .routineSwap:
+                        catalogList(browser, actions: actions)
+                            .background(Surface.background.ignoresSafeArea())
+                            .toolbar { toolbarContent }
+                            .searchable(text: $query, placement: .toolbar, prompt: Text("Search exercises"))
+                    }
                 }
                 .navigationTitle(purpose.navigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { toolbarContent }
-                .searchable(text: $query, placement: .toolbar, prompt: Text("Search exercises"))
                 .sheet(item: $editorTarget) { target in
                     CustomExerciseEditorSheet(target: target)
                 }
@@ -210,60 +224,25 @@ struct ExercisePickerSheet: View {
         }
     }
 
-    @ViewBuilder
     private func pickerRow(
         _ item: ExerciseCatalogItem,
         browser: ExerciseCatalogBrowserSnapshot,
         actions: ExerciseCatalogBrowserActions
     ) -> some View {
-        let last = browser.lastInstance(for: item)
-
-        Group {
-            switch purpose {
-            case .addToTemplate, .compare, .routineInclude, .routineAvoid, .routineSwap:
-                // Direct selection is purpose-specific: templates use
-                // an add glyph, comparisons use a bidirectional arrow.
-                Button {
-                    Haptics.soft()
-                    onPick(item)
-                    dismiss()
-                } label: {
-                    rowBody(
-                        item: item,
-                        last: last,
-                        accessory: purpose.rowAccessory,
-                        browser: browser
-                    )
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(purpose.directPickAccessibilityHint)
-
-            case .explore, .addToActiveWorkout:
-                // Row taps navigate to detail instead of immediately
-                // picking; the user commits via the "Add to workout"
-                // CTA on the detail screen.
-                NavigationLink {
-                    ExerciseDetailScreen(
-                        item: item,
-                        allowsComparison: purpose.allowsComparison,
-                        onPickAndDismiss: { picked in
-                            onPick(picked)
-                            dismiss()
-                        }
-                    )
-                } label: {
-                    rowBody(
-                        item: item,
-                        last: last,
-                        accessory: purpose.rowAccessory,
-                        browser: browser
-                    )
-                }
-                .buttonStyle(.plain)
-            }
+        Button {
+            Haptics.soft()
+            onPick(item)
+            dismiss()
+        } label: {
+            rowBody(
+                item: item,
+                last: browser.lastInstance(for: item),
+                accessory: purpose.rowAccessory,
+                browser: browser
+            )
         }
-        // General browsing keeps catalog actions available. Routine purposes
-        // intentionally expose an immutable bundled subset.
+        .buttonStyle(.plain)
+        .accessibilityHint(purpose.directPickAccessibilityHint)
         .exerciseCatalogActions(for: item, actions: actions)
     }
 

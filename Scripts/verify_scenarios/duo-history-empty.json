@@ -53,15 +53,15 @@
     },
     {
       "wait": {
-        "identifier": "Add Exercise",
-        "role": "AXGroup"
+        "label": "Add Exercise",
+        "role": "AXHeading"
       }
     }
   ],
   "required": [
     {
-      "identifier": "Add Exercise",
-      "role": "AXGroup"
+      "label": "Add Exercise",
+      "role": "AXHeading"
     }
   ],
   "forbidden": [

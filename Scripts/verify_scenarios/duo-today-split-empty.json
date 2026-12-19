@@ -88,8 +88,8 @@
     },
     {
       "wait": {
-        "identifier": "Add Exercise",
-        "role": "AXGroup"
+        "label": "Add Exercise",
+        "role": "AXHeading"
       }
     },
     {

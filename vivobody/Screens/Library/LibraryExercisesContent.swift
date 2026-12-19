@@ -9,10 +9,15 @@ import SwiftUI
 import VivoKit
 
 struct LibraryExercisesContent: View {
+    enum Presentation {
+        case library(BrowserNavigation<UUID>)
+        case workout(allowsComparison: Bool, onPick: (ExerciseCatalogItem) -> Void)
+    }
+
     let browser: ExerciseCatalogBrowserSnapshot
     let listing: LibraryListing
     let actions: ExerciseCatalogBrowserActions
-    let navigation: BrowserNavigation<UUID>
+    let presentation: Presentation
     @Binding var searchText: String
     @Binding var customExerciseTarget: CatalogEditorTarget?
     @Binding var exerciseFilter: ExerciseCatalogFilter
@@ -30,7 +35,7 @@ struct LibraryExercisesContent: View {
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                if !searchActive {
+                if case let .library(navigation) = presentation, !searchActive {
                     LibraryAnatomy(listing: listing, filter: $exerciseFilter)
                         .aspectRatio(dynamicTypeSize.isAccessibilitySize ? 1.45 : 1, contentMode: .fit)
                         .frame(maxHeight: navigation.showsDetailBeside ? 265 : 420)
@@ -66,9 +71,10 @@ struct LibraryExercisesContent: View {
         }
         .onChange(of: searchText) { position.scrollTo(edge: .top) }
         .onChange(of: exerciseFilter) {
-            if searchActive || pastMap {
-                position.scrollTo(edge: .top)
+            if case .library = presentation, !searchActive, !pastMap {
+                return
             }
+            position.scrollTo(edge: .top)
         }
         .sheet(isPresented: $showsFilters) {
             LibraryFilters(browser: browser, filter: $exerciseFilter, count: listing.ids.count)
@@ -241,13 +247,19 @@ struct LibraryExercisesContent: View {
     }
 
     private func row(_ item: ExerciseCatalogItem) -> some View {
-        Button {
-            navigation.open(item.id)
-        } label: {
-            exerciseRow(item: item, last: browser.lastInstance(for: item))
+        let label = exerciseRow(item: item, last: browser.lastInstance(for: item))
+        return Group {
+            switch presentation {
+            case let .library(navigation):
+                Button { navigation.open(item.id) } label: { label }
+                    .browserRowSelection(navigation.isHighlighted(item.id))
+            case let .workout(allowsComparison, onPick):
+                NavigationLink {
+                    ExerciseDetailScreen(item: item, allowsComparison: allowsComparison, onPickAndDismiss: onPick)
+                } label: { label }
+            }
         }
         .buttonStyle(.plain)
-        .browserRowSelection(navigation.isHighlighted(item.id))
         .exerciseCatalogActions(for: item, actions: actions)
     }
 
@@ -275,6 +287,7 @@ struct LibraryExercisesContent: View {
                     }
                 }
                 Text(metadata(for: item))
+                    .accessibilityLabel(spokenMetadata(for: item))
                     .font(Typography.sectionLabel)
                     .foregroundStyle(Ink.secondary)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
@@ -300,6 +313,13 @@ struct LibraryExercisesContent: View {
         .padding(.vertical, Space.md)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private func spokenMetadata(for item: ExerciseCatalogItem) -> String {
+        if case .workout = presentation, exerciseFilter.muscle == nil {
+            return browser.metadataLine(for: item)
+        }
+        return metadata(for: item)
     }
 
     private func metadata(for item: ExerciseCatalogItem) -> String {

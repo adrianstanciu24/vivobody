@@ -206,7 +206,10 @@ struct ExerciseCatalogBrowserSnapshot {
         unit: WeightUnit,
         includes: (ExerciseCatalogItem) -> Bool = { _ in true }
     ) {
-        let eligibleItems = items.filter(includes)
+        // Rows and detail selection share the same UUID, so both must resolve
+        // to the first eligible occurrence before grouping or ranking.
+        var seenIDs = Set<UUID>()
+        let eligibleItems = items.filter { includes($0) && seenIDs.insert($0.id).inserted }
         let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
 
         self.eligibleItems = eligibleItems

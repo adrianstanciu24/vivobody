@@ -37,8 +37,8 @@
     },
     {
       "wait": {
-        "identifier": "Add Exercise",
-        "role": "AXGroup"
+        "label": "Add Exercise",
+        "role": "AXHeading"
       }
     },
     {
@@ -98,7 +98,7 @@
       "role": "AXButton"
     },
     {
-      "identifier": "Add Exercise",
+      "label": "Add Exercise",
       "visible": true
     }
   ],
