@@ -8,10 +8,10 @@
 import SceneKit
 
 struct MovementRig {
-    private let bones = (0 ..< 15).map { _ in SCNNode() }
+    private let bones = (0 ..< 17).map { _ in SCNNode() }
     private let joints: MovementJoints
 
-    init?(scene: SCNScene, channels: [String: MuscleMapChannels]) {
+    init?(scene: SCNScene, channels: [String: MuscleMapChannels], movement: Demonstration) {
         guard let url = Bundle.main.url(forResource: "MovementRig", withExtension: "bin"),
               let data = try? Data(contentsOf: url, options: .mappedIfSafe),
               let archive = try? PropertyListDecoder().decode(PlaybackArchive.self, from: data),
@@ -51,6 +51,23 @@ struct MovementRig {
                     weights.append(SIMD2(1 - fraction, fraction))
                 }
             }
+            // The archive shares a bone between palm and forearm. Split it at
+            // the wrist only for poses constrained by a floor or shared bar.
+            if movement.handDirection(forearm: .zero) != nil {
+                let wrist = joints.wrist
+                mesh.vertices.withUnsafeBytes { bytes in
+                    for i in indices.indices where indices[i].x == 5 || indices[i].x == 10 {
+                        let x = bytes.loadUnaligned(fromByteOffset: i * 24, as: Float.self)
+                        let y = bytes.loadUnaligned(fromByteOffset: i * 24 + 4, as: Float.self)
+                        let reach = (abs(x) - wrist.x) * 0.56 + (wrist.y - y) * 0.83
+                        if reach > -0.018 {
+                            let blend = simd_clamp((reach + 0.018) / 0.036, 0, 1)
+                            indices[i].y = x > 0 ? 15 : 16
+                            weights[i] = [1 - blend, blend]
+                        }
+                    }
+                }
+            }
             let influence = SCNGeometrySource(data: weights.withUnsafeBytes { Data($0) }, semantic: .boneWeights,
                                               vectorCount: count, usesFloatComponents: true, componentsPerVector: 2,
                                               bytesPerComponent: 4, dataOffset: 0, dataStride: 8)
@@ -75,10 +92,12 @@ private extension SCNNode {
 
 extension MovementRig {
     func pose(_ movement: Demonstration, progress: Float, grips: [SCNNode]) {
-        let legs = joints.legs(movement, progress)
-        let arm = joints.arm(movement, progress, legs: legs)
-        bones[0].pose(joints.hip, at: legs.hip, rotation: legs.trunk)
+        let stance = joints.legs(movement, progress)
+        let arm = joints.arm(movement, progress, legs: stance)
+        bones[0].pose(joints.hip, at: stance.hip, rotation: stance.trunk)
         for (index, sign) in [Float(1), -1].enumerated() {
+            let legs = movement == .walkingLunge && index == 1
+                ? joints.walkingLeg(progress.truncatingRemainder(dividingBy: 1), lead: progress >= 1) : stance
             let mirror = Point3(sign, 1, 1)
             let base = 1 + index * 5
             func align(_ from: Point3, _ to: Point3) -> simd_quatf {
@@ -88,7 +107,8 @@ extension MovementRig {
             let shin = align(joints.ankle - joints.knee, legs.ankle - legs.knee)
             bones[base].pose(joints.hip * mirror, at: legs.hip * mirror, rotation: thigh)
             bones[base + 1].pose(joints.ankle * mirror, at: legs.ankle * mirror, rotation: shin)
-            bones[base + 2].simdPosition = (legs.ankle - joints.ankle) * mirror
+            let foot = simd_quatf(angle: legs.footPitch, axis: [1, 0, 0])
+            bones[base + 2].pose(joints.ankle * mirror, at: legs.ankle * mirror, rotation: foot)
             let upper = align(joints.elbow - joints.shoulder, arm.elbow - arm.shoulder)
             bones[base + 3].pose(joints.shoulder * mirror, at: arm.shoulder * mirror, rotation: upper)
             let lower = simd_normalize((arm.wrist - arm.elbow) * mirror)
@@ -98,15 +118,27 @@ extension MovementRig {
             let axis = simd_normalize(Point3(rest.x, rest.y, 0))
             let inward = Point3(sign * axis.y, -sign * axis.x, 0)
             let swing = simd_quatf(from: rest, to: lower)
-            let twist = simd_quatf(from: swing.act(inward), to: palm)
-            let rotation = twist * swing
-            bones[base + 4].pose(joints.wrist * mirror, at: wrist, rotation: rotation)
+            let rotation: simd_quatf
+            if let direction = movement.handDirection(forearm: lower) {
+                func basis(_ along: Point3, _ normal: Point3) -> simd_float3x3 {
+                    let across = simd_normalize(simd_cross(along, normal))
+                    return simd_float3x3(along, simd_cross(across, along), across)
+                }
+                let normal = movement == .pushUp ? Point3(0, 0, -1) : palm
+                let forearm = simd_quatf(basis(lower, normal) * basis(rest, inward).transpose)
+                bones[base + 4].pose(joints.wrist * mirror, at: wrist, rotation: forearm)
+                rotation = simd_quatf(basis(direction, palm) * basis(axis, inward).transpose)
+                bones[15 + index].pose(joints.wrist * mirror, at: wrist, rotation: rotation)
+            } else {
+                rotation = simd_quatf(from: swing.act(inward), to: palm) * swing
+                bones[base + 4].pose(joints.wrist * mirror, at: wrist, rotation: rotation)
+            }
 
             // The archived fingers run in the XY plane, slightly off the forearm axis.
             let finger = 11 + index * 2
             let knuckle = joints.wrist * mirror + axis * 0.098
             let joint = wrist + rotation.act(axis * 0.098)
-            let fold = simd_quatf(angle: -sign * 1.48, axis: [0, 0, 1])
+            let fold = simd_quatf(angle: movement == .pushUp ? 0 : -sign * 1.48, axis: [0, 0, 1])
             let proximal = rotation * fold
             bones[finger].pose(knuckle, at: joint, rotation: proximal)
             bones[finger + 1].pose(knuckle + axis * 0.045, at: joint + proximal.act(axis * 0.045), rotation: proximal * fold)

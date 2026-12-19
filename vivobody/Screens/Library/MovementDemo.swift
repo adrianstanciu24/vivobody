@@ -21,7 +21,12 @@ struct MovementDemo: View {
     @State private var elapsed = 0.0
     @State private var rotation = 0.0
     private var angle: Double {
-        movement == .squat ? 1.10 : 0.68
+        switch movement {
+        case .squat, .pushUp, .romanianDeadlift, .row, .walkingLunge, .pushdown: 1.10
+        case .benchPress, .hipThrust: 1.22
+        case .lateralRaise: 0.22
+        default: 0.68
+        }
     }
 
     @GestureState private var drag = 0.0
@@ -32,11 +37,12 @@ struct MovementDemo: View {
     var body: some View {
         VStack(spacing: 0) {
             TimelineView(.animation(minimumInterval: 1 / 60, paused: !playing)) { time in
-                let phase = (seconds(at: time.date) / 4).truncatingRemainder(dividingBy: 1)
+                let stride = (seconds(at: time.date) / 4).truncatingRemainder(dividingBy: 2)
+                let phase = stride.truncatingRemainder(dividingBy: 1)
                 VStack(spacing: Space.md) {
                     GeometryReader { bounds in
                         MovementViewport(movement: movement, involvement: involvement,
-                                         progress: Float(0.5 - 0.5 * cos(2 * .pi * phase)),
+                                         progress: Float(movement == .walkingLunge ? stride : 0.5 - 0.5 * cos(2 * .pi * phase)),
                                          phase: Float(phase), angle: Float(angle + rotation + drag),
                                          aspect: Float(bounds.size.width / max(1, bounds.size.height)))
                     }
@@ -186,9 +192,9 @@ private extension Demonstration {
     /// colors retain the distinction between prime movers and assists.
     func activation(phase: Float) -> Float {
         let peak: Float = switch self {
-        case .squat: 0.60
-        case .curl: 0.46
-        case .press: 0.38
+        case .squat, .pushUp, .romanianDeadlift, .walkingLunge, .benchPress: 0.60
+        case .curl, .pullUp, .row, .lateralRaise, .hipThrust, .pushdown: 0.46
+        case .press, .overheadPress: 0.38
         }
         let t = phase < peak ? phase / peak : (1 - phase) / (1 - peak)
         return 0.14 + 0.86 * t * t * (3 - 2 * t)
@@ -204,6 +210,26 @@ private extension Demonstration {
             (("CURL", "Keep your elbows by your sides."), ("LOWER", "Lower both weights together."))
         case .squat:
             (("LOWER", "Keep both feet planted."), ("STAND", "Push through both feet."))
+        case .pushUp:
+            (("LOWER", "Lower your chest with your body straight."), ("PRESS", "Push the floor away."))
+        case .pullUp:
+            (("PULL", "Drive your elbows down until your chin clears the bar."), ("LOWER", "Return to a full hang without swinging."))
+        case .romanianDeadlift:
+            (("HINGE", "Push your hips back and keep the bar close."), ("STAND", "Drive your hips forward to stand tall."))
+        case .row:
+            (("ROW", "Pull both weights toward your waist."), ("LOWER", "Hold your torso still."))
+        case .lateralRaise:
+            (("RAISE", "Lift out to shoulder height."), ("LOWER", "Lower both arms without swinging."))
+        case .overheadPress:
+            (("PRESS", "Press overhead without leaning back."), ("LOWER", "Return both weights to your shoulders."))
+        case .benchPress:
+            (("LOWER", "Bring the bar to your lower chest."), ("PRESS", "Press up with both feet planted."))
+        case .hipThrust:
+            (("LIFT", "Drive your hips up to neutral."), ("LOWER", "Keep your upper back anchored."))
+        case .pushdown:
+            (("EXTEND", "Keep your upper arms still."), ("RETURN", "Bend your elbows under control."))
+        case .walkingLunge:
+            (("LOWER", "Track your front knee over your foot."), ("STEP", "Drive through your lead foot and step through."))
         }
     }
 }
@@ -258,7 +284,7 @@ private final class MovementStudio {
         let channels = involvement.anatomyNodeChannels.mapValues {
             MuscleMapChannels(intensity: pow($0.intensity, 3))
         }
-        rig = MovementRig(scene: scene, channels: channels)
+        rig = MovementRig(scene: scene, channels: channels, movement: movement)
         let focus = ThermalFocus(pose: .full, exerciseID: nil, history: true, pick: nil)
         muscles = ThermalSculpture.transition(in: scene, channels: channels, focus: focus,
                                               workoutPortrait: false, opening: false, duration: 0)
@@ -284,14 +310,23 @@ private final class MovementStudio {
     }
 
     func update(_ progress: Float, phase: Float, angle: Float, aspect: Float) {
-        let seated = movement == .press
-        let target: Point3 = seated ? [0, 0.68, 0.105] : [0, 0.89, 0.025]
-        let halfHeight: Float = seated ? 0.79 : 1.025
-        let halfWidth: Float = seated ? 0.69 : 0.60
+        let (target, halfHeight, halfWidth, elevation): (Point3, Float, Float, Float) = switch movement {
+        case .press: ([0, 0.68, 0.105], 0.79, 0.69, 0.065)
+        case .pushUp: ([0, 0.32, -0.08], 0.65, 1.01, 0.28)
+        case .pullUp: ([0, 1.20, 0], 1.27, 0.71, 0.035)
+        case .row: ([0, 0.74, 0.04], 0.87, 0.65, 0.10)
+        case .lateralRaise: ([0, 0.90, 0], 1.04, 0.94, 0.06)
+        case .overheadPress: ([0, 1.06, 0], 1.19, 0.61, 0.035)
+        case .benchPress: ([0, 0.52, -0.06], 0.86, 1.15, 0.32)
+        case .hipThrust: ([0, 0.42, 0], 0.76, 1.01, 0.26)
+        case .pushdown: ([0, 1.04, 0.39], 1.24, 0.80, 0.065)
+        case .walkingLunge: ([0, 0.86, 0.08], 1.03, 0.86, 0.075)
+        case .romanianDeadlift: ([0, 0.89, 0.08], 1.06, max(0.64, 1.02 * abs(cos(angle)) + 0.15 * abs(sin(angle))), 0.065)
+        default: ([0, 0.89, 0.025], 1.025, 0.60, 0.035)
+        }
         let radius = max(halfHeight, halfWidth / max(0.25, aspect)) / tan(13 * Float.pi / 180)
         // Rebuild from world up on every drag so roll cannot accumulate between frames.
         let yaw = simd_quatf(angle: angle, axis: [0, 1, 0])
-        let elevation: Float = seated ? 0.065 : 0.035
         let pitch = simd_quatf(angle: -atan(elevation), axis: [1, 0, 0])
         SCNTransaction.begin()
         SCNTransaction.disableActions = true

@@ -2,7 +2,7 @@
 //  MovementEquipment.swift
 //  vivobody
 //
-//  Builds the dumbbells and seated press, including the linkages that follow each moving handle.
+//  Builds training equipment and keeps handles, linkages and shared bars aligned to the rig.
 //
 
 import SceneKit
@@ -10,12 +10,41 @@ import SceneKit
 final class MovementEquipment {
     let grips = [SCNNode(), SCNNode()]
     private let arms: [PressArm]
+    private var bar: SCNNode?
+    private var cable: SCNNode?
+    private static let outlet = Point3(0, 1.99, 0.68)
 
     init(_ movement: Demonstration, in root: SCNNode) {
         switch movement {
-        case .squat:
+        case .squat, .pushUp:
             arms = []
-        case .curl:
+        case .pullUp, .romanianDeadlift, .benchPress, .hipThrust:
+            arms = []
+            let shaft = Self.bar(loaded: movement != .pullUp)
+            if movement == .hipThrust {
+                shaft.round(.padding, 0.05, 0.42, bevel: 0.01)
+                root.addChildNode(Self.support(rack: false))
+            } else if movement == .benchPress {
+                root.addChildNode(Self.support(rack: true))
+            }
+            shaft.eulerAngles.z = .pi / 2
+            root.addChildNode(shaft)
+            bar = shaft
+        case .pushdown:
+            arms = []
+            root.addChildNode(Self.pulley())
+            cable = root.round(.steel, 0.006, 1, sides: 12)
+            let handle = SCNNode()
+            handle.round(.nickel, 0.014, 0.53)
+            handle.round(.steel, 0.024, 0.048)
+            for sign: Float in [-1, 1] {
+                handle.round(.rubber, 0.016, 0.13, at: [0, sign * 0.18, 0])
+                handle.round(.steel, 0.023, 0.015, at: [0, sign * 0.255, 0])
+            }
+            handle.eulerAngles.z = .pi / 2
+            root.addChildNode(handle)
+            bar = handle
+        case .curl, .row, .lateralRaise, .overheadPress, .walkingLunge:
             arms = []
             let weight = Self.dumbbell()
             for grip in grips {
@@ -32,9 +61,69 @@ final class MovementEquipment {
     }
 
     func update() {
+        if let bar {
+            bar.simdPosition = (grips[0].simdPosition + grips[1].simdPosition) / 2
+            cable?.span(bar.simdPosition, Self.outlet)
+        }
         for arm in arms {
             arm.update()
         }
+    }
+
+    private static func pulley() -> SCNNode {
+        let frame = SCNNode()
+        frame.block(.steel, [0.09, 2.1, 0.09], [0, 1.05, 0.93])
+        frame.block(.steel, [0.085, 0.06, 0.31], [0, 2.085, 0.80])
+        frame.block(.rubber, [0.40, 0.06, 0.28], [0, 0.03, 0.93])
+        let hub = outlet + Point3(0, 0.018, 0.06)
+        frame.round(.steel, 0.067, 0.064, at: hub).eulerAngles.z = .pi / 2
+        frame.round(.nickel, 0.042, 0.068, at: hub).eulerAngles.z = .pi / 2
+        frame.round(.rubber, 0.018, 0.078, at: hub, sides: 6).eulerAngles.z = .pi / 2
+        return frame.flattenedClone()
+    }
+
+    private static func support(rack: Bool) -> SCNNode {
+        let frame = SCNNode()
+        let height: Float = rack ? 0.41 : 0.355
+        let center: Float = rack ? -0.19 : -0.57
+        let pad: Point3 = rack ? [0.31, 0.074, 1.15] : [0.96, 0.074, 0.30]
+        frame.block(.padding, pad, [0, height - 0.037, center], bevel: 0.03)
+        frame.block(.steel, [pad.x - 0.05, 0.03, pad.z - 0.05], [0, height - 0.089, center])
+        for side: Float in [-1, 1] {
+            let x: Float = rack ? 0 : side * 0.34
+            let z: Float = rack ? center + side * 0.44 : center
+            frame.block(.steel, [0.065, height - 0.10, 0.065], [x, (height - 0.10) / 2, z])
+            frame.block(.steel, rack ? [0.44, 0.05, 0.07] : [0.07, 0.05, 0.38], [x, 0.025, z])
+            if rack {
+                let post = side * 0.49
+                frame.block(.steel, [0.06, 1.17, 0.06], [post, 0.585, -0.68])
+                frame.block(.steel, [0.09, 0.055, 0.48], [post, 0.028, -0.68])
+                frame.block(.nickel, [0.066, 0.045, 0.15], [post, 0.966, -0.62])
+                frame.block(.rubber, [0.066, 0.045, 0.025], [post, 1, -0.555])
+            }
+        }
+        return frame.flattenedClone()
+    }
+
+    private static func bar(loaded: Bool) -> SCNNode {
+        let bar = SCNNode()
+        bar.round(.nickel, 0.014, loaded ? 1.8 : 1.14)
+        for side: Float in [-1, 1] {
+            bar.round(loaded ? .steel : .rubber, 0.015, 0.23, at: [0, side * 0.215, 0])
+            if loaded {
+                bar.round(.nickel, 0.025, 0.335, at: [0, side * 0.737, 0])
+                bar.round(.steel, 0.045, 0.04, at: [0, side * 0.57, 0])
+                bar.round(.rubber, 0.205, 0.065, at: [0, side * 0.623, 0], bevel: 0.008)
+                bar.round(.steel, 0.163, 0.068, at: [0, side * 0.623, 0])
+                bar.round(.rubber, 0.15, 0.07, at: [0, side * 0.623, 0])
+                bar.round(.nickel, 0.065, 0.074, at: [0, side * 0.623, 0])
+                bar.round(.steel, 0.037, 0.04, at: [0, side * 0.68, 0])
+            } else {
+                bar.round(.steel, 0.033, 0.058, at: [0, side * 0.55, 0])
+                bar.block(.steel, [0.05, 0.05, 0.27], [0, side * 0.55, -0.135])
+            }
+        }
+        return bar.flattenedClone()
     }
 
     private static func dumbbell() -> SCNNode {
@@ -152,11 +241,12 @@ private extension SCNNode {
                 lip.radialSegmentCount = sides
                 lip.materials = geometry.materials
                 let node = SCNNode(geometry: lip)
-                node.position.y = Float(sign * (height - bevel) / 2)
+                // Flattened clones can lose the parent transform of nested geometry.
+                node.simdPosition = center + Point3(0, Float(sign * (height - bevel) / 2), 0)
                 if sign < 0 {
                     node.eulerAngles.x = .pi
                 }
-                part.addChildNode(node)
+                addChildNode(node)
             }
         }
         part.simdPosition = center
