@@ -24,9 +24,9 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Bilateral | Body row | TRX Low Row | suspensionTrainer | `trx-low-row` |
 | Bilateral | Cable chest press | Standing Cable Chest Press | cable | `standing-cable-chest-press` |
 | Live | Cable row | Seated Cable Row | cable | `seated-cable-row` |
-| Bilateral | Calf raise | Leg-Press Calf Raise | machine | `leg-press-calf-raise` |
-| Bilateral | Calf raise | Seated Machine Calf Raise | machine | `bilateral-seated-thigh-pad-machine-calf-raise` |
-| Bilateral | Calf raise | Standing Machine Calf Raise | machine | `bilateral-standing-shoulder-pad-machine-calf-raise` |
+| Live | Calf raise | Leg-Press Calf Raise | machine | `leg-press-calf-raise` |
+| Live | Calf raise | Seated Machine Calf Raise | machine | `bilateral-seated-thigh-pad-machine-calf-raise` |
+| Live | Calf raise | Standing Machine Calf Raise | machine | `bilateral-standing-shoulder-pad-machine-calf-raise` |
 | Live | Chest fly | Flat Dumbbell Fly | dumbbell | `flat-dumbbell-fly` |
 | Bilateral | Chest fly | Seated Machine Chest Fly (Handles) | machine | `seated-handled-lever-machine-chest-fly` |
 | Bilateral | Chest fly | Standing Band Fly | band | `standing-band-fly` |
@@ -36,7 +36,7 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Bilateral | Dip press | Seated Machine Dip Press | machine | `ergo-fit-vector-seated-dip-press` |
 | Live | Dip | Parallel-Bar Dip | bodyweight | `bar-dip` |
 | Live | Dip | Ring Dip | bodyweight | `ring-dip` |
-| Bilateral | Dorsiflexion | Wall-Supported Tibialis Raise | bodyweight | `wall-supported-tibialis-raise` |
+| Live | Dorsiflexion | Wall-Supported Tibialis Raise | bodyweight | `wall-supported-tibialis-raise` |
 | Bilateral | Fixed-bar pull | Band-Assisted Pull-Up | band | `band-assisted-pull-up` |
 | Live | Glute bridge | Barbell Glute Bridge | barbell | `barbell-glute-bridge` |
 | Live | Glute bridge | Bodyweight Glute Bridge | bodyweight | `bodyweight-supine-glute-bridge-90-degrees` |
@@ -45,12 +45,12 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Live | Hanging raise | Hanging Straight-Leg Raise | bodyweight | `hanging-straight-leg-raise` |
 | Bilateral | Hinged row | Landmine T-Bar Row | barbell | `landmine-t-bar-row` |
 | Live | Hinged row | Smith Machine Bent-Over Row | machine | `smith-machine-bent-over-row` |
-| Bilateral | Hip abduction | Technogym Seated Hip Abduction Machine | machine | `technogym-bilateral-seated-hip-abduction` |
-| Bilateral | Hip adduction | Technogym Seated Hip Adduction Machine | machine | `technogym-bilateral-seated-hip-adduction` |
+| Live | Hip abduction | Technogym Seated Hip Abduction Machine | machine | `technogym-bilateral-seated-hip-abduction` |
+| Live | Hip adduction | Technogym Seated Hip Adduction Machine | machine | `technogym-bilateral-seated-hip-adduction` |
 | Bilateral | Hip hinge | Cable Pull-Through | cable | `cable-pull-through` |
-| Bilateral | Knee curl | Seated Leg Curl | machine | `johnson-sl160-bilateral-seated-leg-curl` |
+| Live | Knee curl | Seated Leg Curl | machine | `johnson-sl160-bilateral-seated-leg-curl` |
 | Bilateral | Knee curl | TRX Hamstring Curl | suspensionTrainer | `trx-hamstring-curl` |
-| Bilateral | Knee extension | Upright Machine Leg Extension | machine | `upright-bilateral-lever-machine-leg-extension` |
+| Live | Knee extension | Upright Machine Leg Extension | machine | `upright-bilateral-lever-machine-leg-extension` |
 | Live | Lying extension | EZ-Bar Skull Crusher | barbell | `ez-bar-skull-crusher` |
 | Bilateral | Machine elbow extension | Seated Machine Triceps Extension | machine | `life-fitness-pro2-seated-triceps-extension` |
 | Bilateral | Overhead extension | Overhead Rope Cable Triceps Extension | cable | `overhead-rope-cable-triceps-extension` |
@@ -78,8 +78,8 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Live | Scapular glide | Scapular Pull-Up | bodyweight | `scapular-pull-up` |
 | Live | Shrug | Barbell Shrug | barbell | `standing-bilateral-barbell-shrug` |
 | Live | Shrug | Shrug | dumbbell | `bilateral-dumbbell-shrug` |
-| Bilateral | Sled press | Horizontal Leg Press | machine | `horizontal-leg-press` |
-| Bilateral | Sled press | Incline Leg Press | machine | `45-degree-incline-leg-press` |
+| Live | Sled press | Horizontal Leg Press | machine | `horizontal-leg-press` |
+| Live | Sled press | Incline Leg Press | machine | `45-degree-incline-leg-press` |
 | Bilateral | Squat to press | Goblet Squat to Press | dumbbell | `two-hand-single-dumbbell-goblet-squat-to-press` |
 | Bilateral | Squat | Prisoner Squat with Overhead Reach | bodyweight | `bodyweight-prisoner-box-squat-overhead-reach` |
 | Live | Squat | Smith Machine Upper-Back Squat | machine | `smith-machine-upper-back-squat` |
@@ -108,13 +108,13 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Independent | Bench press | Single-Arm Dumbbell Bench Press | dumbbell | `single-arm-dumbbell-bench-press` |
 | Independent | Cable chest press | Single-Arm Cable Chest Press | cable | `single-arm-cable-chest-press` |
 | Independent | Cable row | Single-Arm Seated Cable Row | cable | `single-arm-seated-cable-row` |
-| Independent | Calf raise | Seated Single-Leg Machine Calf Raise | machine | `seated-unilateral-machine-calf-raise` |
-| Independent | Calf raise | Standing Single-Leg Machine Calf Raise | machine | `standing-unilateral-machine-calf-raise` |
+| Live | Calf raise | Seated Single-Leg Machine Calf Raise | machine | `seated-unilateral-machine-calf-raise` |
+| Live | Calf raise | Standing Single-Leg Machine Calf Raise | machine | `standing-unilateral-machine-calf-raise` |
 | Independent | Curl | Standing Single-Arm Dumbbell Curl | dumbbell | `standing-single-arm-supinated-dumbbell-curl` |
 | Independent | Dorsiflexion | Seated Band Ankle Dorsiflexion | band | `seated-band-ankle-dorsiflexion` |
 | Independent | Forearm rotation | Seated Dumbbell Forearm Pronation | dumbbell | `seated-dumbbell-forearm-pronation` |
 | Independent | Forearm rotation | Seated Dumbbell Forearm Supination | dumbbell | `seated-dumbbell-forearm-supination` |
-| Independent | Glute bridge | Single-Leg Bodyweight Glute Bridge | bodyweight | `single-leg-bodyweight-glute-bridge` |
+| Live | Glute bridge | Single-Leg Bodyweight Glute Bridge | bodyweight | `single-leg-bodyweight-glute-bridge` |
 | Independent | Hip abduction | Banded Fire Hydrant | band | `quadruped-fire-hydrants-with-band` |
 | Independent | Hip abduction | Side-Lying Hip Abduction | bodyweight | `bodyweight-side-lying-hip-abduction` |
 | Independent | Hip abduction | Standing Cable Hip Abduction | cable | `standing-cable-hip-abduction` |
@@ -123,19 +123,19 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Independent | Hip extension | Prone Table Bent-Knee Hip Extension | bodyweight | `prone-table-bent-knee-hip-extension` |
 | Independent | Hip extension | Standing Cable Hip Extension | cable | `supported-cable-ankle-cuff-hip-extension` |
 | Independent | Hip extension | Technogym Selection Machine Glute Kickback | machine | `technogym-selection-machine-glute-kickback` |
-| Independent | Hip flexion | Active Straight-Leg Raise | bodyweight | `bodyweight-active-straight-leg-raise` |
+| Live | Hip flexion | Active Straight-Leg Raise | bodyweight | `bodyweight-active-straight-leg-raise` |
 | Independent | Hip flexion | Standing Cable Hip Flexion | cable | `supported-standing-cable-hip-flexion` |
 | Independent | Hip hinge | Barbell Single-Leg Deadlift | barbell | `barbell-single-leg-deadlift` |
 | Independent | Hip hinge | Kettlebell Single-Leg RDL | kettlebell | `kettlebell-single-leg-romanian-deadlift` |
 | Independent | Hip hinge | Landmine Single-Leg RDL | barbell | `landmine-single-leg-romanian-deadlift` |
 | Independent | Hip hinge | Opposite-Side Dumbbell Single-Leg RDL | dumbbell | `dumbbell-single-leg-romanian-deadlift-contralateral-load` |
 | Independent | Hip hinge | Same-Side Dumbbell Single-Leg RDL | dumbbell | `dumbbell-single-leg-romanian-deadlift-ipsilateral-load` |
-| Independent | Hip thrust | Banded Single-Leg Hip Thrust | band | `banded-single-leg-hip-thrust` |
-| Independent | Hip thrust | Single-Leg Hip Thrust | bodyweight | `bodyweight-single-leg-hip-thrust` |
+| Live | Hip thrust | Banded Single-Leg Hip Thrust | band | `banded-single-leg-hip-thrust` |
+| Live | Hip thrust | Single-Leg Hip Thrust | bodyweight | `bodyweight-single-leg-hip-thrust` |
 | Independent | Kickback | Dumbbell Triceps Kickback | dumbbell | `dumbbell-triceps-kickback` |
 | Independent | Knee curl | Prone Single-Leg Machine Curl | machine | `prone-unilateral-machine-leg-curl` |
-| Independent | Knee curl | Seated Single-Leg Curl | machine | `seated-unilateral-machine-leg-curl` |
-| Independent | Knee extension | Upright Single-Leg Extension | machine | `upright-unilateral-machine-leg-extension` |
+| Live | Knee curl | Seated Single-Leg Curl | machine | `seated-unilateral-machine-leg-curl` |
+| Live | Knee extension | Upright Single-Leg Extension | machine | `upright-unilateral-machine-leg-extension` |
 | Independent | Lateral trunk lift | Fixed-Leg Side-Lying Lateral Trunk Lift | bodyweight | `fixed-leg-side-lying-lateral-trunk-lift` |
 | Independent | Lying extension | Single-Arm Lying Dumbbell Triceps Extension | dumbbell | `single-arm-lying-dumbbell-triceps-extension` |
 | Independent | Opposite limb reach | Bird Dog | bodyweight | `bird-dog` |
@@ -175,14 +175,14 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Independent | Shoulder rotation | Standing Cable Internal Rotation | cable | `standing-cable-shoulder-internal-rotation` |
 | Independent | Shrug | Single-Arm Dumbbell Shrug | dumbbell | `single-arm-dumbbell-shrug` |
 | Independent | Sled press | Single-Leg Incline Leg Press | machine | `panatta-1fw090-single-leg-45-degree-leg-press` |
-| Independent | Split squat | Bulgarian Split Squat | dumbbell | `two-dumbbell-rear-foot-elevated-split-squat` |
-| Independent | Split squat | Split Squat | dumbbell | `two-dumbbell-stationary-split-squat` |
+| Live | Split squat | Bulgarian Split Squat | dumbbell | `two-dumbbell-rear-foot-elevated-split-squat` |
+| Live | Split squat | Split Squat | dumbbell | `two-dumbbell-stationary-split-squat` |
 | Independent | Squat | TRX Single-Leg Squat | suspensionTrainer | `trx-single-leg-squat` |
-| Independent | Step-up | Bodyweight Forward Step-Up | bodyweight | `bodyweight-forward-step-up-21cm` |
-| Independent | Step-up | Forward Step-Up | dumbbell | `two-dumbbell-forward-step-up` |
-| Independent | Stepping lunge | Forward Lunge | dumbbell | `two-dumbbell-forward-lunge` |
+| Live | Step-up | Bodyweight Forward Step-Up | bodyweight | `bodyweight-forward-step-up-21cm` |
+| Live | Step-up | Forward Step-Up | dumbbell | `two-dumbbell-forward-step-up` |
+| Live | Stepping lunge | Forward Lunge | dumbbell | `two-dumbbell-forward-lunge` |
 | Independent | Stepping lunge | Lateral Lunge | bodyweight | `bodyweight-lateral-lunge-60-percent-height` |
-| Independent | Stepping lunge | Reverse Lunge | dumbbell | `two-dumbbell-reverse-lunge` |
+| Live | Stepping lunge | Reverse Lunge | dumbbell | `two-dumbbell-reverse-lunge` |
 | Independent | Supported curl | Dumbbell Concentration Curl | dumbbell | `dumbbell-concentration-curl` |
 | Independent | Supported curl | Single-Arm Dumbbell Preacher Curl | dumbbell | `single-arm-dumbbell-preacher-curl` |
 | Independent | Supported row | One-Arm Dumbbell Row (Hand on Bench) | dumbbell | `single-arm-bent-over-row` |
@@ -275,16 +275,16 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Special | Partner Nordic | Nordic Curl | bodyweight | `nordic-curl` |
 | Special | Partner adduction | Partner Copenhagen Adduction | bodyweight | `partner-supported-copenhagen-adduction` |
 | Timed | Anti-rotation | Feet-Together Band Pallof Hold | band | `feet-together-band-pallof-hold` |
-| Timed | Fixed-bar hang | Active Dead Hang | bodyweight | `active-dead-hang` |
-| Timed | Fixed-bar hang | Passive Dead Hang | bodyweight | `passive-dead-hang` |
-| Timed | Hollow brace | Hollow Hold | bodyweight | `hollow-hold` |
+| Live | Fixed-bar hang | Active Dead Hang | bodyweight | `active-dead-hang` |
+| Live | Fixed-bar hang | Passive Dead Hang | bodyweight | `passive-dead-hang` |
+| Live | Hollow brace | Hollow Hold | bodyweight | `hollow-hold` |
 | Timed | Loaded walk | Farmer Carry | dumbbell | `two-dumbbell-farmer-carry` |
 | Timed | Loaded walk | Single-Dumbbell Suitcase Carry | dumbbell | `single-dumbbell-suitcase-carry` |
-| Timed | Plank brace | High Plank | bodyweight | `high-plank` |
+| Live | Plank brace | High Plank | bodyweight | `high-plank` |
 | Timed | Plank brace | Side Plank | bodyweight | `side-plank` |
-| Timed | Plank brace | Stable Forearm Plank | bodyweight | `plank` |
+| Live | Plank brace | Stable Forearm Plank | bodyweight | `plank` |
 | Timed | Plank brace | TRX Suspended Plank | suspensionTrainer | `trx-suspended-plank` |
 | Timed | Plank brace | TRX Suspended Side Plank | suspensionTrainer | `trx-suspended-side-plank` |
 | Timed | T-Y-W sequence | Prone T-Y-W Holds | bodyweight | `prone-tyw-hold-sequence` |
 | Timed | Wall press | Isometric Wall Press Hold | bodyweight | `isometric-wall-press-hold` |
-| Timed | Wall squat | Wall Sit | bodyweight | `wall-sit` |
+| Live | Wall squat | Wall Sit | bodyweight | `wall-sit` |

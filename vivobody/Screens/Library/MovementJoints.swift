@@ -8,6 +8,36 @@
 import simd
 
 enum Demonstration: String {
+    case activeHang = "active-dead-hang"
+    case passiveHang = "passive-dead-hang"
+    case wallSit = "wall-sit"
+    case highPlank = "high-plank"
+    case lowPlank = "plank"
+    case hollow = "hollow-hold"
+    case tibialis = "wall-supported-tibialis-raise"
+    case standingCalf = "bilateral-standing-shoulder-pad-machine-calf-raise"
+    case singleStandingCalf = "standing-unilateral-machine-calf-raise"
+    case seatedCalf = "bilateral-seated-thigh-pad-machine-calf-raise"
+    case singleSeatedCalf = "seated-unilateral-machine-calf-raise"
+    case sledCalf = "leg-press-calf-raise"
+    case legPress = "horizontal-leg-press"
+    case inclineLegPress = "45-degree-incline-leg-press"
+    case legExtension = "upright-bilateral-lever-machine-leg-extension"
+    case singleExtension = "upright-unilateral-machine-leg-extension"
+    case legCurl = "johnson-sl160-bilateral-seated-leg-curl"
+    case singleCurl = "seated-unilateral-machine-leg-curl"
+    case hipAbduction = "technogym-bilateral-seated-hip-abduction"
+    case hipAdduction = "technogym-bilateral-seated-hip-adduction"
+    case singleBridge = "single-leg-bodyweight-glute-bridge"
+    case singleThrust = "bodyweight-single-leg-hip-thrust"
+    case bandThrust = "banded-single-leg-hip-thrust"
+    case straightLeg = "bodyweight-active-straight-leg-raise"
+    case splitSquat = "two-dumbbell-stationary-split-squat"
+    case bulgarian = "two-dumbbell-rear-foot-elevated-split-squat"
+    case forwardLunge = "two-dumbbell-forward-lunge"
+    case reverseLunge = "two-dumbbell-reverse-lunge"
+    case stepUp = "bodyweight-forward-step-up-21cm"
+    case loadedStep = "two-dumbbell-forward-step-up"
     case curl = "standing-bilateral-supinated-dumbbell-curl"
     case squat = "bodyweight-floor-squat-100-degrees"
     case press = "machine-chest-press"
@@ -130,12 +160,13 @@ enum Demonstration: String {
     static let decline: Float = -.pi / 12
 
     var shoulderGlide: Bool {
-        self == .shrug || self == .barShrug || self == .scapular
+        self == .shrug || self == .barShrug || self == .scapular || self == .activeHang || self == .passiveHang
     }
 
     var spineHeight: Float? {
         switch self {
-        case .bridge, .barBridge: 0.46
+        case .bridge, .barBridge, .singleBridge: 0.46
+        case .hollow: 0.12
         case .curlUp: 0.17
         case .reverseCrunch: 0.31
         case .ballSitUp: 0.24
@@ -164,7 +195,7 @@ enum Demonstration: String {
     static let benchAngle: Float = .pi / 6
 
     var plantedHands: Bool {
-        self == .pushUp || self == .kneePushUp || self == .handsElevated || self == .feetElevated
+        self == .pushUp || self == .kneePushUp || self == .handsElevated || self == .feetElevated || self == .highPlank
     }
 
     var inclined: Bool {
@@ -181,6 +212,10 @@ enum Demonstration: String {
 
     func handDirection(forearm: Point3) -> Point3? {
         switch self {
+        case .activeHang, .passiveHang: [0, 1, 0]
+        case .highPlank, .lowPlank: [0, 0, 1]
+        case .legPress, .inclineLegPress, .sledCalf, .legExtension, .singleExtension, .legCurl, .singleCurl,
+             .hipAbduction, .hipAdduction, .seatedCalf, .singleSeatedCalf: [0, -1, 0]
         case .smithBench, .smithIncline, .declineSmith, .declineBar, .declineDumbbell, .seatedDumbbell,
              .seatedBar, .seatedSmith, .smithSquat, .scapular, .hangingKnee, .hangingLeg: [0, 1, 0]
         case .smithRow, .dip, .ringDip, .assistedDip, .uprightRow: [0, -1, 0]
@@ -209,6 +244,7 @@ struct MovementJoints {
         let hip, knee, ankle: Point3
         let trunk: simd_quatf
         var footPitch: Float = 0
+        var footYaw: Float = 0
         var spinePivot: Point3 = .zero
         var chestRotation: simd_quatf?
 
@@ -238,7 +274,11 @@ struct MovementJoints {
         let pivot = kneeling ? Point3(hip.x, 0.053, -0.49) : Point3(hip.x, 0.216 + elevation, -0.91)
         let length = (kneeling ? 0 : shin) + thigh + shoulder.y - hip.y
         let rise = hip.z - shoulder.z
-        let height = sqrt(armLength * armLength - 0.065 * 0.065 - 0.135 * 0.135) + 0.027
+        let height: Float = switch movement {
+        case .highPlank: armLength + 0.027
+        case .lowPlank: simd_distance(shoulder, elbow) + 0.043
+        default: sqrt(armLength * armLength - 0.065 * 0.065 - 0.135 * 0.135) + 0.027
+        }
         func pitch(_ shoulderHeight: Float) -> Float {
             atan2(rise, length) + acos((surface + shoulderHeight - pivot.y) / hypot(length, rise))
         }
@@ -261,7 +301,7 @@ struct MovementJoints {
         return origin + direction * along + outward * sqrt(max(0, a * a - along * along))
     }
 
-    private func supportedLeg(_ pelvis: Point3, foot: Point3, pitch: Float, roll: Float = 0) -> Legs {
+    func supportedLeg(_ pelvis: Point3, foot: Point3, pitch: Float, roll: Float = 0) -> Legs {
         let lengths = (simd_distance(hip, knee), simd_distance(knee, ankle))
         let pole: Point3 = pitch < 0 ? [0.13, 1, 0] : [0, 0, 1]
         let joint = bend(pelvis, foot, lengths: lengths, pole: pole)
@@ -292,6 +332,39 @@ struct MovementJoints {
 
     func legs(_ movement: Demonstration, _ progress: Float) -> Legs {
         switch movement {
+        case .activeHang, .passiveHang:
+            return legs(.scapular, movement == .activeHang ? 1 : 0)
+        case .highPlank, .lowPlank:
+            return plank(movement, 0)
+        case .hollow, .straightLeg:
+            return supine(movement, progress)
+        case .wallSit:
+            let joint = Point3(0.16, ankle.y + simd_distance(knee, ankle), 0.46)
+            return Legs(hip: [hip.x, joint.y, 0.003], knee: joint, ankle: [joint.x, ankle.y, joint.z],
+                        trunk: simd_quatf(angle: 0, axis: [1, 0, 0]))
+        case .tibialis:
+            let pitch = -0.32 * progress
+            let foot = Point3(hip.x, 0.01, 0.31) + simd_quatf(angle: pitch, axis: [1, 0, 0]).act([0, 0.058, 0.038])
+            let offset = sqrt(pow(simd_distance(hip, knee) + simd_distance(knee, ankle), 2) - foot.z * foot.z)
+            let pelvis = Point3(hip.x, foot.y + offset, 0)
+            return Legs(hip: pelvis, knee: foot + simd_normalize(pelvis - foot) * simd_distance(knee, ankle),
+                        ankle: foot, trunk: simd_quatf(angle: 0, axis: [1, 0, 0]), footPitch: pitch)
+        case .standingCalf, .singleStandingCalf:
+            return legs(.calfRaise, progress)
+        case .seatedCalf, .singleSeatedCalf, .legExtension, .singleExtension, .legCurl, .singleCurl,
+             .hipAbduction, .hipAdduction, .legPress, .inclineLegPress, .sledCalf:
+            return machineLeg(movement, progress)
+        case .singleBridge:
+            return floorCore(movement, progress)
+        case .singleThrust, .bandThrust:
+            let body = legs(.hipThrust, progress)
+            let heel = Point3(0.15, 0.01, 0.42)
+            let foot = heel + simd_quatf(angle: -0.28, axis: [1, 0, 0]).act([0, 0.058, 0.038])
+            return supportedLeg(body.hip, foot: foot, pitch: -0.65 - (.pi / 2 - 0.65) * progress, roll: -0.28)
+        case .splitSquat, .bulgarian, .forwardLunge, .reverseLunge:
+            return lunge(movement, progress, lead: true)
+        case .stepUp, .loadedStep:
+            return step(movement, progress, lead: true)
         case .machineIncline, .machineDecline, .machineOverhead:
             return legs(.press, 0)
         case .assistedPull, .assistedChin, .assistedDip:
@@ -486,6 +559,27 @@ struct MovementJoints {
         let lower: Point3
         let palm: Point3
         switch movement {
+        case .activeHang, .passiveHang:
+            return arm(.scapular, movement == .activeHang ? 1 : 0, legs: legs)
+        case .highPlank, .lowPlank:
+            upper = [0, -1, 0]
+            lower = movement == .highPlank ? upper : simd_normalize([0, -0.065, 1])
+            palm = [0, -1, 0]
+        case .hollow:
+            upper = legs.chest.act([0, 1, 0])
+            lower = upper
+            palm = [-1, 0, 0]
+        case .singleBridge, .straightLeg:
+            return arm(.bridge, 0, legs: legs)
+        case .singleThrust, .bandThrust:
+            let target = legs.torsoPoint([0.16, 0.23, 0.14])
+            return anchoredArm(origin, target, pole: [0.65, -1, 0], palm: [-1, 0, 0])
+        case .legPress, .inclineLegPress, .sledCalf, .legExtension, .singleExtension, .legCurl, .singleCurl,
+             .hipAbduction, .hipAdduction, .seatedCalf, .singleSeatedCalf:
+            return anchoredArm(origin, movement.stationWrist, pole: [0.58, 0, -1], palm: [-1, 0, 0])
+        case .wallSit, .tibialis, .standingCalf, .singleStandingCalf, .stepUp,
+             .splitSquat, .bulgarian, .forwardLunge, .reverseLunge, .loadedStep:
+            return arm(.walkingLunge, 0, legs: legs)
         case .smithBench, .smithIncline, .declineBar, .declineSmith, .declineDumbbell:
             let dumbbell = movement == .declineDumbbell
             let press = movement.declined ? progress : 1 - progress

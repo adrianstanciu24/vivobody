@@ -22,6 +22,13 @@ struct MovementDemo: View {
     @State private var rotation = 0.0
     private var angle: Double {
         switch movement {
+        case .activeHang, .passiveHang: 2.57
+        case .hipAbduction, .hipAdduction: 0.39
+        case .legCurl, .singleCurl, .legExtension, .singleExtension, .standingCalf, .singleStandingCalf,
+             .singleSeatedCalf, .seatedCalf, .bulgarian, .splitSquat, .forwardLunge, .reverseLunge, .stepUp, .loadedStep: 1.04
+        case .highPlank, .lowPlank, .wallSit, .tibialis, .hollow, .straightLeg, .singleBridge, .singleThrust,
+             .sledCalf, .legPress, .inclineLegPress: 1.31
+        case .bandThrust: 0.91
         case .machineIncline, .machineDecline, .assistedDip: 1.08
         case .assistedPull, .assistedChin: 2.44
         case .smithSquat, .smithRow, .seatedSmith, .barShrug, .preacher, .ezCurl: 0.94
@@ -62,12 +69,12 @@ struct MovementDemo: View {
                 VStack(spacing: Space.md) {
                     GeometryReader { bounds in
                         MovementViewport(movement: movement, involvement: involvement,
-                                         progress: Float(movement == .walkingLunge ? stride : 0.5 - 0.5 * cos(2 * .pi * phase)),
+                                         progress: movement.progress(stride: stride, phase: phase),
                                          phase: Float(phase), angle: Float(angle + rotation + drag),
                                          aspect: Float(bounds.size.width / max(1, bounds.size.height)))
                     }
                     .accessibilityHidden(true)
-                    cue(returning: phase >= 0.5, holding: (movement == .bridge && phase == 0.5)
+                    cue(returning: phase >= 0.5, holding: ((movement == .bridge || movement == .legExtension) && phase == 0.5)
                         || (movement.hangingRaise && (phase == 0.5 || phase == 1)))
                 }
             }
@@ -209,8 +216,19 @@ struct MovementDemo: View {
 }
 
 private extension Demonstration {
+    func progress(stride: Double, phase: Double) -> Float {
+        switch self {
+        case .walkingLunge: Float(stride)
+        case .stepUp, .loadedStep: Float(phase)
+        default: sustained ? 0 : Float(0.5 - 0.5 * cos(2 * .pi * phase))
+        }
+    }
+
     var duration: Double {
         switch self {
+        case .hipAbduction, .hipAdduction: 2
+        case .stepUp: 6
+        case .legExtension: 5
         case .ezCurl, .preacher: 3
         case .hangingKnee, .hangingLeg: 6
         case .sitUp, .bridge, .ballSitUp: 5
@@ -228,7 +246,9 @@ private extension Demonstration {
             return seconds < 2 ? seconds / 4 : min(1, max(0.5, (seconds - 1) / 4))
         case .scapular:
             return seconds < 1.9 ? seconds / 3.8 : max(0.5, (seconds - 0.2) / 3.8)
-        case .bridge:
+        case .bandThrust:
+            return seconds < 1.2 ? seconds / 2.4 : 0.5 + (seconds - 1.2) / 5.6
+        case .bridge, .legExtension:
             return seconds < 2 ? seconds / 4 : max(0.5, (seconds - 1) / 4)
         case .sitUp:
             return seconds < 2 ? seconds / 4 : 0.5 + (seconds - 2) / 6
@@ -244,7 +264,10 @@ private extension Demonstration {
     /// Illustrative effort envelopes, not measured EMG. The catalog's role
     /// colors retain the distinction between prime movers and assists.
     func activation(phase: Float) -> Float {
+        if sustained { return 0.90 }
         let peak: Float = switch self {
+        case .inclineLegPress, .splitSquat, .bulgarian, .forwardLunge, .reverseLunge: 0.58
+        case .stepUp, .loadedStep, .legPress: 0.27
         case .smithSquat, .smithBench, .smithIncline, .skullCrusher, .dip, .ringDip, .assistedDip, .barPullover, .dumbbellPullover: 0.60
         case .machineIncline, .machineDecline, .machineOverhead: 0.38
         case .squat, .pushUp, .romanianDeadlift, .walkingLunge, .benchPress, .closeBench, .inclineBench,
@@ -262,6 +285,66 @@ private extension Demonstration {
 
     var cues: (out: Cue, back: Cue) {
         switch self {
+        case .activeHang:
+            (("HOLD", "Draw your shoulders away from your ears."), ("HOLD", "Keep your elbows straight and feet clear."))
+        case .passiveHang:
+            (("HOLD", "Let your shoulders rise toward your ears."), ("HOLD", "Keep your grip closed and your arms straight."))
+        case .wallSit:
+            (("HOLD", "Keep your thighs level and back against the wall."), ("HOLD", "Keep both feet flat without sliding."))
+        case .highPlank:
+            (("HOLD", "Stack your shoulders over straight arms."), ("HOLD", "Brace from head to heels and keep breathing."))
+        case .lowPlank:
+            (("HOLD", "Keep your elbows under your shoulders."), ("HOLD", "Keep your hips in line without sagging."))
+        case .hollow:
+            (("HOLD", "Press your lower back into the floor."), ("HOLD", "Keep your legs straight and arms by your ears."))
+        case .tibialis:
+            (("LIFT", "Lift both forefeet while keeping your heels down."), ("LOWER", "Lower your soles without bending your knees."))
+        case .standingCalf:
+            (("RISE", "Raise both heels into the shoulder pads."), ("LOWER", "Keep your knees straight as your heels descend."))
+        case .singleStandingCalf:
+            (("RISE", "Push through one forefoot under the pad."), ("LOWER", "Lower the heel with the working knee straight."))
+        case .seatedCalf:
+            (("RISE", "Lift both heels against the thigh pad."), ("LOWER", "Keep your knees bent and toes relaxed."))
+        case .singleSeatedCalf:
+            (("RISE", "Raise one heel under the thigh pad."), ("LOWER", "Lower slowly with the working knee bent."))
+        case .sledCalf:
+            (("PRESS", "Press the edge away with both forefeet."), ("RETURN", "Ease back at the ankles without bending your knees."))
+        case .legPress:
+            (("PRESS", "Push straight ahead with both feet flat."), ("RETURN", "Bend both knees without lifting your pelvis."))
+        case .inclineLegPress:
+            (("LOWER", "Lower to a right angle at the knees."), ("PRESS", "Press through both feet without snapping your knees."))
+        case .legExtension:
+            (("EXTEND", "Straighten both knees together and pause."), ("LOWER", "Bring the pads down without rocking."))
+        case .singleExtension:
+            (("EXTEND", "Straighten one knee with your back supported."), ("LOWER", "Lower the shin pad without swinging."))
+        case .legCurl:
+            (("CURL", "Pull both heels down to a right angle."), ("RETURN", "Straighten both knees under control."))
+        case .singleCurl:
+            (("CURL", "Draw one heel down with your hips secured."), ("RETURN", "Extend the knee without lifting your pelvis."))
+        case .hipAbduction:
+            (("OPEN", "Press your outer thighs evenly into the pads."), ("RETURN", "Guide your knees together without rocking."))
+        case .hipAdduction:
+            (("CLOSE", "Squeeze the pads together with your inner thighs."), ("RETURN", "Open evenly without bouncing."))
+        case .singleBridge:
+            (("LIFT", "Drive through one foot and keep your hips level."), ("LOWER", "Keep the free hip and knee at right angles."))
+        case .singleThrust:
+            (("LIFT", "Drive through your heel with the toes lifted."), ("LOWER", "Keep your upper back on the bench edge."))
+        case .bandThrust:
+            (("DRIVE", "Drive your hips up against the band."), ("LOWER", "Resist the band and keep the free leg lifted."))
+        case .straightLeg:
+            (("RAISE", "Raise one straight leg without tipping your pelvis."), ("LOWER", "Keep your other leg resting on the table."))
+        case .splitSquat:
+            (("LOWER", "Keep your stance fixed and front thigh level at depth."), ("STAND", "Drive through your front foot without stepping."))
+        case .bulgarian:
+            (("LOWER", "Rest your rear foot on the bench as you descend."), ("STAND", "Press through the front leg with your heel down."))
+        case .forwardLunge:
+            (("STEP", "Step forward and lower with your torso tall."), ("RETURN", "Push back through the lead foot to stand together."))
+        case .reverseLunge:
+            (("STEP", "Step back and stop short of the floor."), ("RETURN", "Drive through the front heel and bring your feet together."))
+        case .stepUp:
+            (("STEP UP", "Rise through your lead foot and pause on top."), ("STEP DOWN", "Step down with both feet, then reset the lead foot."))
+        case .loadedStep:
+            (("STEP UP", "Drive through your heel with the weights still."), ("LOWER", "Lower slowly and keep the same foot on the step."))
         case .declineBar:
             (("PRESS", "Press from the lower chest."), ("LOWER", "Return toward your lower chest."))
         case .declineDumbbell:
@@ -497,8 +580,17 @@ private final class MovementStudio {
     init(_ movement: Demonstration, involvement: Muscle.Involvement) {
         self.movement = movement
         scene = SCNScene()
-        let channels = involvement.anatomyNodeChannels.mapValues {
+        var channels = involvement.anatomyNodeChannels.mapValues {
             MuscleMapChannels(intensity: pow($0.intensity, 3))
+        }
+        // The archive's positive-X leg is anatomical left. The right leg
+        // follows the support path, while trunk and grip roles stay bilateral.
+        if movement.singleWorkingLeg {
+            for contribution in involvement.contributions where contribution.muscle.group == .legs {
+                for name in contribution.muscle.nodeNames where name.hasSuffix("_R") {
+                    channels.removeValue(forKey: name)
+                }
+            }
         }
         rig = MovementRig(scene: scene, channels: channels, movement: movement)
         let focus = ThermalFocus(pose: .full, exerciseID: nil, history: true, pick: nil)
@@ -527,6 +619,22 @@ private final class MovementStudio {
 
     func update(_ progress: Float, phase: Float, angle: Float, aspect: Float) {
         let (target, halfHeight, halfWidth, elevation): (Point3, Float, Float, Float) = switch movement {
+        case .activeHang, .passiveHang: ([0, 1.12, 0], 1.18, 0.67, 0.035)
+        case .wallSit: ([0, 0.66, 0.20], 0.80, 0.64, 0.10)
+        case .highPlank, .lowPlank: ([0, 0.29, 0], 0.56, 1.02, 0.24)
+        case .hollow: ([0, 0.33, -0.12], 0.65, 1.14, 0.26)
+        case .straightLeg: ([0, 0.72, 0], 0.94, 1.08, 0.21)
+        case .singleBridge, .singleThrust, .bandThrust: ([0, 0.48, 0], 0.76, 0.97, 0.24)
+        case .standingCalf, .singleStandingCalf: ([0, 0.98, -0.07], 1.13, 0.58, 0.065)
+        case .hipAbduction, .hipAdduction: ([0, 0.72, 0.15], 0.86, 0.76, 0.38)
+        case .legCurl, .singleCurl, .legExtension, .singleExtension, .seatedCalf, .singleSeatedCalf:
+            ([0, 0.73, 0.29], 0.86, 0.76, 0.16)
+        case .legPress, .sledCalf: ([0, 0.7, 0.30], 0.87, 1.02, 0.17)
+        case .inclineLegPress: ([0, 0.72, 0], 0.91, 1.04, 0.15)
+        case .stepUp, .loadedStep: ([0, 1.02, 0.02], 1.21, 0.70, 0.08)
+        case .forwardLunge: ([0, 0.88, 0.31], 1.04, 0.7, 0.095)
+        case .reverseLunge, .splitSquat: ([0, 0.88, -0.16], 1.04, 0.76, 0.095)
+        case .bulgarian: ([0, 0.88, -0.39], 1.04, 0.91, 0.095)
         case .declineBar, .declineSmith, .declineDumbbell: ([0, 0.63, -0.05], 0.96, 1.23, 0.29)
         case .smithBench, .smithIncline: ([0, 0.72, -0.04], 1.03, 1.18, 0.26)
         case .seatedSmith, .seatedBar, .seatedDumbbell, .overheadExtension:

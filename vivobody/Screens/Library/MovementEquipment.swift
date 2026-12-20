@@ -10,6 +10,7 @@ import SceneKit
 final class MovementEquipment {
     let grips = [SCNNode(), SCNNode()]
     private var platform: SCNNode?
+    private var station: MovementStation?
     private let arms: [PressArm]
     private var bar: SCNNode?
     private var rollingRadius: Float?
@@ -45,6 +46,40 @@ final class MovementEquipment {
             root.addChildNode(Self.declineBench(rack: movement == .declineBar))
         }
         switch movement {
+        case .legExtension, .singleExtension, .legCurl, .singleCurl, .hipAdduction, .hipAbduction,
+             .standingCalf, .singleStandingCalf, .seatedCalf, .singleSeatedCalf, .legPress, .inclineLegPress, .sledCalf:
+            station = MovementStation(movement, in: root)
+        case .tibialis, .wallSit:
+            root.block(.steel, [0.78, 1.84, 0.055], [0, 0.92, -0.168])
+            root.block(.rubber, [0.80, 0.065, 0.09], [0, 0.033, -0.15])
+        case .straightLeg:
+            root.block(.padding, [0.72, 0.075, 1.98], [0, 0.4075, 0], bevel: 0.025)
+            for end: Float in [-0.72, 0.72] {
+                root.block(.steel, [0.075, 0.37, 0.075], [0, 0.185, end])
+                root.block(.steel, [0.66, 0.055, 0.09], [0, 0.028, end])
+            }
+        case .singleThrust, .bandThrust:
+            root.addChildNode(Self.support(.hipThrust))
+            if movement == .bandThrust {
+                station = MovementStation(movement, in: root)
+                for side: Float in [-1, 1] {
+                    let anchor = Self.dumbbell()
+                    anchor.simdPosition = [side * 0.49, 0.095, -0.08]
+                    anchor.eulerAngles.x = .pi / 2
+                    anchor.simdScale = Point3(repeating: 1.35)
+                    root.addChildNode(anchor)
+                }
+            }
+        case .bulgarian:
+            root.block(.padding, [0.79, 0.085, 0.36], [0, 0.31, -0.90], bevel: 0.025)
+            for side: Float in [-0.29, 0.29] {
+                root.block(.steel, [0.055, 0.27, 0.055], [side, 0.135, -0.90])
+                root.block(.steel, [0.075, 0.055, 0.39], [side, 0.0275, -0.90])
+            }
+        case .stepUp, .loadedStep:
+            let h = movement.stepHeight
+            root.block(.steel, [0.72, h - 0.022, 0.52], [0, (h - 0.022) / 2, 0.26], bevel: 0.018)
+            root.block(.rubber, [0.735, 0.022, 0.53], [0, h - 0.011, 0.26])
         case .seatedDumbbell, .seatedBar, .seatedSmith, .overheadExtension, .preacher,
              .wristCurl, .reverseWrist, .cableRow, .wideCableRow:
             root.addChildNode(Self.seat(movement))
@@ -79,7 +114,10 @@ final class MovementEquipment {
             root.addChildNode(ez)
             bar = ez
             angledGrip = true
-        case .squat, .pushUp, .kneePushUp, .sitUp, .bridge, .reverseCrunch, .curlUp:
+        case .squat, .pushUp, .kneePushUp, .sitUp, .bridge, .reverseCrunch, .curlUp,
+             .highPlank, .lowPlank, .wallSit, .hollow, .tibialis, .singleBridge, .straightLeg, .singleThrust, .bandThrust, .stepUp,
+             .legExtension, .singleExtension, .legCurl, .singleCurl, .hipAdduction, .hipAbduction,
+             .standingCalf, .singleStandingCalf, .seatedCalf, .singleSeatedCalf, .legPress, .inclineLegPress, .sledCalf:
             arms = []
         case .ballSitUp:
             arms = []
@@ -126,9 +164,10 @@ final class MovementEquipment {
              .floorBar, .barRow, .underhandRow, .barCurl, .barOverhead, .backSquat, .frontSquat, .goodMorning,
              .deadlift, .sumo, .stiffLeg, .wideRow, .barBridge, .barShrug, .smithSquat, .smithRow,
              .smithBench, .smithIncline, .declineSmith, .declineBar, .seatedBar, .seatedSmith,
-             .barPullover, .preacher, .reverseWrist, .wristCurl, .scapular, .hangingKnee, .hangingLeg:
+             .barPullover, .preacher, .reverseWrist, .wristCurl, .scapular, .hangingKnee, .hangingLeg, .activeHang, .passiveHang:
             arms = []
-            let fixed = movement == .pullUp || movement == .chinUp || movement.kneePlatform || movement == .scapular || movement.hangingRaise
+            let fixed = movement == .pullUp || movement == .chinUp || movement.kneePlatform || movement == .scapular
+                || movement.hangingRaise || movement == .activeHang || movement == .passiveHang
             let small = movement == .wristCurl || movement == .reverseWrist || movement == .preacher
             let radius = movement == .barBridge ? Demonstration.bridgeRadius : Demonstration.plateRadius
             let shaft = Self.bar(loaded: !fixed, radius: radius)
@@ -195,6 +234,7 @@ final class MovementEquipment {
             root.addChildNode(handle)
             bar = handle
         case .curl, .hammerCurl, .row, .lateralRaise, .frontRaise, .overheadPress, .walkingLunge,
+             .splitSquat, .bulgarian, .forwardLunge, .reverseLunge, .loadedStep,
              .dumbbellBench, .inclineDumbbell, .neutralBench, .floorDumbbell, .calfRaise, .reverseFly,
              .flatFly, .proneFly, .supportedRow, .supportedWideRow, .inclineCurl, .shrug, .seatedDumbbell, .declineDumbbell:
             arms = []
@@ -222,8 +262,9 @@ final class MovementEquipment {
         }
     }
 
-    func update(knee: Point3) {
-        platform?.simdPosition.y = knee.y - 0.053
+    func update(stance: MovementJoints.Legs, shoulder: Point3) {
+        station?.update(stance, shoulder)
+        platform?.simdPosition.y = stance.knee.y - 0.053
         if let bar {
             bar.simdPosition = (grips[0].simdPosition + grips[1].simdPosition) / 2
             if let rails, rails.simdPosition.z == 0 {
@@ -574,7 +615,7 @@ final class MovementEquipment {
     }
 }
 
-private enum Finish {
+enum Finish {
     case steel, rubber, nickel, padding
 
     func material() -> SCNMaterial {
@@ -593,7 +634,7 @@ private enum Finish {
     }
 }
 
-private extension SCNNode {
+extension SCNNode {
     @discardableResult
     func round(_ finish: Finish, _ radius: CGFloat, _ height: CGFloat, at center: Point3 = .zero,
                bevel: CGFloat = 0, sides: Int = 36) -> SCNNode
