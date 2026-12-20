@@ -36,7 +36,7 @@ enum InsightsChapter: Int, CaseIterable, Identifiable {
 }
 
 struct InsightsReport: View {
-    let reports: SessionAnalytics.InsightsReports
+    let reports: SessionAnalytics.InsightsReports?
     let lanes: DashboardLanes?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -68,7 +68,7 @@ struct InsightsReport: View {
         return ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(spacing: 0) {
-                    InsightsAnatomy(heatmap: reports.deep.anatomy, lanes: lanes, pastMap: $pastMap)
+                    InsightsAnatomy(heatmap: reports?.deep.anatomy, lanes: lanes, pastMap: $pastMap)
                         .padding(.top, lanes == nil ? Space.sm : Space.lg)
 
                     ForEach(InsightsChapter.allCases) { chapter in
@@ -197,7 +197,7 @@ private struct InsightsNavigator: View {
 
 private struct InsightsChapterContent: View {
     let chapter: InsightsChapter
-    let reports: SessionAnalytics.InsightsReports
+    let reports: SessionAnalytics.InsightsReports?
     let lanes: DashboardLanes?
     let heading: AccessibilityFocusState<InsightsChapter?>.Binding
 
@@ -227,15 +227,21 @@ private struct InsightsChapterContent: View {
             .horizontallyPlaced(in: lanes?.leading)
             .padding(.top, Space.lg)
 
-            if chapter == .rhythm {
-                ConsistencySection(report: reports.deep.consistency,
-                                   allTimeSessionsPerWeek: reports.core.overview.averageWorkoutsPerWeek, lanes: lanes)
-            } else {
-                InsightsColumns(lanes: lanes) {
-                    leading
-                } trailing: {
-                    trailing
+            if let reports {
+                if chapter == .rhythm {
+                    ConsistencySection(report: reports.deep.consistency,
+                                       allTimeSessionsPerWeek: reports.core.overview.averageWorkoutsPerWeek, lanes: lanes)
+                } else {
+                    InsightsColumns(lanes: lanes) {
+                        leading(reports)
+                    } trailing: {
+                        trailing(reports)
+                    }
                 }
+            } else {
+                chartOutline
+                    .horizontallyPlaced(in: lanes?.leading)
+                    .accessibilityHidden(true)
             }
         }
         .environment(\.sectionTitleFont, .system(.title, design: .rounded, weight: .bold))
@@ -247,7 +253,48 @@ private struct InsightsChapterContent: View {
         }
     }
 
-    @ViewBuilder private var leading: some View {
+    private var chartOutline: some View {
+        VStack(alignment: .leading, spacing: Space.lg) {
+            Text("Training summary").font(Typography.headline).redacted(reason: .placeholder)
+            switch chapter {
+            case .anatomy:
+                HStack(spacing: Space.sm) {
+                    ForEach(0 ..< 6, id: \.self) { _ in
+                        RoundedRectangle(cornerRadius: Radius.small).strokeBorder()
+                    }
+                }
+                .frame(height: 140)
+            case .performance:
+                VStack(spacing: Space.xl) {
+                    ForEach(0 ..< 5, id: \.self) { _ in
+                        Rectangle().frame(height: 1)
+                    }
+                }
+            case .rhythm:
+                Canvas { context, size in
+                    let step = size.width / 26
+                    for week in 0 ..< 26 {
+                        for day in 0 ..< 7 {
+                            let cell = CGRect(x: CGFloat(week) * step, y: CGFloat(day) * step, width: step, height: step)
+                            context.fill(Path(ellipseIn: cell.insetBy(dx: 2, dy: 2)), with: .foreground)
+                        }
+                    }
+                }
+                .aspectRatio(26.0 / 7, contentMode: .fit)
+            case .balance:
+                ForEach(0 ..< 4, id: \.self) { _ in
+                    HStack(spacing: Space.xs) {
+                        Capsule()
+                        Capsule()
+                    }
+                    .frame(height: 8)
+                }
+            }
+        }
+        .foregroundStyle(Ink.primary.opacity(0.14))
+    }
+
+    @ViewBuilder private func leading(_ reports: SessionAnalytics.InsightsReports) -> some View {
         switch chapter {
         case .anatomy:
             SignatureSection(signature: TrainingSignature(groupVolume: reports.core.groupVolume,
@@ -260,7 +307,7 @@ private struct InsightsChapterContent: View {
         }
     }
 
-    @ViewBuilder private var trailing: some View {
+    @ViewBuilder private func trailing(_ reports: SessionAnalytics.InsightsReports) -> some View {
         let deep = reports.deep
         switch chapter {
         case .anatomy:

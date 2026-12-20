@@ -63,12 +63,10 @@ struct InsightsDrilloutScreen<Content: View>: View {
 }
 
 struct InsightsEmptyMark: View {
-    var isLoading = false
-
     var body: some View {
         ZStack {
             RadialGradient(
-                colors: [Tint.primary.opacity(isLoading ? 0.20 : 0.13), .clear],
+                colors: [Tint.primary.opacity(0.13), .clear],
                 center: .center,
                 startRadius: 1,
                 endRadius: 90
@@ -78,7 +76,7 @@ struct InsightsEmptyMark: View {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .stroke(
                         index == 1
-                            ? Tint.primary.opacity(isLoading ? 0.62 : 0.38)
+                            ? Tint.primary.opacity(0.38)
                             : Ink.primary.opacity(0.13),
                         lineWidth: index == 1 ? 1.5 : 1
                     )

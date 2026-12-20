@@ -6,20 +6,21 @@ import SwiftUI
 import VivoKit
 
 struct InsightsAnatomy: View {
-    let heatmap: AnatomyHeatmap
+    let heatmap: AnatomyHeatmap?
     var lanes: DashboardLanes?
     @Binding var pastMap: Bool
 
     @State private var period = AnatomyHeatmap.Period.month
     @State private var pick: ThermalFocus.Pick?
     @State private var zoom = AnatomyZoom()
+    @State private var showAnalysis = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
     @Environment(\.appDisplayLayout) private var layout
 
     var body: some View {
-        let snapshot = heatmap[period]
+        let snapshot = heatmap?[period] ?? AnatomyHeatmap.Snapshot()
         let detail = pick.map { snapshot.muscles[$0.muscle] ?? AnatomyHeatmap.Detail() }
         InsightsColumns(lanes: lanes, spacing: Space.sm) {
             stage(snapshot, detail: detail)
@@ -36,15 +37,50 @@ struct InsightsAnatomy: View {
                 SegmentedPickerText(text: option.shortLabel, font: .body, isSelected: selected)
             }
             if pick == nil {
-                legend(snapshot)
+                Group {
+                    if heatmap == nil {
+                        analysisLegend
+                    } else {
+                        legend(snapshot)
+                    }
+                }
+                .animation(fade, value: heatmap == nil)
             }
             totals(snapshot, detail: detail)
+                .accessibilityHidden(heatmap == nil)
+                .animation(fade, value: heatmap == nil)
                 .padding(.top, Space.sm)
             if let pick, let detail {
                 MuscleContributors(muscle: pick.muscle, detail: detail, period: period)
                     .padding(.top, Space.md)
             }
         }
+        .task(id: heatmap == nil) {
+            guard heatmap == nil else { return }
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            showAnalysis = true
+        }
+    }
+
+    private var analysisLegend: some View {
+        HStack(spacing: Space.sm) {
+            Text("Analyzing workouts")
+                .instrumentCaption()
+                .layoutPriority(1)
+            Capsule()
+                .fill(LinearGradient(colors: [Tint.primary, Tint.primary.opacity(0.12)],
+                                     startPoint: .leading, endPoint: .trailing))
+                .frame(height: 2)
+                .phaseAnimator(fade == nil ? [true] : [false, true]) { content, bright in
+                    content.opacity(bright ? 1 : 0.35)
+                } animation: { _ in .easeInOut(duration: 1.4) }
+        }
+        .opacity(showAnalysis ? 1 : 0)
+        .animation(fade, value: showAnalysis)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Analyzing workouts")
+        .accessibilityIdentifier("insightsAnalyzing")
     }
 
     @ViewBuilder
@@ -85,10 +121,21 @@ struct InsightsAnatomy: View {
             let width = proxy.size.width
             let offset = width * 0.036
             ZStack(alignment: .top) {
+                if heatmap == nil, showAnalysis {
+                    RadialGradient(colors: [Tint.primary.opacity(0.24), .clear], center: .center,
+                                   startRadius: 0, endRadius: width * 0.56)
+                        .phaseAnimator(fade == nil ? [true] : [false, true]) { content, bright in
+                            content.opacity(bright ? 1 : 0.45)
+                        } animation: { _ in .easeInOut(duration: 1.4) }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                        .transition(.opacity.animation(fade))
+                }
                 masthead(width)
                     .opacity(pick == nil && !zoom.enlarged ? 1 : 0)
                     .animation(fade, value: pick == nil && !zoom.enlarged)
                 sculpture(snapshot, detail: detail, height: max(0, proxy.size.height - offset))
+                    .accessibilityHidden(heatmap == nil)
                     .padding(.top, offset)
                 if let pick, let detail {
                     MuscleFocusOverlay(pick: pick, trend: trend(snapshot, detail), offset: offset, bleed: bleed, close: clearSelection)
@@ -193,6 +240,7 @@ struct InsightsAnatomy: View {
     }
 
     private func handlePick(_ hit: ThermalFocus.Pick?) {
+        guard heatmap != nil else { return }
         select(hit?.muscle == pick?.muscle ? nil : hit)
     }
 
@@ -223,8 +271,8 @@ struct InsightsAnatomy: View {
     private func totals(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?) -> some View {
         let workouts = detail?.workouts ?? snapshot.workouts
         return StatStrip(stats: [
-            Stat(value: InsightsFormat.setsLabel(detail?.sets ?? snapshot.sets), label: "Effective sets"),
-            Stat(value: workouts.formatted(), label: workouts == 1 ? "Workout" : "Workouts"),
+            Stat(value: heatmap == nil ? nil : InsightsFormat.setsLabel(detail?.sets ?? snapshot.sets), label: "Effective sets"),
+            Stat(value: heatmap == nil ? nil : workouts.formatted(), label: workouts == 1 ? "Workout" : "Workouts"),
         ], edgeAligned: true)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("insightsAnatomyTotals")

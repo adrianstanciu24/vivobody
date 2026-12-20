@@ -6,7 +6,7 @@
 //  SwiftData models are copied cooperatively into AnalyticsSnapshot on MainActor;
 //  an AnalyticsWorker actor then sorts and prices that immutable input
 //  once, builds the core reports, and reuses the retained accumulator
-//  only when Insights requests its deep tier. Superseded generations
+//  for the Insights tier. Superseded generations
 //  are cancelled and rejected on return, while the last complete
 //  reports remain visible during refreshes.
 //
@@ -284,6 +284,26 @@ final class SessionAnalytics {
         )
     }
 
+    func prewarmInsights() async {
+        guard let key = requestedKey, desiredDeepKey != key else { return }
+        await coreTask?.value
+        // Leave the first render to the foreground tab. Selecting Insights
+        // cancels this wait and requests the same generation immediately.
+        try? await Task.sleep(for: .milliseconds(400))
+        guard !Task.isCancelled, requestedKey == key, desiredDeepKey != key,
+              currentAccumulatorKey == key, let currentAccumulator, let currentNow
+        else { return }
+        desiredDeepKey = key
+        startDeepReports(
+            from: currentAccumulator,
+            core: coreReports,
+            key: key,
+            now: currentNow,
+            generation: generation,
+            priority: .utility
+        )
+    }
+
     /// Forces the next visible consumer to build a new generation even
     /// when an archived correction leaves count and completion time
     /// unchanged. Existing reports remain visible until replacement.
@@ -500,7 +520,8 @@ final class SessionAnalytics {
         core: CoreReports,
         key: RequestKey,
         now: Date,
-        generation requestGeneration: Int
+        generation requestGeneration: Int,
+        priority: TaskPriority? = nil
     ) {
         if deepFingerprint == key, insightsReports != nil {
             isDeepLoading = false
@@ -513,7 +534,7 @@ final class SessionAnalytics {
         isDeepLoading = true
 
         let working = working
-        deepTask = Task { [weak self] in
+        deepTask = Task(priority: priority) { [weak self] in
             do {
                 let reports = try await working.makeDeep(
                     accumulator,

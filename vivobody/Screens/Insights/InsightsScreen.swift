@@ -23,30 +23,18 @@ struct InsightsScreen: View {
                appState.analytics.hasCoreReports
             {
                 emptyState(hasArchivedWorkout: false)
-            } else if let reports = appState.analytics.insightsReports {
-                if !hasQualifyingData(reports) {
-                    emptyState(hasArchivedWorkout: true)
-                } else {
-                    instrumentShell(reports: reports)
-                }
+            } else if let reports = appState.analytics.insightsReports, !hasQualifyingData(reports) {
+                emptyState(hasArchivedWorkout: true)
             } else {
-                loadingState
+                DashboardLanesReader { lanes in
+                    InsightsReport(reports: appState.analytics.insightsReports, lanes: lanes)
+                }
+                .toolbar(.hidden, for: .navigationBar)
             }
         }
         .screenBackground()
         .toolbarBackground(Surface.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-    }
-
-    // MARK: - Instrument shell
-
-    private func instrumentShell(
-        reports: SessionAnalytics.InsightsReports
-    ) -> some View {
-        DashboardLanesReader { lanes in
-            InsightsReport(reports: reports, lanes: lanes)
-        }
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     // MARK: - Qualification and first use
@@ -112,18 +100,6 @@ struct InsightsScreen: View {
             Spacer(minLength: Space.xxl)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var loadingState: some View {
-        VStack(spacing: Space.lg) {
-            InsightsEmptyMark(isLoading: true)
-                .frame(width: 150, height: 118)
-                .accessibilityHidden(true)
-            ProgressView("Analyzing your workouts")
-                .controlSize(.large)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityHint("Your training history is being analyzed")
     }
 }
 

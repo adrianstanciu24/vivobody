@@ -4,8 +4,8 @@
 //
 //  The app's archive-change observer. Mounted once behind the tab shell, it
 //  wakes a long-lived ModelActor snapshot store after SwiftData saves, then
-//  feeds immutable values to SessionAnalytics. When the Insights tab is
-//  selected it requests the deep tier too. Renders nothing.
+//  feeds immutable values to SessionAnalytics. Insights gets priority
+//  on its own tab and otherwise warms up after the core reports.
 //
 
 import Foundation
@@ -58,6 +58,9 @@ struct WorkoutInsightsFeeder: View {
                         for: snapshot,
                         archiveRevision: prepared.archiveRevision
                     )
+                    if !snapshot.sessions.isEmpty {
+                        await appState.analytics.prewarmInsights()
+                    }
                 }
             }
             .onReceive(
