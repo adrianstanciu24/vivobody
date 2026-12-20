@@ -8,6 +8,37 @@
 import simd
 
 enum Demonstration: String {
+    case soloChest = "single-arm-cable-chest-press"
+    case soloOverhead = "single-arm-overhead-cable-triceps-extension"
+    case soloLat = "single-arm-cable-lat-pulldown"
+    case soloPush = "single-arm-pronated-cable-triceps-pushdown"
+    case soloReverse = "single-arm-supinated-cable-triceps-pushdown"
+    case soloRaise = "single-arm-cable-lateral-raise"
+    case cuffAbduct = "standing-cable-hip-abduction"
+    case bandAdduct = "supported-standing-band-hip-adduction"
+    case cuffAdduct = "supported-standing-cable-hip-adduction"
+    case cuffExtend = "supported-cable-ankle-cuff-hip-extension"
+    case cuffFlex = "supported-standing-cable-hip-flexion"
+    case bandDepress = "standing-band-scapular-depression"
+    case bandRetract = "standing-band-scapular-retraction"
+    case bandInternal = "standing-band-shoulder-internal-rotation"
+    case cableExternal = "standing-cable-shoulder-external-rotation"
+    case cableInternal = "standing-cable-shoulder-internal-rotation"
+    case singleBar = "barbell-single-leg-deadlift"
+    case singleBell = "kettlebell-single-leg-romanian-deadlift"
+    case contraHinge = "dumbbell-single-leg-romanian-deadlift-contralateral-load"
+    case ipsiHinge = "dumbbell-single-leg-romanian-deadlift-ipsilateral-load"
+    case bellPress = "single-arm-standing-kettlebell-overhead-press"
+    case bandAnkle = "seated-band-ankle-dorsiflexion"
+    case hydrant = "quadruped-fire-hydrants-with-band"
+    case sideAbduct = "bodyweight-side-lying-hip-abduction"
+    case tableExtend = "prone-table-bent-knee-hip-extension"
+    case proneCurl = "prone-unilateral-machine-leg-curl"
+    case birdDog = "bird-dog"
+    case deadBug = "dead-bug"
+    case plankReach = "alternating-forearm-plank-arm-reach"
+    case plankTap = "alternating-high-plank-shoulder-tap"
+    case plankRow = "alternating-dumbbell-plank-row"
     case landmineRow = "landmine-t-bar-row"
     case landminePress = "standing-two-hand-landmine-press"
     case landmineSquat = "two-hand-landmine-squat"
@@ -224,6 +255,7 @@ enum Demonstration: String {
     var shoulderGlide: Bool {
         self == .shrug || self == .barShrug || self == .scapular || self == .activeHang || self == .passiveHang
             || self == .oneStanding || self == .oneSeated || self == .oneKneeling || self == .oneShrug || self == .oneRow
+            || self == .bandDepress || self == .bandRetract || self == .soloChest || self == .bellPress
             || singleArmRow || self == .machineRow || self == .machineWideRow || self == .cablePress
     }
 
@@ -317,6 +349,7 @@ struct MovementJoints {
         let trunk: simd_quatf
         var footPitch: Float = 0
         var footYaw: Float = 0
+        var footRoll: Float = 0
         var spinePivot: Point3 = .zero
         var chestRotation: simd_quatf?
 

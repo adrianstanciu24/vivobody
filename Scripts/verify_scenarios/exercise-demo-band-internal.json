@@ -1,0 +1,24 @@
+{
+  "name": "exercise-demo-band-internal",
+  "launch": {"reset":true,"tab":"library","arguments":["--static-body"]},
+  "steps": [
+    {"wait":{"identifier":"libraryFilters"}},
+    {"wait":{"role":"AXTextField","value":"Search exercises"}},
+    {"tap":{"role":"AXTextField","value":"Search exercises"}},
+    {"typeText":"Standing Band Internal Rotation"},
+    {"wait":{"labelRegex":"^Standing Band Internal Rotation,"}},
+    {"tap":{"labelRegex":"^Standing Band Internal Rotation,"}},
+    {"scrollTo":{"selector":{"identifier":"exercise-how-to-perform"},"direction":"up"}},
+    {"swipe":{"direction":"up","count":1}},
+    {"tap":{"identifier":"exercise-how-to-perform"}},
+    {"wait":{"label":"Play demonstration"}},
+    {"assert":{"required":[{"identifier":"exercise-demo-cue","labelContains":"Turn your forearm across your stomach."},{"identifier":"exercise-demo-technique"}],"forbidden":[{"identifier":"exercise-execution-starting-position"}]}},
+    {"tap":{"label":"Playback speed"}},
+    {"tap":{"label":"Play demonstration"}},
+    {"wait":{"label":"Pause demonstration"}},
+    {"wait":{"identifier":"exercise-demo-cue","labelContains":"Keep your elbow still as the band draws you out."}},
+    {"tap":{"label":"Pause demonstration"}}
+  ],
+  "required": [{"label":"Play demonstration"},{"identifier":"exercise-demo-cue"},{"identifier":"exercise-demo-technique"}],
+  "forbidden": [{"identifier":"exercise-execution-starting-position"}]
+}

@@ -81,8 +81,7 @@ struct MovementDemo: View {
                                          aspect: Float(bounds.size.width / max(1, bounds.size.height)))
                     }
                     .accessibilityHidden(true)
-                    cue(returning: phase >= 0.5, holding: (movement.holdsAtPeak && phase == 0.5)
-                        || (movement.hangingRaise && (phase == 0.5 || phase == 1)))
+                    cue(phase: phase, right: stride >= 1)
                 }
             }
             controls
@@ -155,17 +154,29 @@ struct MovementDemo: View {
         }
     }
 
-    private func cue(returning: Bool, holding: Bool) -> some View {
+    private func cue(phase: Double, right: Bool) -> some View {
         let cues = movement.cues
+        let returning = phase >= 0.5
+        let holding = (movement.holdsAtPeak && phase == 0.5)
+            || (movement.hangingRaise && (phase == 0.5 || phase == 1))
+        let resting = phase == 1 && (movement.scapularBand || movement == .singleBar)
+        let rest = movement.scapularBand ? "Rest for five seconds." : "Reset with the plates on the floor."
+        let side = movement.alternatingReach ? (right ? "RIGHT ARM · " : "LEFT ARM · ") : ""
         return VStack(spacing: Space.xs) {
-            Text(holding ? "HOLD" : returning ? cues.back.phase : cues.out.phase)
+            Text(side + (resting ? "REST" : holding ? "HOLD" : returning ? cues.back.phase : cues.out.phase))
                 .font(Typography.panelLegend)
                 .tracking(Typography.panelLegendTracking)
                 .foregroundStyle(Tint.primaryText)
             // Reserve the taller cue's height so the camera never jumps mid-rep.
             ZStack {
                 Text(cues.out.text).opacity(returning ? 0 : 1).accessibilityHidden(returning)
-                Text(holding ? "Hold for one second." : cues.back.text).opacity(returning ? 1 : 0).accessibilityHidden(!returning)
+                Text(cues.back.text).opacity(returning && !holding && !resting ? 1 : 0)
+                    .accessibilityHidden(!returning || holding || resting)
+                if movement.scapularBand || movement == .singleBar {
+                    Text(rest).opacity(resting ? 1 : 0).accessibilityHidden(!resting)
+                } else if holding {
+                    Text("Hold for one second.")
+                }
             }
             .font(Typography.headline)
             .foregroundStyle(Ink.primary)
@@ -223,8 +234,13 @@ struct MovementDemo: View {
 }
 
 private extension Demonstration {
+    var scapularBand: Bool {
+        self == .bandDepress || self == .bandRetract
+    }
+
     var holdsAtPeak: Bool {
         self == .bridge || self == .legExtension || self == .machinePreacher
+            || self == .cuffAdduct || self == .cuffFlex
             || self == .medxBack || self == .insigniaBack || self == .machineBridge
     }
 
@@ -233,7 +249,12 @@ private extension Demonstration {
         case .stirPot: Float(phase < 0.5 ? phase * 2 : 2 - phase * 2)
         case .walkingLunge: Float(stride)
         case .stepUp, .loadedStep: Float(phase)
-        default: sustained ? 0 : Float(0.5 - 0.5 * cos(2 * .pi * phase))
+        default:
+            if sustained {
+                Float.zero
+            } else {
+                Float(0.5 - 0.5 * cos(2 * .pi * phase)) * (stride >= 1 && alternatingReach ? -1 : 1)
+            }
         }
     }
 
@@ -241,7 +262,8 @@ private extension Demonstration {
         switch self {
         case .hipAbduction, .hipAdduction: 2
         case .stepUp: 6
-        case .legExtension, .machinePreacher, .insigniaBack, .machineBridge: 5
+        case .legExtension, .machinePreacher, .insigniaBack, .machineBridge, .cuffAdduct, .cuffFlex: 5
+        case .bandDepress, .bandRetract: 9
         case .medxBack: 7
         case .stirPot: 8
         case .ezCurl, .preacher: 3
@@ -265,7 +287,11 @@ private extension Demonstration {
             return seconds < 1.2 ? seconds / 2.4 : 0.5 + (seconds - 1.2) / 5.6
         case .medxBack:
             return seconds < 2 ? seconds / 4 : max(0.5, (seconds + 1) / 8)
-        case .bridge, .legExtension, .machinePreacher, .insigniaBack, .machineBridge:
+        case .singleBar:
+            return seconds < 0.9 ? seconds / 1.8 : min(1, max(0.5, (seconds - 0.2) / 1.8))
+        case .bandDepress, .bandRetract:
+            return min(1, seconds / 4)
+        case .bridge, .legExtension, .machinePreacher, .insigniaBack, .machineBridge, .cuffAdduct, .cuffFlex:
             return seconds < 2 ? seconds / 4 : max(0.5, (seconds - 1) / 4)
         case .sitUp:
             return seconds < 2 ? seconds / 4 : 0.5 + (seconds - 2) / 6
@@ -283,6 +309,9 @@ private extension Demonstration {
     func activation(phase: Float) -> Float {
         if sustained || self == .stirPot { return 0.90 }
         let peak: Float = switch self {
+        case .soloChest, .bellPress, .ipsiHinge, .contraHinge: 0.38
+        case .singleBell: 0.60
+        case .singleBar: 0.25
         case .landmineSquat, .landmineHinge, .oneSkull, .oneOverhead, .romanChair, .pullThrough, .pikePush: 0.60
         case .oneStanding, .oneBench, .oneKneeling, .oneSeated, .landminePress, .singleLandmine, .kneelingLandmine: 0.38
         case .trxPress, .trxExtension, .trxPushUp, .trxRollout, .trxSquat: 0.59
@@ -306,6 +335,68 @@ private extension Demonstration {
 
     var cues: (out: Cue, back: Cue) {
         switch self {
+        case .soloChest:
+            (("PRESS", "Press forward and let your shoulder blade glide."), ("RETURN", "Draw the handle back without turning your torso."))
+        case .soloOverhead:
+            (("EXTEND", "Straighten your elbow with your upper arm high."), ("RETURN", "Bend to about a right angle without leaning."))
+        case .soloLat:
+            (("PULL", "Drive your elbow down beside your ribs."), ("RETURN", "Reach overhead without letting the stack drop."))
+        case .soloPush:
+            (("PRESS", "Keep your palm down and straighten your elbow."), ("RETURN", "Bend to a right angle with your upper arm still."))
+        case .soloReverse:
+            (("PRESS", "Keep your palm up and extend your elbow."), ("RETURN", "Let the handle rise without turning your wrist."))
+        case .soloRaise:
+            (("RAISE", "Lift your upper arm sideways to shoulder height."), ("LOWER", "Lower without shrugging or leaning."))
+        case .cuffAbduct:
+            (("LIFT", "Move the cuffed leg sideways with hips level."), ("LOWER", "Bring the leg back without leaning."))
+        case .bandAdduct:
+            (("PULL", "Draw the leg inward just behind the stance foot."), ("RETURN", "Move out to the side without swinging back."))
+        case .cuffAdduct:
+            (("PULL", "Draw the straight leg in front of the stance foot."), ("RETURN", "Ease outward while keeping cable tension."))
+        case .cuffExtend:
+            (("EXTEND", "Reach the thigh back 15 to 20 degrees."), ("RETURN", "Return to neutral without tipping your pelvis."))
+        case .cuffFlex:
+            (("LIFT", "Lift the straight leg forward toward hip height."), ("LOWER", "Lower slowly without letting the stack settle."))
+        case .bandDepress:
+            (("PULL", "Draw your shoulder blade down for two seconds."), ("RETURN", "Ease back up for two seconds with a straight arm."))
+        case .bandRetract:
+            (("PULL", "Draw your shoulder blade back for two seconds."), ("RETURN", "Ease forward for two seconds without shrugging."))
+        case .bandInternal:
+            (("ROTATE", "Turn your forearm across your stomach."), ("RETURN", "Keep your elbow still as the band draws you out."))
+        case .cableExternal:
+            (("ROTATE", "Turn your forearm away from your stomach."), ("RETURN", "Rotate inward without moving your elbow."))
+        case .cableInternal:
+            (("ROTATE", "Draw the handle across your stomach."), ("RETURN", "Let the forearm turn out with the elbow still."))
+        case .singleBar:
+            (("STAND", "Stand on one leg with the bar close to your knee."), ("HINGE", "Reach back until the plates touch down."))
+        case .singleBell:
+            (("HINGE", "Reach the free leg back as the bell passes your knee."), ("STAND", "Drive through your planted foot to stand tall."))
+        case .contraHinge:
+            (("STAND", "Extend the hip with the weight in the opposite hand."), ("HINGE", "Keep a soft knee and hinge to nearly horizontal."))
+        case .ipsiHinge:
+            (("STAND", "Extend the hip with the weight on the stance side."), ("HINGE", "Keep your hips square as you hinge forward."))
+        case .bellPress:
+            (("PRESS", "Press overhead with the bell behind your wrist."), ("LOWER", "Return to the rack without leaning sideways."))
+        case .bandAnkle:
+            (("LIFT", "Draw the forefoot toward your shin to the stop."), ("LOWER", "Return the sole to the board without twisting."))
+        case .hydrant:
+            (("LIFT", "Lift one bent knee sideways with your hips level."), ("LOWER", "Bring your knee beneath your hip under control."))
+        case .sideAbduct:
+            (("LIFT", "Lift the top leg without rolling your hips back."), ("LOWER", "Lower until your legs meet, kneecap forward."))
+        case .tableExtend:
+            (("LIFT", "Lift the thigh just past your torso with knee bent."), ("LOWER", "Lower without arching or changing the knee angle."))
+        case .proneCurl:
+            (("CURL", "Bend one knee to about a right angle."), ("LOWER", "Straighten the leg without lifting your hips."))
+        case .birdDog:
+            (("REACH", "Reach one arm forward and the opposite leg back."), ("RETURN", "Set your hand and knee down before switching."))
+        case .deadBug:
+            (("REACH", "Extend the opposite arm and leg above the floor."), ("RETURN", "Keep your low back down as you reset."))
+        case .plankReach:
+            (("REACH", "Reach forward to torso height with hips square."), ("RETURN", "Replace your forearm before switching sides."))
+        case .plankTap:
+            (("TAP", "Touch the opposite shoulder without twisting."), ("RETURN", "Set your palm under your shoulder, then switch."))
+        case .plankRow:
+            (("ROW", "Row one weight to your side with hips square."), ("LOWER", "Ground both weights before switching sides."))
         case .landmineRow:
             (("ROW", "Drive your elbows back toward your ribs."), ("LOWER", "Straighten your arms and keep the hinge."))
         case .landminePress:
@@ -718,7 +809,7 @@ private final class MovementStudio {
     let scene: SCNScene
     private let camera = SCNNode()
     private let equipment: MovementEquipment
-    private let muscles: [ThermalSculpture.Sweep]
+    private let muscles: [(sweep: ThermalSculpture.Sweep, side: Float)]
     private let rig: MovementRig?
     private let movement: Demonstration
 
@@ -729,7 +820,19 @@ private final class MovementStudio {
             MuscleMapChannels(intensity: pow($0.intensity, 3))
         }
         // The working limb is anatomical left. Keep bilateral stabilizers on the torso.
-        if movement.singleWorkingLeg || movement == .landmineHinge || movement.unilateralArm {
+        var activeSide: [String: Float] = [:]
+        if movement.alternatingReach {
+            // The progress sign follows the reaching arm, not the opposite moving leg.
+            for contribution in involvement.contributions where contribution.role != .stabilizer {
+                let group = contribution.muscle.group
+                guard group != .core else { continue }
+                let side: Float = group == .legs ? -1 : 1
+                for name in contribution.muscle.nodeNames {
+                    if name.hasSuffix("_L") { activeSide[name] = side }
+                    if name.hasSuffix("_R") { activeSide[name] = -side }
+                }
+            }
+        } else if movement.singleWorkingLeg || movement.unilateralArm {
             for contribution in involvement.contributions {
                 let group = contribution.muscle.group
                 guard movement.unilateralArm ? (group == .chest || group == .arms || group == .back || group == .shoulders) : group == .legs else { continue }
@@ -738,11 +841,20 @@ private final class MovementStudio {
                 }
             }
         }
-        rig = MovementRig(scene: scene, channels: channels, movement: movement)
+        rig = MovementRig(scene: scene, channels: channels, movement: movement, activeSide: activeSide)
+        var sides: [ObjectIdentifier: Float] = [:]
+        if !activeSide.isEmpty {
+            scene.rootNode.enumerateChildNodes { node, _ in
+                if let name = node.name, let side = activeSide[name], let material = node.geometry?.firstMaterial {
+                    sides[ObjectIdentifier(material)] = side
+                }
+            }
+        }
         let focus = ThermalFocus(pose: .full, exerciseID: nil, history: true, pick: nil)
         muscles = ThermalSculpture.transition(in: scene, channels: channels, focus: focus,
                                               workoutPortrait: false, opening: false, duration: 0)
-        for sweep in muscles {
+            .map { ($0, sides[ObjectIdentifier($0.material)] ?? 0) }
+        for (sweep, _) in muscles {
             sweep.apply(heat: 1, light: 1)
         }
         let root = scene.rootNode
@@ -860,8 +972,8 @@ private final class MovementStudio {
         camera.simdPosition = target + yaw.act(Point3(0, elevation, 1)) * radius
         rig?.pose(movement, progress: progress, equipment: equipment)
         let level = movement.activation(phase: phase)
-        for muscle in muscles {
-            muscle.activate(level)
+        for (muscle, side) in muscles {
+            muscle.activate(progress * side < 0 ? 0.14 : level)
         }
         SCNTransaction.commit()
     }

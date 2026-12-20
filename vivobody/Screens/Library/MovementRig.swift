@@ -11,7 +11,7 @@ struct MovementRig {
     private let bones: [SCNNode]
     private let joints: MovementJoints
 
-    init?(scene: SCNScene, channels: [String: MuscleMapChannels], movement: Demonstration) {
+    init?(scene: SCNScene, channels: [String: MuscleMapChannels], movement: Demonstration, activeSide: [String: Float]) {
         guard let url = Bundle.main.url(forResource: "MovementRig", withExtension: "bin"),
               let data = try? Data(contentsOf: url, options: .mappedIfSafe),
               let archive = try? PropertyListDecoder().decode(PlaybackArchive.self, from: data),
@@ -34,7 +34,7 @@ struct MovementRig {
         bones.forEach(pivot.addChildNode)
         let transforms = bones.map { _ in NSValue(scnMatrix4: SCNMatrix4Identity) }
         let filaments = UIImage(named: "MovementFilaments")
-        for (name, mesh) in archive.batches(channels: channels) {
+        for (name, mesh) in archive.batches(channels: channels, activeSide: activeSide) {
             let geometry = mesh.geometry()
             let node = SCNNode(geometry: geometry)
             node.name = name
@@ -156,7 +156,8 @@ extension MovementRig {
             bones[base].pose(joints.hip * mirror, at: legs.hip * mirror, rotation: thigh)
             bones[base + 1].pose(joints.ankle * mirror, at: legs.ankle * mirror, rotation: shin)
             let yaw = simd_quatf(angle: sign * (movement == .sumo ? 0.57 : legs.footYaw), axis: [0, 1, 0])
-            let foot = yaw * simd_quatf(angle: legs.footPitch, axis: [1, 0, 0])
+            let roll = simd_quatf(angle: sign * legs.footRoll, axis: [0, 0, 1])
+            let foot = roll * yaw * simd_quatf(angle: legs.footPitch, axis: [1, 0, 0])
             bones[base + 2].pose(joints.ankle * mirror, at: legs.ankle * mirror, rotation: foot)
             let upper = align(joints.elbow - joints.shoulder, arm.elbow - arm.shoulder)
             bones[base + 3].pose(joints.shoulder * mirror, at: arm.shoulder * mirror, rotation: upper)

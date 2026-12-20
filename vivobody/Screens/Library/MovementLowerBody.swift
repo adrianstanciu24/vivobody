@@ -10,6 +10,9 @@ import simd
 extension Demonstration {
     var singleWorkingLeg: Bool {
         switch self {
+        case .singleBar, .singleBell, .ipsiHinge, .contraHinge, .landmineHinge,
+             .bandAnkle, .hydrant, .sideAbduct, .tableExtend, .proneCurl,
+             .cuffAbduct, .bandAdduct, .cuffAdduct, .cuffExtend, .cuffFlex: true
         case .singleExtension, .singleCurl, .singleStandingCalf, .singleSeatedCalf, .straightLeg,
              .singleBridge, .singleThrust, .bandThrust, .splitSquat, .bulgarian,
              .forwardLunge, .reverseLunge, .stepUp, .loadedStep: true

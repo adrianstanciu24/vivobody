@@ -20,11 +20,28 @@ extension MovementRecipe {
 extension Demonstration {
     var unilateralArm: Bool {
         singleArmRow || self == .singleLandmine || self == .kneelingLandmine
+            || self == .bellPress || recipe is MovementCableSolo || recipe is MovementBandShoulder
             || recipe is MovementDumbbellArms || recipe is MovementDumbbellPress
+    }
+
+    var alternatingReach: Bool {
+        recipe is MovementCoreReach
     }
 
     var recipe: (any MovementRecipe)? {
         switch self {
+        case .soloChest, .soloOverhead, .soloLat, .soloPush, .soloReverse, .soloRaise:
+            MovementCableSolo(movement: self)
+        case .cuffAbduct, .bandAdduct, .cuffAdduct, .cuffExtend, .cuffFlex:
+            MovementCuff(movement: self)
+        case .bandDepress, .bandRetract, .bandInternal, .cableExternal, .cableInternal:
+            MovementBandShoulder(movement: self)
+        case .singleBar, .singleBell, .contraHinge, .ipsiHinge, .bellPress:
+            MovementSingleHinge(movement: self)
+        case .bandAnkle, .hydrant, .sideAbduct, .tableExtend, .proneCurl:
+            MovementGroundHip(movement: self)
+        case .birdDog, .deadBug, .plankReach, .plankTap, .plankRow:
+            MovementCoreReach(movement: self)
         case .landmineRow, .landminePress, .landmineSquat, .singleLandmine, .kneelingLandmine, .landmineHinge:
             MovementLandmine(movement: self)
         case .oneBench, .oneStanding, .oneSeated, .oneKneeling, .oneRaise, .oneShrug, .oneRow:

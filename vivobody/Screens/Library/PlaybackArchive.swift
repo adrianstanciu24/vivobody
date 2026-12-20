@@ -55,15 +55,16 @@ struct PlaybackArchive: Decodable {
 
     /// All bones are in the same rest space. Surfaces with the same heat
     /// and texture can share a draw call, up to the 16-bit index limit.
-    func batches(channels: [String: MuscleMapChannels]) -> [(String, Mesh)] {
+    func batches(channels: [String: MuscleMapChannels], activeSide: [String: Float]) -> [(String, Mesh)] {
         struct Key: Hashable {
             let intensity: Double?
             let mapped: Bool
+            let side: Float?
         }
         var batches: [(String, Mesh)] = []
         var lookup: [Key: Int] = [:]
         for (name, mesh) in meshes.sorted(by: { $0.key < $1.key }) {
-            let key = Key(intensity: channels[name]?.intensity, mapped: mesh.flow != nil)
+            let key = Key(intensity: channels[name]?.intensity, mapped: mesh.flow != nil, side: activeSide[name])
             if let index = lookup[key], batches[index].1.count + mesh.count <= Int(UInt16.max) {
                 batches[index].1.append(mesh)
             } else {
