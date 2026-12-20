@@ -1,3 +1,6 @@
+//  SessionDetailScreen.swift
+//  An archived receipt can show its own measurements before the comparison baseline arrives.
+
 import SwiftUI
 import VivoKit
 
@@ -34,7 +37,10 @@ struct SessionDetailScreen: View {
                         .padding(.top, proxy.safeAreaInsets.top + Space.md)
                         .background(HistoryPrintBackground())
                     VStack(alignment: .leading, spacing: Space.xl) {
-                        if let comparison = loadComparison(for: presentation) {
+                        if sessionAnalytics?.hasCoreReports == false {
+                            ReceiptReadout(metric: presentation.receiptMetric)
+                            InstrumentLoading(label: "Comparing workouts")
+                        } else if let comparison = loadComparison(for: presentation) {
                             WorkoutLoadComparisonChart(
                                 comparison: comparison, unit: unit, receipt: presentation.receiptMetric
                             )

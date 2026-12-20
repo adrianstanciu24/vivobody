@@ -21,6 +21,7 @@ struct TodayScreen: View {
     }
 
     @Bindable var appState: AppState
+    @Environment(\.catalogReady) var catalogReady
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.appDisplayLayout) private var displayLayout
     @Environment(\.scenePhase) private var scenePhase
@@ -168,6 +169,7 @@ struct TodayScreen: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("todayTemplates")
+        .disabled(!catalogReady)
         .accessibilityHint("Build a week, schedule workouts, or edit your routines.")
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { templateLinkHeight = $0 }
 
@@ -179,6 +181,7 @@ struct TodayScreen: View {
 
         if barSession == nil, let next = UpNext.following(templates: templates, today: today) {
             TodayUpNextSection(template: next.template, daysUntil: next.daysUntil, appState: appState)
+                .disabled(!catalogReady)
         }
     }
 }

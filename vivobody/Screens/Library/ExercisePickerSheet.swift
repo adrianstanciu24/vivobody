@@ -98,6 +98,8 @@ struct ExercisePickerSheet: View {
         }
     }
 
+    @Environment(\.sessionAnalytics) private var analytics
+
     private func catalogList(
         _ browser: ExerciseCatalogBrowserSnapshot,
         actions: ExerciseCatalogBrowserActions
@@ -105,6 +107,9 @@ struct ExercisePickerSheet: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.section) {
                 equipmentFilterStrip(browser)
+                if analytics?.hasCoreReports == false {
+                    InstrumentLoading(label: "Reading history")
+                }
                 if browser.isSearching {
                     searchResultsList(browser, actions: actions)
                 } else {

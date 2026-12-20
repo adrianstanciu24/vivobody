@@ -1,3 +1,6 @@
+//  MeScreen.swift
+//  Body weight and settings remain available independently of training analytics.
+
 import SwiftData
 import SwiftUI
 import VivoKit
@@ -5,6 +8,7 @@ import VivoKit
 struct MeScreen: View {
     let appState: AppState
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.catalogReady) private var catalogReady
     @Query private var latestSessions: [WorkoutSession]
     @Query private var bodyWeightEntries: [BodyWeightEntry]
     @AppStorage(SettingsKey.weightUnit) private var weightUnitRaw = SettingsDefaults.weightUnit
@@ -44,6 +48,7 @@ struct MeScreen: View {
                         }
                     }
                     settings
+                        .disabled(!catalogReady)
                 }
                 .id(typeSize)
             }
@@ -73,7 +78,10 @@ struct MeScreen: View {
         let analytics = appState.analytics
         let unit = WeightUnit(rawValue: weightUnitRaw) ?? .lb
         return VStack(alignment: .leading, spacing: Space.lg) {
-            if !loading, !analytics.standingRecords.isEmpty {
+            if loading {
+                pendingSection("Personal records")
+                Divider()
+            } else if !analytics.standingRecords.isEmpty {
                 MeRecordsSection(records: analytics.standingRecords, unit: unit)
                 Divider()
             }
@@ -81,11 +89,22 @@ struct MeScreen: View {
                 Haptics.soft()
                 logTarget = .create
             }
-            if !loading, !analytics.overview.milestones.isEmpty {
+            if loading {
+                Divider()
+                pendingSection("Milestones")
+            } else if !analytics.overview.milestones.isEmpty {
                 Divider()
                 MeMilestonesSection(events: analytics.overview.milestones)
             }
         }
+    }
+
+    private func pendingSection(_ title: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            MeHeading(title: title).frame(minHeight: Space.tapMin)
+            PendingTrainingRows()
+        }
+        .accessibilityHidden(true)
     }
 }
 

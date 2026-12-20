@@ -23,10 +23,12 @@ struct LibraryExercisesContent: View {
     @Binding var exerciseFilter: ExerciseCatalogFilter
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.sessionAnalytics) private var analytics
     @FocusState private var searching: Bool
     @State private var showsFilters = false
     @State private var position = ScrollPosition(edge: .top)
     @State private var pastMap = false
+    @State private var allowUnrankedRows = false
 
     private var searchActive: Bool {
         searching || !searchText.isEmpty
@@ -43,12 +45,18 @@ struct LibraryExercisesContent: View {
                             pastMap = !visible
                         }
                     if exerciseFilter.selections[.bodyPart] == nil {
-                        Text("Tap a muscle to filter")
-                            .instrumentCaption()
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, Space.gutter)
-                            .padding(.vertical, Space.xs)
-                            .accessibilityHidden(true)
+                        Group {
+                            if analytics?.hasCoreReports == false {
+                                InstrumentLoading(label: "Reading history")
+                            } else {
+                                Text("Tap a muscle to filter")
+                                    .instrumentCaption()
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Space.gutter)
+                        .padding(.vertical, Space.xs)
                     }
                 }
                 Section {
@@ -181,20 +189,32 @@ struct LibraryExercisesContent: View {
                 ExerciseSearchNote(text: note)
                     .padding(.top, Space.sm)
             }
-            ForEach(listing.sections) { section in
-                sectionHeading(section)
-                if section.personalCount > 0, section.personalCount < section.items.count {
-                    groupHeading("Your exercises")
-                    ForEach(section.items.prefix(section.personalCount)) { item in
-                        row(item)
+            if !searchActive, !allowUnrankedRows, analytics?.hasCoreReports == false, let first = listing.sections.first {
+                sectionHeading(first)
+                PendingTrainingRows()
+                    .task {
+                        // Don't swap tap targets during initial ranking, but a stalled
+                        // history read must never keep the catalog out of reach.
+                        try? await Task.sleep(for: .seconds(1))
+                        guard !Task.isCancelled else { return }
+                        allowUnrankedRows = true
                     }
-                    groupHeading("Explore")
-                    ForEach(section.items.dropFirst(section.personalCount)) { item in
-                        row(item)
-                    }
-                } else {
-                    ForEach(section.items) { item in
-                        row(item)
+            } else {
+                ForEach(listing.sections) { section in
+                    sectionHeading(section)
+                    if section.personalCount > 0, section.personalCount < section.items.count {
+                        groupHeading("Your exercises")
+                        ForEach(section.items.prefix(section.personalCount)) { item in
+                            row(item)
+                        }
+                        groupHeading("Explore")
+                        ForEach(section.items.dropFirst(section.personalCount)) { item in
+                            row(item)
+                        }
+                    } else {
+                        ForEach(section.items) { item in
+                            row(item)
+                        }
                     }
                 }
             }
@@ -243,7 +263,22 @@ struct LibraryExercisesContent: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Space.xxl)
+        .overlay(alignment: .top) {
+            if analytics?.hasCoreReports == false, section.id == listing.sections.first?.id,
+               searchActive || exerciseFilter.selections[.bodyPart] != nil || isPicker
+            {
+                InstrumentLoading(label: "Reading history")
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
+        }
         .padding(.bottom, Space.sm)
+    }
+
+    private var isPicker: Bool {
+        if case .workout = presentation {
+            return true
+        }
+        return false
     }
 
     private func row(_ item: ExerciseCatalogItem) -> some View {

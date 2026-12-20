@@ -30,19 +30,19 @@ struct ConsistencyScreen: View {
                 now: Date(),
                 calendar: .current
             )
-        let streak = sessionAnalytics?.overview.streak
-            ?? WorkoutStreak(current: 0, longest: 0)
+        let loading = sessionAnalytics?.hasCoreReports == false
+        let streak = sessionAnalytics?.overview.streak ?? WorkoutStreak(current: 0, longest: 0)
 
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: Space.section) {
-                    streakStrip(streak)
+                    streakStrip(loading ? nil : streak)
 
                     ForEach(Array(history.monthStartsNewestFirst.enumerated()), id: \.element) { index, month in
                         if index > 0 {
                             SectionDivider()
                         }
-                        monthBlock(month, history: history)
+                        monthBlock(month, history: history, loading: loading)
                     }
                 }
                 .padding(.top, Space.lg)
@@ -66,14 +66,16 @@ struct ConsistencyScreen: View {
     /// device width.
     private func monthBlock(
         _ month: Date,
-        history: ConsistencyHistory
+        history: ConsistencyHistory,
+        loading: Bool
     ) -> some View {
         HStack {
             Spacer(minLength: 0)
             StreakCalendar(
                 workoutDays: history.workoutDays,
                 monthWorkoutCount: history.workoutDayCountByMonth[month] ?? 0,
-                month: month
+                month: month,
+                loading: loading
             )
             Spacer(minLength: 0)
         }
@@ -99,20 +101,21 @@ struct ConsistencyScreen: View {
         .accessibilityHint("Scrolls back to the current month")
     }
 
-    private func streakStrip(_ streak: WorkoutStreak) -> some View {
+    private func streakStrip(_ streak: WorkoutStreak?) -> some View {
         StatStrip(stats: [
             Stat(
-                value: "\(streak.current)",
-                label: streak.current == 1 ? "week, current" : "weeks, current",
-                accent: streak.current > 0
+                value: streak.map { String($0.current) },
+                label: streak?.current == 1 ? "week, current" : "weeks, current",
+                accent: (streak?.current ?? 0) > 0
             ),
             Stat(
-                value: "\(streak.longest)",
-                label: streak.longest == 1 ? "week, longest" : "weeks, longest"
+                value: streak.map { String($0.longest) },
+                label: streak?.longest == 1 ? "week, longest" : "weeks, longest"
             ),
         ])
         .padding(Space.xl)
         .contentCard()
+        .accessibilityHidden(streak == nil)
     }
 }
 

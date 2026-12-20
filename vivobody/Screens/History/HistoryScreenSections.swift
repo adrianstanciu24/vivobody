@@ -55,7 +55,9 @@ extension HistoryContent {
                         browsedMonth: $browsedMonth,
                         selectedDay: $selectedDay
                     )
-                    let records = monthSessions.reduce(0) { $0 + appState.analytics.prExerciseIDs(for: $1.id).count }
+                    let records = appState.analytics.hasCoreReports || monthSessions.isEmpty
+                        ? monthSessions.reduce(0) { $0 + appState.analytics.prExerciseIDs(for: $1.id).count }
+                        : nil
                     TrainingTotals(
                         workouts: monthSessions.count,
                         seconds: monthSessions.reduce(0) { $0 + max(0, $1.duration) },
@@ -80,12 +82,11 @@ extension HistoryContent {
                         rows(workouts, navigation: navigation)
                     }
                     if includeArchive, hasMoreSessions {
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
+                        InstrumentLoading(label: "Loading older workouts")
+                            .padding(.horizontal, Space.gutter)
                             .padding(.vertical, Space.lg)
                             .id(earlier.last?.id ?? sessions.last?.id)
                             .onAppear(perform: loadMoreSessions)
-                            .accessibilityLabel("Loading older workouts")
                     }
                 }
                 .padding(.bottom, Space.xxl)

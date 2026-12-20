@@ -160,7 +160,7 @@ final class SessionAnalytics {
     @ObservationIgnored private var deepTask: Task<Void, Never>?
     @ObservationIgnored private var requestedKey: RequestKey?
     @ObservationIgnored private var desiredDeepKey: RequestKey?
-    @ObservationIgnored private var coreFingerprint: RequestKey?
+    private var coreFingerprint: RequestKey?
     @ObservationIgnored private var deepFingerprint: RequestKey?
     @ObservationIgnored private var exerciseHistoryFingerprint: RequestKey?
     @ObservationIgnored private var widgetFingerprint: RequestKey?

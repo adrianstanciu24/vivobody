@@ -103,15 +103,11 @@ struct AppRoot: View {
         Group {
             if !onboardingCompleted {
                 OnboardingScreen(onStart: { onboardingCompleted = true })
+            } else if catalogPreparationState == .failed {
+                CatalogPreparationView(onRetry: retryCatalogPreparation)
             } else {
-                switch catalogPreparationState {
-                case .preparing:
-                    CatalogPreparationView(hasFailed: false, onRetry: retryCatalogPreparation)
-                case .ready:
-                    mainApp
-                case .failed:
-                    CatalogPreparationView(hasFailed: true, onRetry: retryCatalogPreparation)
-                }
+                mainApp
+                    .environment(\.catalogReady, catalogPreparationState == .ready)
             }
         }
         .preferredColorScheme(.dark)
@@ -135,14 +131,23 @@ struct AppRoot: View {
         let workout = appState.workout
 
         return tabView
-            // The one archive analytics feeder in the app. Its ModelActor
-            // store resolves SwiftData changes before publishing values.
-            .background(
-                WorkoutInsightsFeeder(
-                    appState: appState,
-                    snapshotStore: analyticsSnapshotStore
-                )
-            )
+            // Mount store-dependent services only after reconciliation commits.
+            // The tab hierarchy stays mounted, preserving navigation and scroll.
+            .background {
+                if catalogPreparationState == .ready {
+                    WorkoutInsightsFeeder(
+                        appState: appState,
+                        snapshotStore: analyticsSnapshotStore
+                    )
+                    .onAppear { startMainApp(workout) }
+                    .modifier(AppScenePhaseEffects(
+                        workout: workout,
+                        remoteChangeRevision: appState.cloudSync.remoteChangeRevision,
+                        catalogReconciliationStore: catalogReconciliationStore,
+                        spotlightIndexStore: spotlightIndexStore
+                    ))
+                }
+            }
             // One clock owns rest expiry while the workout is
             // minimized, since Today shows its pinned resume CTA and
             // every other tab shows the MiniBar — neither bar may own a
@@ -168,13 +173,6 @@ struct AppRoot: View {
                     StorageFallbackBanner()
                 }
             }
-            .onAppear { startMainApp(workout) }
-            .modifier(AppScenePhaseEffects(
-                workout: workout,
-                remoteChangeRevision: appState.cloudSync.remoteChangeRevision,
-                catalogReconciliationStore: catalogReconciliationStore,
-                spotlightIndexStore: spotlightIndexStore
-            ))
             .modifier(WorkoutPresentationModifier(
                 workout: workout,
                 displayLayout: displayLayout,
@@ -325,6 +323,7 @@ struct AppRoot: View {
                 value: AppTab.library)
             {
                 LibraryScreen(appState: appState)
+                    .disabled(catalogPreparationState != .ready)
             }
 
             Tab(AppTab.insights.label,
@@ -363,6 +362,8 @@ enum ActiveWorkoutTransitionSource: Hashable {
 }
 
 extension EnvironmentValues {
+    @Entry var catalogReady = true
+
     /// The shell's namespace for the workout zoom. Nil outside the shell.
     @Entry var activeWorkoutTransitionNamespace: Namespace.ID? = nil
 }

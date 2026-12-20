@@ -1,3 +1,6 @@
+//  ExerciseDetailScreen.swift
+//  Exercise anatomy and instructions are independent of the user's performance history.
+
 import SwiftData
 import SwiftUI
 import VivoKit
@@ -129,7 +132,23 @@ struct ExerciseDetailScreen: View {
                         selected: $selectedMuscle
                     )
                     instructionsLink
-                    ExerciseDetailPerformanceSection(readModel: readModel, unit: unit, compact: !allowsComparison)
+                    if sessionAnalytics?.hasCoreReports == false {
+                        VStack(alignment: .leading, spacing: Space.sm) {
+                            InstrumentLoading(label: "Reading history")
+                            if allowsComparison {
+                                VStack(spacing: Space.sm) {
+                                    LabeledContent("Last workout", value: "—")
+                                    LabeledContent("Personal best", value: "—")
+                                    Text("View progress").frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
+                                }
+                                .font(Typography.headline)
+                                .redacted(reason: .placeholder)
+                                .accessibilityHidden(true)
+                            }
+                        }
+                    } else {
+                        ExerciseDetailPerformanceSection(readModel: readModel, unit: unit, compact: !allowsComparison)
+                    }
                     SimilarExercises(item: item, allowsComparison: allowsComparison, onPickAndDismiss: onPickAndDismiss)
                 }
                 .padding(.bottom, Space.xxl)

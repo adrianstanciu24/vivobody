@@ -1,6 +1,7 @@
 //
 //  InsightsAnatomy.swift
 //  vivobody
+//  Keep the heatmap mounted across the first report so zoom and period selection survive.
 //
 import SwiftUI
 import VivoKit
@@ -39,7 +40,8 @@ struct InsightsAnatomy: View {
             if pick == nil {
                 Group {
                     if heatmap == nil {
-                        analysisLegend
+                        InstrumentLoading(label: "Analyzing workouts")
+                            .accessibilityIdentifier("insightsAnalyzing")
                     } else {
                         legend(snapshot)
                     }
@@ -61,26 +63,6 @@ struct InsightsAnatomy: View {
             guard !Task.isCancelled else { return }
             showAnalysis = true
         }
-    }
-
-    private var analysisLegend: some View {
-        HStack(spacing: Space.sm) {
-            Text("Analyzing workouts")
-                .instrumentCaption()
-                .layoutPriority(1)
-            Capsule()
-                .fill(LinearGradient(colors: [Tint.primary, Tint.primary.opacity(0.12)],
-                                     startPoint: .leading, endPoint: .trailing))
-                .frame(height: 2)
-                .phaseAnimator(fade == nil ? [true] : [false, true]) { content, bright in
-                    content.opacity(bright ? 1 : 0.35)
-                } animation: { _ in .easeInOut(duration: 1.4) }
-        }
-        .opacity(showAnalysis ? 1 : 0)
-        .animation(fade, value: showAnalysis)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Analyzing workouts")
-        .accessibilityIdentifier("insightsAnalyzing")
     }
 
     @ViewBuilder

@@ -107,7 +107,12 @@ extension TodayScreen {
                     CloudRestoreStatus(phase: restore)
                         .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .bottom)))
                 }
-                startCTA
+                if catalogReady {
+                    startCTA
+                } else {
+                    InstrumentLoading(label: "Preparing exercises")
+                        .frame(minHeight: Space.actionMin)
+                }
             }
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.88), value: restore.isVisible)

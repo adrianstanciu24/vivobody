@@ -36,6 +36,7 @@ struct HistoryContent: View {
     var appState: AppState
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.catalogReady) private var catalogReady
 
     @State private var olderSessions: [WorkoutSession] = []
     @State private var reachedArchiveEnd = false
@@ -173,7 +174,7 @@ struct HistoryContent: View {
                     requestDeletion(of: session, navigation: navigation, fromDetail: true)
                 },
                 onEdit: { appState.workout.beginEditing(session) },
-                canEdit: appState.workout.canEditArchivedWorkout
+                canEdit: catalogReady && appState.workout.canEditArchivedWorkout
             )
         } else if sessions.isEmpty {
             HistoryEmptyDetail(
@@ -182,6 +183,7 @@ struct HistoryContent: View {
             ) {
                 isStartRequested = true
             }
+            .disabled(!catalogReady)
         } else {
             Color.clear.screenBackground()
         }

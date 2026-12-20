@@ -22,6 +22,7 @@ struct StreakCalendar: View {
     var prDates: Set<Date> = []
     var month: Date = .init()
     var fillColor: Color = Tint.primary
+    var loading = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -62,30 +63,44 @@ struct StreakCalendar: View {
                             let dayStart = calendar.startOfDay(for: cell.date)
                             let isWorkoutDay = workoutDays.contains(dayStart)
                             let isPRDay = prDays.contains(dayStart)
-                            DayDot(
-                                day: calendar.component(.day, from: cell.date),
-                                isWorkout: isWorkoutDay,
-                                isInMonth: cell.isInMonth,
-                                isToday: calendar.isDateInToday(cell.date),
-                                isPast: dayStart < calendar.startOfDay(for: Date()),
-                                isPR: isPRDay,
-                                fillColor: fillColor,
-                                size: dotSize
-                            )
-                            .frame(width: cellWidth)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(dayAccessibilityLabel(
-                                date: cell.date,
-                                isWorkout: isWorkoutDay,
-                                isPR: isPRDay,
-                                isInMonth: cell.isInMonth
-                            ))
+                            if loading {
+                                Circle()
+                                    .fill(Surface.cardTint)
+                                    .frame(width: dotSize, height: dotSize)
+                                    .frame(width: cellWidth)
+                                    .opacity(cell.isInMonth ? 1 : 0)
+                                    .accessibilityHidden(true)
+                            } else {
+                                DayDot(
+                                    day: calendar.component(.day, from: cell.date),
+                                    isWorkout: isWorkoutDay,
+                                    isInMonth: cell.isInMonth,
+                                    isToday: calendar.isDateInToday(cell.date),
+                                    isPast: dayStart < calendar.startOfDay(for: Date()),
+                                    isPR: isPRDay,
+                                    fillColor: fillColor,
+                                    size: dotSize
+                                )
+                                .frame(width: cellWidth)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(dayAccessibilityLabel(
+                                    date: cell.date,
+                                    isWorkout: isWorkoutDay,
+                                    isPR: isPRDay,
+                                    isInMonth: cell.isInMonth
+                                ))
+                            }
                         }
                     }
                 }
             }
 
-            metadata
+            if loading {
+                InstrumentLoading(label: "Reading history")
+                    .frame(width: cellWidth * 7)
+            } else {
+                metadata
+            }
         }
         .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.82), value: month)
     }

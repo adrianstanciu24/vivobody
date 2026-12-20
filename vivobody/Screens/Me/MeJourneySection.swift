@@ -1,3 +1,6 @@
+//  MeJourneySection.swift
+//  Keep the training print and its totals aligned while the archive is read.
+
 import SwiftUI
 import VivoKit
 
@@ -36,7 +39,7 @@ struct MeJourneySection: View {
                 }
                 .overlay(alignment: .bottomLeading) {
                     if loading {
-                        ProgressView().accessibilityLabel("Loading your training totals")
+                        InstrumentLoading(label: "Analyzing workouts")
                     } else if let date = overview.trainingSince {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("TRAINING SINCE")
@@ -50,17 +53,15 @@ struct MeJourneySection: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-            if !loading {
-                if overview.totalWorkouts > 0 {
-                    TrainingTotals(workouts: overview.totalWorkouts, seconds: overview.trainingSeconds,
-                                   count: overview.totalSets, label: overview.totalSets == 1 ? "Set" : "Sets",
-                                   besideDetail: besideDetail)
-                } else {
-                    Text("Your training starts here.")
-                        .font(Typography.title)
-                        .padding(.vertical, Space.lg)
-                    Divider()
-                }
+            if loading || overview.totalWorkouts > 0 {
+                TrainingTotals(workouts: overview.totalWorkouts, seconds: overview.trainingSeconds,
+                               count: loading ? nil : overview.totalSets, label: overview.totalSets == 1 ? "Set" : "Sets",
+                               besideDetail: besideDetail, loading: loading)
+            } else {
+                Text("Your training starts here.")
+                    .font(Typography.title)
+                    .padding(.vertical, Space.lg)
+                Divider()
             }
         }
     }

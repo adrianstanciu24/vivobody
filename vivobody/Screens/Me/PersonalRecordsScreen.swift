@@ -26,7 +26,13 @@ struct PersonalRecordsScreen: View {
         let records = sessionAnalytics?.standingRecords ?? []
 
         ScrollView {
-            if records.isEmpty {
+            if sessionAnalytics?.hasCoreReports == false {
+                VStack(spacing: Space.lg) {
+                    InstrumentLoading(label: "Checking records")
+                    PendingTrainingRows()
+                }
+                .padding(.top, Space.sm)
+            } else if records.isEmpty {
                 ContentUnavailableView(
                     "No records yet",
                     systemImage: "trophy",

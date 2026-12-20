@@ -217,7 +217,7 @@ struct VivobodyApp: App {
                         router: router
                     )
                 } else {
-                    bootstrapPlaceholder
+                    Surface.background.ignoresSafeArea()
                 }
             }
             .task {
@@ -235,12 +235,6 @@ struct VivobodyApp: App {
                 )
                 isPrepared = true
             }
-        }
-
-        private var bootstrapPlaceholder: some View {
-            ProgressView("Preparing preview data")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .screenBackground()
         }
     }
 #endif
