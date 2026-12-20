@@ -1116,3 +1116,29 @@ private final class MovementStudio {
         SCNTransaction.commit()
     }
 }
+
+#if DEBUG
+    @MainActor
+    extension MovementDemo {
+        /// Renders the demonstration from its opening camera at one moment of
+        /// the first rep, so baked Library thumbnails show the same figure,
+        /// equipment and heat as playback.
+        static func still(_ movement: Demonstration, involvement: Muscle.Involvement,
+                          fraction: Double, turn: Double, pixels: CGFloat) -> UIImage
+        {
+            let opening = MovementDemo(movement: movement, involvement: involvement,
+                                       showingTechnique: .constant(false)).angle
+            let phase = movement.phase(at: fraction)
+            let studio = MovementStudio(movement, involvement: involvement)
+            studio.update(movement.progress(stride: fraction, phase: phase), phase: Float(phase),
+                          angle: Float(opening + turn), aspect: 1)
+            studio.scene.background.contents = UIColor.clear
+            let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
+            renderer.autoenablesDefaultLighting = false
+            renderer.scene = studio.scene
+            renderer.pointOfView = studio.scene.rootNode.childNodes.first { $0.camera != nil }
+            return renderer.snapshot(atTime: 1, with: CGSize(width: pixels, height: pixels),
+                                     antialiasingMode: .multisampling4X)
+        }
+    }
+#endif
