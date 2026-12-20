@@ -8,6 +8,12 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Bilateral | Back extension | MedX Isolated Lumbar Extension | machine | `medx-isolated-lumbar-extension` |
 | Bilateral | Back extension | Roman-Chair Back Extension | other | `45-degree-roman-chair-back-extension` |
 | Bilateral | Ball circles | Swiss-Ball Stir the Pot | stabilityBall | `swiss-ball-stir-the-pot` |
+| Live | Dip | Machine-Assisted Dip | machine | `life-fitness-pro2-assisted-dip-machine` |
+| Live | Fixed-bar pull | Machine-Assisted Chin-Up | machine | `assisted-chin-up-machine` |
+| Live | Fixed-bar pull | Machine-Assisted Pull-Up | machine | `assisted-pull-up-machine` |
+| Live | Machine chest press | Decline Machine Chest Press | machine | `decline-machine-chest-press` |
+| Live | Machine chest press | Incline Machine Chest Press | machine | `incline-machine-chest-press` |
+| Live | Overhead press | Machine Shoulder Press | machine | `machine-shoulder-press` |
 | Live | Bench press | Decline Barbell Bench Press | barbell | `decline-barbell-bench-press` |
 | Live | Bench press | Decline Dumbbell Bench Press | dumbbell | `decline-dumbbell-bench-press` |
 | Live | Bench press | Decline Smith Machine Bench Press | machine | `decline-smith-machine-bench-press` |
@@ -28,13 +34,10 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Live | Curl | Neutral-Grip Rope Cable Curl | cable | `neutral-rope-cable-curl` |
 | Live | Curl | Standing EZ-Bar Curl | barbell | `standing-ez-bar-curl` |
 | Bilateral | Dip press | Seated Machine Dip Press | machine | `ergo-fit-vector-seated-dip-press` |
-| Bilateral | Dip | Machine-Assisted Dip | machine | `life-fitness-pro2-assisted-dip-machine` |
 | Live | Dip | Parallel-Bar Dip | bodyweight | `bar-dip` |
 | Live | Dip | Ring Dip | bodyweight | `ring-dip` |
 | Bilateral | Dorsiflexion | Wall-Supported Tibialis Raise | bodyweight | `wall-supported-tibialis-raise` |
 | Bilateral | Fixed-bar pull | Band-Assisted Pull-Up | band | `band-assisted-pull-up` |
-| Bilateral | Fixed-bar pull | Machine-Assisted Chin-Up | machine | `assisted-chin-up-machine` |
-| Bilateral | Fixed-bar pull | Machine-Assisted Pull-Up | machine | `assisted-pull-up-machine` |
 | Live | Glute bridge | Barbell Glute Bridge | barbell | `barbell-glute-bridge` |
 | Live | Glute bridge | Bodyweight Glute Bridge | bodyweight | `bodyweight-supine-glute-bridge-90-degrees` |
 | Bilateral | Glute bridge | Life Fitness Insignia Machine Glute Bridge | machine | `life-fitness-insignia-ss-glb-glute-bridge` |
@@ -49,12 +52,9 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Bilateral | Knee curl | TRX Hamstring Curl | suspensionTrainer | `trx-hamstring-curl` |
 | Bilateral | Knee extension | Upright Machine Leg Extension | machine | `upright-bilateral-lever-machine-leg-extension` |
 | Live | Lying extension | EZ-Bar Skull Crusher | barbell | `ez-bar-skull-crusher` |
-| Bilateral | Machine chest press | Decline Machine Chest Press | machine | `decline-machine-chest-press` |
-| Bilateral | Machine chest press | Incline Machine Chest Press | machine | `incline-machine-chest-press` |
 | Bilateral | Machine elbow extension | Seated Machine Triceps Extension | machine | `life-fitness-pro2-seated-triceps-extension` |
 | Bilateral | Overhead extension | Overhead Rope Cable Triceps Extension | cable | `overhead-rope-cable-triceps-extension` |
 | Live | Overhead extension | Two-Handed Dumbbell Overhead Triceps Extension | dumbbell | `two-handed-dumbbell-overhead-triceps-extension` |
-| Bilateral | Overhead press | Machine Shoulder Press | machine | `machine-shoulder-press` |
 | Live | Overhead press | Seated Barbell Overhead Press | barbell | `seated-barbell-overhead-press` |
 | Live | Overhead press | Seated Dumbbell Overhead Press | dumbbell | `seated-dumbbell-overhead-press` |
 | Live | Overhead press | Seated Smith Machine Overhead Press | machine | `seated-smith-machine-overhead-press` |

@@ -11,6 +11,12 @@ enum Demonstration: String {
     case curl = "standing-bilateral-supinated-dumbbell-curl"
     case squat = "bodyweight-floor-squat-100-degrees"
     case press = "machine-chest-press"
+    case machineIncline = "incline-machine-chest-press"
+    case machineDecline = "decline-machine-chest-press"
+    case machineOverhead = "machine-shoulder-press"
+    case assistedDip = "life-fitness-pro2-assisted-dip-machine"
+    case assistedPull = "assisted-pull-up-machine"
+    case assistedChin = "assisted-chin-up-machine"
     case pushUp = "push-up"
     case pullUp = "pull-up"
     case romanianDeadlift = "continuous-top-start-barbell-romanian-deadlift"
@@ -109,6 +115,10 @@ enum Demonstration: String {
         (self == .seatedBar ? 80 : 85) * .pi / 180
     }
 
+    var kneePlatform: Bool {
+        self == .assistedDip || self == .assistedPull || self == .assistedChin
+    }
+
     var hangingRaise: Bool {
         self == .hangingKnee || self == .hangingLeg
     }
@@ -173,7 +183,9 @@ enum Demonstration: String {
         switch self {
         case .smithBench, .smithIncline, .declineSmith, .declineBar, .declineDumbbell, .seatedDumbbell,
              .seatedBar, .seatedSmith, .smithSquat, .scapular, .hangingKnee, .hangingLeg: [0, 1, 0]
-        case .smithRow, .dip, .ringDip, .uprightRow: [0, -1, 0]
+        case .smithRow, .dip, .ringDip, .assistedDip, .uprightRow: [0, -1, 0]
+        case .assistedPull, .assistedChin, .machineOverhead: [0, 1, 0]
+        case .machineIncline, .machineDecline: [0, 0, 1]
         case .wideCableRow, .cableRow: [0, 0, 1]
         case .pushUp, .kneePushUp, .handsElevated, .feetElevated, .hipThrust, .barBridge: [0, 0, 1]
         case .pullUp, .chinUp, .overheadPress, .barOverhead, .benchPress, .closeBench, .inclineBench,
@@ -280,6 +292,13 @@ struct MovementJoints {
 
     func legs(_ movement: Demonstration, _ progress: Float) -> Legs {
         switch movement {
+        case .machineIncline, .machineDecline, .machineOverhead:
+            return legs(.press, 0)
+        case .assistedPull, .assistedChin, .assistedDip:
+            let lift: Demonstration = movement == .assistedDip ? .dip : movement == .assistedChin ? .chinUp : .pullUp
+            let body = legs(lift, progress)
+            let foot = body.knee - Point3(0, 0, simd_distance(knee, ankle))
+            return Legs(hip: body.hip, knee: body.knee, ankle: foot, trunk: body.trunk, footPitch: .pi / 2)
         case .declineBar, .declineDumbbell, .declineSmith:
             return supportedLeg([hip.x, 0.74, 0.10], foot: [0.15, 0.41, 0.64], pitch: -.pi / 2 + Demonstration.decline)
         case .smithBench, .barPullover, .dumbbellPullover, .skullCrusher:
@@ -537,7 +556,7 @@ struct MovementJoints {
             upper = simd_normalize([0.11, 1, 0.16])
             lower = upper
             palm = [0, 0, 1]
-        case .dip, .ringDip:
+        case .dip, .ringDip, .assistedDip:
             let dx: Float = 0.114
             let height = sqrt(armLength * armLength - dx * dx)
             let target = origin + Point3(dx, -height + 0.255 * progress, 0)
@@ -676,8 +695,8 @@ struct MovementJoints {
             let height = movement == .handsElevated ? Demonstration.platformHeight : 0
             let target = Point3(start.x + 0.065, height + 0.027, start.z - 0.135)
             return anchoredArm(origin, target, pole: [0.62, 0, -1], palm: [0, -1, 0])
-        case .pullUp, .chinUp:
-            let chin = movement == .chinUp
+        case .pullUp, .chinUp, .assistedPull, .assistedChin:
+            let chin = movement == .chinUp || movement == .assistedChin
             let forward: Float = chin ? 0.274 : 0.222
             let target = shoulder + Point3(0, 0.08 + sqrt(armLength * armLength - forward * forward), forward)
             let path = simd_normalize(target - origin)
@@ -709,6 +728,22 @@ struct MovementJoints {
             upper = simd_normalize(Point3(0.09, -cos(angle), sin(angle)))
             lower = simd_normalize(Point3(-0.13, -cos(angle + 0.12), sin(angle + 0.12)))
             palm = simd_normalize(Point3(-1, 0, 0) + lower * lower.x)
+        case .machineOverhead:
+            let start = Point3(0.16, 0.015, 0.16)
+            let finish = simd_normalize(Point3(0.02, 1, 0.19)) * armLength
+            let path = simd_mix(start, finish, Point3(repeating: progress))
+            return anchoredArm(origin, origin + path, pole: [0.55, -1, -0.6], palm: [-1, 0, 0])
+        case .machineIncline, .machineDecline:
+            let incline = movement == .machineIncline
+            let start = Point3(0.16, incline ? -0.05 : -0.15, 0.14)
+            let angle: Float = incline ? .pi / 6 : -.pi / 12
+            let direction = Point3(0, sin(angle), cos(angle))
+            // Intersect the angled press line with full reach after convergence.
+            let base = Point3(-0.025, start.y, start.z)
+            let projection = simd_dot(base, direction)
+            let travel = sqrt(projection * projection + armLength * armLength - simd_length_squared(base)) - projection
+            let path = simd_mix(start, base + direction * travel, Point3(repeating: progress))
+            return anchoredArm(origin, origin + path, pole: [0.82, -0.57, 0], palm: [-1, 0, 0])
         case .press:
             let finish = simd_normalize(Point3(-0.055, -0.155, 1)) * (a + b)
             let start = Point3(0.17, finish.y, 0.15)

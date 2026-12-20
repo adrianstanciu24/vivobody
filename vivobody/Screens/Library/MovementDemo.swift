@@ -22,6 +22,8 @@ struct MovementDemo: View {
     @State private var rotation = 0.0
     private var angle: Double {
         switch movement {
+        case .machineIncline, .machineDecline, .assistedDip: 1.08
+        case .assistedPull, .assistedChin: 2.44
         case .smithSquat, .smithRow, .seatedSmith, .barShrug, .preacher, .ezCurl: 0.94
         case .seatedBar: 0.31
         case .shrug: 2.62
@@ -243,7 +245,8 @@ private extension Demonstration {
     /// colors retain the distinction between prime movers and assists.
     func activation(phase: Float) -> Float {
         let peak: Float = switch self {
-        case .smithSquat, .smithBench, .smithIncline, .skullCrusher, .dip, .ringDip, .barPullover, .dumbbellPullover: 0.60
+        case .smithSquat, .smithBench, .smithIncline, .skullCrusher, .dip, .ringDip, .assistedDip, .barPullover, .dumbbellPullover: 0.60
+        case .machineIncline, .machineDecline, .machineOverhead: 0.38
         case .squat, .pushUp, .romanianDeadlift, .walkingLunge, .benchPress, .closeBench, .inclineBench,
              .floorBar, .floorDumbbell, .handsElevated, .feetElevated, .kneePushUp, .frontSquat, .backSquat,
              .goblet, .goodMorning, .wheel, .barRollout, .flatFly, .ballSitUp: 0.60
@@ -319,6 +322,18 @@ private extension Demonstration {
             (("ROW", "Pull the narrow grip to your lower ribs."), ("RETURN", "Keep your torso upright."))
         case .wideCableRow:
             (("ROW", "Pull to your upper chest with wide elbows."), ("RETURN", "Let your shoulder blades move forward."))
+        case .machineIncline:
+            (("PRESS", "Press up and forward from your upper chest."), ("RETURN", "Lower the handles with your back against the pad."))
+        case .machineDecline:
+            (("PRESS", "Press down and inward from your lower chest."), ("RETURN", "Guide the handles back without shrugging."))
+        case .machineOverhead:
+            (("PRESS", "Press overhead without driving through your feet."), ("RETURN", "Lower both handles to shoulder height."))
+        case .assistedPull:
+            (("PULL", "Palms away, pull your chin above the handles."), ("LOWER", "Ride the pad down to straight elbows."))
+        case .assistedChin:
+            (("PULL", "Palms facing you, lift your chin past the handles."), ("LOWER", "Straighten your arms without kicking."))
+        case .assistedDip:
+            (("LOWER", "Bend your elbows with both knees on the pad."), ("PRESS", "Press to straight arms as the pad rises."))
         case .press:
             (("PRESS", "Keep your back against the pad."), ("RETURN", "Bring the handles back slowly."))
         case .curl:
@@ -524,7 +539,10 @@ private final class MovementStudio {
         case .scapular, .hangingKnee, .hangingLeg: ([0, 1.16, movement.hangingRaise ? 0.28 : 0], 1.26, 0.87, 0.06)
         case .ropeCurl, .uprightRow, .straightPulldown: ([0, 1.04, 0.39], 1.24, 0.85, 0.065)
         case .cableRow, .wideCableRow: ([0, 0.76, 0.15], 1.02, 0.99, 0.16)
-        case .press: ([0, 0.68, 0.105], 0.79, 0.69, 0.065)
+        case .machineOverhead: ([0, 0.86, 0.105], 0.98, 0.69, 0.065)
+        case .machineIncline, .machineDecline, .press: ([0, 0.68, 0.105], 0.79, 0.69, 0.065)
+        case .assistedPull, .assistedChin: ([0, 1.17, 0], 1.27, 0.71, 0.035)
+        case .assistedDip: ([0, 1.08, 0], 1.20, 0.68, 0.09)
         case .pushUp: ([0, 0.32, -0.08], 0.65, 1.01, 0.28)
         case .pullUp, .chinUp: ([0, 1.20, 0], 1.27, 0.71, 0.035)
         case .kneePushUp: ([0, 0.31, -0.06], 0.68, 0.99, 0.25)
@@ -567,8 +585,7 @@ private final class MovementStudio {
         SCNTransaction.disableActions = true
         camera.simdOrientation = yaw * pitch
         camera.simdPosition = target + yaw.act(Point3(0, elevation, 1)) * radius
-        rig?.pose(movement, progress: progress, grips: equipment.grips)
-        equipment.update()
+        rig?.pose(movement, progress: progress, equipment: equipment)
         let level = movement.activation(phase: phase)
         for muscle in muscles {
             muscle.activate(level)

@@ -1,0 +1,31 @@
+{
+  "name": "exercise-demo-machine-incline",
+  "launch": {"reset":true,"tab":"library","arguments":["--static-body"]},
+  "steps": [
+    {"wait":{"identifier":"libraryFilters"}},
+    {"wait":{"role":"AXTextField","value":"Search exercises"}},
+    {"tap":{"role":"AXTextField","value":"Search exercises"}},
+    {"typeText":"Incline Machine Chest Press"},
+    {"wait":{"labelRegex":"^Incline Machine Chest Press,"}},
+    {"tap":{"labelRegex":"^Incline Machine Chest Press,"}},
+    {"scrollTo":{"selector":{"identifier":"exercise-how-to-perform"},"direction":"up"}},
+    {"swipe":{"direction":"up","count":1}},
+    {"tap":{"identifier":"exercise-how-to-perform"}},
+    {"wait":{"label":"Play demonstration"}},
+    {"assert":{"required":[{"identifier":"exercise-demo-cue","labelContains":"Press up and forward from your upper chest."},{"identifier":"exercise-demo-technique"}],"forbidden":[{"identifier":"exercise-execution-starting-position"}]}},
+    {"swipe":{"direction":"left","count":1,"lane":{"identifier":"exercise-demo-cue"}}},
+    {"tap":{"label":"Front"}},
+    {"tap":{"label":"Side"}},
+    {"tap":{"identifier":"exercise-demo-technique"}},
+    {"wait":{"identifier":"exercise-execution-starting-position"}},
+    {"tap":{"label":"Done"}},
+    {"wait":{"label":"Play demonstration"}},
+    {"tap":{"label":"Playback speed"}},
+    {"tap":{"label":"Play demonstration"}},
+    {"wait":{"label":"Pause demonstration"}},
+    {"wait":{"identifier":"exercise-demo-cue","labelContains":"Lower the handles with your back against the pad."}},
+    {"tap":{"label":"Pause demonstration"}}
+  ],
+  "required": [{"label":"Play demonstration"},{"identifier":"exercise-demo-cue"},{"identifier":"exercise-demo-technique"}],
+  "forbidden": [{"identifier":"exercise-execution-starting-position"}]
+}

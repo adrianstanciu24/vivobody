@@ -9,6 +9,7 @@ import SceneKit
 
 final class MovementEquipment {
     let grips = [SCNNode(), SCNNode()]
+    private var platform: SCNNode?
     private let arms: [PressArm]
     private var bar: SCNNode?
     private var rollingRadius: Float?
@@ -19,6 +20,22 @@ final class MovementEquipment {
     private var outlet = Point3(0, 1.99, 0.68)
 
     init(_ movement: Demonstration, in root: SCNNode) {
+        if movement.kneePlatform {
+            let pad = SCNNode()
+            pad.block(.padding, [0.43, 0.065, 0.30], [0, -0.0325, -0.07], bevel: 0.025)
+            pad.block(.steel, [0.41, 0.035, 0.30], [0, -0.082, -0.07])
+            for side: Float in [-1, 1] {
+                let x = side * 0.245
+                root.block(.steel, [0.095, 0.055, 0.85], [x, 0.028, -0.05])
+                root.round(.nickel, 0.017, 1.10, at: [x, 0.56, 0.19])
+                pad.block(.steel, [0.055, 0.045, 0.34], [side * 0.218, -0.085, 0.058])
+                pad.round(.steel, 0.036, 0.13, at: [x, -0.08, 0.19])
+            }
+            let carriage = pad.flattenedClone()
+            root.addChildNode(carriage)
+            platform = carriage
+            root.block(.steel, [movement == .assistedDip ? 0.66 : 1.17, 0.052, 0.075], [0, 0.03, -0.31])
+        }
         if movement.smith {
             let guide = Self.guideRails(movement)
             root.addChildNode(guide)
@@ -36,7 +53,7 @@ final class MovementEquipment {
         default: break
         }
         switch movement {
-        case .dip, .ringDip:
+        case .dip, .ringDip, .assistedDip:
             arms = []
             for (index, grip) in grips.enumerated() {
                 root.addChildNode(grip)
@@ -105,16 +122,22 @@ final class MovementEquipment {
             let z: Float = movement == .handsElevated ? 0.27 : -0.94
             root.block(.steel, [0.72, height - 0.025, 0.43], [0, (height - 0.025) / 2, z], bevel: 0.025)
             root.block(.rubber, [0.74, 0.025, 0.45], [0, height - 0.0125, z])
-        case .pullUp, .chinUp, .romanianDeadlift, .benchPress, .hipThrust, .closeBench, .inclineBench,
+        case .pullUp, .chinUp, .assistedPull, .assistedChin, .romanianDeadlift, .benchPress, .hipThrust, .closeBench, .inclineBench,
              .floorBar, .barRow, .underhandRow, .barCurl, .barOverhead, .backSquat, .frontSquat, .goodMorning,
              .deadlift, .sumo, .stiffLeg, .wideRow, .barBridge, .barShrug, .smithSquat, .smithRow,
              .smithBench, .smithIncline, .declineSmith, .declineBar, .seatedBar, .seatedSmith,
              .barPullover, .preacher, .reverseWrist, .wristCurl, .scapular, .hangingKnee, .hangingLeg:
             arms = []
-            let fixed = movement == .pullUp || movement == .chinUp || movement == .scapular || movement.hangingRaise
+            let fixed = movement == .pullUp || movement == .chinUp || movement.kneePlatform || movement == .scapular || movement.hangingRaise
             let small = movement == .wristCurl || movement == .reverseWrist || movement == .preacher
             let radius = movement == .barBridge ? Demonstration.bridgeRadius : Demonstration.plateRadius
             let shaft = Self.bar(loaded: !fixed, radius: radius)
+            if movement.kneePlatform {
+                for side: Float in [-1, 1] {
+                    root.block(.steel, [0.058, 2.09, 0.058], [side * 0.55, 1.045, -0.31])
+                    shaft.block(.steel, [0.055, 0.055, 0.39], [0, side * 0.55, -0.36])
+                }
+            }
             if small {
                 shaft.simdScale = [0.63, 0.73, 0.63]
             }
@@ -190,7 +213,7 @@ final class MovementEquipment {
                 root.addChildNode(grip)
                 grip.addChildNode(weight.clone())
             }
-        case .press:
+        case .press, .machineIncline, .machineDecline, .machineOverhead:
             root.addChildNode(Self.bench())
             arms = grips.enumerated().map { index, grip in
                 root.addChildNode(grip)
@@ -199,7 +222,8 @@ final class MovementEquipment {
         }
     }
 
-    func update() {
+    func update(knee: Point3) {
+        platform?.simdPosition.y = knee.y - 0.053
         if let bar {
             bar.simdPosition = (grips[0].simdPosition + grips[1].simdPosition) / 2
             if let rails, rails.simdPosition.z == 0 {

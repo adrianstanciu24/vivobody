@@ -122,7 +122,7 @@ private extension SCNNode {
 }
 
 extension MovementRig {
-    func pose(_ movement: Demonstration, progress: Float, grips: [SCNNode]) {
+    func pose(_ movement: Demonstration, progress: Float, equipment: MovementEquipment) {
         let stance = joints.legs(movement, progress)
         let arm = joints.arm(movement, progress, legs: stance)
         bones[0].pose(joints.hip, at: stance.hip, rotation: stance.trunk)
@@ -191,14 +191,19 @@ extension MovementRig {
             let proximal = rotation * fold
             bones[finger].pose(knuckle, at: joint, rotation: proximal)
             bones[finger + 1].pose(knuckle + axis * 0.045, at: joint + proximal.act(axis * 0.045), rotation: proximal * fold)
-            let grip = grips[index]
+            let grip = equipment.grips[index]
             grip.simdPosition = wrist + rotation.act(axis * 0.078 + inward * 0.030)
             // The dip fixtures attach at the grip center but stay upright in world space.
-            if movement == .dip || movement == .ringDip {
+            if movement == .dip || movement == .ringDip || movement == .assistedDip {
+                continue
+            }
+            if movement == .machineOverhead {
+                grip.eulerAngles.x = -.pi / 2
                 continue
             }
             let shaft = rotation.act(Point3(0, 0, sign))
             grip.simdOrientation = simd_quatf(from: [0, 1, 0], to: shaft.y < 0 ? -shaft : shaft)
         }
+        equipment.update(knee: stance.knee)
     }
 }
