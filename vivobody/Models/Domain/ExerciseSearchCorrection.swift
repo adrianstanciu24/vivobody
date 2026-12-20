@@ -11,8 +11,10 @@
 nonisolated struct ExerciseSearchCorrector {
     /// Words, word pairs, stems, and joined names that need no correction.
     private let knownTerms: Set<String>
-    /// Correction targets with the number of exercises that use each one.
-    private let candidates: [String: Int]
+    /// Correction targets with the number of exercises that use each one,
+    /// grouped by letter count. A word whose length differs by more than
+    /// the edit limit can never match, so a lookup reads only nearby groups.
+    private let candidatesByLength: [Int: [String: Int]]
 
     init(fields: [[ExerciseSearchField]]) {
         var known = ExerciseSearchVocabulary.knownWords
@@ -30,21 +32,28 @@ nonisolated struct ExerciseSearchCorrector {
             candidates[word] = 0
         }
         knownTerms = known
-        self.candidates = candidates
+        var byLength: [Int: [String: Int]] = [:]
+        for (word, frequency) in candidates {
+            byLength[word.count, default: [:]][word] = frequency
+        }
+        candidatesByLength = byLength
     }
 
     /// The closest catalog word for an unknown token, or nil to keep it.
     func correction(for token: ExerciseSearchToken) -> String? {
         let limit = Self.editLimit(for: token.text)
         guard limit > 0, !isKnown(token) else { return nil }
+        let length = token.text.count
         var best: Candidate?
-        for (word, frequency) in candidates {
-            guard let distance = ExerciseSearchText.editDistance(token.text, word, limit: limit) else {
-                continue
-            }
-            let candidate = Candidate(word: word, distance: distance, frequency: frequency)
-            if best.map(candidate.ranks(before:)) ?? true {
-                best = candidate
+        for nearbyLength in (length - limit) ... (length + limit) {
+            for (word, frequency) in candidatesByLength[nearbyLength] ?? [:] {
+                guard let distance = ExerciseSearchText.editDistance(token.text, word, limit: limit) else {
+                    continue
+                }
+                let candidate = Candidate(word: word, distance: distance, frequency: frequency)
+                if best.map(candidate.ranks(before:)) ?? true {
+                    best = candidate
+                }
             }
         }
         return best?.word

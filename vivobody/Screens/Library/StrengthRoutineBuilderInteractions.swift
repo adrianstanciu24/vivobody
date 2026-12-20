@@ -54,15 +54,18 @@ extension StrengthRoutineBuilderScreen {
     }
 
     func regenerateUnlocked() {
-        guard var updatedPlan = plan else { return }
-        let pool = candidates
-        let input = builderInput
-        for slot in updatedPlan.days.flatMap(\.slots) {
+        guard let currentPlan = plan else { return }
+        let slotIDs = currentPlan.days.flatMap(\.slots).compactMap { slot -> StrengthRoutineSlotID? in
             guard let id = slot.exercise?.catalogID, lockedSelections[slot.id] == nil,
-                  !includedCatalogIDs.contains(id) else { continue }
-            updatedPlan = StrengthRoutineBuilder.replacing(slotID: slot.id, in: updatedPlan, input: input, candidates: pool)
+                  !includedCatalogIDs.contains(id) else { return nil }
+            return slot.id
         }
-        show(updatedPlan)
+        show(StrengthRoutineBuilder.replacing(
+            slotIDs: slotIDs,
+            in: currentPlan,
+            input: builderInput,
+            candidates: candidates
+        ))
         editedDraft = true
         Haptics.soft()
     }

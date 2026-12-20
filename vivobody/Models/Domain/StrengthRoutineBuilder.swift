@@ -18,10 +18,56 @@ nonisolated enum StrengthRoutineBuilder {
         let slotKinds: [StrengthRoutineSlotKind]
     }
 
+    /// Assignments plus lookup indexes over them, so constraint checks cost
+    /// the same however many slots a plan has.
     private struct BuildState {
-        var assignments: [StrengthRoutineSlotID: StrengthRoutineCandidate] = [:]
+        private(set) var assignments: [StrengthRoutineSlotID: StrengthRoutineCandidate] = [:]
+        private(set) var assignedCatalogIDs: Set<String> = []
+        private(set) var catalogIDsByDay: [StrengthRoutineWeekday: Set<String>] = [:]
+        private(set) var familyIDsByDay: [StrengthRoutineWeekday: Set<String>] = [:]
         var blockedSlots: Set<StrengthRoutineSlotID> = []
         var gaps: [StrengthRoutineGap] = []
+
+        /// The indexes only ever grow, so each slot may be filled once.
+        mutating func assign(_ candidate: StrengthRoutineCandidate, to slotID: StrengthRoutineSlotID) {
+            assert(assignments[slotID] == nil, "A routine slot was assigned twice")
+            assignments[slotID] = candidate
+            assignedCatalogIDs.insert(candidate.catalogID)
+            catalogIDsByDay[slotID.weekday, default: []].insert(candidate.catalogID)
+            familyIDsByDay[slotID.weekday, default: []].insert(candidate.familyID)
+        }
+
+        func dayHas(catalogID: String, on weekday: StrengthRoutineWeekday) -> Bool {
+            catalogIDsByDay[weekday]?.contains(catalogID) ?? false
+        }
+
+        func dayHas(familyID: String, on weekday: StrengthRoutineWeekday) -> Bool {
+            familyIDsByDay[weekday]?.contains(familyID) ?? false
+        }
+    }
+
+    /// The candidates a routine may use, filtered, de-duplicated, and sorted
+    /// once per input. Only the input's equipment and exclusions shape it,
+    /// so it stays valid while locks change between slot replacements.
+    private struct CandidatePool {
+        let eligible: [StrengthRoutineCandidate]
+        let byID: [String: StrengthRoutineCandidate]
+
+        init(input: StrengthRoutineBuilderInput, candidates: [StrengthRoutineCandidate]) {
+            var byID: [String: StrengthRoutineCandidate] = [:]
+            for candidate in candidates.sorted(by: StrengthRoutineBuilder.stableCandidateOrder) {
+                guard candidate.isStrengthExercise,
+                      StrengthRoutinePolicy.allowsEquipment(
+                          candidate.equipment,
+                          selectedEquipment: input.availableEquipment
+                      ),
+                      !input.excludedCatalogIDs.contains(candidate.catalogID)
+                else { continue }
+                byID[candidate.catalogID] = byID[candidate.catalogID] ?? candidate
+            }
+            self.byID = byID
+            eligible = byID.values.sorted(by: StrengthRoutineBuilder.stableCandidateOrder)
+        }
     }
 
     static func build(
@@ -30,7 +76,7 @@ nonisolated enum StrengthRoutineBuilder {
     ) -> StrengthRoutinePlan {
         build(
             input: input,
-            candidates: candidates,
+            pool: CandidatePool(input: input, candidates: candidates),
             excludedBySlot: [:],
             userLockedSlots: Set(input.lockedSelections.keys)
         )
@@ -44,6 +90,34 @@ nonisolated enum StrengthRoutineBuilder {
         in plan: StrengthRoutinePlan,
         input: StrengthRoutineBuilderInput,
         candidates: [StrengthRoutineCandidate]
+    ) -> StrengthRoutinePlan {
+        replacing(
+            slotIDs: [slotID],
+            in: plan,
+            input: input,
+            candidates: candidates
+        )
+    }
+
+    /// Replaces each slot in order, each against the plan the previous
+    /// replacement produced, preparing the candidate pool only once.
+    static func replacing(
+        slotIDs: [StrengthRoutineSlotID],
+        in plan: StrengthRoutinePlan,
+        input: StrengthRoutineBuilderInput,
+        candidates: [StrengthRoutineCandidate]
+    ) -> StrengthRoutinePlan {
+        let pool = CandidatePool(input: input, candidates: candidates)
+        return slotIDs.reduce(plan) { current, slotID in
+            replacing(slotID: slotID, in: current, input: input, pool: pool)
+        }
+    }
+
+    private static func replacing(
+        slotID: StrengthRoutineSlotID,
+        in plan: StrengthRoutinePlan,
+        input: StrengthRoutineBuilderInput,
+        pool: CandidatePool
     ) -> StrengthRoutinePlan {
         guard input.lockedSelections[slotID] == nil,
               !input.includedCatalogIDs.contains(exerciseID(for: slotID, in: plan) ?? ""),
@@ -63,7 +137,7 @@ nonisolated enum StrengthRoutineBuilder {
         let replacementInput = input.replacingLocks(with: locks)
         let replacement = build(
             input: replacementInput,
-            candidates: candidates,
+            pool: pool,
             excludedBySlot: [slotID: [currentID]],
             userLockedSlots: Set(input.lockedSelections.keys)
         )
@@ -77,7 +151,7 @@ nonisolated enum StrengthRoutineBuilder {
 
     private static func build(
         input: StrengthRoutineBuilderInput,
-        candidates: [StrengthRoutineCandidate],
+        pool: CandidatePool,
         excludedBySlot: [StrengthRoutineSlotID: Set<String>],
         userLockedSlots: Set<StrengthRoutineSlotID>
     ) -> StrengthRoutinePlan {
@@ -94,23 +168,22 @@ nonisolated enum StrengthRoutineBuilder {
             emphasis: input.emphasis
         )
         let slotIDs = blueprints.flatMap(makeSlotIDs)
-        let eligible = eligibleCandidates(input: input, candidates: candidates)
 
         applyLocks(
             input: input,
-            candidates: eligible,
+            pool: pool,
             slotIDs: slotIDs,
             state: &state
         )
         applyIncludedExercises(
             input: input,
-            candidates: eligible,
+            pool: pool,
             slotIDs: slotIDs,
             state: &state
         )
         fillOpenSlots(
             input: input,
-            candidates: eligible,
+            pool: pool,
             slotIDs: slotIDs,
             excludedBySlot: excludedBySlot,
             state: &state
@@ -128,35 +201,16 @@ nonisolated enum StrengthRoutineBuilder {
 
     // MARK: Constraints and assignment
 
-    private static func eligibleCandidates(
-        input: StrengthRoutineBuilderInput,
-        candidates: [StrengthRoutineCandidate]
-    ) -> [StrengthRoutineCandidate] {
-        var byID: [String: StrengthRoutineCandidate] = [:]
-        for candidate in candidates.sorted(by: stableCandidateOrder) {
-            guard candidate.isStrengthExercise,
-                  StrengthRoutinePolicy.allowsEquipment(
-                      candidate.equipment,
-                      selectedEquipment: input.availableEquipment
-                  ),
-                  !input.excludedCatalogIDs.contains(candidate.catalogID)
-            else { continue }
-            byID[candidate.catalogID] = byID[candidate.catalogID] ?? candidate
-        }
-        return byID.values.sorted(by: stableCandidateOrder)
-    }
-
     private static func applyLocks(
         input: StrengthRoutineBuilderInput,
-        candidates: [StrengthRoutineCandidate],
+        pool: CandidatePool,
         slotIDs: [StrengthRoutineSlotID],
         state: inout BuildState
     ) {
-        let candidateByID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.catalogID, $0) })
         let slotSet = Set(slotIDs)
         for slotID in slotIDs {
             guard let catalogID = input.lockedSelections[slotID] else { continue }
-            guard let candidate = candidateByID[catalogID] else {
+            guard let candidate = pool.byID[catalogID] else {
                 state.blockedSlots.insert(slotID)
                 state.gaps.append(.init(
                     severity: .blocking,
@@ -172,11 +226,7 @@ nonisolated enum StrengthRoutineBuilder {
                 ))
                 continue
             }
-            let duplicatesInDay = state.assignments.contains { assignment in
-                assignment.key.weekday == slotID.weekday
-                    && assignment.value.catalogID == catalogID
-            }
-            guard !duplicatesInDay else {
+            guard !state.dayHas(catalogID: catalogID, on: slotID.weekday) else {
                 state.blockedSlots.insert(slotID)
                 state.gaps.append(.init(
                     severity: .blocking,
@@ -184,7 +234,7 @@ nonisolated enum StrengthRoutineBuilder {
                 ))
                 continue
             }
-            state.assignments[slotID] = candidate
+            state.assign(candidate, to: slotID)
         }
         for slotID in input.lockedSelections.keys where !slotSet.contains(slotID) {
             state.gaps.append(.init(severity: .blocking, kind: .unavailableLockedSlot(slotID)))
@@ -193,16 +243,15 @@ nonisolated enum StrengthRoutineBuilder {
 
     private static func applyIncludedExercises(
         input: StrengthRoutineBuilderInput,
-        candidates: [StrengthRoutineCandidate],
+        pool: CandidatePool,
         slotIDs: [StrengthRoutineSlotID],
         state: inout BuildState
     ) {
-        let candidateByID = Dictionary(uniqueKeysWithValues: candidates.map { ($0.catalogID, $0) })
         for catalogID in input.includedCatalogIDs.sorted() {
-            if state.assignments.values.contains(where: { $0.catalogID == catalogID }) {
+            if state.assignedCatalogIDs.contains(catalogID) {
                 continue
             }
-            guard let candidate = candidateByID[catalogID] else {
+            guard let candidate = pool.byID[catalogID] else {
                 state.gaps.append(.init(
                     severity: .blocking,
                     kind: .unavailableIncludedExercise(catalogID)
@@ -222,36 +271,40 @@ nonisolated enum StrengthRoutineBuilder {
                 ))
                 continue
             }
-            state.assignments[slotID] = candidate
+            state.assign(candidate, to: slotID)
         }
     }
 
     private static func fillOpenSlots(
         input: StrengthRoutineBuilderInput,
-        candidates: [StrengthRoutineCandidate],
+        pool: CandidatePool,
         slotIDs: [StrengthRoutineSlotID],
         excludedBySlot: [StrengthRoutineSlotID: Set<String>],
         state: inout BuildState
     ) {
+        var compatibleByKind: [StrengthRoutineSlotKind: [StrengthRoutineCandidate]] = [:]
         for slotID in slotIDs
             where state.assignments[slotID] == nil && !state.blockedSlots.contains(slotID)
         {
-            let excludedIDs = excludedBySlot[slotID] ?? []
-            let matching = candidates.filter {
-                !excludedIDs.contains($0.catalogID)
-                    && isCompatible(candidate: $0, with: slotID.kind, goal: input.goal)
+            let compatible = compatibleByKind[slotID.kind] ?? pool.eligible.filter {
+                isCompatible(candidate: $0, with: slotID.kind, goal: input.goal)
             }
+            compatibleByKind[slotID.kind] = compatible
+            let excludedIDs = excludedBySlot[slotID] ?? []
+            let matching = excludedIDs.isEmpty
+                ? compatible
+                : compatible.filter { !excludedIDs.contains($0.catalogID) }
             guard let candidate = chooseCandidate(
                 from: matching,
                 slotID: slotID,
                 input: input,
-                assignments: state.assignments
+                state: state
             ) else {
                 state.gaps.append(.init(severity: .blocking, kind: .noEligibleExercise(slotID)))
                 continue
             }
             appendRedundancyGap(candidate: candidate, slotID: slotID, state: &state)
-            state.assignments[slotID] = candidate
+            state.assign(candidate, to: slotID)
         }
     }
 
@@ -278,29 +331,27 @@ nonisolated enum StrengthRoutineBuilder {
         from candidates: [StrengthRoutineCandidate],
         slotID: StrengthRoutineSlotID,
         input: StrengthRoutineBuilderInput,
-        assignments: [StrengthRoutineSlotID: StrengthRoutineCandidate]
+        state: BuildState
     ) -> StrengthRoutineCandidate? {
         guard !candidates.isEmpty else { return nil }
-        let dayIDs = Set(assignments.compactMap { assignment in
-            assignment.key.weekday == slotID.weekday ? assignment.value.catalogID : nil
-        })
-        let dayDistinct = candidates.filter { !dayIDs.contains($0.catalogID) }
+        let dayDistinct = candidates.filter {
+            !state.dayHas(catalogID: $0.catalogID, on: slotID.weekday)
+        }
         guard !dayDistinct.isEmpty else { return nil }
 
-        let usedIDs = Set(assignments.values.map(\.catalogID))
-        let unused = dayDistinct.filter { !usedIDs.contains($0.catalogID) }
+        let unused = dayDistinct.filter { !state.assignedCatalogIDs.contains($0.catalogID) }
         var pool = unused.isEmpty ? dayDistinct : unused
 
-        let dayFamilies = Set(assignments.compactMap { assignment in
-            assignment.key.weekday == slotID.weekday ? assignment.value.familyID : nil
-        })
-        let freshFamilies = pool.filter { !dayFamilies.contains($0.familyID) }
+        let freshFamilies = pool.filter {
+            !state.dayHas(familyID: $0.familyID, on: slotID.weekday)
+        }
         if !freshFamilies.isEmpty {
             pool = freshFamilies
         }
-        return pool.sorted {
+        // Like a stable sort's first element: ties keep the earliest candidate.
+        return pool.min {
             ranksBefore($0, $1, slot: slotID.kind, input: input)
-        }.first
+        }
     }
 
     // MARK: Ranking
@@ -539,17 +590,13 @@ nonisolated enum StrengthRoutineBuilder {
         slotID: StrengthRoutineSlotID,
         state: inout BuildState
     ) {
-        if state.assignments.values.contains(where: { $0.catalogID == candidate.catalogID }) {
+        if state.assignedCatalogIDs.contains(candidate.catalogID) {
             state.gaps.append(.init(
                 severity: .advisory,
                 kind: .repeatedExercise(candidate.catalogID)
             ))
         }
-        let repeatsFamilyInDay = state.assignments.contains { assignment in
-            assignment.key.weekday == slotID.weekday
-                && assignment.value.familyID == candidate.familyID
-        }
-        if repeatsFamilyInDay {
+        if state.dayHas(familyID: candidate.familyID, on: slotID.weekday) {
             state.gaps.append(.init(
                 severity: .advisory,
                 kind: .repeatedFamily(candidate.familyID, slotID.weekday)

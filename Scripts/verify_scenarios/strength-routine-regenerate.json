@@ -1,0 +1,38 @@
+{
+  "name": "strength-routine-regenerate",
+  "launch": {
+    "reset": true,
+    "tab": "today",
+    "arguments": [
+      "--static-body"
+    ]
+  },
+  "steps": [
+    { "scrollTo": { "selector": { "identifier": "todayTemplates" }, "direction": "up", "maxSwipes": 6 } },
+    { "tap": { "identifier": "todayTemplates" } },
+    { "tap": { "identifier": "buildRoutineEntry" } },
+    { "wait": { "identifier": "strengthRoutineBuilder" } },
+    { "tap": { "identifier": "strengthRoutineDuration45" } },
+    { "scrollTo": { "selector": { "identifier": "strengthRoutineEquipmentBarbell", "role": "AXButton" }, "direction": "up", "maxSwipes": 6 } },
+    { "tap": { "identifier": "strengthRoutineEquipmentBarbell", "role": "AXButton" } },
+    { "scrollTo": { "selector": { "identifier": "strengthRoutineEquipmentDumbbell", "role": "AXButton" }, "direction": "up", "maxSwipes": 6 } },
+    { "tap": { "identifier": "strengthRoutineEquipmentDumbbell", "role": "AXButton" } },
+    { "scrollTo": { "selector": { "identifier": "strengthRoutineEquipmentCable", "role": "AXButton" }, "direction": "up", "maxSwipes": 6 } },
+    { "tap": { "identifier": "strengthRoutineEquipmentCable", "role": "AXButton" } },
+    { "scrollTo": { "selector": { "identifier": "strengthRoutineEquipmentMachine", "role": "AXButton" }, "direction": "up", "maxSwipes": 6 } },
+    { "tap": { "identifier": "strengthRoutineEquipmentMachine", "role": "AXButton" } },
+    { "tap": { "identifier": "strengthRoutineBuild", "role": "AXButton" } },
+    { "wait": { "identifier": "strengthRoutineReview" } },
+    { "scrollTo": { "selector": { "identifier": "strengthRoutineRegenerate" }, "direction": "up", "maxSwipes": 12 } },
+    { "tap": { "identifier": "strengthRoutineRegenerate" } }
+  ],
+  "required": [
+    { "identifier": "strengthRoutineRegenerate", "enabled": true }
+  ],
+  "forbidden": [
+    { "identifier": "strengthRoutineGapStatus" }
+  ],
+  "forbiddenLogs": [
+    "event=storage.open outcome=fallback_memory"
+  ]
+}
