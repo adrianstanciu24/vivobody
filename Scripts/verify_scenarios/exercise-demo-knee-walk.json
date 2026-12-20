@@ -1,0 +1,24 @@
+{
+  "name": "exercise-demo-knee-walk",
+  "launch": {"reset":true,"tab":"library","arguments":["--static-body"]},
+  "steps": [
+    {"wait":{"identifier":"libraryFilters"}},
+    {"wait":{"role":"AXTextField","value":"Search exercises"}},
+    {"tap":{"role":"AXTextField","value":"Search exercises"}},
+    {"typeText":"Above-Knee Band Lateral Walk"},
+    {"wait":{"labelRegex":"^Above-Knee Band Lateral Walk,"}},
+    {"tap":{"labelRegex":"^Above-Knee Band Lateral Walk,"}},
+    {"scrollTo":{"selector":{"identifier":"exercise-how-to-perform"},"direction":"up"}},
+    {"swipe":{"direction":"up","count":1}},
+    {"tap":{"identifier":"exercise-how-to-perform"}},
+    {"wait":{"label":"Play demonstration"}},
+    {"assert":{"required":[{"identifier":"exercise-demo-cue","labelContains":"Step sideways"},{"identifier":"exercise-demo-technique"}],"forbidden":[{"identifier":"exercise-execution-starting-position"}]}},
+    {"tap":{"label":"Play demonstration"}},
+    {"wait":{"label":"Pause demonstration"}},
+    {"wait":{"identifier":"exercise-demo-cue","labelContains":"FOLLOW"}},
+    {"tap":{"label":"Pause demonstration"}},
+    {"swipe":{"direction":"left","lane":{"identifier":"exercise-demo-cue"},"count":1}}
+  ],
+  "required": [{"label":"Play demonstration"},{"identifier":"exercise-demo-cue"},{"identifier":"exercise-demo-technique"}],
+  "forbidden": [{"identifier":"exercise-execution-starting-position"}]
+}

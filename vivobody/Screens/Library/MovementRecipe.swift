@@ -12,24 +12,69 @@ protocol MovementRecipe {
 }
 
 extension MovementRecipe {
-    func install(_ root: SCNNode, grips: [SCNNode]) -> MovementDrive { { _, _, _ in } }
-    func openHand(other: Bool) -> Bool { false }
-    func fingers(_ forearm: Point3, other: Bool) -> Point3 { forearm }
+    func install(_: SCNNode, grips _: [SCNNode]) -> MovementDrive {
+        { _, _, _ in }
+    }
+
+    func openHand(other _: Bool) -> Bool {
+        false
+    }
+
+    func fingers(_ forearm: Point3, other _: Bool) -> Point3 {
+        forearm
+    }
 }
 
 extension Demonstration {
     var unilateralArm: Bool {
-        singleArmRow || self == .singleLandmine || self == .kneelingLandmine
+        self == .landminePower || self == .punchThrow ||
+            self == .soloMachinePress || self == .soloMachinePull || self == .sideExternal || self == .bellRotate ||
+            singleArmRow || self == .singleLandmine || self == .kneelingLandmine || self == .suitcaseCarry
             || self == .bellPress || recipe is MovementCableSolo || recipe is MovementBandShoulder
             || recipe is MovementDumbbellArms || recipe is MovementDumbbellPress
     }
 
     var alternatingReach: Bool {
-        recipe is MovementCoreReach
+        recipe is MovementCoreReach || self == .plankDrag || self == .kneeTouch || self == .plankTurn || self == .landmineDrive
+    }
+
+    var alternatingMotion: Bool {
+        alternatingReach || self == .hipDrop || self == .trxClimber || self == .bicycle
     }
 
     var recipe: (any MovementRecipe)? {
         switch self {
+        case .cleanJerk, .cleanPull, .hangClean, .powerClean, .squatClean, .pushJerk, .hangSnatch, .powerSnatch,
+             .squatSnatch, .barPushPress, .bellPushPress, .thruster:
+            MovementOlympic(movement: self)
+        case .boxJump, .jumpRope, .pogos, .pogoShuffle, .skater, .skaterJump:
+            MovementJump(movement: self)
+        case .crossThrow, .kneelThrow, .rotateThrow, .punchThrow, .slam, .rotateSlam:
+            MovementThrow(movement: self)
+        case .chestPass:
+            MovementPass()
+        case .speedPull, .swing:
+            MovementBallistic(movement: self)
+        case .landminePower, .landmineDrive:
+            MovementLandmine(movement: self)
+        case .plankDrag, .kneeTouch, .hipDrop, .plankTurn, .plankWalk, .trxClimber:
+            MovementPlankTravel(movement: self)
+        case .bicycle, .sideLift, .sideExternal:
+            MovementFloorRotation(movement: self)
+        case .gluteLever, .soloMachinePress, .soloMachinePull, .machineTwist, .singleSled:
+            MovementIndependentStation(movement: self)
+        case .bellRotate, .lateralLunge:
+            MovementStandingShift(movement: self)
+        case .landmineLunge:
+            MovementLandmine(movement: self)
+        case .gobletPress, .prisonerReach, .trxSingleSquat:
+            MovementSquatSequence(movement: self)
+        case .landmineRotation, .russianTwist, .bandTwist, .pallofPress, .pallofHold, .wallPress:
+            MovementRotation(movement: self)
+        case .sidePlank, .trxSidePlank, .proneTYW:
+            MovementFloorHold(movement: self)
+        case .farmerCarry, .suitcaseCarry, .kneeWalk, .ankleWalk:
+            MovementWalk(movement: self)
         case .soloChest, .soloOverhead, .soloLat, .soloPush, .soloReverse, .soloRaise:
             MovementCableSolo(movement: self)
         case .cuffAbduct, .bandAdduct, .cuffAdduct, .cuffExtend, .cuffFlex:

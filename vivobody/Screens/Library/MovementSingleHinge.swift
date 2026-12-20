@@ -139,7 +139,7 @@ struct MovementSingleHinge: MovementRecipe {
         }
     }
 
-    private func kettlebell() -> SCNNode {
+    func kettlebell() -> SCNNode {
         let bell = SCNNode()
         func sphere(_ radius: CGFloat, at center: Point3) {
             let shape = SCNSphere(radius: radius)

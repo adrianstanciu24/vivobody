@@ -39,6 +39,11 @@
       }
     },
     {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
       "wait": {
         "identifier": "exercise-execution-movement"
       }

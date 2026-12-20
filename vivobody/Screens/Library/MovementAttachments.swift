@@ -41,7 +41,8 @@ struct MovementAttachments {
             update = Self.straps(movement, root, fixed, grips)
         }
         if movement == .machineReverse || movement == .machineRow || movement == .machineWideRow
-            || movement == .singleMachineRow || movement == .singleMachineWide {
+            || movement == .singleMachineRow || movement == .singleMachineWide
+        {
             fixed.block(.padding, [0.22, 0.32, 0.076], [0, 0.893, 0.129], bevel: 0.029)
             fixed.block(.steel, [0.054, 0.90, 0.049], [0, 0.45, 0.19])
         }
@@ -74,7 +75,7 @@ struct MovementAttachments {
                 }
             }
             return { pose, _ in
-                if contact {
+                if contact, movement != .trxClimber {
                     let pitch = simd_quatf(angle: pose.footPitch, axis: [1, 0, 0])
                     let offset: Point3 = heel ? [0, -0.058, 0] : pitch.act([0, -0.058, 0.20])
                     grip.simdPosition = (pose.ankle + offset) * mirror
@@ -92,7 +93,9 @@ struct MovementAttachments {
             }
         }
         return { pose, arm in
-            for branch in branches { branch(pose, arm) }
+            for branch in branches {
+                branch(pose, arm)
+            }
         }
     }
 
@@ -137,7 +140,9 @@ struct MovementAttachments {
             }
         }
         return { pose, arm in
-            for branch in branches { branch(pose, arm) }
+            for branch in branches {
+                branch(pose, arm)
+            }
         }
     }
 
@@ -236,7 +241,9 @@ struct MovementAttachments {
         let z: Float = overhead ? 0.53 : dip ? -0.09 : 0.69
         fixed.block(.steel, [2 * x + 0.08, 0.065, 0.066], [0, y, z])
         fixed.block(.steel, [2 * x + 0.08, 0.06, 0.08], [0, 0.03, z])
-        if !dip { fixed.block(.steel, [0.068, 0.052, z], [0, 0.032, z / 2]) }
+        if !dip {
+            fixed.block(.steel, [0.068, 0.052, z], [0, 0.032, z / 2])
+        }
         let links = handles.enumerated().map { index, _ in
             let side: Float = index == 0 ? 1 : -1
             let pivot = Point3(x * side, y, z)

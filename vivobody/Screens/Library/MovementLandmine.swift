@@ -8,21 +8,35 @@ struct MovementLandmine: MovementRecipe {
         case .landmineRow: ([0, 0.73, -0.28], 0.92, 1.08, 0.26, 0.82)
         case .landmineHinge: ([-0.37, 0.74, -0.23], 1.17, 1.12, 0.15, -1.19)
         case .kneelingLandmine: ([0, 0.75, 0.71], 0.98, 1.14, 0.16, 0.63)
+        case .landmineLunge: ([0, 0.91, 0.70], 1.13, 1.43, 0.14, -0.92)
         default: ([0, 0.91, 0.58], 1.12, 1.06, 0.16, 0.68)
         }
     }
 
     private var pivot: Point3 {
         switch movement {
+        case .landmineRotation: [0, 0.085, 1.965]
+        case .landmineLunge: [0, 0.085, 2.00]
         case .landmineRow: [0, 0.085, -1.45]
         case .landmineHinge: [-2.30, 0.085, 0.10]
         case .kneelingLandmine: [0.149, 0.085, 2.052]
-        case .singleLandmine: [0.149, 0.085, 1.816]
+        case .singleLandmine, .landminePower: [0.149, 0.085, 1.816]
         default: [0, 0.085, 1.873]
         }
     }
 
     private let sleeve: Float = 2.13
+
+    func rotatingGrip(_ t: Float) -> Point3 {
+        pivot + rotationAxis(t) * sleeve
+    }
+
+    private func rotationAxis(_ t: Float) -> Point3 {
+        let x = (1 - 2 * t) * 0.345 / sleeve
+        let y = (1.445 - pivot.y + 0.125 * sin(.pi * t)) / sleeve
+        return [x, y, -sqrt(1 - x * x - y * y)]
+    }
+
     private let handle: Float = 1.70
     private let rise: Float = 0.075
 
@@ -32,18 +46,45 @@ struct MovementLandmine: MovementRecipe {
             j.stance(width: 0.195, shin: 13, thigh: -31, depth: 1, lean: 0.99)
         case .landmineSquat:
             j.stance(width: 0.215, shin: 26, thigh: -85, depth: t, lean: 0.20 + 0.23 * sin(.pi * t) / max(t, 0.0001))
-        case .singleLandmine:
+        case .landmineDrive:
+            j.stance(width: 0.215, shin: 26, thigh: -87, depth: j.smooth(abs(t), 0.02, 0.30) - j.smooth(abs(t), 0.30, 0.434), lean: 0.29)
+        case .singleLandmine, .landminePower:
             j.splitStance(front: other)
         case .kneelingLandmine:
             kneeling(j, front: other)
         case .landmineHinge:
             hinge(j, t, raised: other)
+        case .landmineLunge:
+            lunge(j, t, rear: other)
         default:
             j.stance(width: 0.14, shin: 4, thigh: 4, depth: 0, lean: 0)
         }
     }
 
-    private func kneeling(_ j: MovementJoints, front: Bool) -> MovementJoints.Legs {
+    private func lunge(_ j: MovementJoints, _ t: Float, rear: Bool) -> MovementJoints.Legs {
+        let travel = j.smooth(t, 0, 0.28) - j.smooth(t, 0.56, 0.80)
+        let depth = j.smooth(t, 0.12, 0.50) - j.smooth(t, 0.50, 0.76)
+        let lift = j.smooth(t, 0.67, 0.84) - j.smooth(t, 0.84, 1)
+        let thigh = simd_distance(j.hip, j.knee)
+        let shin = simd_distance(j.knee, j.ankle)
+        let pitch = travel * (0.86 + 0.48 * depth)
+        let toe = Point3(j.hip.x, 0.01 + 0.11 * sin(.pi * travel), 0.21 - 0.82 * travel)
+        let back = toe + simd_quatf(angle: pitch, axis: [1, 0, 0]).act([0, 0.058, -0.21])
+        let z = -0.215 * travel
+        let ceiling = back.y + sqrt(max(0, pow(thigh + shin, 2) - pow(back.z - z, 2)))
+        let height = min(ceiling, j.ankle.y + thigh + shin - 0.045 * travel)
+        let hip = Point3(j.hip.x, height + (0.51 - height) * depth, z)
+        let planted = Point3(j.hip.x, j.ankle.y, 0)
+        guard rear else { return j.supportedLeg(hip, foot: planted, pitch: 0) }
+        let start = j.supportedLeg(hip, foot: back, pitch: 0, roll: pitch)
+        let angle = atan2(start.knee.z - hip.z, hip.y - start.knee.y)
+        let drive = angle + (.pi / 2 - angle) * lift
+        let joint = hip + Point3(0, -cos(drive), sin(drive)) * thigh
+        let calf = simd_normalize(simd_mix(back - start.knee, Point3(0, -shin, 0), Point3(repeating: lift)))
+        return .init(hip: hip, knee: joint, ankle: joint + calf * shin, trunk: start.trunk, footPitch: pitch)
+    }
+
+    func kneeling(_ j: MovementJoints, front: Bool) -> MovementJoints.Legs {
         let knee = Point3(j.hip.x, 0.053, 0)
         let hip = knee + Point3(0, simd_distance(j.hip, j.knee), 0)
         if front {
@@ -79,7 +120,7 @@ struct MovementLandmine: MovementRecipe {
         if movement == .landmineHinge {
             return !other
         }
-        return other && (movement == .singleLandmine || movement == .kneelingLandmine)
+        return other && (movement == .singleLandmine || movement == .kneelingLandmine || movement == .landminePower)
     }
 
     func openHand(other: Bool) -> Bool {
@@ -110,6 +151,15 @@ struct MovementLandmine: MovementRecipe {
         let pole: Point3
         let palm: Point3
         switch movement {
+        case .landmineDrive:
+            let lower = other != (t.sign == .minus)
+            let release = lower ? j.smooth(abs(t), 0.385, 0.53) - j.smooth(abs(t), 0.72, 0.925) : 0
+            let stack = j.smooth(abs(t), 0, 0.075) - j.smooth(abs(t), 0.925, 1)
+            let point = pivot + axis * (sleeve - (lower ? 0.057 : 0) * stack) + Point3(0.023, 0, 0)
+            let rest = shoulder + Point3(0.123, -0.338, 0.18)
+            grip = simd_mix(point, rest, Point3(repeating: release))
+            pole = [0.38, -1, -0.14]
+            palm = [-1, 0, 0]
         case .landmineRow:
             grip = pivot + axis * handle + Point3(0.112, rise * axis.z, -rise * axis.y)
             pole = [0.51, 0, -1]
@@ -119,7 +169,7 @@ struct MovementLandmine: MovementRecipe {
             pole = [0.3, 0, -1]
             palm = [0, 0, -1]
         default:
-            let offset: Float = movement == .landminePress || movement == .landmineSquat ? 0.022 : 0
+            let offset: Float = movement == .landminePress || movement == .landmineSquat || movement == .landmineLunge ? 0.022 : 0
             grip = pivot + axis * sleeve + Point3(offset, 0, 0)
             pole = [0.28, -1, 0]
             palm = [-1, 0, 0]
@@ -129,6 +179,9 @@ struct MovementLandmine: MovementRecipe {
     }
 
     private func direction(_ t: Float, legs: MovementJoints.Legs, shoulder: Point3) -> Point3 {
+        if movement == .landmineRotation {
+            return rotationAxis(t)
+        }
         if movement == .landmineRow {
             let height = 0.584 + 0.325 * t - pivot.y
             let angle = asin(height / hypot(handle, rise)) - atan2(rise, handle)
@@ -149,13 +202,20 @@ struct MovementLandmine: MovementRecipe {
             return Point3(dx, dy, dz) / sleeve
         }
         let height: Float = switch movement {
-        case .landmineSquat: legs.torsoPoint([0, 0.43, -0.055]).y
+        case .landminePower: 1.40 + 0.316 * powerDrive(t, start: 0.055, peak: 0.274)
+        case .landmineDrive: legs.torsoPoint([0, 0.43, -0.055]).y + 0.318 * powerDrive(abs(t), start: 0.386, peak: 0.525)
+        case .landmineSquat, .landmineLunge: legs.torsoPoint([0, 0.43, -0.055]).y
         case .singleLandmine: 1.40 + 0.316 * t
         case .kneelingLandmine: 1.024 + 0.394 * t
         default: 1.365 + 0.313 * t
         }
         let y = (height - pivot.y) / sleeve
         return [0, y, -sqrt(1 - y * y)]
+    }
+
+    private func powerDrive(_ time: Float, start: Float, peak: Float) -> Float {
+        let up = simd_smoothstep(start, peak, time)
+        return up - simd_smoothstep(peak + 0.09, 0.94, time)
     }
 
     func install(_ root: SCNNode, grips _: [SCNNode]) -> MovementDrive {

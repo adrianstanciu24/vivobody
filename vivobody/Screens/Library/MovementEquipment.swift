@@ -56,7 +56,7 @@ final class MovementEquipment {
         case .singleCableRow, .singleCableWide:
             root.addChildNode(Self.seat(.cableRow))
         case .legExtension, .singleExtension, .legCurl, .singleCurl, .hipAdduction, .hipAbduction,
-             .standingCalf, .singleStandingCalf, .seatedCalf, .singleSeatedCalf, .legPress, .inclineLegPress, .sledCalf:
+             .standingCalf, .singleStandingCalf, .seatedCalf, .singleSeatedCalf, .legPress, .inclineLegPress, .singleSled, .sledCalf:
             station = MovementStation(movement, in: root)
         case .tibialis, .wallSit:
             root.block(.steel, [0.78, 1.84, 0.055], [0, 0.92, -0.168])
@@ -97,8 +97,8 @@ final class MovementEquipment {
         default: break
         }
         switch movement {
-        case .trxLowRow, .trxHighRow, .trxCurl, .trxExtension, .trxPress, .trxRollout, .trxSquat, .invertedRow,
-             .trxPlank, .trxHamstring, .trxTuck, .trxPike, .trxPushUp, .cablePress, .bandFly, .bandReverse, .cableReverse,
+        case .trxLowRow, .trxHighRow, .trxCurl, .trxExtension, .trxPress, .trxRollout, .trxSquat, .trxSingleSquat, .invertedRow,
+             .trxPlank, .trxHamstring, .trxTuck, .trxPike, .trxPushUp, .trxClimber, .cablePress, .bandFly, .bandReverse, .cableReverse,
              .machineFly, .machineReverse, .machineRow, .machineWideRow, .singleMachineRow, .singleMachineWide,
              .singleCableRow, .singleCableWide, .machinePreacher, .machineTriceps, .machineDip, .latPulldown, .machinePulldown:
             arms = []
@@ -134,7 +134,7 @@ final class MovementEquipment {
              .legExtension, .singleExtension, .legCurl, .singleCurl, .hipAdduction, .hipAbduction,
              .standingCalf, .singleStandingCalf, .seatedCalf, .singleSeatedCalf, .legPress, .inclineLegPress, .sledCalf:
             arms = []
-        case .ballSitUp:
+        case .ballSitUp, .russianTwist:
             arms = []
             let ball = SCNSphere(radius: 0.115)
             ball.materials = [Finish.rubber.material()]
@@ -152,7 +152,7 @@ final class MovementEquipment {
             if movement == .trapHigh {
                 root.block(.rubber, [2.02, 0.034, 1.03], [0, -0.017, 0])
             }
-        case .goblet, .overheadExtension, .dumbbellPullover:
+        case .goblet, .gobletPress, .overheadExtension, .dumbbellPullover:
             arms = []
             let hold = SCNNode()
             let weight = Self.dumbbell()

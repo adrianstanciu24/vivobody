@@ -1,18 +1,14 @@
 # Exercise demo roadmap
 
-**Bilateral: 111 of 114. Independent: 67 of 90. Timed: 7 of 14.** Continue with compound movements and independent limb paths. Keep the shared Thermal figure and procedural playback.
+**Bilateral: 114 of 114. Independent: 90 of 90. Timed: 14 of 14. Power: 29 of 29.** Continue with the four special setups. Keep the shared Thermal figure and procedural playback.
 
 ## Coverage
 
-The [coverage map](exercise-demo-coverage.md) assigns each of the 284 [catalog](vivobody/Resources/catalog.json) IDs to one wave. **218/284 (76.76%)** match [Demonstration](vivobody/Screens/Library/MovementJoints.swift). The other 66 retain text instructions.
+The [coverage map](exercise-demo-coverage.md) assigns each of the 284 [catalog](vivobody/Resources/catalog.json) IDs to one wave. **280/284 (98.59%)** match [Demonstration](vivobody/Screens/Library/MovementJoints.swift). The other four retain text instructions.
 
 | Wave | IDs | Cumulative if all pass | Work |
 | --- | ---: | ---: | --- |
-| Live | 218 | 218 | Three originals, ten Core movements, 20 variants, 111 bilateral demos, 67 independent demos and seven holds. |
-| Bilateral | 3 | 221 | Remaining two-sided strength reps. Batch by support: free weights, floor, benches, then constrained equipment. |
-| Independent | 23 | 244 | Remaining one-sided strength reps. Solve the working side, support side and any alternation separately. |
-| Timed | 7 | 251 | Four sustained holds, two walking carries and one T-Y-W sequence. |
-| Power | 29 | 280 | Separate takeoff, flight, landing, catch or release as applicable. Include partner timing for the supine chest pass. |
+| Live | 280 | 280 | Three originals, ten Core movements, 20 variants, 114 bilateral demos, 90 independent demos, 14 timed demos and 29 power demos. |
 | Special | 4 | 284 | Individually review partner Copenhagen and Nordic support, flywheel restraints and wall handstand contacts. |
 
 These are proposed work batches, not delivery estimates. Timed and Power take precedence over laterality. Special isolates four unusual strength setups. The 100 proposed motion groups are starting points for reuse, not 100 finished animations or a required solver count.
@@ -21,7 +17,7 @@ The catalog has 241 dynamic strength, 14 isometric strength and 29 power entries
 
 ## Core order and acceptance cues
 
-The rig supports independent arm and leg paths. Non-alternating single-arm rows keep the right arm still while the left shoulder and elbow move. The row highlights the working side while keeping core stabilization bilateral. Single-leg demos show one set with the left leg working and restrict leg heat to that side. The technique sheet explains when to switch sides. Landmine sleeves follow fixed-radius arcs. The MedX extension uses a two-second extension, one-second hold and four-second return. Stir the Pot reverses after one full circle. Bird Dog, Dead Bug and alternating plank reaches, taps and rows switch the arm cue and working-side heat together. Opposite-leg heat follows the reaching arm in Bird Dog and Dead Bug. Band scapular movements rest five seconds after a two-second pull and two-second return. Most demos repeat two phases over four seconds. Walking Lunge uses two alternating four-second steps with a pelvis-following camera. The bench press loop starts after unracking. The straight-leg sit-up has a three-second return. Sumo and trap-bar deadlifts pause at floor contact, unlike the continuous conventional deadlift.
+The rig supports independent arm and leg paths. Non-alternating single-arm rows keep the right arm still while the left shoulder and elbow move. The row highlights the working side while keeping core stabilization bilateral. Single-leg demos show one set with the left leg working and restrict leg heat to that side. The technique sheet explains when to switch sides. Landmine sleeves follow fixed-radius arcs. The MedX extension uses a two-second extension, one-second hold and four-second return. Stir the Pot reverses after one full circle. Bird Dog, Dead Bug and alternating plank reaches, taps and rows switch the arm cue and working-side heat together. Opposite-leg heat follows the reaching arm in Bird Dog, Dead Bug and High-Plank Opposite-Knee Touch. Plank Drag slides one load between hands. TRX Mountain Climber moves one cradle at a time. The single-leg sled keeps the unused carriage parked. Band scapular movements rest five seconds after a two-second pull and two-second return. Most demos repeat two phases over four seconds. Walking Lunge uses two alternating four-second steps with a pelvis-following camera. The bench press loop starts after unracking. The straight-leg sit-up has a three-second return. Sumo and trap-bar deadlifts pause at floor contact, unlike the continuous conventional deadlift.
 
 | Order | Exercise | What must be visible |
 | ---: | --- | --- |
@@ -47,7 +43,7 @@ The rig supports independent arm and leg paths. Non-alternating single-arm rows 
 
 - **Supports:** The 13 primary equipment tags omit secondary props. Elevated push-ups need a 30.48 cm platform under different contacts. The two step-ups use 21 cm and roughly 38 cm respectively. Plank Drag needs a movable load.
 - **Grip and equipment:** The rig supports paired dumbbells, flat, 30° incline and 15° decline machine chest presses, a converging machine shoulder press, a fixed pull-up bar, a moving barbell, flat and 30° incline benches with optional racks, a hip thrust pad and bench, elevated platforms, high and low straight-bar cables and a high rope attachment. A goblet grip cups one vertical dumbbell. Smith rails, landmine pivots, trap-bar handle heights, sleds and machine pads each constrain different paths. Keep cable, band and suspension anchors separate from the moving grips or foot cradles.
-- **Timing:** Active and passive hangs use different shoulder positions without cycling. All seven holds keep the pose and heat steady while alternating coaching cues. Keep gait running for both carries. Hold T, Y and W for five seconds each. For power, author a reset instead of reversing a throw or landing.
+- **Timing:** Active and passive hangs use different shoulder positions without cycling. All eleven static holds keep the pose and heat steady while alternating coaching cues. Keep gait running for both carries. Hold T, Y and W for five seconds each, with a one-second reset after each letter. Power demos use forward-running phases for takeoff, receiving, release and recovery. The box jump steps down after the hold, the clean and jerk recovers from a split, and the supine pass synchronizes a second unheated figure with the drop and catch.
 
 ## Gate for each catalog ID
 

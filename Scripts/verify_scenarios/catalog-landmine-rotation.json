@@ -59,7 +59,10 @@
             "label": "Two-Hand Landmine Rotation"
           },
           {
-            "labelContains": "Muscles used by Two-Hand Landmine Rotation"
+            "label": "Muscles used"
+          },
+          {
+            "labelContains": "Obliques"
           }
         ]
       }
@@ -82,6 +85,11 @@
     {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
       }
     },
     {

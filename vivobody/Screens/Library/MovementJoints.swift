@@ -8,6 +8,67 @@
 import simd
 
 enum Demonstration: String {
+    case boxJump = "box-jump-20-40-cm"
+    case cleanJerk = "barbell-clean-and-jerk"
+    case cleanPull = "barbell-mid-thigh-clean-pull"
+    case hangClean = "barbell-hang-power-clean"
+    case powerClean = "barbell-power-clean"
+    case squatClean = "barbell-squat-clean"
+    case speedPull = "speed-pull-up"
+    case pushJerk = "barbell-push-jerk"
+    case chestPass = "supine-medicine-ball-chest-pass"
+    case landminePower = "standing-single-arm-landmine-press-power-test"
+    case pogoShuffle = "fast-pogos"
+    case pogos = "stationary-pogos"
+    case punchThrow = "medicine-ball-punch-throw"
+    case barPushPress = "barbell-push-press"
+    case bellPushPress = "dumbbell-push-press"
+    case jumpRope = "jump-rope"
+    case crossThrow = "crossover-to-medicine-ball-rotational-throw"
+    case kneelThrow = "half-kneeling-rotational-medicine-ball-throw"
+    case rotateThrow = "standing-rotational-medicine-ball-throw"
+    case skaterJump = "ice-skaters-with-jump"
+    case skater = "ice-skaters"
+    case rotateSlam = "rotational-medicine-ball-slam"
+    case slam = "standing-medicine-ball-slam"
+    case hangSnatch = "barbell-hang-power-snatch"
+    case powerSnatch = "barbell-power-snatch-from-floor"
+    case squatSnatch = "barbell-squat-snatch"
+    case landmineDrive = "alternating-landmine-squat-to-press"
+    case thruster = "barbell-thruster"
+    case swing = "two-hand-kettlebell-swing"
+    case gluteLever = "technogym-selection-machine-glute-kickback"
+    case sideLift = "fixed-leg-side-lying-lateral-trunk-lift"
+    case soloMachinePress = "hammer-strength-mtssp-single-arm-shoulder-press"
+    case landmineLunge = "landmine-reverse-lunge-to-knee-raise"
+    case plankDrag = "plank-drag"
+    case kneeTouch = "alternating-high-plank-contralateral-knee-touch"
+    case hipDrop = "alternating-forearm-plank-hip-drop"
+    case plankTurn = "alternating-high-plank-t-spine-rotation"
+    case plankWalk = "lateral-high-plank-walk"
+    case soloMachinePull = "single-arm-machine-lat-pulldown"
+    case bellRotate = "kettlebell-row-and-rotate"
+    case sideExternal = "side-lying-dumbbell-shoulder-external-rotation"
+    case singleSled = "panatta-1fw090-single-leg-45-degree-leg-press"
+    case lateralLunge = "bodyweight-lateral-lunge-60-percent-height"
+    case trxClimber = "trx-mountain-climber"
+    case bicycle = "alternating-supine-bicycle-crunch"
+    case machineTwist = "seated-machine-torso-twist"
+    case gobletPress = "two-hand-single-dumbbell-goblet-squat-to-press"
+    case prisonerReach = "bodyweight-prisoner-box-squat-overhead-reach"
+    case landmineRotation = "standing-two-hand-landmine-rotation"
+    case russianTwist = "seated-medicine-ball-russian-twist"
+    case bandTwist = "standing-band-torso-twist"
+    case pallofPress = "cable-pallof-press"
+    case pallofHold = "feet-together-band-pallof-hold"
+    case wallPress = "isometric-wall-press-hold"
+    case sidePlank = "side-plank"
+    case trxSidePlank = "trx-suspended-side-plank"
+    case proneTYW = "prone-tyw-hold-sequence"
+    case farmerCarry = "two-dumbbell-farmer-carry"
+    case suitcaseCarry = "single-dumbbell-suitcase-carry"
+    case kneeWalk = "above-knee-band-side-walk"
+    case ankleWalk = "ankle-band-lateral-walk"
     case soloChest = "single-arm-cable-chest-press"
     case soloOverhead = "single-arm-overhead-cable-triceps-extension"
     case soloLat = "single-arm-cable-lat-pulldown"
@@ -73,6 +134,7 @@ enum Demonstration: String {
     case stirPot = "swiss-ball-stir-the-pot"
     case trxPlank = "trx-suspended-plank"
     case trxSquat = "trx-squat"
+    case trxSingleSquat = "trx-single-leg-squat"
     case trxLowRow = "trx-low-row"
     case trxHighRow = "trx-high-row"
     case trxCurl = "trx-biceps-curl"
@@ -253,7 +315,8 @@ enum Demonstration: String {
     static let decline: Float = -.pi / 12
 
     var shoulderGlide: Bool {
-        self == .shrug || self == .barShrug || self == .scapular || self == .activeHang || self == .passiveHang
+        recipe is MovementOlympic ||
+            self == .shrug || self == .barShrug || self == .scapular || self == .activeHang || self == .passiveHang
             || self == .oneStanding || self == .oneSeated || self == .oneKneeling || self == .oneShrug || self == .oneRow
             || self == .bandDepress || self == .bandRetract || self == .soloChest || self == .bellPress
             || singleArmRow || self == .machineRow || self == .machineWideRow || self == .cablePress
@@ -261,6 +324,9 @@ enum Demonstration: String {
 
     var spineHeight: Float? {
         switch self {
+        case .crossThrow, .kneelThrow, .rotateThrow, .punchThrow, .rotateSlam: 0.15
+        case .bicycle, .sideLift, .bellRotate, .hipDrop: 0.14
+        case .landmineRotation, .russianTwist, .bandTwist, .machineTwist: 0.15
         case .bridge, .barBridge, .singleBridge: 0.46
         case .hollow: 0.12
         case .curlUp, .cableCrunch: 0.17
@@ -364,6 +430,8 @@ struct MovementJoints {
 
     struct Arm {
         let shoulder, elbow, wrist, palm: Point3
+        var fingers: Point3?
+        var projectile: Point3?
     }
 
     var armLength: Float {
@@ -436,7 +504,9 @@ struct MovementJoints {
     }
 
     func legs(_ movement: Demonstration, _ progress: Float) -> Legs {
-        if let recipe = movement.recipe { return recipe.legs(self, progress, other: false) }
+        if let recipe = movement.recipe {
+            return recipe.legs(self, progress, other: false)
+        }
         switch movement {
         case .trxPlank, .trxPushUp:
             return plank(movement, progress)
@@ -1022,7 +1092,7 @@ struct MovementJoints {
         Demonstration.plateRadius + 0.078
     }
 
-    private func pullStance(_ movement: Demonstration, _ progress: Float) -> Legs {
+    func pullStance(_ movement: Demonstration, _ progress: Float, gripWidth: Float? = nil) -> Legs {
         let (width, shin, thigh): (Float, Float, Float) = switch movement {
         case .sumo: (0.34, 24, -59)
         case .stiffLeg: (hip.x, -14, -14)
@@ -1034,7 +1104,7 @@ struct MovementJoints {
         let bottom = stance(width: width, shin: shin, thigh: thigh, depth: 1, lean: 0)
         let offset = wristLine(movement, 0) - bottom.hip
         let trunk = shoulder - hip
-        let dx = offset.x - trunk.x
+        let dx = gripWidth.map { $0 - shoulder.x } ?? (offset.x - trunk.x)
         let span = hypot(offset.y, offset.z)
         let radius = hypot(trunk.y, trunk.z)
         // Solve the trunk pitch at plate contact instead of shortening the arms

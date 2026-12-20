@@ -124,7 +124,7 @@ private extension SCNNode {
 }
 
 extension MovementRig {
-    func pose(_ movement: Demonstration, progress: Float, equipment: MovementEquipment) {
+    func pose(_ movement: Demonstration, progress: Float, equipment: MovementEquipment?) {
         let recipe = movement.recipe
         let stance = joints.legs(movement, progress)
         let working = joints.arm(movement, progress, legs: stance)
@@ -180,7 +180,9 @@ extension MovementRig {
                 let normal = movement.plantedHands || movement == .lowPlank || movement == .trxPlank ? Point3(0, 0, -1) : palm
                 let forearm = simd_quatf(basis(lower, normal) * basis(rest, inward).transpose)
                 bones[base + 4].pose(joints.wrist * mirror, at: wrist, rotation: forearm)
-                let fingers = if let recipe {
+                let fingers = if let direction = arm.fingers {
+                    direction * mirror
+                } else if let recipe {
                     recipe.fingers(lower * mirror, other: index == 1) * mirror
                 } else {
                     resting ? lower : movement == .ballSitUp || movement.trunkGrip ? stance.chest.act([0, 0, 1]) : direction
@@ -207,14 +209,27 @@ extension MovementRig {
                 || movement == .singleThrust || movement == .bandThrust || movement == .straightLeg
                 || movement == .stepUp || movement == .lowPlank || movement == .wallSit || movement == .hollow
                 || movement == .tibialis || movement == .standingCalf || movement == .singleStandingCalf
-            let flexion: Float = movement == .ballSitUp ? 0.40 : 1.48
+            let flexion: Float = movement == .ballSitUp || movement == .russianTwist ? 0.40 : 1.48
             let fold = simd_quatf(angle: open ? 0 : -sign * flexion, axis: [0, 0, 1])
             let proximal = rotation * fold
             bones[finger].pose(knuckle, at: joint, rotation: proximal)
             bones[finger + 1].pose(knuckle + axis * 0.045, at: joint + proximal.act(axis * 0.045), rotation: proximal * fold)
             // Foot cradles are positioned by the ankle path, not the hand bones.
-            if movement.footStraps { continue }
+            guard let equipment else { continue }
+            if movement.footStraps {
+                if movement == .trxClimber {
+                    let toe = foot.act([0, -0.058, 0.20])
+                    equipment.grips[index].simdPosition = legs.ankle * mirror + toe
+                }
+                continue
+            }
             let grip = equipment.grips[index]
+            if movement == .ankleWalk || movement == .kneeWalk {
+                let point = movement == .ankleWalk ? legs.ankle + (legs.knee - legs.ankle) * 0.16 :
+                    legs.knee + (legs.hip - legs.knee) * 0.17
+                grip.simdPosition = point * mirror
+                continue
+            }
             grip.simdPosition = wrist + rotation.act(axis * 0.078 + inward * 0.030)
             // The dip fixtures attach at the grip center but stay upright in world space.
             if movement == .dip || movement == .ringDip || movement == .assistedDip {
@@ -227,6 +242,6 @@ extension MovementRig {
             let shaft = rotation.act(Point3(0, 0, sign))
             grip.simdOrientation = simd_quatf(from: [0, 1, 0], to: shaft.y < 0 ? -shaft : shaft)
         }
-        equipment.update(stance: stance, arm: working, progress: progress)
+        equipment?.update(stance: stance, arm: working, progress: progress)
     }
 }

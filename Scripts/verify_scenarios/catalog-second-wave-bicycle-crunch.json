@@ -65,7 +65,10 @@
             "label": "Bicycle Crunch"
           },
           {
-            "labelContains": "Muscles used by Bicycle Crunch"
+            "label": "Muscles used"
+          },
+          {
+            "labelContains": "Abs · Obliques"
           }
         ]
       }
@@ -91,16 +94,27 @@
       }
     },
     {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
       "wait": {
         "identifier": "exercise-execution-starting-position"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-execution-side-direction"
+        },
+        "direction": "up"
       }
     }
   ],
   "required": [
     {
-      "identifier": "exercise-execution-starting-position"
-    },
-    {
+      "identifier": "exercise-execution-side-direction",
       "labelContains": "Count each completed shoulder-to-opposite-knee curl as one repetition"
     }
   ],

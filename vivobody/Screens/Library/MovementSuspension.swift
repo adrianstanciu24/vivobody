@@ -10,7 +10,7 @@ import simd
 extension Demonstration {
     var footStraps: Bool {
         switch self {
-        case .trxPushUp, .trxTuck, .trxPike, .trxPlank, .trxHamstring: true
+        case .trxPushUp, .trxTuck, .trxPike, .trxPlank, .trxHamstring, .trxClimber: true
         default: false
         }
     }
@@ -22,8 +22,8 @@ extension Demonstration {
     var suspensionAnchor: Point3 {
         switch self {
         case .trxHamstring: [0.11, 2.12, 0.83]
-        case .trxPlank, .trxPushUp, .trxPike, .trxTuck: [0.11, 2.12, -0.94]
-        case .trxSquat: [0.12, 2.03, 1.03]
+        case .trxPlank, .trxPushUp, .trxPike, .trxTuck, .trxClimber: [0.11, 2.12, -0.94]
+        case .trxSquat, .trxSingleSquat: [0.12, 2.03, 1.03]
         case .trxRollout: [0.25, 2.19, -0.62]
         case .trxPress: [0.57, 2.19, -0.98]
         case .trxExtension: [0.32, 2.19, -0.93]

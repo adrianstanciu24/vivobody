@@ -10,7 +10,8 @@ import simd
 extension Demonstration {
     var singleWorkingLeg: Bool {
         switch self {
-        case .singleBar, .singleBell, .ipsiHinge, .contraHinge, .landmineHinge,
+        case .gluteLever, .singleSled, .lateralLunge, .landmineLunge: true
+        case .singleBar, .singleBell, .ipsiHinge, .contraHinge, .landmineHinge, .trxSingleSquat,
              .bandAnkle, .hydrant, .sideAbduct, .tableExtend, .proneCurl,
              .cuffAbduct, .bandAdduct, .cuffAdduct, .cuffExtend, .cuffFlex: true
         case .singleExtension, .singleCurl, .singleStandingCalf, .singleSeatedCalf, .straightLeg,
@@ -23,7 +24,7 @@ extension Demonstration {
     var stationPitch: Float {
         switch self {
         case .legPress, .sledCalf: -.pi / 6
-        case .inclineLegPress: -1.04
+        case .inclineLegPress, .singleSled: -1.04
         case .hipAbduction, .hipAdduction: -.pi / 18
         default: 0
         }
@@ -39,7 +40,8 @@ extension Demonstration {
 
     var sustained: Bool {
         switch self {
-        case .highPlank, .lowPlank, .hollow, .wallSit, .activeHang, .passiveHang, .trxPlank: true
+        case .highPlank, .lowPlank, .hollow, .wallSit, .activeHang, .passiveHang, .trxPlank,
+             .pallofHold, .wallPress, .sidePlank, .trxSidePlank: true
         default: false
         }
     }
@@ -176,7 +178,7 @@ extension MovementJoints {
         return supportedLeg([hip.x, y, z], foot: foot, pitch: 0.09 * (1 - rise - replace))
     }
 
-    private func smooth(_ value: Float, _ start: Float, _ end: Float) -> Float {
+    func smooth(_ value: Float, _ start: Float, _ end: Float) -> Float {
         let t = simd_clamp((value - start) / (end - start), 0, 1)
         return t * t * (3 - 2 * t)
     }

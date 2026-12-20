@@ -32,12 +32,12 @@
     },
     {
       "wait": {
-        "labelRegex": "^Plank Drag, Other · Core"
+        "labelRegex": "^Plank Drag, Other"
       }
     },
     {
       "tap": {
-        "labelRegex": "^Plank Drag, Other · Core"
+        "labelRegex": "^Plank Drag, Other"
       }
     },
     {
@@ -55,12 +55,12 @@
             "label": "STRENGTH · REPS"
           },
           {
-            "labelContains": "Muscles used by Plank Drag"
+            "label": "Muscles used"
           }
         ],
         "forbidden": [
           {
-            "labelContains": "Muscles used by Dumbbell Plank Row"
+            "label": "Dumbbell Plank Row"
           }
         ]
       }
@@ -82,6 +82,11 @@
     {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
       }
     },
     {

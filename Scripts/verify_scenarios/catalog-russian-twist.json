@@ -59,7 +59,10 @@
             "label": "Seated Medicine Ball Russian Twist"
           },
           {
-            "labelContains": "Muscles used by Seated Medicine Ball Russian Twist"
+            "label": "Muscles used"
+          },
+          {
+            "labelContains": "Obliques"
           }
         ]
       }
@@ -82,6 +85,11 @@
     {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
       }
     },
     {

@@ -23,7 +23,7 @@ struct MovementStation {
             switch movement {
             case .hipAbduction, .hipAdduction:
                 update = Self.thighLevers(frame, root, inward: movement == .hipAdduction)
-            case .legPress, .inclineLegPress, .sledCalf:
+            case .legPress, .inclineLegPress, .singleSled, .sledCalf:
                 update = Self.sled(frame, root, movement)
             case .seatedCalf, .singleSeatedCalf:
                 update = Self.kneePad(frame, root, single: movement == .singleSeatedCalf)
@@ -112,15 +112,23 @@ struct MovementStation {
     }
 
     private static func sled(_ frame: SCNNode, _ root: SCNNode, _ movement: Demonstration) -> Drive {
-        let incline = movement == .inclineLegPress
+        let split = movement == .singleSled
+        let incline = movement == .inclineLegPress || split
         let calf = movement == .sledCalf
         let angle: Float = incline ? -.pi / 4 : 0
         let rotation = simd_quatf(angle: angle, axis: [1, 0, 0])
         let plate = SCNNode()
         plate.eulerAngles.x = angle
         let center: Float = calf ? 0.30 : 0.05
-        plate.block(.steel, [0.75, 0.41, 0.052], [0, center, 0.041])
-        plate.block(.rubber, [0.65, 0.40, 0.015], [0, center, 0.0075])
+        let offset: Float = split ? 0.196 : 0
+        plate.block(.steel, [split ? 0.365 : 0.75, 0.41, 0.052], [offset, center, 0.041])
+        plate.block(.rubber, [split ? 0.324 : 0.65, 0.40, 0.015], [offset, center, 0.0075])
+        let parked = split ? plate.clone() : nil
+        if let parked {
+            parked.simdScale.x = -1
+            parked.simdPosition = Point3(0, 0.57, 0) + rotation.act([0, 0, 0.92])
+            root.addChildNode(parked)
+        }
         for side: Float in [-1, 1] {
             let x = side * 0.365
             let origin = Point3(x, 0.57, 0)
@@ -130,8 +138,17 @@ struct MovementStation {
             frame.block(.steel, [0.06, end.y, 0.06], [x, end.y / 2, end.z])
             frame.block(.steel, [0.065, 0.055, end.z + 0.18], [x, 0.028, end.z / 2])
             frame.block(.steel, [0.05, start.y, 0.05], [x, start.y / 2, start.z])
-            plate.round(.steel, 0.041, 0.15, at: [x, 0, 0.044]).eulerAngles.x = .pi / 2
-            if calf { plate.block(.steel, [0.038, 0.21, 0.05], [x, 0.08, 0.04]) }
+            let carriage = side < 0 ? parked ?? plate : plate
+            carriage.round(.steel, 0.041, 0.15, at: [split ? abs(x) : x, 0, 0.044]).eulerAngles.x = .pi / 2
+            if split {
+                let stop = origin + rotation.act([0, 0, side < 0 ? 0.88 : 0.63])
+                frame.block(.rubber, [0.095, 0.09, 0.046], stop).eulerAngles.x = angle
+                carriage.round(.nickel, 0.026, 0.24, at: [0.47, 0, 0.045]).eulerAngles.z = .pi / 2
+                carriage.round(.rubber, 0.137, 0.054, at: [0.475, 0, 0.045]).eulerAngles.z = .pi / 2
+            }
+            if calf {
+                plate.block(.steel, [0.038, 0.21, 0.05], [x, 0.08, 0.04])
+            }
         }
         root.addChildNode(plate)
         return { pose, _ in

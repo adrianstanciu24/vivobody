@@ -155,8 +155,8 @@ struct MovementDemo: View {
     }
 
     private func cue(phase: Double, right: Bool) -> some View {
-        let cues = movement.cues
-        let returning = phase >= 0.5
+        let cues = movement.cues(at: phase, right: right)
+        let returning = movement == .proneTYW ? (phase * movement.duration).truncatingRemainder(dividingBy: 6) >= 5 : phase >= 0.5
         let holding = (movement.holdsAtPeak && phase == 0.5)
             || (movement.hangingRaise && (phase == 0.5 || phase == 1))
         let resting = phase == 1 && (movement.scapularBand || movement == .singleBar)
@@ -239,13 +239,27 @@ private extension Demonstration {
     }
 
     var holdsAtPeak: Bool {
-        self == .bridge || self == .legExtension || self == .machinePreacher
+        self == .bridge || self == .legExtension || self == .machinePreacher || self == .pallofPress
             || self == .cuffAdduct || self == .cuffFlex
             || self == .medxBack || self == .insigniaBack || self == .machineBridge
     }
 
     func progress(stride: Double, phase: Double) -> Float {
-        switch self {
+        if power != nil {
+            let mirror = self == .landmineDrive || self == .skater || self == .skaterJump
+            return Float(phase) * (mirror && stride >= 1 ? -1 : 1)
+        }
+        return switch self {
+        case .plankDrag, .plankWalk: Float(stride)
+        case .landmineLunge: Float(phase)
+        case .farmerCarry, .suitcaseCarry: Float(stride)
+        case .proneTYW: Float(phase)
+        case .gobletPress: Float(pow(sin(2 * .pi * phase), 2)) * (phase < 0.5 ? 1 : -1)
+        case .prisonerReach:
+            Float(0.5 - 0.5 * cos(2 * .pi * phase))
+        case .kneeWalk, .ankleWalk:
+            Float(stride < 1 ? 0.5 - 0.5 * cos(.pi * phase) : 0.5 + 0.5 * cos(.pi * phase))
+        case .russianTwist: Float(sin(.pi * phase)) * (stride < 1 ? 1 : -1)
         case .stirPot: Float(phase < 0.5 ? phase * 2 : 2 - phase * 2)
         case .walkingLunge: Float(stride)
         case .stepUp, .loadedStep: Float(phase)
@@ -253,13 +267,20 @@ private extension Demonstration {
             if sustained {
                 Float.zero
             } else {
-                Float(0.5 - 0.5 * cos(2 * .pi * phase)) * (stride >= 1 && alternatingReach ? -1 : 1)
+                Float(0.5 - 0.5 * cos(2 * .pi * phase)) * (stride >= 1 && alternatingMotion ? -1 : 1)
             }
         }
     }
 
     var duration: Double {
         switch self {
+        case .landmineLunge: 6
+        case .trxClimber, .bicycle: 2.5
+        case .farmerCarry, .suitcaseCarry: 0.63
+        case .proneTYW: 18
+        case .gobletPress, .prisonerReach: 8
+        case .russianTwist: 2.5
+        case .pallofPress: 5
         case .hipAbduction, .hipAdduction: 2
         case .stepUp: 6
         case .legExtension, .machinePreacher, .insigniaBack, .machineBridge, .cuffAdduct, .cuffFlex: 5
@@ -270,7 +291,7 @@ private extension Demonstration {
         case .hangingKnee, .hangingLeg: 6
         case .sitUp, .bridge, .ballSitUp: 5
         case .sumo, .trapLow, .trapHigh: 4.5
-        default: 4
+        default: power?.duration ?? 4
         }
     }
 
@@ -291,7 +312,7 @@ private extension Demonstration {
             return seconds < 0.9 ? seconds / 1.8 : min(1, max(0.5, (seconds - 0.2) / 1.8))
         case .bandDepress, .bandRetract:
             return min(1, seconds / 4)
-        case .bridge, .legExtension, .machinePreacher, .insigniaBack, .machineBridge, .cuffAdduct, .cuffFlex:
+        case .bridge, .legExtension, .machinePreacher, .insigniaBack, .machineBridge, .cuffAdduct, .cuffFlex, .pallofPress:
             return seconds < 2 ? seconds / 4 : max(0.5, (seconds - 1) / 4)
         case .sitUp:
             return seconds < 2 ? seconds / 4 : 0.5 + (seconds - 2) / 6
@@ -307,7 +328,28 @@ private extension Demonstration {
     /// Illustrative effort envelopes, not measured EMG. The catalog's role
     /// colors retain the distinction between prime movers and assists.
     func activation(phase: Float) -> Float {
-        if sustained || self == .stirPot { return 0.90 }
+        if let power {
+            let time: Float = switch self {
+            case .pogos, .pogoShuffle, .jumpRope: (phase * 4).truncatingRemainder(dividingBy: 1)
+            default: phase
+            }
+            let burst = max(0, 1 - abs(time - power.peak) * 4)
+            let jerk = self == .cleanJerk ? max(0, 1 - abs(time - 0.56) * 8) : 0
+            return 0.31 + 0.69 * max(burst, jerk)
+        }
+        if sustained || self == .stirPot {
+            return 0.90
+        }
+        if self == .farmerCarry || self == .suitcaseCarry {
+            return 0.84
+        }
+        if self == .proneTYW {
+            let reset = max(0, (phase * 18).truncatingRemainder(dividingBy: 6) - 5)
+            return 0.90 - 0.63 * sin(.pi * reset)
+        }
+        if self == .gobletPress || self == .prisonerReach {
+            return 0.22 + 0.74 * abs(sin((self == .gobletPress ? 2 : 1) * .pi * phase))
+        }
         let peak: Float = switch self {
         case .soloChest, .bellPress, .ipsiHinge, .contraHinge: 0.38
         case .singleBell: 0.60
@@ -331,10 +373,74 @@ private extension Demonstration {
         return 0.14 + 0.86 * t * t * (3 - 2 * t)
     }
 
-    typealias Cue = (phase: String, text: String)
-
-    var cues: (out: Cue, back: Cue) {
+    func cues(at phase: Double, right: Bool) -> (out: Cue, back: Cue) {
         switch self {
+        case .gluteLever:
+            (("EXTEND", "Drive your thigh back with the knee softly bent."), ("RETURN", "Stay against the pad as the thigh comes forward."))
+        case .sideLift:
+            (("LIFT", "Lift your ribs sideways about 30 degrees."), ("LOWER", "Keep the crossed foot fixed and hips still."))
+        case .soloMachinePress:
+            (("PRESS", "Press one handle up with your back supported."), ("LOWER", "Control the lever without leaning sideways."))
+        case .landmineLunge:
+            (("STEP BACK", "Keep the sleeve close as the rear knee lowers."), ("DRIVE UP", "Raise the rear knee to hip height, then reset."))
+        case .plankDrag:
+            (("REACH", "Reach under your chest to the opposite weight."), ("DRAG", "Slide it across, then replace your palm."))
+        case .kneeTouch:
+            (("TOUCH", "Bring the opposite knee up to meet your hand."), ("RETURN", "Plant your hand and foot before switching."))
+        case .hipDrop:
+            ((right ? "RIGHT HIP" : "LEFT HIP", "Turn your feet and lower one hip above the floor."), ("CENTER", "Keep both forearms down as you return."))
+        case .plankTurn:
+            (("OPEN", "Pivot on your feet and reach toward the ceiling."), ("RETURN", "Lower your hand without dropping your hips."))
+        case .plankWalk:
+            ((right ? "STEP RIGHT" : "STEP LEFT", "Lead with your foot, then move the opposite hand."), ("FOLLOW", "Move the other hand and foot to restore your plank."))
+        case .soloMachinePull:
+            (("PULL", "Drive one elbow down with your thighs secured."), ("RETURN", "Reach overhead without leaning or twisting."))
+        case .bellRotate:
+            (("ROW", "Turn your upper back as you row to your armpit."), ("LOWER", "Untwist and straighten your arm, hips still."))
+        case .sideExternal:
+            (("ROTATE", "Turn your forearm up, elbow on the towel."), ("LOWER", "Return over your stomach without rolling back."))
+        case .singleSled:
+            (("LOWER", "Lower one carriage with your pelvis supported."), ("PRESS", "Press through one foot without locking the knee."))
+        case .lateralLunge:
+            (("STEP OUT", "Sit into the lead hip and keep the other leg long."), ("RETURN", "Push through the lead foot to bring your feet together."))
+        case .trxClimber:
+            ((right ? "RIGHT KNEE" : "LEFT KNEE", "Drive one knee forward with both palms planted."), ("EXTEND", "Straighten the leg before switching sides."))
+        case .bicycle:
+            ((right ? "RIGHT SHOULDER" : "LEFT SHOULDER", "Curl toward the opposite knee as the other leg extends."), ("CENTER", "Keep your low back down and both feet raised."))
+        case .machineTwist:
+            (("TURN RIGHT", "Drive the shoulder pads right with your pelvis still."), ("RETURN", "Turn left under control without moving your feet."))
+        case .gobletPress:
+            (("SQUAT · STAND", "Keep the weight at your chest until you stand."), ("PRESS · LOWER", "Press overhead without dipping again, then lower."))
+        case .prisonerReach:
+            (("SIT · REACH", "Sit on the bench, then reach into a wide V."), ("RESET · STAND", "Hands behind your head before you stand."))
+        case .trxSingleSquat:
+            (("SQUAT", "Keep the free leg straight and off the floor."), ("STAND", "Drive through the planted foot, not the straps."))
+        case .landmineRotation:
+            (("TURN RIGHT", "Guide the sleeve up and across to the other shoulder."), ("TURN LEFT", "Reverse the arc and let your feet pivot slightly."))
+        case .russianTwist:
+            ((right ? "TURN RIGHT" : "TURN LEFT", "Turn the ball with your chest, feet planted."), ("CENTER", "Keep your pelvis still as you return."))
+        case .bandTwist:
+            (("TURN RIGHT", "Turn away from the anchor with straight arms."), ("RETURN", "Keep your hips square as the band shortens."))
+        case .pallofPress:
+            (("PRESS", "Press straight ahead without turning."), ("RETURN", "Bring the handle back to your chest."))
+        case .pallofHold:
+            (("HOLD", "Keep your feet together and arms extended."), ("BRACE", "Resist the sideways pull without turning."))
+        case .wallPress:
+            (("PRESS", "Push both palms into the wall at shoulder height."), ("HOLD", "Stay tall without leaning or bending your elbows."))
+        case .sidePlank:
+            (("HOLD", "Stack your shoulders over the supporting elbow."), ("BRACE", "Keep your hips lifted and your top foot forward."))
+        case .trxSidePlank:
+            (("HOLD", "Reach up and keep both toes in the cradles."), ("BRACE", "Stack your hips and keep the straps still."))
+        case .proneTYW:
+            (phase < 1 / 3 ? ("T · 5 SEC", "Lift straight arms out to the sides.") :
+                phase < 2 / 3 ? ("Y · 5 SEC", "Reach wide overhead without shrugging.") :
+                ("W · 5 SEC", "Draw your elbows down and back."), ("RESET", "Lower your arms and keep your chin down."))
+        case .farmerCarry:
+            (("WALK", "Walk tall with both weights by your sides."), ("WALK", "Walk tall with both weights by your sides."))
+        case .suitcaseCarry:
+            (("WALK", "Keep both shoulders level as you walk."), ("WALK", "Keep both shoulders level as you walk."))
+        case .ankleWalk, .kneeWalk:
+            ((right ? "STEP RIGHT" : "STEP LEFT", "Step sideways without rising."), ("FOLLOW", "Restore the starting gap under tension."))
         case .soloChest:
             (("PRESS", "Press forward and let your shoulder blade glide."), ("RETURN", "Draw the handle back without turning your torso."))
         case .soloOverhead:
@@ -765,6 +871,11 @@ private extension Demonstration {
             (("ROW", "Lead with wide elbows and squeeze your shoulder blades."), ("LOWER", "Keep your forearms beneath your elbows."))
         case .inclineCurl:
             (("CURL", "Keep your upper arms behind your torso."), ("LOWER", "Lower both weights with palms up."))
+        case .boxJump, .cleanJerk, .cleanPull, .hangClean, .powerClean, .squatClean, .speedPull, .pushJerk,
+             .chestPass, .landminePower, .pogoShuffle, .pogos, .punchThrow, .barPushPress, .bellPushPress, .jumpRope,
+             .crossThrow, .kneelThrow, .rotateThrow, .skaterJump, .skater, .rotateSlam, .slam, .hangSnatch,
+             .powerSnatch, .squatSnatch, .landmineDrive, .thruster, .swing:
+            powerCue(at: phase)
         }
     }
 }
@@ -821,15 +932,25 @@ private final class MovementStudio {
         }
         // The working limb is anatomical left. Keep bilateral stabilizers on the torso.
         var activeSide: [String: Float] = [:]
-        if movement.alternatingReach {
+        if movement.alternatingMotion || movement == .skater || movement == .skaterJump || movement == .pogoShuffle {
             // The progress sign follows the reaching arm, not the opposite moving leg.
             for contribution in involvement.contributions where contribution.role != .stabilizer {
                 let group = contribution.muscle.group
                 guard group != .core else { continue }
-                let side: Float = group == .legs ? -1 : 1
+                if movement == .landmineDrive, group == .legs {
+                    continue
+                }
+                if movement == .skater || movement == .skaterJump || movement == .pogoShuffle, group != .legs {
+                    continue
+                }
+                let side: Float = group == .legs && movement != .trxClimber ? -1 : 1
                 for name in contribution.muscle.nodeNames {
-                    if name.hasSuffix("_L") { activeSide[name] = side }
-                    if name.hasSuffix("_R") { activeSide[name] = -side }
+                    if name.hasSuffix("_L") {
+                        activeSide[name] = side
+                    }
+                    if name.hasSuffix("_R") {
+                        activeSide[name] = -side
+                    }
                 }
             }
         } else if movement.singleWorkingLeg || movement.unilateralArm {
@@ -972,8 +1093,14 @@ private final class MovementStudio {
         camera.simdPosition = target + yaw.act(Point3(0, elevation, 1)) * radius
         rig?.pose(movement, progress: progress, equipment: equipment)
         let level = movement.activation(phase: phase)
+        let working: Float = switch movement {
+        case .plankDrag: progress < 1 ? 1 : -1
+        case .skater, .skaterJump: abs(progress) < 0.35 ? progress : -progress
+        case .pogoShuffle: (progress * 4).truncatingRemainder(dividingBy: 1) < 0.5 ? -1 : 1
+        default: progress
+        }
         for (muscle, side) in muscles {
-            muscle.activate(progress * side < 0 ? 0.14 : level)
+            muscle.activate(working * side < 0 ? 0.14 : level)
         }
         SCNTransaction.commit()
     }

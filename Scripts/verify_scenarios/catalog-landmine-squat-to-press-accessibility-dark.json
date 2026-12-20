@@ -52,7 +52,7 @@
             "label": "Alternating Landmine Squat to Press"
           },
           {
-            "labelContains": "Muscles used by Alternating Landmine Squat to Press"
+            "label": "Muscles used"
           }
         ]
       }
@@ -67,8 +67,27 @@
       }
     },
     {
+      "swipe": {
+        "direction": "up",
+        "count": 1
+      }
+    },
+    {
       "tap": {
         "identifier": "exercise-how-to-perform"
+      }
+    },
+    {
+      "tap": {
+        "identifier": "exercise-demo-technique"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "exercise-execution-movement"
+        },
+        "direction": "up"
       }
     },
     {
