@@ -22,6 +22,13 @@ struct MovementDemo: View {
     @State private var rotation = 0.0
     private var angle: Double {
         switch movement {
+        case .trxHighRow, .machineWideRow, .singleMachineWide, .singleCableWide, .machineReverse, .bandReverse,
+             .machinePulldown: 2.53
+        case .cableReverse: 2.81
+        case .trxLowRow, .machineRow, .singleMachineRow, .singleCableRow: 2.05
+        case .trxPushUp, .trxTuck, .trxPlank, .trxPike, .trxHamstring, .invertedRow, .trxRollout: 1.29
+        case .trxPress, .trxExtension, .trxCurl, .trxSquat, .machinePreacher, .machineTriceps, .machineDip: 1.02
+        case .bandFly, .machineFly, .cablePress: 0.41
         case .activeHang, .passiveHang: 2.57
         case .hipAbduction, .hipAdduction: 0.39
         case .legCurl, .singleCurl, .legExtension, .singleExtension, .standingCalf, .singleStandingCalf,
@@ -74,7 +81,7 @@ struct MovementDemo: View {
                                          aspect: Float(bounds.size.width / max(1, bounds.size.height)))
                     }
                     .accessibilityHidden(true)
-                    cue(returning: phase >= 0.5, holding: ((movement == .bridge || movement == .legExtension) && phase == 0.5)
+                    cue(returning: phase >= 0.5, holding: ((movement == .bridge || movement == .legExtension || movement == .machinePreacher) && phase == 0.5)
                         || (movement.hangingRaise && (phase == 0.5 || phase == 1)))
                 }
             }
@@ -228,7 +235,7 @@ private extension Demonstration {
         switch self {
         case .hipAbduction, .hipAdduction: 2
         case .stepUp: 6
-        case .legExtension: 5
+        case .legExtension, .machinePreacher: 5
         case .ezCurl, .preacher: 3
         case .hangingKnee, .hangingLeg: 6
         case .sitUp, .bridge, .ballSitUp: 5
@@ -248,7 +255,7 @@ private extension Demonstration {
             return seconds < 1.9 ? seconds / 3.8 : max(0.5, (seconds - 0.2) / 3.8)
         case .bandThrust:
             return seconds < 1.2 ? seconds / 2.4 : 0.5 + (seconds - 1.2) / 5.6
-        case .bridge, .legExtension:
+        case .bridge, .legExtension, .machinePreacher:
             return seconds < 2 ? seconds / 4 : max(0.5, (seconds - 1) / 4)
         case .sitUp:
             return seconds < 2 ? seconds / 4 : 0.5 + (seconds - 2) / 6
@@ -266,6 +273,8 @@ private extension Demonstration {
     func activation(phase: Float) -> Float {
         if sustained { return 0.90 }
         let peak: Float = switch self {
+        case .trxPress, .trxExtension, .trxPushUp, .trxRollout, .trxSquat: 0.59
+        case .machineDip, .machineTriceps, .cablePress: 0.38
         case .inclineLegPress, .splitSquat, .bulgarian, .forwardLunge, .reverseLunge: 0.58
         case .stepUp, .loadedStep, .legPress: 0.27
         case .smithSquat, .smithBench, .smithIncline, .skullCrusher, .dip, .ringDip, .assistedDip, .barPullover, .dumbbellPullover: 0.60
@@ -285,6 +294,66 @@ private extension Demonstration {
 
     var cues: (out: Cue, back: Cue) {
         switch self {
+        case .trxPlank:
+            (("HOLD", "Keep your elbows under your shoulders."), ("HOLD", "Brace your glutes and keep the straps still."))
+        case .trxSquat:
+            (("LOWER", "Sit back with light tension in both straps."), ("STAND", "Drive through your feet, not the handles."))
+        case .trxLowRow:
+            (("PULL", "Draw your elbows close to your ribs."), ("LOWER", "Extend your arms without bending at the hips."))
+        case .trxHighRow:
+            (("PULL", "Lead with wide elbows at shoulder height."), ("LOWER", "Keep your body straight as your arms extend."))
+        case .trxCurl:
+            (("CURL", "Bring your palms toward your temples."), ("LOWER", "Keep both elbows up as your arms straighten."))
+        case .trxExtension:
+            (("BEND", "Bend your elbows toward a temple-level grip."), ("PRESS", "Straighten your elbows without dropping your arms."))
+        case .trxPress:
+            (("LOWER", "Lower your chest between the handles."), ("PRESS", "Press away with your whole body in line."))
+        case .trxRollout:
+            (("REACH", "Reach overhead without arching your back."), ("RETURN", "Draw your arms down with your elbows long."))
+        case .trxPushUp:
+            (("LOWER", "Lower your chest with both toes in the cradles."), ("PRESS", "Press the floor away without lifting your hips."))
+        case .trxTuck:
+            (("TUCK", "Draw both knees in with your arms straight."), ("EXTEND", "Return to a plank with your shoulders over your hands."))
+        case .trxPike:
+            (("PIKE", "Lift your hips with both knees straight."), ("LOWER", "Lower your hips slowly back into line."))
+        case .trxHamstring:
+            (("CURL", "Draw both heels in with your hips lifted."), ("EXTEND", "Lengthen both legs without dropping your pelvis."))
+        case .invertedRow:
+            (("PULL", "Bring your chest to the bar with your heels planted."), ("LOWER", "Keep your hips in line as your arms straighten."))
+        case .bandFly:
+            (("SWEEP", "Bring your hands together at chest height."), ("OPEN", "Keep a soft bend in both elbows."))
+        case .bandReverse:
+            (("OPEN", "Stretch the band at shoulder height."), ("RETURN", "Keep the same elbow bend as your hands come in."))
+        case .cableReverse:
+            (("OPEN", "Sweep the crossed cables out with palms down."), ("RETURN", "Cross the handles without bending your elbows."))
+        case .machineFly:
+            (("SWEEP", "Bring both handles together without pressing."), ("OPEN", "Keep your back supported and elbows soft."))
+        case .machineReverse:
+            (("OPEN", "Sweep your arms out in line with your shoulders."), ("RETURN", "Keep your chest on the pad and elbows soft."))
+        case .cablePress:
+            (("PRESS", "Press both handles forward without twisting."), ("RETURN", "Let your elbows pass just behind your ribs."))
+        case .machineDip:
+            (("PRESS", "Press both handles down with your back supported."), ("RETURN", "Let your arms rise without pushing with your legs."))
+        case .machinePreacher:
+            (("CURL", "Curl palms up with your upper arms on the pad."), ("LOWER", "Slowly straighten your elbows against the pad."))
+        case .machineTriceps:
+            (("EXTEND", "Straighten your elbows without lifting your upper arms."), ("RETURN", "Bend your elbows with your feet under the bar."))
+        case .latPulldown:
+            (("PULL", "Drive your elbows down toward your upper chest."), ("RETURN", "Reach overhead with your thighs under the pad."))
+        case .machinePulldown:
+            (("PULL", "Drive both elbows down without leaning back."), ("RETURN", "Reach up slowly with your thighs secured."))
+        case .machineRow:
+            (("ROW", "Draw both elbows toward your lower ribs."), ("RETURN", "Reach forward with your chest against the pad."))
+        case .machineWideRow:
+            (("ROW", "Pull palms down with both elbows wide."), ("RETURN", "Keep your chest supported as you reach forward."))
+        case .singleMachineRow:
+            (("ROW", "Pull one elbow toward your lower ribs."), ("RETURN", "Keep the free arm still and your chest supported."))
+        case .singleMachineWide:
+            (("ROW", "Lead with one elbow at shoulder height."), ("RETURN", "Reach forward without turning off the pad."))
+        case .singleCableRow:
+            (("ROW", "Draw one elbow toward your hip."), ("RETURN", "Extend the working arm without turning your torso."))
+        case .singleCableWide:
+            (("ROW", "Drive one elbow out and back at shoulder height."), ("RETURN", "Reach forward while keeping your pelvis square."))
         case .activeHang:
             (("HOLD", "Draw your shoulders away from your ears."), ("HOLD", "Keep your elbows straight and feet clear."))
         case .passiveHang:
@@ -583,10 +652,11 @@ private final class MovementStudio {
         var channels = involvement.anatomyNodeChannels.mapValues {
             MuscleMapChannels(intensity: pow($0.intensity, 3))
         }
-        // The archive's positive-X leg is anatomical left. The right leg
-        // follows the support path, while trunk and grip roles stay bilateral.
-        if movement.singleWorkingLeg {
-            for contribution in involvement.contributions where contribution.muscle.group == .legs {
+        // The working limb is anatomical left. Keep bilateral stabilizers on the torso.
+        if movement.singleWorkingLeg || movement.singleArmRow {
+            for contribution in involvement.contributions {
+                let group = contribution.muscle.group
+                guard movement.singleArmRow ? (group == .arms || group == .back || group == .shoulders) : group == .legs else { continue }
                 for name in contribution.muscle.nodeNames where name.hasSuffix("_R") {
                     channels.removeValue(forKey: name)
                 }
@@ -619,6 +689,22 @@ private final class MovementStudio {
 
     func update(_ progress: Float, phase: Float, angle: Float, aspect: Float) {
         let (target, halfHeight, halfWidth, elevation): (Point3, Float, Float, Float) = switch movement {
+        case .trxLowRow, .trxHighRow, .trxCurl: ([0, 0.92, -0.08], 1.12, 0.85, 0.09)
+        case .trxPress, .trxExtension, .trxRollout: ([0, 0.96, 0.15], 1.13, 0.89, 0.09)
+        case .trxSquat: ([0, 0.94, 0.09], 1.12, 0.69, 0.07)
+        case .trxPlank, .trxPushUp, .trxPike, .trxTuck: ([0, 0.55, -0.04], 0.74, 1.03, 0.23)
+        case .trxHamstring, .invertedRow: ([0, 0.41, 0], 0.68, 1.08, 0.23)
+        case .machineFly, .machineReverse: ([0, 0.78, 0.10], 0.95, 0.92, 0.15)
+        case .bandReverse: ([0, 0.95, 0.11], 1.10, 0.99, 0.11)
+        case .bandFly: ([0, 0.94, -0.16], 1.10, 1.17, 0.14)
+        case .cablePress: ([0, 0.94, -0.13], 1.10, 1.04, 0.14)
+        case .cableReverse: ([0, 0.94, 0.46], 1.10, 1.22, 0.18)
+        case .latPulldown: ([0, 1.00, 0.13], 1.16, 0.82, 0.10)
+        case .machinePulldown: ([0, 0.90, 0.13], 1.06, 0.75, 0.10)
+        case .machineWideRow, .singleMachineWide: ([0, 0.70, 0.28], 0.86, 0.87, 0.15)
+        case .machineRow, .singleMachineRow, .machineDip,
+             .machinePreacher, .machineTriceps: ([0, 0.70, 0.19], 0.86, 0.77, 0.15)
+        case .singleCableRow, .singleCableWide: ([0, 0.73, 0.12], 0.90, 0.92, 0.15)
         case .activeHang, .passiveHang: ([0, 1.12, 0], 1.18, 0.67, 0.035)
         case .wallSit: ([0, 0.66, 0.20], 0.80, 0.64, 0.10)
         case .highPlank, .lowPlank: ([0, 0.29, 0], 0.56, 1.02, 0.24)

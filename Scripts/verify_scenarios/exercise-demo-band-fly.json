@@ -1,0 +1,24 @@
+{
+  "name": "exercise-demo-band-fly",
+  "launch": {"reset":true,"tab":"library","arguments":["--static-body"]},
+  "steps": [
+    {"wait":{"identifier":"libraryFilters"}},
+    {"wait":{"role":"AXTextField","value":"Search exercises"}},
+    {"tap":{"role":"AXTextField","value":"Search exercises"}},
+    {"typeText":"Standing Band Fly"},
+    {"wait":{"labelRegex":"^Standing Band Fly,"}},
+    {"tap":{"labelRegex":"^Standing Band Fly,"}},
+    {"scrollTo":{"selector":{"identifier":"exercise-how-to-perform"},"direction":"up"}},
+    {"swipe":{"direction":"up","count":1}},
+    {"tap":{"identifier":"exercise-how-to-perform"}},
+    {"wait":{"label":"Play demonstration"}},
+    {"assert":{"required":[{"identifier":"exercise-demo-cue","labelContains":"Bring your hands together at chest height."},{"identifier":"exercise-demo-technique"}],"forbidden":[{"identifier":"exercise-execution-starting-position"}]}},
+    {"tap":{"label":"Playback speed"}},
+    {"tap":{"label":"Play demonstration"}},
+    {"wait":{"label":"Pause demonstration"}},
+    {"wait":{"identifier":"exercise-demo-cue","labelContains":"Keep a soft bend in both elbows."}},
+    {"tap":{"label":"Pause demonstration"}}
+  ],
+  "required": [{"label":"Play demonstration"},{"identifier":"exercise-demo-cue"},{"identifier":"exercise-demo-technique"}],
+  "forbidden": [{"identifier":"exercise-execution-starting-position"}]
+}

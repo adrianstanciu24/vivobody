@@ -36,7 +36,7 @@ extension Demonstration {
 
     var sustained: Bool {
         switch self {
-        case .highPlank, .lowPlank, .hollow, .wallSit, .activeHang, .passiveHang: true
+        case .highPlank, .lowPlank, .hollow, .wallSit, .activeHang, .passiveHang, .trxPlank: true
         default: false
         }
     }
@@ -48,7 +48,7 @@ extension MovementJoints {
         switch movement {
         case .walkingLunge:
             return walkingLeg(progress.truncatingRemainder(dividingBy: 1), lead: progress >= 1)
-        case .shrug:
+        case .shrug, .cablePress:
             return splitStance(front: false)
         case .splitSquat, .bulgarian, .forwardLunge, .reverseLunge:
             return lunge(movement, progress, lead: false)

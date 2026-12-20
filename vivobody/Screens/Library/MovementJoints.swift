@@ -8,6 +8,36 @@
 import simd
 
 enum Demonstration: String {
+    case trxPlank = "trx-suspended-plank"
+    case trxSquat = "trx-squat"
+    case trxLowRow = "trx-low-row"
+    case trxHighRow = "trx-high-row"
+    case trxCurl = "trx-biceps-curl"
+    case trxExtension = "trx-triceps-press"
+    case trxPress = "trx-chest-press"
+    case trxRollout = "trx-standing-rollout"
+    case trxPushUp = "trx-suspended-push-up"
+    case trxTuck = "trx-knee-tuck"
+    case trxPike = "trx-pike"
+    case trxHamstring = "trx-hamstring-curl"
+    case invertedRow = "inverted-row"
+    case bandFly = "standing-band-fly"
+    case bandReverse = "standing-band-reverse-fly"
+    case cableReverse = "cable-rear-delt-fly"
+    case machineFly = "seated-handled-lever-machine-chest-fly"
+    case machineReverse = "neutral-grip-machine-reverse-fly"
+    case cablePress = "standing-cable-chest-press"
+    case machineDip = "ergo-fit-vector-seated-dip-press"
+    case machinePreacher = "machine-preacher-curl"
+    case machineTriceps = "life-fitness-pro2-seated-triceps-extension"
+    case latPulldown = "cable-lat-pulldown"
+    case machinePulldown = "machine-lat-pulldown"
+    case machineRow = "chest-supported-machine-row"
+    case machineWideRow = "chest-supported-machine-rear-delt-row"
+    case singleMachineRow = "single-arm-chest-supported-machine-row"
+    case singleMachineWide = "single-arm-chest-supported-machine-rear-delt-row"
+    case singleCableRow = "single-arm-seated-cable-row"
+    case singleCableWide = "single-arm-seated-cable-rear-delt-row"
     case activeHang = "active-dead-hang"
     case passiveHang = "passive-dead-hang"
     case wallSit = "wall-sit"
@@ -161,6 +191,7 @@ enum Demonstration: String {
 
     var shoulderGlide: Bool {
         self == .shrug || self == .barShrug || self == .scapular || self == .activeHang || self == .passiveHang
+            || singleArmRow || self == .machineRow || self == .machineWideRow || self == .cablePress
     }
 
     var spineHeight: Float? {
@@ -196,6 +227,7 @@ enum Demonstration: String {
 
     var plantedHands: Bool {
         self == .pushUp || self == .kneePushUp || self == .handsElevated || self == .feetElevated || self == .highPlank
+            || self == .trxTuck || self == .trxPike || self == .trxPushUp
     }
 
     var inclined: Bool {
@@ -212,6 +244,11 @@ enum Demonstration: String {
 
     func handDirection(forearm: Point3) -> Point3? {
         switch self {
+        case .trxPlank, .trxPushUp, .trxTuck, .trxPike, .trxSquat, .cablePress,
+             .machineRow, .machineWideRow, .singleMachineRow, .singleMachineWide, .singleCableRow, .singleCableWide:
+            [0, 0, 1]
+        case .invertedRow, .latPulldown, .machinePulldown: [0, 1, 0]
+        case .machineDip: [0, -1, 0]
         case .activeHang, .passiveHang: [0, 1, 0]
         case .highPlank, .lowPlank: [0, 0, 1]
         case .legPress, .inclineLegPress, .sledCalf, .legExtension, .singleExtension, .legCurl, .singleCurl,
@@ -261,7 +298,7 @@ struct MovementJoints {
         let shoulder, elbow, wrist, palm: Point3
     }
 
-    private var armLength: Float {
+    var armLength: Float {
         simd_distance(shoulder, elbow) + simd_distance(elbow, wrist)
     }
 
@@ -269,14 +306,14 @@ struct MovementJoints {
         let shin = simd_distance(ankle, knee)
         let thigh = simd_distance(knee, hip)
         let kneeling = movement == .kneePushUp
-        let elevation = movement == .feetElevated ? Demonstration.platformHeight : 0
+        let elevation: Float = movement == .feetElevated ? Demonstration.platformHeight : movement.footStraps ? 0.25 : 0
         let surface = movement == .handsElevated ? Demonstration.platformHeight : 0
         let pivot = kneeling ? Point3(hip.x, 0.053, -0.49) : Point3(hip.x, 0.216 + elevation, -0.91)
         let length = (kneeling ? 0 : shin) + thigh + shoulder.y - hip.y
         let rise = hip.z - shoulder.z
         let height: Float = switch movement {
-        case .highPlank: armLength + 0.027
-        case .lowPlank: simd_distance(shoulder, elbow) + 0.043
+        case .highPlank, .trxTuck, .trxPike: armLength + 0.027
+        case .lowPlank, .trxPlank: simd_distance(shoulder, elbow) + 0.043
         default: sqrt(armLength * armLength - 0.065 * 0.065 - 0.135 * 0.135) + 0.027
         }
         func pitch(_ shoulderHeight: Float) -> Float {
@@ -292,7 +329,7 @@ struct MovementJoints {
     }
 
     /// The pole selects a point on the circle of possible elbows or knees.
-    private func bend(_ origin: Point3, _ target: Point3, lengths: (Float, Float), pole: Point3) -> Point3 {
+    func bend(_ origin: Point3, _ target: Point3, lengths: (Float, Float), pole: Point3) -> Point3 {
         let (a, b) = lengths
         let direction = simd_normalize(target - origin)
         let reach = simd_distance(target, origin)
@@ -332,6 +369,27 @@ struct MovementJoints {
 
     func legs(_ movement: Demonstration, _ progress: Float) -> Legs {
         switch movement {
+        case .trxPlank, .trxPushUp:
+            return plank(movement, progress)
+        case .trxTuck, .trxPike:
+            return suspendedLegs(movement, progress, start: plank(movement, 0))
+        case .trxHamstring:
+            return suspendedCurl(progress)
+        case .trxLowRow, .trxHighRow, .trxCurl, .trxExtension, .trxPress, .trxRollout, .invertedRow:
+            return inclinedBody(movement, progress)
+        case .trxSquat:
+            return stance(width: 0.17, shin: 31, thigh: -86, depth: progress, lean: 0.38)
+        case .cablePress:
+            return splitStance(front: true)
+        case .bandFly, .bandReverse, .cableReverse:
+            return legs(.squat, 0)
+        case .machineFly, .machineDip:
+            return legs(.press, 0)
+        case .singleCableRow, .singleCableWide:
+            return legs(.cableRow, 0)
+        case .machineRow, .machineWideRow, .singleMachineRow, .singleMachineWide, .machineReverse,
+             .machinePreacher, .machineTriceps, .latPulldown, .machinePulldown:
+            return supportedLeg([hip.x, 0.54, 0], foot: [0.19, ankle.y, 0.50], pitch: movement == .machineTriceps ? 0.30 : 0)
         case .activeHang, .passiveHang:
             return legs(.scapular, movement == .activeHang ? 1 : 0)
         case .highPlank, .lowPlank:
@@ -559,6 +617,17 @@ struct MovementJoints {
         let lower: Point3
         let palm: Point3
         switch movement {
+        case .trxLowRow, .trxHighRow, .trxCurl, .trxExtension, .trxPress, .trxRollout, .invertedRow, .trxSquat:
+            return suspensionArm(movement, progress, legs: legs)
+        case .trxHamstring:
+            return arm(.bridge, 0, legs: legs)
+        case .trxPlank, .trxTuck, .trxPike:
+            return arm(movement == .trxPlank ? .lowPlank : .highPlank, 0, legs: legs)
+        case .bandFly, .bandReverse, .cableReverse, .machineFly, .machineReverse:
+            return flyArm(movement, progress, origin: origin)
+        case .machineRow, .machineWideRow, .singleMachineRow, .singleMachineWide, .singleCableRow, .singleCableWide,
+             .machineDip, .machinePreacher, .machineTriceps, .latPulldown, .machinePulldown, .cablePress:
+            return stationArm(movement, progress, origin: origin)
         case .activeHang, .passiveHang:
             return arm(.scapular, movement == .activeHang ? 1 : 0, legs: legs)
         case .highPlank, .lowPlank:
@@ -783,7 +852,7 @@ struct MovementJoints {
             upper = [0, -1, 0]
             lower = [0, -cos(angle), sin(angle)]
             palm = [0, -sin(angle), -cos(angle)]
-        case .pushUp, .handsElevated, .feetElevated, .kneePushUp:
+        case .pushUp, .handsElevated, .feetElevated, .kneePushUp, .trxPushUp:
             let top = plank(movement, 0)
             let start = top.hip + top.trunk.act(shoulder - hip)
             let height = movement == .handsElevated ? Demonstration.platformHeight : 0
@@ -964,7 +1033,7 @@ struct MovementJoints {
         return anchoredArm(origin, origin + path, pole: pole, palm: palm)
     }
 
-    private func anchoredArm(_ origin: Point3, _ target: Point3, pole: Point3, palm: Point3) -> Arm {
+    func anchoredArm(_ origin: Point3, _ target: Point3, pole: Point3, palm: Point3) -> Arm {
         let a = simd_distance(shoulder, elbow)
         let b = simd_distance(elbow, wrist)
         let joint = bend(origin, target, lengths: (a, b), pole: pole)

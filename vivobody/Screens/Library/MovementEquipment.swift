@@ -11,6 +11,7 @@ final class MovementEquipment {
     let grips = [SCNNode(), SCNNode()]
     private var platform: SCNNode?
     private var station: MovementStation?
+    private var attachments: MovementAttachments?
     private let arms: [PressArm]
     private var bar: SCNNode?
     private var rollingRadius: Float?
@@ -46,6 +47,13 @@ final class MovementEquipment {
             root.addChildNode(Self.declineBench(rack: movement == .declineBar))
         }
         switch movement {
+        case .machineRow, .machineWideRow, .singleMachineRow, .singleMachineWide, .machineReverse,
+             .latPulldown, .machinePulldown, .machinePreacher, .machineTriceps:
+            root.addChildNode(Self.seat(.overheadExtension))
+        case .machineDip, .machineFly:
+            root.addChildNode(Self.bench())
+        case .singleCableRow, .singleCableWide:
+            root.addChildNode(Self.seat(.cableRow))
         case .legExtension, .singleExtension, .legCurl, .singleCurl, .hipAdduction, .hipAbduction,
              .standingCalf, .singleStandingCalf, .seatedCalf, .singleSeatedCalf, .legPress, .inclineLegPress, .sledCalf:
             station = MovementStation(movement, in: root)
@@ -88,6 +96,12 @@ final class MovementEquipment {
         default: break
         }
         switch movement {
+        case .trxLowRow, .trxHighRow, .trxCurl, .trxExtension, .trxPress, .trxRollout, .trxSquat, .invertedRow,
+             .trxPlank, .trxHamstring, .trxTuck, .trxPike, .trxPushUp, .cablePress, .bandFly, .bandReverse, .cableReverse,
+             .machineFly, .machineReverse, .machineRow, .machineWideRow, .singleMachineRow, .singleMachineWide,
+             .singleCableRow, .singleCableWide, .machinePreacher, .machineTriceps, .machineDip, .latPulldown, .machinePulldown:
+            arms = []
+            attachments = MovementAttachments(movement, root: root, grips: grips)
         case .dip, .ringDip, .assistedDip:
             arms = []
             for (index, grip) in grips.enumerated() {
@@ -262,8 +276,9 @@ final class MovementEquipment {
         }
     }
 
-    func update(stance: MovementJoints.Legs, shoulder: Point3) {
-        station?.update(stance, shoulder)
+    func update(stance: MovementJoints.Legs, arm: MovementJoints.Arm) {
+        station?.update(stance, arm.shoulder)
+        attachments?.update(stance, arm)
         platform?.simdPosition.y = stance.knee.y - 0.053
         if let bar {
             bar.simdPosition = (grips[0].simdPosition + grips[1].simdPosition) / 2

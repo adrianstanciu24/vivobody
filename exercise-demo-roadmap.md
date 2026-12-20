@@ -1,17 +1,17 @@
 # Exercise demo roadmap
 
-**Bilateral: 72 of 114. Independent: 14 of 90. Timed: 6 of 14.** Continue with machines, suspension trainers and other constrained equipment. Keep the shared Thermal figure and procedural playback.
+**Bilateral: 97 of 114. Independent: 18 of 90. Timed: 7 of 14.** Continue with machines, suspension trainers and other constrained equipment. Keep the shared Thermal figure and procedural playback.
 
 ## Coverage
 
-The [coverage map](exercise-demo-coverage.md) assigns each of the 284 [catalog](vivobody/Resources/catalog.json) IDs to one wave. **125/284 (44.01%)** match [Demonstration](vivobody/Screens/Library/MovementJoints.swift). The other 159 retain text instructions.
+The [coverage map](exercise-demo-coverage.md) assigns each of the 284 [catalog](vivobody/Resources/catalog.json) IDs to one wave. **155/284 (54.58%)** match [Demonstration](vivobody/Screens/Library/MovementJoints.swift). The other 129 retain text instructions.
 
 | Wave | IDs | Cumulative if all pass | Work |
 | --- | ---: | ---: | --- |
-| Live | 125 | 125 | Three originals, ten Core movements, 20 variants, 72 bilateral demos, 14 independent demos and six holds. |
-| Bilateral | 42 | 167 | Remaining two-sided strength reps. Batch by support: free weights, floor, benches, then constrained equipment. |
-| Independent | 76 | 243 | Remaining one-sided strength reps. Solve the working side, support side and any alternation separately. |
-| Timed | 8 | 251 | Five sustained holds, two walking carries and one T-Y-W sequence. |
+| Live | 155 | 155 | Three originals, ten Core movements, 20 variants, 97 bilateral demos, 18 independent demos and seven holds. |
+| Bilateral | 17 | 172 | Remaining two-sided strength reps. Batch by support: free weights, floor, benches, then constrained equipment. |
+| Independent | 72 | 244 | Remaining one-sided strength reps. Solve the working side, support side and any alternation separately. |
+| Timed | 7 | 251 | Four sustained holds, two walking carries and one T-Y-W sequence. |
 | Power | 29 | 280 | Separate takeoff, flight, landing, catch or release as applicable. Include partner timing for the supine chest pass. |
 | Special | 4 | 284 | Individually review partner Copenhagen and Nordic support, flywheel restraints and wall handstand contacts. |
 
@@ -21,7 +21,7 @@ The catalog has 241 dynamic strength, 14 isometric strength and 29 power entries
 
 ## Core order and acceptance cues
 
-The rig mirrors the arms and supports independent leg paths. Single-leg demos show one set with the left leg working and restrict leg heat to that side. The technique sheet explains when to switch sides. Most demos repeat two phases over four seconds. Walking Lunge uses two alternating four-second steps with a pelvis-following camera. The bench press loop starts after unracking. The straight-leg sit-up has a three-second return. Sumo and trap-bar deadlifts pause at floor contact, unlike the continuous conventional deadlift.
+The rig supports independent arm and leg paths. Single-arm rows keep the right arm still while the left shoulder and elbow move. The row highlights the working side while keeping core stabilization bilateral. Single-leg demos show one set with the left leg working and restrict leg heat to that side. The technique sheet explains when to switch sides. Most demos repeat two phases over four seconds. Walking Lunge uses two alternating four-second steps with a pelvis-following camera. The bench press loop starts after unracking. The straight-leg sit-up has a three-second return. Sumo and trap-bar deadlifts pause at floor contact, unlike the continuous conventional deadlift.
 
 | Order | Exercise | What must be visible |
 | ---: | --- | --- |
@@ -39,15 +39,15 @@ The rig mirrors the arms and supports independent leg paths. Single-leg demos sh
 ## Reuse boundaries
 
 - **Guided and supported lifts:** Smith bars stay on vertical rails. Decline presses use a 15° bench with leg rollers. Seated overhead presses use 80° for the free bar and 85° for dumbbells and Smith. Wrist curls rotate the hands without lifting the forearms. The preacher station illustrates one possible pad and bar, not a prescribed angle or bar shape.
-- **Suspended work:** Hanging raises pause for one second at each end. Scapular pull-ups keep the arms straight. Dips use separate ring or parallel-bar supports. Machine-assisted dips, pull-ups and chin-ups move a guided pad with both knees while the grips stay fixed.
+- **Suspended work:** Hanging raises pause for one second at each end. Scapular pull-ups keep the arms straight. Dips use separate ring or parallel-bar supports. TRX rows, presses, curls and rollouts solve the body incline from the grip and strap length. Toe and heel cradles follow the feet independently of the hands. Machine-assisted dips, pull-ups and chin-ups move a guided pad with both knees while the grips stay fixed.
 
-- **Floor and bench:** The partial curl-up bends the upper back 30° over a stationary pelvis. The reverse crunch curls the pelvis under a supported upper back. The bodyweight bridge holds for one second at the top. The medicine-ball sit-up begins seated. Chest-supported rows and the prone fly use a 30° pad; the incline curl uses a 45° backrest.
+- **Floor and bench:** The partial curl-up bends the upper back 30° over a stationary pelvis. The reverse crunch curls the pelvis under a supported upper back. The bodyweight bridge holds for one second at the top. The medicine-ball sit-up begins seated. Chest-supported dumbbell rows and the prone fly use a 30° pad; the incline curl uses a 45° backrest.
 
 - **Floor pulls and rollouts:** Set the wrist height from the plate or wheel radius. The high trap-bar handles are 64 cm apart and 10 cm above the sleeve axis. The low handles and trap-bar squat use the sleeve height. The two kneeling rollouts share a knee pivot, but their grip spacing and rolling radii differ.
 
 - **Supports:** The 13 primary equipment tags omit secondary props. Elevated push-ups need a 30.48 cm platform under different contacts. The two step-ups use 21 cm and roughly 38 cm respectively. Plank Drag needs a movable load.
 - **Grip and equipment:** The rig supports paired dumbbells, flat, 30° incline and 15° decline machine chest presses, a converging machine shoulder press, a fixed pull-up bar, a moving barbell, flat and 30° incline benches with optional racks, a hip thrust pad and bench, elevated platforms, high and low straight-bar cables and a high rope attachment. A goblet grip cups one vertical dumbbell. Smith rails, landmine pivots, trap-bar handle heights, sleds and machine pads each constrain different paths. Keep cable, band and suspension anchors separate from the moving grips or foot cradles.
-- **Timing:** Active and passive hangs use different shoulder positions without cycling. All six holds keep the pose and heat steady while alternating coaching cues. Keep gait running for both carries. Hold T, Y and W for five seconds each. For power, author a reset instead of reversing a throw or landing.
+- **Timing:** Active and passive hangs use different shoulder positions without cycling. All seven holds keep the pose and heat steady while alternating coaching cues. Keep gait running for both carries. Hold T, Y and W for five seconds each. For power, author a reset instead of reversing a throw or landing.
 
 ## Gate for each catalog ID
 
