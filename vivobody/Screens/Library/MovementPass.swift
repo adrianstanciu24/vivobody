@@ -1,3 +1,10 @@
+//
+//  MovementPass.swift
+//  vivobody
+//
+//  Synchronizes a supine throw and catch with a standing partner and a shared ball.
+//
+
 import SceneKit
 
 extension MovementEquipment {
@@ -65,15 +72,9 @@ struct MovementPass: MovementRecipe {
     func install(_ root: SCNNode, grips _: [SCNNode]) -> MovementDrive {
         let ball = MovementEquipment.medicineBall()
         root.addChildNode(ball)
-        let scene = SCNScene()
-        let partner = MovementRig(scene: scene, channels: [:], movement: .chestPass, activeSide: [:])
-        if let body = scene.rootNode.childNode(withName: "bodyPivot", recursively: false) {
-            body.name = "partner"
-            root.addChildNode(body)
-        }
+        let partner = MovementRig.partner(in: root, movement: .chestPass)
         return { _, _, t in
-            // A second unheated rig follows the same drop clock without installing another ball.
-            partner?.pose(.chestPass, progress: t + 2, equipment: nil)
+            partner(t)
             ball.simdPosition = [0, self.ballHeight(t), self.z]
         }
     }

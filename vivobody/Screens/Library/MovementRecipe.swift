@@ -1,3 +1,10 @@
+//
+//  MovementRecipe.swift
+//  vivobody
+//
+//  Maps each supported movement to its joint paths, camera and equipment constraints.
+//
+
 import SceneKit
 
 typealias MovementDrive = (MovementJoints.Legs, MovementJoints.Arm, Float) -> Void
@@ -44,6 +51,10 @@ extension Demonstration {
 
     var recipe: (any MovementRecipe)? {
         switch self {
+        case .nordic: MovementNordic()
+        case .copenhagen: MovementCopenhagen()
+        case .wallHandstand: MovementWallHandstand()
+        case .flywheel: MovementFlywheel()
         case .cleanJerk, .cleanPull, .hangClean, .powerClean, .squatClean, .pushJerk, .hangSnatch, .powerSnatch,
              .squatSnatch, .barPushPress, .bellPushPress, .thruster:
             MovementOlympic(movement: self)

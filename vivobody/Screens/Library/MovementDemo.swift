@@ -274,7 +274,8 @@ private extension Demonstration {
 
     var duration: Double {
         switch self {
-        case .landmineLunge: 6
+        case .landmineLunge, .nordic: 6
+        case .flywheel: 3
         case .trxClimber, .bicycle: 2.5
         case .farmerCarry, .suitcaseCarry: 0.63
         case .proneTYW: 18
@@ -298,6 +299,8 @@ private extension Demonstration {
     func phase(at fraction: Double) -> Double {
         let seconds = fraction * duration
         switch self {
+        case .flywheel:
+            return seconds < 0.65 ? seconds / 1.3 : 0.5 + (seconds - 0.65) / 4.7
         case .preacher:
             return seconds < 1 ? seconds / 2 : 0.5 + (seconds - 1) / 4
         case .hangingKnee, .hangingLeg:
@@ -375,6 +378,14 @@ private extension Demonstration {
 
     func cues(at phase: Double, right: Bool) -> (out: Cue, back: Cue) {
         switch self {
+        case .nordic:
+            (("LOWER", "Lean from the knees for three seconds. Keep hips straight."), ("PULL", "Pull back for three seconds without pushing off your hands."))
+        case .copenhagen:
+            (("LIFT", "Lift your hips and bring both straight legs together."), ("LOWER", "Lower halfway. Let the lower foot touch without taking weight."))
+        case .wallHandstand:
+            (("LOWER", "Lower to the sponge with only your feet touching the wall."), ("PRESS", "Press to straight arms without kicking or bending at the waist."))
+        case .flywheel:
+            (("ROTATE", "Turn the thigh inward quickly. Keep the knee at 90°."), ("RESIST", "Resist the cable on the way back. Keep your pelvis still."))
         case .gluteLever:
             (("EXTEND", "Drive your thigh back with the knee softly bent."), ("RETURN", "Stay against the pad as the thigh comes forward."))
         case .sideLift:

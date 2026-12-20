@@ -270,10 +270,10 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Live | Squat to press | Alternating Landmine Squat to Press | barbell | `alternating-landmine-squat-to-press` |
 | Live | Squat to press | Barbell Thruster | barbell | `barbell-thruster` |
 | Live | Swing | Two-Hand Kettlebell Swing | kettlebell | `two-hand-kettlebell-swing` |
-| Special | Flywheel rotation | Seated Flywheel Hip Internal Rotation | other | `seated-flywheel-hip-internal-rotation` |
-| Special | Inverted press | Strict Wall Handstand Push-Up | bodyweight | `wall-supported-strict-handstand-push-up` |
-| Special | Partner Nordic | Nordic Curl | bodyweight | `nordic-curl` |
-| Special | Partner adduction | Partner Copenhagen Adduction | bodyweight | `partner-supported-copenhagen-adduction` |
+| Live | Flywheel rotation | Seated Flywheel Hip Internal Rotation | other | `seated-flywheel-hip-internal-rotation` |
+| Live | Inverted press | Strict Wall Handstand Push-Up | bodyweight | `wall-supported-strict-handstand-push-up` |
+| Live | Partner Nordic | Nordic Curl | bodyweight | `nordic-curl` |
+| Live | Partner adduction | Partner Copenhagen Adduction | bodyweight | `partner-supported-copenhagen-adduction` |
 | Live | Anti-rotation | Feet-Together Band Pallof Hold | band | `feet-together-band-pallof-hold` |
 | Live | Fixed-bar hang | Active Dead Hang | bodyweight | `active-dead-hang` |
 | Live | Fixed-bar hang | Passive Dead Hang | bodyweight | `passive-dead-hang` |

@@ -1,17 +1,18 @@
 # Exercise demo roadmap
 
-**Bilateral: 114 of 114. Independent: 90 of 90. Timed: 14 of 14. Power: 29 of 29.** Continue with the four special setups. Keep the shared Thermal figure and procedural playback.
+**Bilateral: 114 of 114. Independent: 90 of 90. Timed: 14 of 14. Power: 29 of 29. Special: 4 of 4.**
 
 ## Coverage
 
-The [coverage map](exercise-demo-coverage.md) assigns each of the 284 [catalog](vivobody/Resources/catalog.json) IDs to one wave. **280/284 (98.59%)** match [Demonstration](vivobody/Screens/Library/MovementJoints.swift). The other four retain text instructions.
+The [coverage map](exercise-demo-coverage.md) and [Demonstration](vivobody/Screens/Library/MovementJoints.swift) match **284/284 (100%)** of the [catalog](vivobody/Resources/catalog.json) IDs. Custom exercises without a matching ID retain text instructions.
 
-| Wave | IDs | Cumulative if all pass | Work |
-| --- | ---: | ---: | --- |
-| Live | 280 | 280 | Three originals, ten Core movements, 20 variants, 114 bilateral demos, 90 independent demos, 14 timed demos and 29 power demos. |
-| Special | 4 | 284 | Individually review partner Copenhagen and Nordic support, flywheel restraints and wall handstand contacts. |
+| Wave | IDs | Work |
+| --- | ---: | --- |
+| Live | 284 | Three originals, ten Core movements, 20 variants, 114 bilateral demos, 90 independent demos, 14 timed demos, 29 power demos and four special setups. |
 
-These are proposed work batches, not delivery estimates. Timed and Power take precedence over laterality. Special isolates four unusual strength setups. The 100 proposed motion groups are starting points for reuse, not 100 finished animations or a required solver count.
+The special setups use partner support for Nordic curls and Copenhagen adduction, fixed handstand grips with a wall and sponge, and a restrained seated hip rotation with a cable-driven flywheel.
+
+Timed and Power take precedence over laterality. The 100 motion groups suggest reuse, not a required solver count.
 
 The catalog has 241 dynamic strength, 14 isometric strength and 29 power entries, including 107 unilateral entries overall. Do not filter to strength analytics. Of 284 entries, 100 lack a `pattern`. The 140 `familyID` values also cannot select a demo: `horizontal-press` mixes a moving body over fixed hands with a supported body moving weights. Even closely related deadlifts have different start and reversal rules.
 

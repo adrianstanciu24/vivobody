@@ -151,7 +151,11 @@ extension MovementRig {
             func align(_ from: Point3, _ to: Point3) -> simd_quatf {
                 simd_quatf(from: simd_normalize(from * mirror), to: simd_normalize(to * mirror))
             }
-            let thigh = align(joints.knee - joints.hip, legs.knee - legs.hip)
+            var thigh = align(joints.knee - joints.hip, legs.knee - legs.hip)
+            if legs.thighTwist != 0 {
+                let axis = simd_normalize((legs.knee - legs.hip) * mirror)
+                thigh = simd_quatf(angle: sign * legs.thighTwist, axis: axis) * thigh
+            }
             let shin = align(joints.ankle - joints.knee, legs.ankle - legs.knee)
             bones[base].pose(joints.hip * mirror, at: legs.hip * mirror, rotation: thigh)
             bones[base + 1].pose(joints.ankle * mirror, at: legs.ankle * mirror, rotation: shin)

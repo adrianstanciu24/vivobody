@@ -288,6 +288,10 @@ enum Demonstration: String {
     case straightPulldown = "shoulder-width-straight-arm-cable-pulldown"
     case cableRow = "seated-cable-row"
     case wideCableRow = "wide-grip-seated-cable-rear-delt-row"
+    case nordic = "nordic-curl"
+    case copenhagen = "partner-supported-copenhagen-adduction"
+    case wallHandstand = "wall-supported-strict-handstand-push-up"
+    case flywheel = "seated-flywheel-hip-internal-rotation"
 
     var smith: Bool {
         switch self {
@@ -416,6 +420,7 @@ struct MovementJoints {
         var footPitch: Float = 0
         var footYaw: Float = 0
         var footRoll: Float = 0
+        var thighTwist: Float = 0
         var spinePivot: Point3 = .zero
         var chestRotation: simd_quatf?
 
