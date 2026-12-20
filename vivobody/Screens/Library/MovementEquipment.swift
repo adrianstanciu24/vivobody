@@ -12,6 +12,7 @@ final class MovementEquipment {
     private var platform: SCNNode?
     private var station: MovementStation?
     private var attachments: MovementAttachments?
+    private var drive: MovementDrive?
     private let arms: [PressArm]
     private var bar: SCNNode?
     private var rollingRadius: Float?
@@ -273,10 +274,14 @@ final class MovementEquipment {
                 root.addChildNode(grip)
                 return PressArm(root: root, grip: grip, side: index == 0 ? 1 : -1)
             }
+        default:
+            arms = []
+            drive = movement.recipe?.install(root, grips: grips)
         }
     }
 
-    func update(stance: MovementJoints.Legs, arm: MovementJoints.Arm) {
+    func update(stance: MovementJoints.Legs, arm: MovementJoints.Arm, progress: Float) {
+        drive?(stance, arm, progress)
         station?.update(stance, arm.shoulder)
         attachments?.update(stance, arm)
         platform?.simdPosition.y = stance.knee.y - 0.053
@@ -370,7 +375,7 @@ final class MovementEquipment {
         return frame.flattenedClone()
     }
 
-    private static func seat(_ movement: Demonstration) -> SCNNode {
+    static func seat(_ movement: Demonstration) -> SCNNode {
         let frame = SCNNode()
         let cable = movement == .cableRow || movement == .wideCableRow
         let wrists = movement == .wristCurl || movement == .reverseWrist
@@ -437,7 +442,7 @@ final class MovementEquipment {
         return frame.flattenedClone()
     }
 
-    private static func support(_ movement: Demonstration) -> SCNNode {
+    static func support(_ movement: Demonstration) -> SCNNode {
         let frame = SCNNode()
         let bench = movement != .hipThrust
         let rack = movement == .benchPress || movement == .closeBench || movement == .inclineBench
@@ -521,7 +526,7 @@ final class MovementEquipment {
         return frame
     }
 
-    private static func bar(loaded: Bool, radius: Float = Demonstration.plateRadius) -> SCNNode {
+    static func bar(loaded: Bool, radius: Float = Demonstration.plateRadius) -> SCNNode {
         let bar = SCNNode()
         bar.round(.nickel, 0.014, loaded ? 1.8 : 1.14)
         for side: Float in [-1, 1] {
@@ -549,7 +554,7 @@ final class MovementEquipment {
         }
     }
 
-    private static func dumbbell() -> SCNNode {
+    static func dumbbell() -> SCNNode {
         let weight = SCNNode()
         weight.round(.nickel, 0.015, 0.142)
         for sign: Float in [-1, 1] {

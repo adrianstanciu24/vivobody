@@ -1,16 +1,16 @@
 # Exercise demo roadmap
 
-**Bilateral: 97 of 114. Independent: 18 of 90. Timed: 7 of 14.** Continue with machines, suspension trainers and other constrained equipment. Keep the shared Thermal figure and procedural playback.
+**Bilateral: 111 of 114. Independent: 36 of 90. Timed: 7 of 14.** Continue with compound movements and independent limb paths. Keep the shared Thermal figure and procedural playback.
 
 ## Coverage
 
-The [coverage map](exercise-demo-coverage.md) assigns each of the 284 [catalog](vivobody/Resources/catalog.json) IDs to one wave. **155/284 (54.58%)** match [Demonstration](vivobody/Screens/Library/MovementJoints.swift). The other 129 retain text instructions.
+The [coverage map](exercise-demo-coverage.md) assigns each of the 284 [catalog](vivobody/Resources/catalog.json) IDs to one wave. **187/284 (65.85%)** match [Demonstration](vivobody/Screens/Library/MovementJoints.swift). The other 97 retain text instructions.
 
 | Wave | IDs | Cumulative if all pass | Work |
 | --- | ---: | ---: | --- |
-| Live | 155 | 155 | Three originals, ten Core movements, 20 variants, 97 bilateral demos, 18 independent demos and seven holds. |
-| Bilateral | 17 | 172 | Remaining two-sided strength reps. Batch by support: free weights, floor, benches, then constrained equipment. |
-| Independent | 72 | 244 | Remaining one-sided strength reps. Solve the working side, support side and any alternation separately. |
+| Live | 187 | 187 | Three originals, ten Core movements, 20 variants, 111 bilateral demos, 36 independent demos and seven holds. |
+| Bilateral | 3 | 190 | Remaining two-sided strength reps. Batch by support: free weights, floor, benches, then constrained equipment. |
+| Independent | 54 | 244 | Remaining one-sided strength reps. Solve the working side, support side and any alternation separately. |
 | Timed | 7 | 251 | Four sustained holds, two walking carries and one T-Y-W sequence. |
 | Power | 29 | 280 | Separate takeoff, flight, landing, catch or release as applicable. Include partner timing for the supine chest pass. |
 | Special | 4 | 284 | Individually review partner Copenhagen and Nordic support, flywheel restraints and wall handstand contacts. |
@@ -21,7 +21,7 @@ The catalog has 241 dynamic strength, 14 isometric strength and 29 power entries
 
 ## Core order and acceptance cues
 
-The rig supports independent arm and leg paths. Single-arm rows keep the right arm still while the left shoulder and elbow move. The row highlights the working side while keeping core stabilization bilateral. Single-leg demos show one set with the left leg working and restrict leg heat to that side. The technique sheet explains when to switch sides. Most demos repeat two phases over four seconds. Walking Lunge uses two alternating four-second steps with a pelvis-following camera. The bench press loop starts after unracking. The straight-leg sit-up has a three-second return. Sumo and trap-bar deadlifts pause at floor contact, unlike the continuous conventional deadlift.
+The rig supports independent arm and leg paths. Single-arm rows keep the right arm still while the left shoulder and elbow move. The row highlights the working side while keeping core stabilization bilateral. Single-leg demos show one set with the left leg working and restrict leg heat to that side. The technique sheet explains when to switch sides. Landmine sleeves follow fixed-radius arcs. The MedX extension uses a two-second extension, one-second hold and four-second return. Stir the Pot reverses after one full circle. Most demos repeat two phases over four seconds. Walking Lunge uses two alternating four-second steps with a pelvis-following camera. The bench press loop starts after unracking. The straight-leg sit-up has a three-second return. Sumo and trap-bar deadlifts pause at floor contact, unlike the continuous conventional deadlift.
 
 | Order | Exercise | What must be visible |
 | ---: | --- | --- |

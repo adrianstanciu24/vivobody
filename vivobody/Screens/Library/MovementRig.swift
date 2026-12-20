@@ -57,6 +57,7 @@ struct MovementRig {
             // The archive only allows two influences, so preserve existing limb weights.
             if articulated {
                 let split = movement.spineHeight.map { joints.hip.y + $0 }
+                let unilateral = movement.unilateralArm
                 mesh.vertices.withUnsafeBytes { bytes in
                     for i in indices.indices where indices[i].x == 0 || indices[i].y == 0 {
                         let y = bytes.loadUnaligned(fromByteOffset: i * 24 + 4, as: Float.self)
@@ -65,7 +66,7 @@ struct MovementRig {
                             blend = simd_clamp((y - split) / 0.16 + 0.5, 0, 1)
                         } else {
                             let lateral = bytes.loadUnaligned(fromByteOffset: i * 24, as: Float.self)
-                            let x = movement.singleArmRow ? lateral : abs(lateral)
+                            let x = unilateral ? lateral : abs(lateral)
                             blend = simd_clamp((x - 0.035) / 0.115, 0, 1)
                                 * simd_clamp((y - 1.23) / 0.16, 0, 1) * simd_clamp((1.59 - y) / 0.08, 0, 1)
                         }
@@ -124,6 +125,7 @@ private extension SCNNode {
 
 extension MovementRig {
     func pose(_ movement: Demonstration, progress: Float, equipment: MovementEquipment) {
+        let recipe = movement.recipe
         let stance = joints.legs(movement, progress)
         let working = joints.arm(movement, progress, legs: stance)
         bones[0].pose(joints.hip, at: stance.hip, rotation: stance.trunk)
@@ -134,14 +136,16 @@ extension MovementRig {
         }
         for (index, sign) in [Float(1), -1].enumerated() {
             let resting = index == 1 && movement.singleArmRow
-            let arm = if resting {
+            let arm = if index == 1, let recipe {
+                recipe.arm(joints, progress, legs: stance, other: true)
+            } else if resting {
                 joints.restingArm(stance)
             } else if index == 1, movement == .cableReverse {
                 joints.flyArm(movement, progress, origin: working.shoulder, side: sign)
             } else {
                 working
             }
-            let legs = index == 0 ? stance : joints.otherLeg(movement, progress, stance: stance)
+            let legs = index == 0 ? stance : recipe?.legs(joints, progress, other: true) ?? joints.otherLeg(movement, progress, stance: stance)
             let mirror = Point3(sign, 1, 1)
             let base = 1 + index * 5
             func align(_ from: Point3, _ to: Point3) -> simd_quatf {
@@ -166,13 +170,20 @@ extension MovementRig {
             let rotation: simd_quatf
             if let direction = movement.handDirection(forearm: lower) {
                 func basis(_ along: Point3, _ normal: Point3) -> simd_float3x3 {
-                    let across = simd_normalize(simd_cross(along, normal))
+                    let cross = simd_cross(along, normal)
+                    let fallback = Point3(0, 0, 1)
+                    let across = simd_normalize(simd_length_squared(cross) > 0.000001 ? cross :
+                        simd_cross(along, abs(along.z) < 0.9 ? fallback : [1, 0, 0]))
                     return simd_float3x3(along, simd_cross(across, along), across)
                 }
                 let normal = movement.plantedHands || movement == .lowPlank || movement == .trxPlank ? Point3(0, 0, -1) : palm
                 let forearm = simd_quatf(basis(lower, normal) * basis(rest, inward).transpose)
                 bones[base + 4].pose(joints.wrist * mirror, at: wrist, rotation: forearm)
-                let fingers = resting ? lower : movement == .ballSitUp || movement.trunkGrip ? stance.chest.act([0, 0, 1]) : direction
+                let fingers = if let recipe {
+                    recipe.fingers(lower * mirror, other: index == 1) * mirror
+                } else {
+                    resting ? lower : movement == .ballSitUp || movement.trunkGrip ? stance.chest.act([0, 0, 1]) : direction
+                }
                 let hand = simd_quatf(basis(fingers, palm) * basis(axis, inward).transpose)
                 if movement == .wristCurl || movement == .reverseWrist {
                     rotation = simd_quatf(angle: 0.53 - 1.28 * progress, axis: [1, 0, 0]) * hand
@@ -189,7 +200,7 @@ extension MovementRig {
             let finger = 11 + index * 2
             let knuckle = joints.wrist * mirror + axis * 0.098
             let joint = wrist + rotation.act(axis * 0.098)
-            let open = movement.plantedHands || movement == .sitUp || movement == .curlUp
+            let open = recipe?.openHand(other: index == 1) == true || movement.plantedHands || movement == .sitUp || movement == .curlUp
                 || resting || movement == .trxPlank || movement == .trxHamstring
                 || movement == .reverseCrunch || movement == .bridge || movement == .singleBridge
                 || movement == .singleThrust || movement == .bandThrust || movement == .straightLeg
@@ -215,6 +226,6 @@ extension MovementRig {
             let shaft = rotation.act(Point3(0, 0, sign))
             grip.simdOrientation = simd_quatf(from: [0, 1, 0], to: shaft.y < 0 ? -shaft : shaft)
         }
-        equipment.update(stance: stance, arm: working)
+        equipment.update(stance: stance, arm: working, progress: progress)
     }
 }

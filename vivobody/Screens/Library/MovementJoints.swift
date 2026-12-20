@@ -8,6 +8,38 @@
 import simd
 
 enum Demonstration: String {
+    case landmineRow = "landmine-t-bar-row"
+    case landminePress = "standing-two-hand-landmine-press"
+    case landmineSquat = "two-hand-landmine-squat"
+    case singleLandmine = "standing-single-arm-landmine-press"
+    case kneelingLandmine = "half-kneeling-single-arm-landmine-press"
+    case landmineHinge = "landmine-single-leg-romanian-deadlift"
+    case oneBench = "single-arm-dumbbell-bench-press"
+    case oneStanding = "single-arm-standing-dumbbell-overhead-press"
+    case oneSeated = "single-arm-seated-dumbbell-overhead-press"
+    case oneKneeling = "half-kneeling-single-arm-dumbbell-press"
+    case oneRaise = "single-arm-dumbbell-lateral-raise"
+    case oneShrug = "single-arm-dumbbell-shrug"
+    case oneRow = "single-arm-bent-over-row"
+    case oneCurl = "standing-single-arm-supinated-dumbbell-curl"
+    case concentration = "dumbbell-concentration-curl"
+    case onePreacher = "single-arm-dumbbell-preacher-curl"
+    case pronation = "seated-dumbbell-forearm-pronation"
+    case supination = "seated-dumbbell-forearm-supination"
+    case oneSkull = "single-arm-lying-dumbbell-triceps-extension"
+    case oneOverhead = "seated-single-arm-overhead-dumbbell-triceps-extension"
+    case kickback = "dumbbell-triceps-kickback"
+    case insigniaBack = "life-fitness-insignia-ss-be-back-extension"
+    case medxBack = "medx-isolated-lumbar-extension"
+    case romanChair = "45-degree-roman-chair-back-extension"
+    case machineBridge = "life-fitness-insignia-ss-glb-glute-bridge"
+    case machinePullover = "hammer-strength-pl-po-plate-loaded-pullover"
+    case pullThrough = "cable-pull-through"
+    case ropeOverhead = "overhead-rope-cable-triceps-extension"
+    case cableCrunch = "kneeling-cable-crunch"
+    case bandPull = "band-assisted-pull-up"
+    case pikePush = "pike-push-up"
+    case stirPot = "swiss-ball-stir-the-pot"
     case trxPlank = "trx-suspended-plank"
     case trxSquat = "trx-squat"
     case trxLowRow = "trx-low-row"
@@ -191,6 +223,7 @@ enum Demonstration: String {
 
     var shoulderGlide: Bool {
         self == .shrug || self == .barShrug || self == .scapular || self == .activeHang || self == .passiveHang
+            || self == .oneStanding || self == .oneSeated || self == .oneKneeling || self == .oneShrug || self == .oneRow
             || singleArmRow || self == .machineRow || self == .machineWideRow || self == .cablePress
     }
 
@@ -198,7 +231,9 @@ enum Demonstration: String {
         switch self {
         case .bridge, .barBridge, .singleBridge: 0.46
         case .hollow: 0.12
-        case .curlUp: 0.17
+        case .curlUp, .cableCrunch: 0.17
+        case .insigniaBack: 0.15
+        case .medxBack: 0.18
         case .reverseCrunch: 0.31
         case .ballSitUp: 0.24
         default: nil
@@ -368,6 +403,7 @@ struct MovementJoints {
     }
 
     func legs(_ movement: Demonstration, _ progress: Float) -> Legs {
+        if let recipe = movement.recipe { return recipe.legs(self, progress, other: false) }
         switch movement {
         case .trxPlank, .trxPushUp:
             return plank(movement, progress)
@@ -915,12 +951,15 @@ struct MovementJoints {
             upper = simd_normalize(joint - origin)
             lower = simd_normalize(origin + path - joint)
             palm = simd_normalize(simd_cross(lower, [0, 1, 0]))
+        default:
+            guard let recipe = movement.recipe else { preconditionFailure("Missing movement recipe") }
+            return recipe.arm(self, progress, legs: legs, other: false)
         }
         let bend = origin + upper * a
         return Arm(shoulder: origin, elbow: bend, wrist: bend + lower * b, palm: palm)
     }
 
-    private func stance(width: Float, shin: Float, thigh: Float, depth: Float, lean: Float, upright: Float = 4) -> Legs {
+    func stance(width: Float, shin: Float, thigh: Float, depth: Float, lean: Float, upright: Float = 4) -> Legs {
         let foot = Point3(width, ankle.y, ankle.z)
         let a = simd_distance(ankle, knee)
         let b = simd_distance(knee, hip)

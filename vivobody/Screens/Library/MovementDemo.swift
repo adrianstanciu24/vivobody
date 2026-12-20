@@ -59,7 +59,7 @@ struct MovementDemo: View {
         case .proneFly, .supportedWideRow: .pi
         case .reverseFly: 0.40
         case .lateralRaise: 0.22
-        default: 0.68
+        default: movement.recipe?.camera.angle ?? 0.68
         }
     }
 
@@ -81,7 +81,7 @@ struct MovementDemo: View {
                                          aspect: Float(bounds.size.width / max(1, bounds.size.height)))
                     }
                     .accessibilityHidden(true)
-                    cue(returning: phase >= 0.5, holding: ((movement == .bridge || movement == .legExtension || movement == .machinePreacher) && phase == 0.5)
+                    cue(returning: phase >= 0.5, holding: (movement.holdsAtPeak && phase == 0.5)
                         || (movement.hangingRaise && (phase == 0.5 || phase == 1)))
                 }
             }
@@ -223,8 +223,14 @@ struct MovementDemo: View {
 }
 
 private extension Demonstration {
+    var holdsAtPeak: Bool {
+        self == .bridge || self == .legExtension || self == .machinePreacher
+            || self == .medxBack || self == .insigniaBack || self == .machineBridge
+    }
+
     func progress(stride: Double, phase: Double) -> Float {
         switch self {
+        case .stirPot: Float(phase < 0.5 ? phase * 2 : 2 - phase * 2)
         case .walkingLunge: Float(stride)
         case .stepUp, .loadedStep: Float(phase)
         default: sustained ? 0 : Float(0.5 - 0.5 * cos(2 * .pi * phase))
@@ -235,7 +241,9 @@ private extension Demonstration {
         switch self {
         case .hipAbduction, .hipAdduction: 2
         case .stepUp: 6
-        case .legExtension, .machinePreacher: 5
+        case .legExtension, .machinePreacher, .insigniaBack, .machineBridge: 5
+        case .medxBack: 7
+        case .stirPot: 8
         case .ezCurl, .preacher: 3
         case .hangingKnee, .hangingLeg: 6
         case .sitUp, .bridge, .ballSitUp: 5
@@ -255,7 +263,9 @@ private extension Demonstration {
             return seconds < 1.9 ? seconds / 3.8 : max(0.5, (seconds - 0.2) / 3.8)
         case .bandThrust:
             return seconds < 1.2 ? seconds / 2.4 : 0.5 + (seconds - 1.2) / 5.6
-        case .bridge, .legExtension, .machinePreacher:
+        case .medxBack:
+            return seconds < 2 ? seconds / 4 : max(0.5, (seconds + 1) / 8)
+        case .bridge, .legExtension, .machinePreacher, .insigniaBack, .machineBridge:
             return seconds < 2 ? seconds / 4 : max(0.5, (seconds - 1) / 4)
         case .sitUp:
             return seconds < 2 ? seconds / 4 : 0.5 + (seconds - 2) / 6
@@ -271,8 +281,10 @@ private extension Demonstration {
     /// Illustrative effort envelopes, not measured EMG. The catalog's role
     /// colors retain the distinction between prime movers and assists.
     func activation(phase: Float) -> Float {
-        if sustained { return 0.90 }
+        if sustained || self == .stirPot { return 0.90 }
         let peak: Float = switch self {
+        case .landmineSquat, .landmineHinge, .oneSkull, .oneOverhead, .romanChair, .pullThrough, .pikePush: 0.60
+        case .oneStanding, .oneBench, .oneKneeling, .oneSeated, .landminePress, .singleLandmine, .kneelingLandmine: 0.38
         case .trxPress, .trxExtension, .trxPushUp, .trxRollout, .trxSquat: 0.59
         case .machineDip, .machineTriceps, .cablePress: 0.38
         case .inclineLegPress, .splitSquat, .bulgarian, .forwardLunge, .reverseLunge: 0.58
@@ -294,6 +306,70 @@ private extension Demonstration {
 
     var cues: (out: Cue, back: Cue) {
         switch self {
+        case .landmineRow:
+            (("ROW", "Drive your elbows back toward your ribs."), ("LOWER", "Straighten your arms and keep the hinge."))
+        case .landminePress:
+            (("PRESS", "Press the sleeve up and away with both hands."), ("LOWER", "Bring it back to your chest without leaning."))
+        case .landmineSquat:
+            (("SQUAT", "Sit down with the sleeve close to your chest."), ("STAND", "Drive through both feet and stand tall."))
+        case .singleLandmine:
+            (("PRESS", "Press up and forward without twisting."), ("LOWER", "Return the sleeve to your shoulder."))
+        case .kneelingLandmine:
+            (("PRESS", "Squeeze your rear glute and press along the arc."), ("LOWER", "Keep your hips square as the bar comes down."))
+        case .landmineHinge:
+            (("HINGE", "Reach the free leg back and keep your hips level."), ("STAND", "Drive through the planted foot to stand tall."))
+        case .oneBench:
+            (("PRESS", "Press over your chest with both shoulders down."), ("LOWER", "Lower beside your chest without rolling."))
+        case .oneStanding:
+            (("PRESS", "Press overhead without using your legs."), ("LOWER", "Return to shoulder height with your ribs down."))
+        case .oneSeated:
+            (("PRESS", "Press straight up without leaning sideways."), ("LOWER", "Lower to your shoulder with both feet planted."))
+        case .oneKneeling:
+            (("PRESS", "Brace your trunk and reach overhead."), ("LOWER", "Lower to your shoulder without arching."))
+        case .oneRaise:
+            (("RAISE", "Lead with your elbow up to shoulder height."), ("LOWER", "Lower slowly without swinging your torso."))
+        case .oneShrug:
+            (("SHRUG", "Lift one shoulder straight toward your ear."), ("LOWER", "Let it descend without rolling forward."))
+        case .oneRow:
+            (("ROW", "Pull toward your armpit with your torso steady."), ("LOWER", "Reach down without rotating your chest."))
+        case .oneCurl:
+            (("CURL", "Keep your palm up and elbow by your side."), ("LOWER", "Straighten your arm without swinging."))
+        case .concentration:
+            (("CURL", "Curl with your upper arm against your thigh."), ("LOWER", "Keep contact as you extend your elbow."))
+        case .onePreacher:
+            (("CURL", "Keep your upper arm on the pad as you curl."), ("LOWER", "Extend slowly without lifting your shoulder."))
+        case .pronation:
+            (("ROTATE", "Turn from palm up toward thumb up."), ("RETURN", "Rotate back with your forearm supported."))
+        case .supination:
+            (("ROTATE", "Turn from palm down toward thumb up."), ("RETURN", "Rotate back without bending your wrist."))
+        case .oneSkull:
+            (("LOWER", "Bend your elbow beside your head."), ("EXTEND", "Straighten your arm with the upper arm still."))
+        case .oneOverhead:
+            (("LOWER", "Lower behind your head with your elbow high."), ("EXTEND", "Straighten overhead without arching."))
+        case .kickback:
+            (("EXTEND", "Straighten your elbow with your upper arm high."), ("RETURN", "Bend your elbow without dropping it."))
+        case .insigniaBack:
+            (("EXTEND", "Press into the back pad until upright."), ("RETURN", "Ease forward with your feet braced."))
+        case .medxBack:
+            (("EXTEND", "Uncurl slowly against the pad with hips fixed."), ("RETURN", "Curl forward under control for four seconds."))
+        case .romanChair:
+            (("HINGE", "Fold at your hips with your spine neutral."), ("EXTEND", "Lift until your torso lines up with your legs."))
+        case .machineBridge:
+            (("LIFT", "Drive through your feet and squeeze your glutes."), ("LOWER", "Lower your hips with your ribs down."))
+        case .machinePullover:
+            (("PULL", "Sweep your elbows down toward your sides."), ("RETURN", "Let your elbows rise without lifting your ribs."))
+        case .pullThrough:
+            (("HINGE", "Push your hips back as the rope passes between your legs."), ("STAND", "Drive your hips forward without leaning back."))
+        case .ropeOverhead:
+            (("EXTEND", "Straighten your elbows with your upper arms still."), ("RETURN", "Bend your elbows behind your head."))
+        case .cableCrunch:
+            (("CRUNCH", "Curl your ribs toward your pelvis with hips still."), ("RETURN", "Uncurl slowly without pulling with your arms."))
+        case .bandPull:
+            (("PULL", "Drive your elbows down until your chin clears the bar."), ("LOWER", "Descend to straight arms without swinging."))
+        case .pikePush:
+            (("LOWER", "Bend your elbows and keep your hips high."), ("PRESS", "Push the floor away to straighten your arms."))
+        case .stirPot:
+            (("CIRCLE", "Circle your forearms while keeping your hips still."), ("REVERSE", "Trace the same circle in the opposite direction."))
         case .trxPlank:
             (("HOLD", "Keep your elbows under your shoulders."), ("HOLD", "Brace your glutes and keep the straps still."))
         case .trxSquat:
@@ -653,10 +729,10 @@ private final class MovementStudio {
             MuscleMapChannels(intensity: pow($0.intensity, 3))
         }
         // The working limb is anatomical left. Keep bilateral stabilizers on the torso.
-        if movement.singleWorkingLeg || movement.singleArmRow {
+        if movement.singleWorkingLeg || movement == .landmineHinge || movement.unilateralArm {
             for contribution in involvement.contributions {
                 let group = contribution.muscle.group
-                guard movement.singleArmRow ? (group == .arms || group == .back || group == .shoulders) : group == .legs else { continue }
+                guard movement.unilateralArm ? (group == .chest || group == .arms || group == .back || group == .shoulders) : group == .legs else { continue }
                 for name in contribution.muscle.nodeNames where name.hasSuffix("_R") {
                     channels.removeValue(forKey: name)
                 }
@@ -769,7 +845,10 @@ private final class MovementStudio {
         case .supportedRow: ([0, 0.64, -0.08], 0.89, 0.92, 0.24)
         case .inclineCurl: ([0, 0.60, 0], 0.83, 0.82, 0.18)
         case .calfRaise: ([0, 0.97, 0.04], 1.12, 0.56, 0.055)
-        default: ([0, 0.89, 0.025], 1.025, 0.60, 0.035)
+        default: movement.recipe.map { recipe in
+                let frame = recipe.camera
+                return (frame.target, frame.height, frame.width, frame.elevation)
+            } ?? ([0, 0.89, 0.025], 1.025, 0.60, 0.035)
         }
         let radius = max(halfHeight, halfWidth / max(0.25, aspect)) / tan(13 * Float.pi / 180)
         // Rebuild from world up on every drag so roll cannot accumulate between frames.
