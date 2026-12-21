@@ -1,0 +1,23 @@
+{
+  "name": "exercise-demo-power-clean-and-jerk",
+  "launch": {"reset":true,"tab":"library","arguments":["--static-body"]},
+  "steps": [
+    {"wait":{"identifier":"libraryFilters"}},
+    {"wait":{"role":"AXTextField","value":"Search exercises"}},
+    {"tap":{"role":"AXTextField","value":"Search exercises"}},
+    {"typeText":"Power Clean and Jerk"},
+    {"wait":{"labelRegex":"^Power Clean and Jerk,"}},
+    {"tap":{"labelRegex":"^Power Clean and Jerk,"}},
+    {"scrollTo":{"selector":{"identifier":"exercise-how-to-perform"},"direction":"up"}},
+    {"swipe":{"direction":"up","count":1}},
+    {"tap":{"identifier":"exercise-how-to-perform"}},
+    {"wait":{"label":"Play demonstration"}},
+    {"assert":{"required":[{"identifier":"exercise-demo-cue","labelContains":"from the floor"},{"identifier":"exercise-demo-technique"}],"forbidden":[{"identifier":"exercise-execution-starting-position"}]}},
+    {"tap":{"label":"Play demonstration"}},
+    {"wait":{"label":"Pause demonstration"}},
+    {"wait":{"identifier":"exercise-demo-cue","labelContains":"split under"}},
+    {"tap":{"label":"Pause demonstration"}}
+  ],
+  "required": [{"label":"Play demonstration"},{"identifier":"exercise-demo-cue"},{"identifier":"exercise-demo-technique"}],
+  "forbidden": [{"identifier":"exercise-execution-starting-position"}]
+}

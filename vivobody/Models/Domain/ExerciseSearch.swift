@@ -67,11 +67,12 @@ struct ExerciseSearchIndex {
 
     init(items: [ExerciseCatalogItem]) {
         let entries = items.map { item in
-            Entry(
-                item: item,
-                fields: [ExerciseSearchField(item.name, source: 0)]
-                    + item.aliases.map { ExerciseSearchField($0, source: 1) }
-            )
+            var fields = [ExerciseSearchField(item.name, source: 0)]
+                + item.aliases.map { ExerciseSearchField($0, source: 1) }
+            if OlympicWeightlifting.contains(item.catalogID) {
+                fields.append(ExerciseSearchField(OlympicWeightlifting.displayName, source: 1))
+            }
+            return Entry(item: item, fields: fields)
         }
         self.entries = entries
         corrector = ExerciseSearchCorrector(fields: entries.map(\.fields))

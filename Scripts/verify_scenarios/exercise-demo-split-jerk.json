@@ -1,0 +1,28 @@
+{
+  "name": "exercise-demo-split-jerk",
+  "launch": {"reset":true,"tab":"library","arguments":["--static-body"]},
+  "steps": [
+    {"wait":{"identifier":"libraryFilters"}},
+    {"tap":{"identifier":"libraryFilters"}},
+    {"tap":{"labelRegex":"^Movement,"}},
+    {"tap":{"label":"Olympic Weightlifting"}},
+    {"wait":{"label":"Show 20 exercises"}},
+    {"tap":{"label":"Done"}},
+    {"wait":{"role":"AXTextField","value":"Search exercises"}},
+    {"tap":{"role":"AXTextField","value":"Search exercises"}},
+    {"typeText":"Split Jerk"},
+    {"wait":{"labelRegex":"^Split Jerk,"}},
+    {"tap":{"labelRegex":"^Split Jerk,"}},
+    {"scrollTo":{"selector":{"identifier":"exercise-how-to-perform"},"direction":"up"}},
+    {"swipe":{"direction":"up","count":1}},
+    {"tap":{"identifier":"exercise-how-to-perform"}},
+    {"wait":{"label":"Play demonstration"}},
+    {"assert":{"required":[{"identifier":"exercise-demo-cue","labelContains":"upright"},{"identifier":"exercise-demo-technique"}],"forbidden":[{"identifier":"exercise-execution-starting-position"}]}},
+    {"tap":{"label":"Play demonstration"}},
+    {"wait":{"label":"Pause demonstration"}},
+    {"wait":{"identifier":"exercise-demo-cue","labelContains":"as you split"}},
+    {"tap":{"label":"Pause demonstration"}}
+  ],
+  "required": [{"label":"Play demonstration"},{"identifier":"exercise-demo-cue"},{"identifier":"exercise-demo-technique"}],
+  "forbidden": [{"identifier":"exercise-execution-starting-position"}]
+}

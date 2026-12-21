@@ -9,6 +9,24 @@
 
 import Foundation
 
+nonisolated enum OlympicWeightlifting {
+    static let displayName = "Olympic Weightlifting"
+
+    private static let catalogIDs: Set<String> = [
+        "barbell-squat-clean", "barbell-power-clean", "barbell-hang-clean", "barbell-hang-power-clean",
+        "barbell-squat-snatch", "barbell-power-snatch-from-floor", "barbell-hang-snatch", "barbell-hang-power-snatch",
+        "barbell-clean-and-jerk", "barbell-power-clean-and-jerk", "barbell-split-jerk", "barbell-push-jerk",
+        "barbell-clean-pull", "barbell-snatch-pull", "barbell-mid-thigh-clean-pull",
+        "barbell-clean-high-pull", "barbell-snatch-high-pull",
+        "barbell-overhead-squat", "barbell-snatch-balance", "barbell-push-press",
+    ]
+
+    static func contains(_ catalogID: String?) -> Bool {
+        guard let catalogID else { return false }
+        return catalogIDs.contains(catalogID)
+    }
+}
+
 // MARK: - Equipment
 
 /// Primary piece of gear the lift uses. Drives the equipment filter

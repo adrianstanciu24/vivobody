@@ -56,7 +56,8 @@ extension Demonstration {
         case .wallHandstand: MovementWallHandstand()
         case .flywheel: MovementFlywheel()
         case .cleanJerk, .cleanPull, .hangClean, .powerClean, .squatClean, .pushJerk, .hangSnatch, .powerSnatch,
-             .squatSnatch, .barPushPress, .bellPushPress, .thruster:
+             .squatSnatch, .barPushPress, .bellPushPress, .thruster, .splitJerk, .hangSquatClean, .hangSquatSnatch,
+             .floorCleanPull, .snatchPull, .overheadSquat, .cleanHighPull, .snatchHighPull, .snatchBalance, .powerCleanJerk:
             MovementOlympic(movement: self)
         case .boxJump, .jumpRope, .pogos, .pogoShuffle, .skater, .skaterJump:
             MovementJump(movement: self)

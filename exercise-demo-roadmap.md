@@ -1,20 +1,20 @@
 # Exercise demo roadmap
 
-**Bilateral: 114 of 114. Independent: 90 of 90. Timed: 14 of 14. Power: 29 of 29. Special: 4 of 4.**
+**Bilateral: 115 of 115. Independent: 90 of 90. Timed: 14 of 14. Power: 38 of 38. Special: 4 of 4.**
 
 ## Coverage
 
-The [coverage map](exercise-demo-coverage.md) and [Demonstration](vivobody/Screens/Library/MovementJoints.swift) match **284/284 (100%)** of the [catalog](vivobody/Resources/catalog.json) IDs. Custom exercises without a matching ID retain text instructions.
+The [coverage map](exercise-demo-coverage.md) and [Demonstration](vivobody/Screens/Library/MovementJoints.swift) match **294/294 (100%)** of the [catalog](vivobody/Resources/catalog.json) IDs. Custom exercises without a matching ID retain text instructions.
 
 | Wave | IDs | Work |
 | --- | ---: | --- |
-| Live | 284 | Three originals, ten Core movements, 20 variants, 114 bilateral demos, 90 independent demos, 14 timed demos, 29 power demos and four special setups. |
+| Live | 294 | Three originals, ten Core movements, 20 variants, 115 bilateral demos, 90 independent demos, 14 timed demos, 38 power demos and four special setups. |
 
 The special setups use partner support for Nordic curls and Copenhagen adduction, fixed handstand grips with a wall and sponge, and a restrained seated hip rotation with a cable-driven flywheel.
 
-Timed and Power take precedence over laterality. The 100 motion groups suggest reuse, not a required solver count.
+Timed and Power take precedence over laterality. The 102 motion groups suggest reuse, not a required solver count.
 
-The catalog has 241 dynamic strength, 14 isometric strength and 29 power entries, including 107 unilateral entries overall. Do not filter to strength analytics. Of 284 entries, 100 lack a `pattern`. The 140 `familyID` values also cannot select a demo: `horizontal-press` mixes a moving body over fixed hands with a supported body moving weights. Even closely related deadlifts have different start and reversal rules.
+The catalog has 242 dynamic strength, 14 isometric strength and 38 power entries, including 107 unilateral entries overall. Do not filter to strength analytics. Of 294 entries, 100 lack a `pattern`. The 150 `familyID` values also cannot select a demo: `horizontal-press` mixes a moving body over fixed hands with a supported body moving weights. Even closely related deadlifts have different start and reversal rules.
 
 ## Core order and acceptance cues
 

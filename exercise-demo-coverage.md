@@ -238,17 +238,23 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Live | Squat | Barbell Front Squat | barbell | `barbell-front-squat` |
 | Live | Squat | Bodyweight Squat | bodyweight | `bodyweight-floor-squat-100-degrees` |
 | Live | Squat | Goblet Squat | dumbbell | `single-dumbbell-goblet-squat` |
+| Live | Squat | Overhead Squat | barbell | `barbell-overhead-squat` |
 | Live | Squat | Trap-Bar Squat | trapBar | `trap-bar-squat` |
 | Live | Stepping lunge | Walking Lunge | dumbbell | `two-dumbbell-continuous-walking-lunge` |
 | Live | Trunk curl | Straight-Arm Straight-Leg Sit-Up | bodyweight | `straight-arm-straight-leg-sit-up` |
 | Live | Box jump | Box Jump | bodyweight | `box-jump-20-40-cm` |
-| Live | Clean and jerk | Barbell Clean and Jerk | barbell | `barbell-clean-and-jerk` |
+| Live | Clean and jerk | Clean and Jerk | barbell | `barbell-clean-and-jerk` |
+| Live | Clean and jerk | Power Clean and Jerk | barbell | `barbell-power-clean-and-jerk` |
+| Live | Clean pull | Clean High Pull | barbell | `barbell-clean-high-pull` |
+| Live | Clean pull | Clean Pull | barbell | `barbell-clean-pull` |
 | Live | Clean pull | Barbell Mid-Thigh Clean Pull | barbell | `barbell-mid-thigh-clean-pull` |
 | Live | Clean | Barbell Hang Power Clean | barbell | `barbell-hang-power-clean` |
 | Live | Clean | Barbell Power Clean | barbell | `barbell-power-clean` |
-| Live | Clean | Barbell Squat Clean | barbell | `barbell-squat-clean` |
+| Live | Clean | Clean | barbell | `barbell-squat-clean` |
+| Live | Clean | Hang Clean | barbell | `barbell-hang-clean` |
 | Live | Fixed-bar pull | Neutral-Grip Speed Pull-Up | bodyweight | `speed-pull-up` |
 | Live | Jerk | Barbell Push Jerk | barbell | `barbell-push-jerk` |
+| Live | Jerk | Split Jerk | barbell | `barbell-split-jerk` |
 | Live | Partner pass | Supine Medicine Ball Chest Pass | medicineBall | `supine-medicine-ball-chest-pass` |
 | Live | Pivot press | Standing Single-Arm Landmine Press Power Test | barbell | `standing-single-arm-landmine-press-power-test` |
 | Live | Pogo | Forward Pogo Shuffle | bodyweight | `fast-pogos` |
@@ -265,8 +271,12 @@ Snapshot of [catalog.json](vivobody/Resources/catalog.json). See the [roadmap](e
 | Live | Slam | Rotational Medicine Ball Slam | medicineBall | `rotational-medicine-ball-slam` |
 | Live | Slam | Standing Medicine Ball Slam | medicineBall | `standing-medicine-ball-slam` |
 | Live | Snatch | Barbell Hang Power Snatch | barbell | `barbell-hang-power-snatch` |
-| Live | Snatch | Barbell Power Snatch from Floor | barbell | `barbell-power-snatch-from-floor` |
-| Live | Snatch | Barbell Squat Snatch | barbell | `barbell-squat-snatch` |
+| Live | Snatch | Hang Snatch | barbell | `barbell-hang-snatch` |
+| Live | Snatch | Power Snatch | barbell | `barbell-power-snatch-from-floor` |
+| Live | Snatch | Snatch | barbell | `barbell-squat-snatch` |
+| Live | Snatch balance | Snatch Balance | barbell | `barbell-snatch-balance` |
+| Live | Snatch pull | Snatch High Pull | barbell | `barbell-snatch-high-pull` |
+| Live | Snatch pull | Snatch Pull | barbell | `barbell-snatch-pull` |
 | Live | Squat to press | Alternating Landmine Squat to Press | barbell | `alternating-landmine-squat-to-press` |
 | Live | Squat to press | Barbell Thruster | barbell | `barbell-thruster` |
 | Live | Swing | Two-Hand Kettlebell Swing | kettlebell | `two-hand-kettlebell-swing` |

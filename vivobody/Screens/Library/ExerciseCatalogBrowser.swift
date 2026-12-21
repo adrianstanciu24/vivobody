@@ -16,7 +16,7 @@ import VivoKit
 /// isolation work (curls, extensions) stays reachable; leg patterns have
 /// no push/pull role, so they get their own compound-pattern chips.
 enum CatalogMovementFilter: String, Hashable, CaseIterable {
-    case push, pull, squat, hinge, lunge
+    case push, pull, squat, hinge, lunge, olympicWeightlifting
 
     var displayName: String {
         switch self {
@@ -25,6 +25,7 @@ enum CatalogMovementFilter: String, Hashable, CaseIterable {
         case .squat: "Squat"
         case .hinge: "Hinge"
         case .lunge: "Lunge"
+        case .olympicWeightlifting: OlympicWeightlifting.displayName
         }
     }
 
@@ -35,6 +36,7 @@ enum CatalogMovementFilter: String, Hashable, CaseIterable {
         case .squat: item.pattern == .squat
         case .hinge: item.pattern == .hinge
         case .lunge: item.pattern == .lunge
+        case .olympicWeightlifting: OlympicWeightlifting.contains(item.catalogID)
         }
     }
 }

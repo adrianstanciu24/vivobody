@@ -337,7 +337,7 @@ private extension Demonstration {
             default: phase
             }
             let burst = max(0, 1 - abs(time - power.peak) * 4)
-            let jerk = self == .cleanJerk ? max(0, 1 - abs(time - 0.56) * 8) : 0
+            let jerk = self == .cleanJerk || self == .powerCleanJerk ? max(0, 1 - abs(time - 0.56) * 8) : 0
             return 0.31 + 0.69 * max(burst, jerk)
         }
         if sustained || self == .stirPot {
@@ -885,7 +885,8 @@ private extension Demonstration {
         case .boxJump, .cleanJerk, .cleanPull, .hangClean, .powerClean, .squatClean, .speedPull, .pushJerk,
              .chestPass, .landminePower, .pogoShuffle, .pogos, .punchThrow, .barPushPress, .bellPushPress, .jumpRope,
              .crossThrow, .kneelThrow, .rotateThrow, .skaterJump, .skater, .rotateSlam, .slam, .hangSnatch,
-             .powerSnatch, .squatSnatch, .landmineDrive, .thruster, .swing:
+             .powerSnatch, .squatSnatch, .landmineDrive, .thruster, .swing, .splitJerk, .hangSquatClean, .hangSquatSnatch,
+             .floorCleanPull, .snatchPull, .overheadSquat, .cleanHighPull, .snatchHighPull, .snatchBalance, .powerCleanJerk:
             powerCue(at: phase)
         }
     }

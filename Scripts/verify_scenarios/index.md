@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 232.
+Scenario files: 533.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -150,6 +150,20 @@ Scenario files: 232.
 | [exercise-comparison-picker-filters](exercise-comparison-picker-filters.json) | library | None declared |
 | [exercise-comparison-unrestricted](exercise-comparison-unrestricted.json) | library | `--static-body` |
 | [exercise-comparison](exercise-comparison.json) | library | `--static-body` |
+| [exercise-demo-clean-high-pull](exercise-demo-clean-high-pull.json) | library | `--static-body` |
+| [exercise-demo-clean-jerk](exercise-demo-clean-jerk.json) | library | `--static-body` |
+| [exercise-demo-floor-clean-pull](exercise-demo-floor-clean-pull.json) | library | `--static-body` |
+| [exercise-demo-hang-squat-clean](exercise-demo-hang-squat-clean.json) | library | `--static-body` |
+| [exercise-demo-hang-squat-snatch](exercise-demo-hang-squat-snatch.json) | library | `--static-body` |
+| [exercise-demo-overhead-squat](exercise-demo-overhead-squat.json) | library | `--static-body` |
+| [exercise-demo-power-clean-and-jerk](exercise-demo-power-clean-and-jerk.json) | library | `--static-body` |
+| [exercise-demo-power-snatch](exercise-demo-power-snatch.json) | library | `--static-body` |
+| [exercise-demo-snatch-balance](exercise-demo-snatch-balance.json) | library | `--static-body` |
+| [exercise-demo-snatch-high-pull](exercise-demo-snatch-high-pull.json) | library | `--static-body` |
+| [exercise-demo-snatch-pull](exercise-demo-snatch-pull.json) | library | `--static-body` |
+| [exercise-demo-split-jerk](exercise-demo-split-jerk.json) | library | `--static-body` |
+| [exercise-demo-squat-clean](exercise-demo-squat-clean.json) | library | `--static-body` |
+| [exercise-demo-squat-snatch](exercise-demo-squat-snatch.json) | library | `--static-body` |
 | [exercise-detail-dormant-chart](exercise-detail-dormant-chart.json) | library | None declared |
 | [exercise-detail-effort](exercise-detail-effort.json) | library | `--ui-test-insights-dimensions --static-body` |
 | [exercise-detail-hero](exercise-detail-hero.json) | library | None declared |

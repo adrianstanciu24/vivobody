@@ -16,7 +16,7 @@
     {
       "scrollTo": {
         "selector": {
-          "labelRegex": "^Barbell Clean and Jerk,"
+          "labelRegex": "^Clean and Jerk,"
         },
         "direction": "up",
         "maxSwipes": 40
@@ -47,7 +47,11 @@
       "label": "STRENGTH · REPS"
     },
     {
-      "labelContains": "Muscles used by Forward Lunge"
+      "label": "Muscles used"
+    },
+    {
+      "identifier": "exercise-muscle-summary",
+      "labelContains": "Vasti · Glute Max"
     }
   ],
   "forbidden": []

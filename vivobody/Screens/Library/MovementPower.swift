@@ -1,3 +1,10 @@
+//
+//  MovementPower.swift
+//  vivobody
+//
+//  Phase cues use normalized time so coaching stays aligned with changes in playback speed.
+//
+
 import Foundation
 
 struct PowerSequence {
@@ -32,6 +39,70 @@ extension Demonstration {
                 (0, "DIP", "Bend slightly, then drive through both feet."),
                 (0.29, "LAND", "Land softly, stand tall and hold."),
                 (0.69, "RESET", "Step down one foot at a time."),
+            ])
+        case .splitJerk: .init(5, 0.27, [
+                (0, "DIP", "Keep your torso upright and the bar on your shoulders."),
+                (0.18, "DRIVE", "Drive straight up through both feet."),
+                (0.28, "SPLIT", "Punch up as you split. Keep the rear knee soft."),
+                (0.52, "RECOVER", "Step the front foot back, then bring the rear foot in."),
+                (0.80, "RESET", "Lower the bar to your shoulders."),
+            ])
+        case .hangSquatClean: .init(5.6, 0.30, [
+                (0, "HANG", "Hinge until the bar is just above your knees."),
+                (0.20, "DRIVE", "Extend hard with the bar close to your thighs."),
+                (0.31, "CATCH", "Whip your elbows through into a full front squat."),
+                (0.44, "STAND", "Drive up with your elbows high."),
+                (0.72, "RESET", "Guide the bar back to your thighs."),
+            ])
+        case .hangSquatSnatch: .init(5.6, 0.30, [
+                (0, "HANG", "Take a wide grip and hinge to just above the knees."),
+                (0.20, "DRIVE", "Sweep the bar to your hips and extend."),
+                (0.31, "CATCH", "Pull under and lock out in a full squat."),
+                (0.44, "STAND", "Keep the bar over midfoot as you stand."),
+                (0.72, "RESET", "Guide the bar back to your hips."),
+            ])
+        case .floorCleanPull: .init(4.6, 0.42, [
+                (0, "PULL", "Push the floor away with your hands just outside your legs."),
+                (0.30, "EXTEND", "Brush the upper thighs and finish tall."),
+                (0.42, "SHRUG", "Lift your shoulders with both arms straight."),
+                (0.62, "RESET", "Hinge, then bend your knees to set the bar down."),
+            ])
+        case .snatchPull: .init(4.6, 0.42, [
+                (0, "PULL", "Start wide and keep the bar close past the knees."),
+                (0.30, "EXTEND", "Bring the bar to the hip crease and drive up."),
+                (0.42, "SHRUG", "Shrug tall without bending your elbows."),
+                (0.62, "RESET", "Guide the bar close to your legs to the floor."),
+            ])
+        case .cleanHighPull: .init(4.8, 0.42, [
+                (0, "PULL", "Use a clean grip and push through the floor."),
+                (0.30, "EXTEND", "Drive through your legs before bending your arms."),
+                (0.42, "LIFT", "Lead with high elbows toward the lower chest."),
+                (0.54, "RESET", "Straighten your arms, then lower to the floor."),
+            ])
+        case .snatchHighPull: .init(4.8, 0.42, [
+                (0, "PULL", "Use a wide grip and stay over the bar past the knees."),
+                (0.30, "EXTEND", "Accelerate from the hip crease to full extension."),
+                (0.42, "LIFT", "Drive your elbows up and out. Keep the bar close."),
+                (0.54, "RESET", "Let your arms lengthen before returning to the floor."),
+            ])
+        case .overheadSquat: .init(5, 0.56, [
+                (0, "LOWER", "Press up on the bar as you squat between your heels."),
+                (0.43, "HOLD", "Stay balanced over midfoot below parallel."),
+                (0.55, "STAND", "Drive through both feet with locked elbows."),
+            ])
+        case .snatchBalance: .init(5.2, 0.26, [
+                (0, "DIP", "Rest the bar across your traps and dip straight down."),
+                (0.17, "DRIVE", "Drive just enough to lift the bar off your back."),
+                (0.26, "CATCH", "Push under to locked arms in a full squat."),
+                (0.47, "STAND", "Stand with the bar over midfoot."),
+                (0.78, "RESET", "Bend your knees to cushion the bar on your traps."),
+            ])
+        case .powerCleanJerk: .init(9, 0.17, [
+                (0, "PULL", "Drive from the floor and extend fully."),
+                (0.18, "CATCH", "Catch above parallel with elbows forward, then stand."),
+                (0.45, "JERK", "Dip straight down, drive and split under the bar."),
+                (0.65, "RECOVER", "Bring the front foot back, then the rear foot forward."),
+                (0.79, "RESET", "Lower to the front rack, then to the floor."),
             ])
         case .cleanJerk: .init(9, 0.17, [
                 (0, "CLEAN", "Extend before you pull under the bar."),
