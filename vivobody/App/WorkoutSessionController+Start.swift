@@ -86,7 +86,7 @@ extension WorkoutSessionController {
             return
         }
         let plan: [Exercise] = if let template, !template.orderedExercises.isEmpty {
-            template.orderedExercises.map(Exercise.freshCopy(of:))
+            template.orderedExercises.compactMap(Exercise.freshCopy(of:))
         } else {
             []
         }

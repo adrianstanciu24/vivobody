@@ -13,6 +13,7 @@ import VivoKit
 struct ActiveRepsInstrument: View {
     let input: ActiveRepsInstrumentInput
     let stepMenu: ActiveStepMenu?
+    let progression: ActiveProgressionButton?
     @Binding var weight: Double
     @Binding var reps: Double
     let onScrubEnded: () -> Void
@@ -28,6 +29,20 @@ struct ActiveRepsInstrument: View {
             bodyweightInstrument
         case .enteredLoad:
             enteredLoadInstrument
+        }
+    }
+
+    private var loadActions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.sm) {
+                stepMenu
+                progression
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                stepMenu
+                progression
+            }
         }
     }
 
@@ -61,7 +76,7 @@ struct ActiveRepsInstrument: View {
                     onScrubEnded: onScrubEnded
                 )
             }
-            stepMenu
+            loadActions
             ActiveAssistanceDirectionHint(instrument: input.instrument)
 
             repsRow
@@ -106,7 +121,7 @@ struct ActiveRepsInstrument: View {
                 )
             }
 
-            stepMenu
+            loadActions
             repsRow
         }
     }

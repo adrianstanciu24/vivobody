@@ -367,6 +367,8 @@ nonisolated struct AnalyticsExerciseSnapshot: Equatable {
 /// One logged set detached from SwiftData. Planned targets and model IDs
 /// are omitted because no SessionAnalytics report reads them.
 nonisolated struct AnalyticsSetSnapshot: Equatable {
+    let plannedWeight: Double
+    let plannedReps: Int
     let weight: Double
     let reps: Int
     let duration: TimeInterval
@@ -380,6 +382,8 @@ nonisolated struct AnalyticsSetSnapshot: Equatable {
 
     @MainActor
     init(_ set: WorkoutSet, tracksResistance: Bool = true) {
+        plannedWeight = tracksResistance ? max(0, set.plannedWeight) : 0
+        plannedReps = set.plannedReps
         weight = tracksResistance ? max(0, set.weight) : 0
         reps = set.reps
         duration = set.duration
@@ -389,6 +393,8 @@ nonisolated struct AnalyticsSetSnapshot: Equatable {
     }
 
     nonisolated init(
+        plannedWeight: Double,
+        plannedReps: Int,
         weight: Double,
         reps: Int,
         duration: TimeInterval,
@@ -396,6 +402,8 @@ nonisolated struct AnalyticsSetSnapshot: Equatable {
         repsInReserve: Int,
         rirLogged: Bool
     ) {
+        self.plannedWeight = plannedWeight
+        self.plannedReps = plannedReps
         self.weight = weight
         self.reps = reps
         self.duration = duration

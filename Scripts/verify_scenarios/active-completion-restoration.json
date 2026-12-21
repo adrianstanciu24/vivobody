@@ -114,7 +114,10 @@
     {
       "label": "Reps",
       "role": "AXSlider",
-      "value": "6"
+      "value": "8"
+    },
+    {
+      "label": "Target: 135 lb × 8"
     },
     {
       "identifier": "completeSetButton",

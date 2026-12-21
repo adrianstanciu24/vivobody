@@ -101,13 +101,13 @@ struct EditSetSheet: View {
 
     /// Shares the per-exercise step chosen on the active card.
     private var durationStep: Double {
-        guard let exercise = set.exercise, let itemID = exercise.catalogItemID else {
+        guard let exercise = set.exercise else {
             return DurationFormatter.scrubStep
         }
         return DurationFormatter.resolvedStep(
             preferred: ExerciseScrubStepStore.load(
                 catalogID: exercise.catalogID,
-                catalogItemID: itemID
+                catalogItemID: exercise.catalogItemID
             ).duration
         )
     }

@@ -111,8 +111,51 @@ extension ActiveExerciseCard {
         )
     }
 
-    @ViewBuilder
     var metricInstrument: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            workingValues
+            if !isEditingArchive, let index = activeIndex {
+                setComparison(index: index, set: sets[index])
+            }
+        }
+    }
+
+    private func setComparison(index: Int, set: WorkoutSet) -> some View {
+        func label(_ weight: Double, _ reps: Int, _ duration: TimeInterval) -> String {
+            SetSpecFormatter.format(
+                weight: exercise.trackedWeight(weight), reps: reps, duration: duration,
+                trackingMode: exercise.trackingMode, loadMode: exercise.loadMode,
+                unit: unit, includeUnit: true
+            )
+        }
+        let previousSets = previousInstance?.completedSetPrescription ?? []
+        let previous = previousSets.indices.contains(index) ? previousSets[index] : nil
+        let target = label(set.plannedWeight, set.plannedReps, set.plannedDuration)
+        let hasPlan = exercise.trackingMode == .reps ? set.plannedReps > 0 : set.plannedDuration > 0
+        let changed = hasPlan && target != label(set.weight, set.reps, set.duration)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+            : AnyLayout(HStackLayout(spacing: Space.md))
+        return layout {
+            if let previous {
+                Text("Previous: \(label(previous.weight, previous.reps, previous.duration))")
+                    .foregroundStyle(Ink.secondary)
+            }
+            if hasPlan {
+                // Reserve the line so the scrubber never moves under a finger.
+                Text("Target: \(target)")
+                    .foregroundStyle(Ink.primary)
+                    .opacity(changed ? 1 : 0)
+                    .accessibilityHidden(!changed)
+            }
+        }
+        .font(Typography.caption)
+        .monospacedDigit()
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var workingValues: some View {
         let stepMenu = lanes == nil ? configurationSection.stepMenu : nil
         switch cardInput.metric {
         case .empty:
@@ -124,6 +167,7 @@ extension ActiveExerciseCard {
             ActiveRepsInstrument(
                 input: input,
                 stepMenu: stepMenu,
+                progression: progressionButton,
                 weight: weightDisplayBinding,
                 reps: repsBinding,
                 onScrubEnded: activeScrubDidEnd,

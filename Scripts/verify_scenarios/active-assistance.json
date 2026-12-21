@@ -4,7 +4,9 @@
     "reset": true,
     "tab": "today",
     "arguments": [
-      "--ui-test-active-assistance"
+      "--ui-test-active-assistance",
+      "-settings.weightUnit",
+      "lb"
     ]
   },
   "steps": [

@@ -304,12 +304,6 @@ struct ActiveWorkoutScreen: View {
         Haptics.soft()
     }
 
-    /// Build the exercise to append. Rather than a blunt "always 3
-    /// sets" default, mirror the user's most recent logged version of
-    /// this exercise — same number of sets, at the reps and weight
-    /// they actually used. A first-time exercise falls back to the
-    /// catalog defaults (3 sets at the catalog reps × weight). Either
-    /// way the count is then adjustable in the card (+ / − a set).
     func makeAddedExercise(from item: ExerciseCatalogItem, sortOrder: Int) -> Exercise {
         let history = sessionAnalytics?.resolvedExerciseHistory(
             in: modelContext
@@ -509,6 +503,8 @@ struct ActiveWorkoutScreen: View {
                 ActiveExerciseCard(
                     exercise: exercises[i],
                     session: session,
+                    previousInstance: sessionAnalytics?.exerciseHistorySummaries[exercises[i].historyKey]?
+                        .mostRecentInstance(matching: exercises[i].performanceSignature),
                     onImmediateUpdate: onSessionUpdate,
                     onScrubEnded: onScrubEnded,
                     completionActions: activeSetCompletionActions,

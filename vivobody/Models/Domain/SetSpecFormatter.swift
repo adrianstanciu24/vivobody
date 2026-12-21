@@ -19,22 +19,22 @@ nonisolated enum SetSpecFormatter {
     ///   • assisted reps   → "40 assist × 8"
     ///   • duration        → "45s", optionally prefixed by load.
     ///
-    /// Weight is rendered in the user's unit without a suffix (callers
-    /// append the unit label where needed).
+    /// Compact rows omit the unit suffix by default.
     static func format(
         weight: Double,
         reps: Int,
         duration: TimeInterval,
         trackingMode: TrackingMode,
         loadMode: ExerciseLoadMode,
-        unit: WeightUnit
+        unit: WeightUnit,
+        includeUnit: Bool = false
     ) -> String {
         switch trackingMode {
         case .reps:
             guard let load = loadMode.loggedLoadLabel(
                 weight,
                 unit: unit,
-                includeUnit: false
+                includeUnit: includeUnit
             ) else { return CountLabel.string(reps, "rep") }
             return "\(load) × \(reps)"
         case .duration:
@@ -43,7 +43,7 @@ nonisolated enum SetSpecFormatter {
                   let load = loadMode.loggedLoadLabel(
                       weight,
                       unit: unit,
-                      includeUnit: false
+                      includeUnit: includeUnit
                   ) else { return time }
             return "\(load) × \(time)"
         }

@@ -20,13 +20,23 @@ import SwiftData
             }
             let template = WorkoutTemplate(name: "Load Test", exercises: [lift])
             template.scheduledWeekdays = [Calendar.current.component(.weekday, from: Date())]
-            let exercise = debugCatalogExercise(named: "Barbell Bench Press", plannedSets: 0,
+            let exercise: Exercise
+            if CommandLine.arguments.contains("--ui-test-progression-ready") {
+                exercise = Exercise(from: lift)
+                for (index, set) in exercise.orderedSets.enumerated() {
+                    set.isCompleted = true
+                    set.rirLogged = true
+                    set.repsInReserve = 3 - index
+                }
+            } else {
+                exercise = debugCatalogExercise(named: "Barbell Bench Press", plannedSets: 0,
                                                 plannedReps: 6, plannedWeight: 155, sortOrder: 0)
-            exercise.sets = [
-                WorkoutSet(weight: 155, reps: 6, isCompleted: true, sortOrder: 0),
-                WorkoutSet(weight: 150, reps: 5, isCompleted: true, sortOrder: 1),
-                WorkoutSet(weight: 999, reps: 1, isCompleted: false, sortOrder: 2),
-            ]
+                exercise.sets = [
+                    WorkoutSet(weight: 155, reps: 6, isCompleted: true, sortOrder: 0),
+                    WorkoutSet(weight: 150, reps: 5, isCompleted: true, sortOrder: 1),
+                    WorkoutSet(weight: 999, reps: 1, isCompleted: false, sortOrder: 2),
+                ]
+            }
             let date = Date().addingTimeInterval(-86400)
             let session = WorkoutSession(exercises: [exercise], startedAt: date)
             session.completedAt = date

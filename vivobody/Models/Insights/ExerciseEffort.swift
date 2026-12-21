@@ -20,6 +20,7 @@ import Foundation
 
 /// What the recent effort says to do next on this lift.
 nonisolated enum ProgressionVerdict: Hashable {
+    static let readyAverageRIR = 2.0
     /// Left reps in the tank and still finished everything — room to
     /// progress resistance in the direction defined by the load mode.
     case ready
@@ -210,7 +211,7 @@ nonisolated extension AnalyticsAccumulator {
             return .grind
         }
         // Ready: reps left in reserve and the full plan completed.
-        if lastAvg >= 2, completedAll {
+        if lastAvg >= ProgressionVerdict.readyAverageRIR, completedAll {
             return .ready
         }
         return .push

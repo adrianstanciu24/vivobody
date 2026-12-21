@@ -193,17 +193,15 @@ final class WorkoutSession: Identifiable {
         }
         completed.isCompleted = true
 
-        // Carry the just-logged values onto the remaining pending
-        // sets so the next set starts where the user actually worked,
-        // not back at the plan. Only sets spawned from the same
-        // prescription inherit — deliberate per-set programming
-        // (pyramid / wave) keeps its own targets.
+        // A load adjustment carries forward, but reps are an outcome,
+        // not a new goal. Keep distinct pyramid and wave targets intact.
         for pending in ordered.dropFirst(index + 1)
             where !pending.isCompleted && pending.sharesPlan(with: completed)
         {
             pending.weight = completed.weight
-            pending.reps = completed.reps
-            pending.duration = completed.duration
+            if exercise.trackingMode == .duration {
+                pending.duration = completed.duration
+            }
         }
 
         // completedAt is stamped only on archive. Active drafts stay

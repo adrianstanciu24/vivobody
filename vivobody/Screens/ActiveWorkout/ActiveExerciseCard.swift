@@ -11,6 +11,7 @@ import VivoKit
 struct ActiveExerciseCard: View {
     let exercise: Exercise
     @Bindable var session: WorkoutSession
+    var previousInstance: ExerciseHistoryInstance?
 
     /// Production persistence routes through the session-lifetime controller.
     var onImmediateUpdate: (() -> Void)? = nil
@@ -72,7 +73,7 @@ struct ActiveExerciseCard: View {
         Group {
             if let lanes {
                 splitContent(lanes)
-            } else if dynamicTypeSize.isAccessibilitySize || dynamicTypeSize >= .xxLarge || (pageHeight > 0 && pageHeight < 510 + stepMenuHeight) {
+            } else if dynamicTypeSize.isAccessibilitySize || dynamicTypeSize >= .xxLarge || (pageHeight > 0 && pageHeight < 510 + instrumentExtrasHeight) {
                 VStack(spacing: Space.sm) {
                     ScrollView(.vertical, showsIndicators: false) {
                         cardContent(expandsVertically: false)
@@ -166,26 +167,27 @@ struct ActiveExerciseCard: View {
         )
     }
 
-    private var stepMenuHeight: CGFloat {
+    private var instrumentExtrasHeight: CGFloat {
+        guard session.activeSet(for: exercise) != nil else { return 0 }
+        let comparisonHeight: CGFloat = isEditingArchive ? 0 : 32
         guard exercise.trackingMode == .duration || exercise.tracksResistance,
-              session.activeSet(for: exercise) != nil else { return 0 }
-        return Space.tapMin + Space.sm
+              !sets.isEmpty else { return comparisonHeight }
+        return comparisonHeight + Space.tapMin + Space.sm
     }
 
     /// The lanes and the scrolling accessibility column have room to spare;
     /// only the fixed phone column packs tighter on a short page.
     var density: ActiveExerciseCardDensity {
         guard lanes == nil, !dynamicTypeSize.isAccessibilitySize else { return .regular }
-        return ActiveExerciseCardDensity(pageHeight: max(0, pageHeight - stepMenuHeight))
+        return ActiveExerciseCardDensity(pageHeight: max(0, pageHeight - instrumentExtrasHeight))
     }
 
     // MARK: - Scrub increments
 
     private func loadStepPreferences() {
-        guard let itemID = exercise.catalogItemID else { return }
         let stored = ExerciseScrubStepStore.load(
             catalogID: exercise.catalogID,
-            catalogItemID: itemID
+            catalogItemID: exercise.catalogItemID
         )
         if sessionOnlyStep == nil {
             sessionOnlyStep = stored.weight
@@ -196,11 +198,10 @@ struct ActiveExerciseCard: View {
     }
 
     private func storeSteps(_ steps: ExerciseScrubSteps) {
-        guard let itemID = exercise.catalogItemID else { return }
         ExerciseScrubStepStore.store(
             steps,
             catalogID: exercise.catalogID,
-            catalogItemID: itemID
+            catalogItemID: exercise.catalogItemID
         )
     }
 
@@ -253,17 +254,19 @@ struct ActiveExerciseCard: View {
         )
     }
 
-    /// Append a fresh pending set, seeded from the current working
-    /// set (or the last set, or the plan) so it lands at the weight
-    /// and reps you're already using. Keeps `plannedSets` in step so
-    /// every "of N" readout agrees.
     func addSet() {
         let seed = session.activeSet(for: exercise) ?? sets.last
+        let weight = exercise.trackedWeight(seed?.weight ?? exercise.plannedWeight)
+        let reps = seed.flatMap { $0.plannedReps > 0 ? $0.plannedReps : nil } ?? exercise.plannedReps
+        let duration = seed?.duration ?? exercise.plannedDuration
         let newSet = WorkoutSet(
-            weight: exercise.trackedWeight(seed?.weight ?? exercise.plannedWeight),
-            reps: seed?.reps ?? exercise.plannedReps,
-            duration: seed?.duration ?? exercise.plannedDuration,
-            sortOrder: exercise.sets.count
+            weight: weight,
+            reps: reps,
+            duration: duration,
+            sortOrder: exercise.sets.count,
+            plannedWeight: seed?.plannedWeight ?? weight,
+            plannedReps: reps,
+            plannedDuration: seed?.plannedDuration ?? duration
         )
         withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85)) {
             exercise.sets.append(newSet)

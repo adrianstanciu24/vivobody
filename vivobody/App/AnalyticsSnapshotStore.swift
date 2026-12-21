@@ -370,6 +370,8 @@ actor AnalyticsSnapshotStore {
             .sorted { $0.sortOrder < $1.sortOrder }
             .map { set in
                 AnalyticsSetSnapshot(
+                    plannedWeight: tracksResistance ? max(0, set.plannedWeight) : 0,
+                    plannedReps: set.plannedReps,
                     weight: tracksResistance ? max(0, set.weight) : 0,
                     reps: set.reps,
                     duration: set.duration,

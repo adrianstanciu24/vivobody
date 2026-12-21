@@ -29,19 +29,11 @@ nonisolated enum SettingsKey {
     /// Per-exercise weight increment. Bundled exercises use their stable
     /// catalog ID so the preference survives a catalog reset; custom
     /// exercises fall back to their installation-local SwiftData UUID.
-    static func weightStep(catalogID: String?, catalogItemID: UUID) -> String {
+    static func stepIdentity(catalogID: String?, catalogItemID: UUID?) -> String? {
         if let catalogID, !catalogID.isEmpty {
-            return "\(weightStepPrefix)catalog.\(catalogID)"
+            return "catalog.\(catalogID)"
         }
-        return "\(weightStepPrefix)custom.\(catalogItemID.uuidString)"
-    }
-
-    /// Per-exercise duration scrub step in seconds, keyed like `weightStep`.
-    static func durationStep(catalogID: String?, catalogItemID: UUID) -> String {
-        if let catalogID, !catalogID.isEmpty {
-            return "\(durationStepPrefix)catalog.\(catalogID)"
-        }
-        return "\(durationStepPrefix)custom.\(catalogItemID.uuidString)"
+        return catalogItemID.map { "custom.\($0.uuidString)" }
     }
 
     /// The former appearance preference. The app is dark only, so launch

@@ -19,18 +19,15 @@ nonisolated struct ExerciseScrubSteps: Equatable {
 nonisolated enum ExerciseScrubStepStore {
     static func load(
         catalogID: String?,
-        catalogItemID: UUID,
+        catalogItemID: UUID?,
         defaults: UserDefaults = .standard
     ) -> ExerciseScrubSteps {
-        ExerciseScrubSteps(
-            weight: number(
-                SettingsKey.weightStep(catalogID: catalogID, catalogItemID: catalogItemID),
-                in: defaults
-            ),
-            duration: number(
-                SettingsKey.durationStep(catalogID: catalogID, catalogItemID: catalogItemID),
-                in: defaults
-            )
+        guard let identity = SettingsKey.stepIdentity(catalogID: catalogID, catalogItemID: catalogItemID) else {
+            return ExerciseScrubSteps()
+        }
+        return ExerciseScrubSteps(
+            weight: number(SettingsKey.weightStepPrefix + identity, in: defaults),
+            duration: number(SettingsKey.durationStepPrefix + identity, in: defaults)
         )
     }
 
@@ -38,20 +35,15 @@ nonisolated enum ExerciseScrubStepStore {
     static func store(
         _ steps: ExerciseScrubSteps,
         catalogID: String?,
-        catalogItemID: UUID,
+        catalogItemID: UUID?,
         defaults: UserDefaults = .standard
     ) {
+        guard let identity = SettingsKey.stepIdentity(catalogID: catalogID, catalogItemID: catalogItemID) else { return }
         if let weight = steps.weight {
-            defaults.set(
-                weight,
-                forKey: SettingsKey.weightStep(catalogID: catalogID, catalogItemID: catalogItemID)
-            )
+            defaults.set(weight, forKey: SettingsKey.weightStepPrefix + identity)
         }
         if let duration = steps.duration {
-            defaults.set(
-                duration,
-                forKey: SettingsKey.durationStep(catalogID: catalogID, catalogItemID: catalogItemID)
-            )
+            defaults.set(duration, forKey: SettingsKey.durationStepPrefix + identity)
         }
     }
 

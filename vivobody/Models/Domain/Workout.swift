@@ -286,7 +286,7 @@ final class WorkoutSet: Identifiable {
     /// for a fresh copy — captured at spawn time so it survives the
     /// in-place edits that overwrite `weight`/`reps`/`duration` as the
     /// user logs the actual set. Zero means "no plan was recorded":
-    /// pre-snapshot data, or an ad-hoc set added mid-workout. Enables
+    /// pre-snapshot data, for example. Enables
     /// exact planned-vs-actual adherence even for pyramid / per-set
     /// programming, where the owning Exercise's uniform `planned*`
     /// fields only reflect the first set. Additive defaulted fields —
@@ -380,7 +380,7 @@ extension Exercise {
         let exercise = Exercise(from: item, sortOrder: sortOrder)
         let compatibleHistory = summary?.mostRecentInstance(
             matching: item.performanceSignature
-        )?.completedSetPrescription ?? []
+        )?.nextTargets ?? []
         let fallback = ExerciseSetPrescription(
             weight: item.defaultWeightSeed,
             reps: item.defaultReps,
@@ -416,56 +416,23 @@ extension Exercise {
         return exercise
     }
 
-    /// Build a fresh exercise from a catalog selection. When the user
-    /// has logged the same exercise before, mirror that most recent
-    /// set structure and working values; otherwise use catalog
-    /// defaults. Shared by the first-pick and mid-workout add paths so
-    /// starting fresh never changes the seed values users expect.
+    /// First picks and mid-workout additions use the same compatible targets.
     static func fresh(
         from item: ExerciseCatalogItem,
         history summary: ExerciseHistorySummary?,
         sortOrder: Int
     ) -> Exercise {
-        guard let prescription = summary?.mostRecentInstance.setPrescription,
-              !prescription.isEmpty
-        else {
-            return Exercise(from: item, sortOrder: sortOrder)
-        }
-
-        let exercise = Exercise(from: item, sortOrder: sortOrder)
-        exercise.sets.removeAll()
-        exercise.plannedSets = prescription.count
-        exercise.plannedReps = prescription[0].reps
-        exercise.plannedWeight = exercise.trackedWeight(prescription[0].weight)
-        exercise.plannedDuration = prescription[0].duration
-        for (index, source) in prescription.enumerated() {
-            exercise.sets.append(
-                WorkoutSet(
-                    weight: exercise.trackedWeight(source.weight),
-                    reps: source.reps,
-                    duration: source.duration,
-                    isCompleted: false,
-                    sortOrder: index,
-                    plannedWeight: exercise.trackedWeight(source.weight),
-                    plannedReps: source.reps,
-                    plannedDuration: source.duration
-                )
-            )
-        }
-        return exercise
+        let count = summary?.mostRecentInstance(matching: item.performanceSignature)?.nextTargets.count
+        guard let count, count > 0 else { return Exercise(from: item, sortOrder: sortOrder) }
+        return replacement(from: item, history: summary, requestedSetCount: count, sortOrder: sortOrder)
     }
 
-    /// Build a fresh, ready-to-start exercise from a previously-logged
-    /// one. Same name, group, sort-order, and a separate WorkoutSet
-    /// per source set (preserving each set's individual weight/reps —
-    /// straight-set workouts and pyramid sets both round-trip). All
-    /// `isCompleted` flags are reset so the new exercise reads as a
-    /// clean plan. The returned instance is NOT inserted into any
-    /// context — wire it into a WorkoutSession and let the session
-    /// draft/archive flow handle persistence.
-    static func freshCopy(of source: Exercise) -> Exercise {
-        let sourceSets = source.orderedSets
-        let firstSet = sourceSets.first
+    @MainActor
+    static func freshCopy(of source: Exercise) -> Exercise? {
+        let sourceSets = source.orderedSets.filter(\.isCompleted)
+            .map { AnalyticsSetSnapshot($0, tracksResistance: source.tracksResistance) }
+            .nextTargets(trackingMode: source.trackingMode, loadMode: source.loadMode)
+        guard let firstSet = sourceSets.first else { return nil }
         // Pass plannedSets: 0 so the initializer doesn't auto-populate
         // a uniform set list — we want the exact per-set values from
         // the source, including any variation across sets.
@@ -476,20 +443,19 @@ extension Exercise {
             familyID: source.familyID,
             group: source.group,
             plannedSets: 0,
-            plannedReps: firstSet?.reps ?? source.plannedReps,
-            plannedWeight: source.trackedWeight(
-                firstSet?.weight ?? source.plannedWeight
-            ),
+            plannedReps: firstSet.reps,
+            plannedWeight: source.trackedWeight(firstSet.weight),
             muscleInvolvement: source.muscleInvolvement,
             classification: source.classification,
             trackingMode: source.trackingMode,
             modality: source.modality,
             loadMode: source.loadMode,
             bodyweightFraction: source.bodyweightFraction,
-            plannedDuration: firstSet?.duration ?? source.plannedDuration,
+            plannedDuration: firstSet.duration,
             sortOrder: source.sortOrder
         )
         copy.supersetID = source.supersetID
+        copy.plannedSets = sourceSets.count
         for (i, sourceSet) in sourceSets.enumerated() {
             copy.sets.append(
                 WorkoutSet(

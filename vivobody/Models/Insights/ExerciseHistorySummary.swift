@@ -21,13 +21,12 @@ nonisolated struct ExerciseSetPrescription: Hashable {
 }
 
 /// The latest qualifying occurrence of an exercise in workout history.
-/// `setPrescription` preserves the full archived set structure for a
-/// fresh start; `completedSetPrescription` is the safe source for
-/// overriding a saved template's working values.
+/// Keep targets separate from results so a missed rep never rewrites history.
 nonisolated struct ExerciseHistoryInstance: Hashable {
     let date: Date
     let performanceSignature: ExercisePerformanceSignature
-    let setPrescription: [ExerciseSetPrescription]
+    let nextTargets: [ExerciseSetPrescription]
+    let metProgressionGoal: Bool
     let completedSetPrescription: [ExerciseSetPrescription]
     let representativeSet: ExerciseSetPrescription
     let representativePerformance: StrengthPerformance?
@@ -248,7 +247,8 @@ nonisolated extension AnalyticsAccumulator {
                 let instance = ExerciseHistoryInstance(
                     date: replay.date,
                     performanceSignature: signature,
-                    setPrescription: exercise.sets.map(\.prescription),
+                    nextTargets: completedSets.nextTargets(trackingMode: exercise.trackingMode, loadMode: exercise.loadMode),
+                    metProgressionGoal: exercise.sets.metProgressionGoal,
                     completedSetPrescription: completedSets.map(\.prescription),
                     representativeSet: representative.prescription,
                     representativePerformance: exercise.bestStrengthPerformance,
@@ -280,6 +280,47 @@ nonisolated extension AnalyticsAccumulator {
             result[key] = builder.build()
         }
         return result
+    }
+}
+
+nonisolated extension [AnalyticsSetSnapshot] {
+    /// Check the full archive row, not just completed sets. Dropping unfinished
+    /// sets here would turn an early finish into a successful workout.
+    fileprivate var metProgressionGoal: Bool {
+        guard count >= 3, let first, first.plannedReps > 0,
+              allSatisfy({
+                  $0.isCompleted && $0.rirLogged && (1 ... 5).contains($0.repsInReserve)
+                      && $0.plannedReps == first.plannedReps && $0.reps >= $0.plannedReps
+                      && $0.plannedWeight == first.plannedWeight && $0.weight == first.plannedWeight
+              }) else { return false }
+        let total = reduce(0) { $0 + $1.repsInReserve }
+        return Double(total) / Double(count) >= ProgressionVerdict.readyAverageRIR
+    }
+
+    func nextTargets(trackingMode: TrackingMode, loadMode: ExerciseLoadMode) -> [ExerciseSetPrescription] {
+        guard trackingMode == .reps, let last else { return map(\.prescription) }
+        let plan = first { $0.plannedReps > 0 }
+        let programmed = contains {
+            $0.plannedReps > 0 && ($0.plannedWeight != plan?.plannedWeight || $0.plannedReps != plan?.plannedReps)
+        }
+
+        // Only infer a straight working block. A lighter ramp must not set
+        // its rep goal, and a drop, wave or programmed pyramid stays intact.
+        let blockStart = lastIndex { $0.weight != last.weight }.map { $0 + 1 } ?? 0
+        let working = self[blockStart...]
+        let ramp = self[..<blockStart]
+        let straight = !programmed && (ramp.isEmpty || (
+            loadMode == .external && working.count >= 2 &&
+                ramp.allSatisfy { $0.weight < last.weight } &&
+                zip(ramp, ramp.dropFirst()).allSatisfy { $0.weight < $1.weight }
+        ))
+        let goal = working.first { $0.plannedReps > 0 }?.plannedReps
+            ?? working.map(\.reps).max() ?? last.reps
+        return enumerated().map { index, set in
+            let individualGoal = set.plannedReps > 0 ? set.plannedReps : set.reps
+            let reps = straight && index >= blockStart ? goal : individualGoal
+            return ExerciseSetPrescription(weight: set.weight, reps: reps, duration: set.duration)
+        }
     }
 }
 
