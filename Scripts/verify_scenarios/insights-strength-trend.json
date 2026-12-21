@@ -1,0 +1,16 @@
+{
+  "name": "insights-strength-trend",
+  "launch": {"reset": true, "tab": "insights", "arguments": ["--ui-test-insights-showcase", "--static-body"]},
+  "steps": [
+    {"wait": {"identifier": "insightsShapeInstrument"}},
+    {"scrollTo": {"selector": {"identifier": "insightsJumpPerformance"}, "direction": "up", "maxSwipes": 12}},
+    {"tap": {"identifier": "insightsJumpPerformance"}},
+    {"wait": {"identifier": "insightsJumpPerformance", "value": "Current chapter"}},
+    {"scrollTo": {"selector": {"identifier": "insightsRecordsLink"}, "direction": "up", "maxSwipes": 20}},
+    {"tap": {"identifier": "insightsStrengthTrend", "labelContains": "Barbell Bench Press"}},
+    {"wait": {"identifier": "insightsStrengthHeading", "label": "Barbell Bench Press"}}
+  ],
+  "required": [
+    {"labelContains": "estimated one-rep max over all time"}
+  ]
+}

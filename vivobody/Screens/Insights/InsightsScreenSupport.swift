@@ -10,6 +10,26 @@
 import SwiftUI
 import VivoKit
 
+struct InsightsPrintReport<Content: View>: View {
+    let title: String
+    let scope: String
+    let summary: String
+    let headingID: String
+    var wrapsTitle = false
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ReportPrintScroll { topInset in
+            VStack(alignment: .leading, spacing: Space.xl) {
+                ReportPrintHeader(topInset: topInset, title: title, countLabel: summary, headingID: headingID, scope: scope, wrapsTitle: wrapsTitle)
+                content()
+                    .padding(.horizontal, Space.gutter)
+            }
+            .padding(.bottom, Space.section)
+        }
+    }
+}
+
 struct InsightsDrilloutScreen<Content: View>: View {
     let title: String
     private let content: (DashboardLanes?) -> Content

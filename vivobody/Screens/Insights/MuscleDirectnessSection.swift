@@ -63,25 +63,45 @@ private struct MuscleDirectnessList: View {
     let report: MuscleDirectness
 
     var body: some View {
-        InsightsDrilloutScreen(title: "How muscles are trained") {
-            LazyVStack(alignment: .leading, spacing: Space.lg) {
-                Text("All time").panelLegend()
-                Text("Muscle work").font(Typography.title)
-                    .accessibilityIdentifier("muscleDirectnessRoster").accessibilityAddTraits(.isHeader)
-                if !report.targeted.isEmpty {
-                    Text("Targeted work").font(Typography.headline)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(report.targeted) { row in
-                        rowLink(row)
-                    }
+        ReportPrintScroll { topInset in
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ReportPrintHeader(
+                    topInset: topInset,
+                    title: "Muscle work",
+                    countLabel: CountLabel.string(report.trained.count, "muscle"),
+                    headingID: "muscleDirectnessRoster"
+                )
+                group("Targeted work", rows: report.targeted)
+                group("Supporting work only", rows: report.supportingOnly)
+                if report.trained.isEmpty {
+                    Text("No muscle work recorded")
+                        .foregroundStyle(Ink.secondary)
+                        .padding(Space.gutter)
                 }
-                if !report.supportingOnly.isEmpty {
-                    Text("Supporting work only").font(Typography.headline)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(report.supportingOnly) { row in
-                        rowLink(row)
-                    }
-                }
+            }
+            .padding(.bottom, Space.section)
+        }
+    }
+
+    @ViewBuilder
+    private func group(_ title: String, rows: [MuscleDirectness.Row]) -> some View {
+        if !rows.isEmpty {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title.uppercased())
+                    .font(.headline.bold())
+                    .accessibilityLabel(title)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(rows.count.formatted())
+                    .font(.subheadline.monospaced())
+                    .foregroundStyle(Ink.secondary)
+            }
+            .foregroundStyle(Ink.studio)
+            .padding(.horizontal, Space.gutter)
+            .padding(.top, Space.xl)
+            .padding(.bottom, Space.md)
+            ForEach(rows) { row in
+                rowLink(row)
             }
         }
     }
@@ -90,8 +110,13 @@ private struct MuscleDirectnessList: View {
         NavigationLink {
             MuscleDirectnessDetail(row: row)
         } label: {
-            MuscleRoleBeam(row: row)
-                .padding(Space.lg).contentCard()
+            VStack(spacing: 0) {
+                Divider()
+                MuscleRoleBeam(row: row, roster: true)
+                    .padding(.vertical, Space.lg)
+            }
+            .padding(.horizontal, Space.gutter)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("muscleDirectness-\(row.muscle.rawValue)")
@@ -262,17 +287,28 @@ private func roleSummary(_ row: MuscleDirectness.Row) -> String {
 
 private struct MuscleRoleBeam: View {
     let row: MuscleDirectness.Row
+    var roster = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            Text(row.muscle.displayName)
-                .font(Typography.headline).foregroundStyle(Ink.primary)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Text(row.muscle.displayName)
+                    .font(roster ? .title2.bold() : Typography.headline)
+                    .tracking(roster ? -0.7 : 0)
+                    .foregroundStyle(roster ? Ink.studio : Ink.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if roster {
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Ink.secondary)
+                }
+            }
             if row.total > 0 {
                 if row.direct == 0 || row.indirect == 0 {
                     Text(roleSummary(row))
-                        .font(Typography.headline)
+                        .font(shareFont)
                         .foregroundStyle(row.direct == 0 ? Ink.secondary : Tint.primaryText)
                 } else {
                     let supporting = Int((row.indirectShare * 100).rounded())
@@ -286,7 +322,7 @@ private struct MuscleRoleBeam: View {
                         }
                         Text("\(supporting)% supporting").foregroundStyle(Ink.secondary)
                     }
-                    .font(Typography.headline).monospacedDigit()
+                    .font(shareFont).monospacedDigit()
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 GeometryReader { proxy in
@@ -300,17 +336,34 @@ private struct MuscleRoleBeam: View {
                         }
                         if share < 1 {
                             Rectangle().fill(Ink.tertiary.opacity(Opacity.soft))
+                                .overlay {
+                                    if roster {
+                                        Canvas { context, size in
+                                            var stripes = Path()
+                                            for x in stride(from: -size.height, to: size.width, by: 5) {
+                                                stripes.move(to: CGPoint(x: x, y: size.height))
+                                                stripes.addLine(to: CGPoint(x: x + size.height, y: 0))
+                                            }
+                                            context.stroke(stripes, with: .color(Ink.secondary), lineWidth: 2)
+                                        }
+                                        .clipped()
+                                    }
+                                }
                                 .frame(width: width * (1 - share))
                         }
                     }
                 }
-                .frame(height: 8)
+                .frame(height: roster ? 10 : 8)
             } else {
                 Text("No recorded work").font(Typography.caption).foregroundStyle(Ink.secondary)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(row.muscle.displayName), \(roleSummary(row)), all time")
+    }
+
+    private var shareFont: Font {
+        roster ? .subheadline.monospaced().weight(.medium) : Typography.headline
     }
 }
 

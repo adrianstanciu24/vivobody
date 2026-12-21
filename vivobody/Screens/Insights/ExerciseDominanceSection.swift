@@ -22,14 +22,10 @@ struct ExerciseDominanceSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            SectionHeader(
-                title: "Strength composition",
-                trailing: compositionIsBuilding
-                    ? "\(compositionSetCount) of \(clearSampleSets) sets"
-                    : "last 4 weeks",
-                trailingIsInProgress: compositionIsBuilding,
-                accessibilityIdentifier: "insightsExerciseMixInstrument"
-            )
+            if compositionIsBuilding {
+                Text("\(compositionSetCount) of \(clearSampleSets) strength sets")
+                    .panelLegend()
+            }
 
             if !board.hasAny, split.totalSets == 0 {
                 DormantSlotsCanvas(
@@ -39,14 +35,12 @@ struct ExerciseDominanceSection: View {
                     accessibilityLabel: "Strength composition signal building. 0 of \(clearSampleSets) strength sets completed. Complete strength sets to reveal your exercise allocation and type mix."
                 )
                 .frame(height: InsightChartCanvas.hero)
-                .padding(Space.xl)
-                .contentCard()
             } else {
                 if board.hasAny {
-                    allocationCard
+                    allocationSection
                 }
                 if split.totalSets > 0 {
-                    exerciseTypeCard
+                    exerciseTypeSection.padding(.top, Space.sm)
                 }
             }
         }
@@ -63,9 +57,9 @@ struct ExerciseDominanceSection: View {
 
     // MARK: - Exercise allocation
 
-    private var allocationCard: some View {
+    private var allocationSection: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            cardHeading("Exercise allocation", trailing: setLabel(board.totalSets))
+            sectionHeading("Exercise allocation", trailing: setLabel(board.totalSets))
 
             segmentedShareBar(
                 Array(rows.enumerated()).map { index, row in
@@ -79,23 +73,21 @@ struct ExerciseDominanceSection: View {
 
             allocationLegend
         }
-        .padding(Space.xl)
-        .contentCard()
     }
 
     private var allocationLegend: some View {
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 HStack(spacing: Space.sm) {
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    Rectangle()
                         .fill(allocationColor(rank: index))
                         .frame(width: 10, height: 10)
                         .accessibilityHidden(true)
 
                     Text(row.name)
-                        .font(index == 0 ? Typography.sectionHeading : Typography.caption)
+                        .font(index == 0 ? .headline : .body)
                         .foregroundStyle(index == 0 ? Ink.primary : Ink.secondary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     Spacer(minLength: Space.sm)
 
@@ -104,7 +96,8 @@ struct ExerciseDominanceSection: View {
                         .foregroundStyle(index == 0 ? Tint.primaryText : Ink.secondary)
                         .monospacedDigit()
                 }
-                .frame(minHeight: 34)
+                .frame(minHeight: Space.tapMin)
+                .overlay(alignment: .bottom) { Divider() }
                 .accessibilityElement(children: .combine)
             }
         }
@@ -112,9 +105,9 @@ struct ExerciseDominanceSection: View {
 
     // MARK: - Exercise type
 
-    private var exerciseTypeCard: some View {
+    private var exerciseTypeSection: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            cardHeading("Exercise type", trailing: classificationToken)
+            sectionHeading("Exercise type", trailing: classificationToken)
 
             segmentedShareBar(
                 typeSegments.map { segment in
@@ -128,8 +121,6 @@ struct ExerciseDominanceSection: View {
 
             typeLegend
         }
-        .padding(Space.xl)
-        .contentCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(exerciseTypeAccessibilityLabel)
     }
@@ -154,13 +145,13 @@ struct ExerciseDominanceSection: View {
         VStack(spacing: 0) {
             ForEach(typeSegments) { segment in
                 HStack(spacing: Space.sm) {
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    Rectangle()
                         .fill(segment.fill)
                         .frame(width: 10, height: 10)
                         .accessibilityHidden(true)
 
                     Text(segment.id.capitalized)
-                        .font(Typography.caption)
+                        .font(.body)
                         .foregroundStyle(Ink.secondary)
 
                     Spacer(minLength: Space.sm)
@@ -170,7 +161,8 @@ struct ExerciseDominanceSection: View {
                         .foregroundStyle(Ink.secondary)
                         .monospacedDigit()
                 }
-                .frame(minHeight: 34)
+                .frame(minHeight: Space.tapMin)
+                .overlay(alignment: .bottom) { Divider() }
                 .accessibilityElement(children: .combine)
             }
         }
@@ -182,7 +174,7 @@ struct ExerciseDominanceSection: View {
 
     // MARK: - Shared pieces
 
-    private func cardHeading(_ title: String, trailing: String) -> some View {
+    private func sectionHeading(_ title: String, trailing: String) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline) {
                 headingTitle(title)
@@ -198,8 +190,10 @@ struct ExerciseDominanceSection: View {
     }
 
     private func headingTitle(_ title: String) -> some View {
-        Text(title)
-            .font(Typography.sectionHeading)
+        Text(title.uppercased())
+            .font(.headline.bold())
+            .tracking(-0.5)
+            .accessibilityLabel(title)
             .foregroundStyle(Ink.primary)
     }
 
@@ -219,7 +213,7 @@ struct ExerciseDominanceSection: View {
 
             HStack(spacing: Space.xs) {
                 ForEach(segments) { segment in
-                    Capsule()
+                    Rectangle()
                         .fill(segment.fill)
                         .frame(
                             width: totalWeight > 0
@@ -229,7 +223,7 @@ struct ExerciseDominanceSection: View {
                 }
             }
         }
-        .frame(height: InstrumentBarHeight.standard)
+        .frame(height: 16)
         .accessibilityHidden(true)
     }
 

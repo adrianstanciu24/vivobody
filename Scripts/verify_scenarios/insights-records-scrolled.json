@@ -1,0 +1,84 @@
+{
+  "name": "insights-records-scrolled",
+  "launch": {
+    "reset": true,
+    "tab": "insights",
+    "arguments": [
+      "-years",
+      "--static-body",
+      "-settings.weightUnit",
+      "kg"
+    ]
+  },
+  "steps": [
+    {
+      "wait": {
+        "identifier": "insightsShapeInstrument"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsJumpPerformance"
+        },
+        "direction": "up",
+        "maxSwipes": 12
+      }
+    },
+    {
+      "tap": {
+        "identifier": "insightsJumpPerformance"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "insightsJumpPerformance",
+        "value": "Current chapter"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": {
+          "identifier": "insightsRecordsLink"
+        },
+        "direction": "up",
+        "maxSwipes": 20
+      }
+    },
+    {
+      "tap": {
+        "identifier": "insightsRecordsLink"
+      }
+    },
+    {
+      "wait": {
+        "identifier": "personalRecordsHeading"
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "count": 2
+      }
+    },
+    {
+      "waitAbsent": {
+        "identifier": "personalRecordsHeading"
+      }
+    }
+  ],
+  "required": [
+    {
+      "identifier": "BackButton",
+      "role": "AXButton"
+    },
+    {
+      "labelContains": "kg ×"
+    }
+  ],
+  "forbidden": [
+    {
+      "label": "No records yet"
+    }
+  ]
+}

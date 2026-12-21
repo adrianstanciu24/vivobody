@@ -1,20 +1,5 @@
-//
 //  ConsistencyScreen.swift
-//  vivobody
-//
-//  The full consistency view, pushed from the Me tab. Current /
-//  longest week-streak stats over a continuous vertical run of
-//  StreakCalendar months, driven by the real archive — filled dots
-//  are workout days, today wears a ring. No flames, no shame, just
-//  the record.
-//
-//  The months read newest-first, so the freshest record is already
-//  on screen and scrolling down walks backwards through the archive
-//  (down is "further back," never an empty future). The run ends at
-//  the month of the first logged session — nothing before you began.
-//  A "Today" toolbar button returns to the current month from
-//  anywhere in the run, the way the system calendar does.
-//
+//  The archive is newest first, so Today returns to the week totals above the current month.
 
 import SwiftUI
 import VivoKit
@@ -22,100 +7,112 @@ import VivoKit
 struct ConsistencyScreen: View {
     @Environment(\.sessionAnalytics) private var sessionAnalytics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.calendar) private var calendar
 
     var body: some View {
         let history = sessionAnalytics?.consistencyHistory
-            ?? ConsistencyHistory.make(
-                dates: [],
-                now: Date(),
-                calendar: .current
-            )
+            ?? ConsistencyHistory.make(dates: [], now: Date(), calendar: calendar)
         let loading = sessionAnalytics?.hasCoreReports == false
-        let streak = sessionAnalytics?.overview.streak ?? WorkoutStreak(current: 0, longest: 0)
+        let streak = sessionAnalytics?.overview.streak ?? .none
 
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: Space.section) {
-                    streakStrip(loading ? nil : streak)
-
-                    ForEach(Array(history.monthStartsNewestFirst.enumerated()), id: \.element) { index, month in
-                        if index > 0 {
-                            SectionDivider()
+                LazyVStack(spacing: 0) {
+                    header(loading ? nil : streak)
+                        .id("consistencyTop")
+                    ForEach(history.monthStartsNewestFirst, id: \.self) { month in
+                        let current = month == history.monthStartsNewestFirst.first
+                        StreakCalendar(
+                            workoutDays: history.workoutDays,
+                            monthWorkoutCount: history.workoutDayCountByMonth[month] ?? 0,
+                            month: month,
+                            loading: loading,
+                            printed: current
+                        )
+                        .padding(.vertical, Space.lg)
+                        .frame(maxWidth: .infinity)
+                        .background {
+                            if current {
+                                HistoryPrintBackground()
+                            }
                         }
-                        monthBlock(month, history: history, loading: loading)
                     }
                 }
-                .padding(.top, Space.lg)
-                .padding(.bottom, Space.section + Space.md)
+                .padding(.bottom, Space.section)
             }
-            .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-            .screenBackground()
-            .navigationTitle("Consistency")
+            .background(Surface.instrument.ignoresSafeArea())
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    todayButton(proxy, months: history.monthStartsNewestFirst)
+                    Button {
+                        Haptics.soft()
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85)) {
+                            proxy.scrollTo("consistencyTop", anchor: .top)
+                        }
+                    } label: {
+                        Text("Today")
+                            .font(Typography.sectionLabel)
+                            .frame(minHeight: Space.tapMin)
+                    }
+                    .accessibilityIdentifier("consistencyToday")
+                    .accessibilityHint("Scrolls back to the current month")
                 }
             }
         }
     }
 
-    /// One month of the run. Centred rather than leading-aligned so
-    /// the seven-column grid sits square under its own title on every
-    /// device width.
-    private func monthBlock(
-        _ month: Date,
-        history: ConsistencyHistory,
-        loading: Bool
-    ) -> some View {
-        HStack {
-            Spacer(minLength: 0)
-            StreakCalendar(
-                workoutDays: history.workoutDays,
-                monthWorkoutCount: history.workoutDayCountByMonth[month] ?? 0,
-                month: month,
-                loading: loading
-            )
-            Spacer(minLength: 0)
-        }
-        .id(month)
-    }
-
-    private func todayButton(
-        _ proxy: ScrollViewProxy,
-        months: [Date]
-    ) -> some View {
-        Button("Today") {
-            guard let current = months.first else { return }
-            Haptics.soft()
-            if reduceMotion {
-                proxy.scrollTo(current, anchor: .top)
-            } else {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                    proxy.scrollTo(current, anchor: .top)
+    private func header(_ streak: WorkoutStreak?) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md))
+            : AnyLayout(HStackLayout(spacing: Space.gutter))
+        return VStack(alignment: .leading, spacing: Space.md) {
+            Text("CONSISTENCY")
+                .font(.system(size: 84, weight: .bold))
+                .tracking(-3.5)
+                .lineLimit(1)
+                .minimumScaleFactor(0.3)
+                .foregroundStyle(Ink.studio)
+                .accessibilityLabel("Consistency")
+                .accessibilityAddTraits(.isHeader)
+            Divider()
+            layout {
+                reading(streak?.current, label: "Current", ink: Tint.primaryText)
+                if !typeSize.isAccessibilitySize {
+                    Divider().frame(height: 54)
                 }
+                reading(streak?.longest, label: "Longest", ink: Ink.studio)
+            }
+            .accessibilityHidden(streak == nil)
+            if streak == nil {
+                InstrumentLoading(label: "Reading history")
             }
         }
-        .font(Typography.sectionLabel)
-        .accessibilityHint("Scrolls back to the current month")
+        .frame(maxWidth: 480)
+        .padding(.horizontal, Space.gutter)
+        .padding(.bottom, Space.xl)
     }
 
-    private func streakStrip(_ streak: WorkoutStreak?) -> some View {
-        StatStrip(stats: [
-            Stat(
-                value: streak.map { String($0.current) },
-                label: streak?.current == 1 ? "week, current" : "weeks, current",
-                accent: (streak?.current ?? 0) > 0
-            ),
-            Stat(
-                value: streak.map { String($0.longest) },
-                label: streak?.longest == 1 ? "week, longest" : "weeks, longest"
-            ),
-        ])
-        .padding(Space.xl)
-        .contentCard()
-        .accessibilityHidden(streak == nil)
+    private func reading(_ weeks: Int?, label: String, ink: Color) -> some View {
+        let unit = weeks == 1 ? "week" : "weeks"
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(weeks.map(String.init) ?? "—")
+                .font(.system(size: 58, weight: .semibold))
+                .monospacedDigit()
+                .tracking(-2.5)
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text("\(label) · \(unit)".uppercased())
+                .font(.caption.monospaced())
+                .tracking(1)
+                .foregroundStyle(Ink.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) streak, \(weeks ?? 0) \(unit)")
     }
 }
 

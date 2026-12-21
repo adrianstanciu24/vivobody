@@ -22,6 +22,7 @@ struct ExerciseStrengthTrendCard: View {
     let visiblePoints: [ExerciseProgressPoint]
     let rangeLabel: String
     let unit: WeightUnit
+    var printed = false
 
     var body: some View {
         if let stat {
@@ -102,7 +103,7 @@ struct ExerciseStrengthTrendCard: View {
         let color = trendColor(stat.trend)
         let textColor = trendTextColor(stat.trend)
 
-        return VStack(alignment: .leading, spacing: Space.lg) {
+        return VStack(alignment: .leading, spacing: printed ? Space.md : Space.lg) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.md) {
                     Text("Estimated 1-rep max · \(confidenceTitle(stat.confidence))")
@@ -126,8 +127,9 @@ struct ExerciseStrengthTrendCard: View {
                 }
             }
 
-            Text(trendHeadline(stat.trend))
+            Text(printed ? trendHeadline(stat.trend).uppercased() : trendHeadline(stat.trend))
                 .font(Typography.display)
+                .tracking(printed ? -1.2 : 0)
                 .foregroundStyle(Ink.primary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -150,12 +152,20 @@ struct ExerciseStrengthTrendCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(summaryAccessibilityLabel(stat: stat, delta: delta))
 
-            trendRead(stat, color: color)
+            if !printed {
+                trendRead(stat)
+                    .padding(Space.md)
+                    .contentChip(tint: color.opacity(0.10))
+            }
 
             if points.count >= 2 {
                 strengthChart(points: points, stat: stat, color: color)
             } else {
                 rangePlaceholder
+            }
+            if printed {
+                Divider()
+                trendRead(stat)
             }
         }
     }
@@ -163,7 +173,7 @@ struct ExerciseStrengthTrendCard: View {
     private func currentValue(_ stat: StrengthOutlookStat) -> some View {
         HStack(alignment: .lastTextBaseline, spacing: 4) {
             Text(WeightFormatter.string(stat.currentE1RM, unit: unit, includeUnit: false))
-                .font(Typography.statValue)
+                .font(printed ? .system(.largeTitle, design: .monospaced).bold() : Typography.statValue)
                 .foregroundStyle(Ink.primary)
                 .monospacedDigit()
             Text(unit.symbol)
@@ -190,7 +200,7 @@ struct ExerciseStrengthTrendCard: View {
         }
     }
 
-    private func trendRead(_ stat: StrengthOutlookStat, color: Color) -> some View {
+    private func trendRead(_ stat: StrengthOutlookStat) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(alignment: .top, spacing: Space.md) {
                 Image(systemName: trendSymbol(stat.trend))
@@ -208,8 +218,6 @@ struct ExerciseStrengthTrendCard: View {
             Text(estimateRecencyLabel(stat.daysSinceLastEstimate))
                 .panelLegend()
         }
-        .padding(Space.md)
-        .contentChip(tint: color.opacity(0.10))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             "\(trendTitle(stat.trend)). \(trendDetail(stat)) \(estimateRecencyLabel(stat.daysSinceLastEstimate))."
@@ -250,7 +258,7 @@ struct ExerciseStrengthTrendCard: View {
         )
         .chartYScale(domain: domain)
         .chartYAxis { strengthYAxisMarks }
-        .frame(height: 190)
+        .frame(height: printed ? 218 : 190)
         .accessibilityLabel("\(exerciseName) estimated one-rep max over \(rangeLabel.lowercased())")
         .accessibilityValue(chartAccessibilityValue(points: points, stat: stat))
     }

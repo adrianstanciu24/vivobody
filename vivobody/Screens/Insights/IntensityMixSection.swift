@@ -7,15 +7,7 @@
 //  wears the accent across every week so orange keeps one meaning; the
 //  other zones step down through gray, and the current partial week is
 //  dimmed so a week in progress never reads as a drop in volume. The
-//  set-weighted migration verdict ("lower-rep shift") sits at the end of
-//  the chart legend instead of a text panel.
-//
-//  An earlier text-led layout removed this chart for duplicating the
-//  surrounding reads. It returns slimmer now that the prose it
-//  duplicated is gone: the chart is the read, not an illustration of
-//  one. Before any rep-tracked sets exist, a dormant canvas holds the
-//  same geometry while the six-set sample collects.
-//
+//  set-weighted migration verdict summarizes the chart above the range breakdown.
 
 import Charts
 import SwiftUI
@@ -48,15 +40,29 @@ struct IntensityMixSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            SectionHeader(
-                title: "Rep ranges",
-                trailing: trailingStatus,
-                trailingIsInProgress: isBuilding,
-                accessibilityIdentifier: "insightsRepMixInstrument"
-            )
-
-            if !hasWeeklyData {
+        VStack(alignment: .leading, spacing: Space.md) {
+            if hasWeeklyData {
+                Text(migrationStatus.uppercased())
+                    .font(.title2.bold())
+                    .tracking(-0.8)
+                    .foregroundStyle(Ink.studio)
+                Divider()
+                chart
+                Divider()
+                Text("REP RANGES").panelLegend()
+                ForEach(IntensityZone.allCases, id: \.self) { zone in
+                    HStack(spacing: Space.md) {
+                        Rectangle().fill(color(zone)).frame(width: 12, height: 12)
+                        Text("\(zone.repRange) reps").font(.headline)
+                        Spacer(minLength: 0)
+                        Text(mix.share(zone), format: .percent.precision(.fractionLength(0)))
+                            .font(.title2.monospaced().bold())
+                            .foregroundStyle(zone == accentZone ? Tint.primaryText : Ink.studio)
+                    }
+                    .accessibilityElement(children: .combine)
+                    Divider()
+                }
+            } else {
                 DormantSlotsCanvas(
                     slotCount: IntensityMix.minimumClearSampleSets,
                     filledSlots: 0,
@@ -64,34 +70,9 @@ struct IntensityMixSection: View {
                     accessibilityLabel: "Rep-range signal building. 0 of \(IntensityMix.minimumClearSampleSets) rep-tracked strength sets collected. Log completed strength sets with reps to draw the weekly mix."
                 )
                 .frame(height: InsightChartCanvas.hero)
-                .padding(Space.xl)
-                .contentCard()
-            } else {
-                VStack(alignment: .leading, spacing: Space.lg) {
-                    InsightChartLegend(
-                        items: IntensityZone.allCases.map { zone in
-                            InsightChartLegend.Item(
-                                label: "\(zone.repRange) reps",
-                                color: color(zone),
-                                swatch: .fill
-                            )
-                        },
-                        trailing: migrationStatus
-                    )
-
-                    chart
-                }
-                .padding(Space.xl)
-                .contentCard()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: - Header status
-
-    private var trailingStatus: String {
-        hasWeeklyData ? "last 12 weeks" : "waiting for rep sets"
     }
 
     private var migrationStatus: String {
@@ -105,10 +86,6 @@ struct IntensityMixSection: View {
         }
     }
 
-    private var isBuilding: Bool {
-        !hasWeeklyData
-    }
-
     // MARK: - Weekly chart
 
     private var chart: some View {
@@ -116,17 +93,16 @@ struct IntensityMixSection: View {
             BarMark(
                 x: .value("Week", row.weekStart, unit: .weekOfYear),
                 y: .value("Sets", row.sets),
-                width: .fixed(22)
+                width: .ratio(0.86)
             )
             .foregroundStyle(color(row.zone))
             .opacity(row.isPartial ? 0.55 : 1)
-            .cornerRadius(2)
         }
         .chartXScale(range: .plotDimension(startPadding: 6, endPadding: 18))
         .chartXAxis { InsightChartAxis.dates() }
         .chartYAxis { InsightChartAxis.counts() }
-        .frame(height: InsightChartCanvas.hero)
-        .accessibilityLabel("Weekly rep-range mix")
+        .frame(height: 218)
+        .accessibilityLabel("Weekly rep-range mix: " + IntensityZone.allCases.map { "\($0.repRange) reps" }.joined(separator: ", "))
         .accessibilityValue(chartAccessibilitySummary)
     }
 

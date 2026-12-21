@@ -2,10 +2,7 @@
 //  PersonalRecordsScreen.swift
 //  vivobody
 //
-//  The full PR wall, pushed from the Me tab. Every record-eligible
-//  exercise's standing performance — load then reps, load then duration,
-//  or duration alone according to its snapshotted semantics —
-//  ordered by how recently it was set, so fresh achievements lead.
+//  Standing records from Insights and Me are ordered by most recent achievement.
 //  Records set in the last 30 days wear the accent.
 //
 
@@ -25,41 +22,40 @@ struct PersonalRecordsScreen: View {
     var body: some View {
         let records = sessionAnalytics?.standingRecords ?? []
 
-        ScrollView {
-            if sessionAnalytics?.hasCoreReports == false {
-                VStack(spacing: Space.lg) {
-                    InstrumentLoading(label: "Checking records")
-                    PendingTrainingRows()
-                }
-                .padding(.top, Space.sm)
-            } else if records.isEmpty {
-                ContentUnavailableView(
-                    "No records yet",
-                    systemImage: "trophy",
-                    description: Text("Log an exercise across two or more workouts and your best set lands here.")
+        let loading = sessionAnalytics?.hasCoreReports == false
+        ReportPrintScroll { topInset in
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ReportPrintHeader(
+                    topInset: topInset,
+                    title: "Personal Records",
+                    countLabel: loading ? nil : CountLabel.string(records.count, "record"),
+                    headingID: "personalRecordsHeading"
                 )
-                .padding(.top, Space.section)
-            } else {
-                VStack(spacing: Space.sm) {
+                if loading {
+                    VStack(spacing: Space.lg) {
+                        InstrumentLoading(label: "Checking records")
+                        PendingTrainingRows()
+                    }
+                    .padding(Space.gutter)
+                } else if records.isEmpty {
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        Text("No records yet").font(.title2.bold())
+                        Text("Log an exercise across two or more workouts and your best set lands here.")
+                            .foregroundStyle(Ink.secondary)
+                    }
+                    .padding(Space.gutter)
+                } else {
                     ForEach(records) { record in
                         PRRow(record: record, unit: weightUnit)
+                            .padding(.horizontal, Space.gutter)
                     }
                 }
-                .padding(.top, Space.sm)
-                .padding(.bottom, Space.section + Space.md)
             }
+            .padding(.bottom, Space.section + Space.md)
         }
-        .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
-        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-        .screenBackground()
-        .navigationTitle("Personal Records")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-/// One PR-wall row: exercise name + group/date subtitle, standing
-/// record on the right. Shared shape between the wall and the Me-tab
-/// preview so a record reads identically in both places.
 struct PRRow: View {
     let record: StandingRecord
     let unit: WeightUnit
@@ -69,81 +65,42 @@ struct PRRow: View {
     }
 
     var body: some View {
-        KitRow(
-            title: record.name,
-            subtitle: subtitle
-        ) {
-            // Record ordering uses effective load; presentation keeps
-            // the raw number's meaning visible (BW + load / assistance).
-            // Splitting the hierarchy (huge weight, small dim
-            // qualifier) keeps the trailing value on ONE line — the
-            // old single statValue string wrapped mid-value next to
-            // long exercise names, centering "× 12" under the weight.
-            HStack(alignment: .lastTextBaseline, spacing: Space.xs) {
-                if isRecent {
-                    Image(systemName: "sparkles")
-                        .font(Typography.caption)
-                        .foregroundStyle(Tint.primaryText)
+        let value = Self.recordValue(record, unit: unit)
+        VStack(alignment: .leading, spacing: Space.sm) {
+            Text(record.name)
+                .font(.title3.bold())
+                .tracking(-0.6)
+                .foregroundStyle(Ink.studio)
+                .fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                    metadata.fixedSize()
+                    Spacer(minLength: 0)
+                    performance(value).fixedSize()
                 }
-                Text(headlineValue)
-                    .font(Typography.statValue)
-                    .foregroundStyle(isRecent ? Tint.primaryText : Ink.primary)
-                    .monospacedDigit()
-                if let qualifier = qualifierValue {
-                    Text(qualifier)
-                        .font(Typography.metricInline)
-                        .foregroundStyle(Ink.tertiary)
-                        .monospacedDigit()
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    metadata
+                    performance(value)
                 }
             }
-            .lineLimit(1)
-            .fixedSize()
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(PRRow.recordValue(record, unit: unit))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Space.lg)
+        .overlay(alignment: .bottom) { Divider() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(record.name), \(subtitle), \(value)")
     }
 
-    /// The big numeral: the record's weight, or the hold time when
-    /// the exercise is an unloaded timed hold.
-    private var headlineValue: String {
-        let point = record.point
-        switch point.trackingMode {
-        case .reps:
-            return point.loadMode.loggedLoadLabel(
-                point.topWeight,
-                unit: unit,
-                includeUnit: false
-            ) ?? "—"
-        case .duration:
-            if point.performanceSemanticKind.comparesLoad,
-               let load = point.loadMode.loggedLoadLabel(
-                   point.topWeight,
-                   unit: unit,
-                   includeUnit: false
-               )
-            {
-                return load
-            }
-            return DurationFormatter.string(point.topDuration)
-        }
+    private var metadata: some View {
+        Text(subtitle.uppercased())
+            .font(.caption.monospaced())
+            .foregroundStyle(Ink.secondary)
     }
 
-    /// The small dim qualifier ("× 12", "× 0:45"); nil when the
-    /// headline already says everything (bare hold, no record).
-    private var qualifierValue: String? {
-        let point = record.point
-        switch point.trackingMode {
-        case .reps:
-            return "× \(point.topReps)"
-        case .duration:
-            guard point.performanceSemanticKind.comparesLoad,
-                  point.loadMode.loggedLoadLabel(
-                      point.topWeight,
-                      unit: unit,
-                      includeUnit: false
-                  ) != nil else { return nil }
-            return "× \(DurationFormatter.string(point.topDuration))"
-        }
+    private func performance(_ value: String) -> some View {
+        Text(value)
+            .font(.title3.monospaced().bold())
+            .foregroundStyle(isRecent ? Tint.primaryText : Ink.studio)
     }
 
     private var subtitle: String {

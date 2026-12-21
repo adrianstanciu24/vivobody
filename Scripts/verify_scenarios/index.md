@@ -14,7 +14,7 @@ Scenario files: 533.
 |---|---|---|
 | [active-ab-wheel-no-load](active-ab-wheel-no-load.json) | today | `--ui-test-active-ab-wheel` |
 | [active-autosave-failure-alert](active-autosave-failure-alert.json) | today | `--ui-test-scheduled-template --ui-test-fail-workout-autosave` |
-| [active-assistance](active-assistance.json) (assisted reps and one-tap set count) | today | `--ui-test-active-assistance` |
+| [active-assistance](active-assistance.json) (assisted reps, optional effort and one-tap set count) | today | `--ui-test-active-assistance` |
 | [active-completion-restoration](active-completion-restoration.json) | today | `--ui-test-completion-restoration -settings.weightUnit lb` |
 | [active-duration](active-duration.json) (inline time increment) | today | `--ui-test-active-bodyweight-duration` |
 | [active-finished-ledger-accessibility](active-finished-ledger-accessibility.json) | today | `--ui-test-active-finished-all --static-body -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
@@ -122,6 +122,8 @@ Scenario files: 533.
 | [cloud-restore-history](cloud-restore-history.json) | history | `--ui-test-cloud-restore searching` |
 | [cloud-restore-onboarding](cloud-restore-onboarding.json) | today | `--ui-test-onboarding --ui-test-cloud-restore restoring` |
 | [cloud-restore-today-restored](cloud-restore-today-restored.json) | today | `--static-body --ui-test-cloud-restore restored` |
+| [consistency-empty](consistency-empty.json) | today | `--static-body` |
+| [consistency-print](consistency-print.json) | today | `-years --static-body` |
 | [custom-exercise-assistance](custom-exercise-assistance.json) | library | `--ui-test-custom-exercise-editor` |
 | [custom-exercise-type](custom-exercise-type.json) | library | `--ui-test-custom-exercise-editor` |
 | [deep-link-insights](deep-link-insights.json) | today | None declared |
@@ -189,6 +191,9 @@ Scenario files: 533.
 | [history-calendar](history-calendar.json) | history | `-years --static-body` |
 | [history-delete-workout](history-delete-workout.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
 | [history-edit-workout](history-edit-workout.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
+| [history-manual-log](history-manual-log.json) | history | `--static-body` |
+| [history-log-print](history-log-print.json) | history | `--static-body` |
+| [history-timing](history-timing.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
 | [history-edit-add-exercise](history-edit-add-exercise.json) | history | `--seed-history --static-body -settings.weightUnit lb` |
 | [insights-accessibility](insights-accessibility.json) | insights | `--ui-test-insights-showcase -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [insights-anatomy](insights-anatomy.json) | insights | `--ui-test-insights-showcase` |
@@ -197,6 +202,7 @@ Scenario files: 533.
 | [insights-chapters](insights-chapters.json) | insights | `--ui-test-insights-showcase` |
 | [insights-dimensions-building](insights-dimensions-building.json) | insights | `--ui-test-insights-empty-instruments` |
 | [insights-empty](insights-empty.json) | history | None declared |
+| [insights-exercise-mix](insights-exercise-mix.json) | insights | `--ui-test-insights-showcase` |
 | [insights-hard-sets](insights-hard-sets.json) | insights | `--ui-test-insights-hard-sets` |
 | [insights-load-rep-drivers](insights-load-rep-drivers.json) | insights | `--ui-test-insights-showcase` |
 | [insights-movement-coverage-accessibility](insights-movement-coverage-accessibility.json) | insights | `--ui-test-insights-dimensions --static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
@@ -206,9 +212,12 @@ Scenario files: 533.
 | [insights-muscle-focus](insights-muscle-focus.json) | insights | `--ui-test-insights-showcase` |
 | [insights-muscle-primary](insights-muscle-primary.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-push-pull](insights-push-pull.json) | insights | `--ui-test-insights-showcase` |
+| [insights-records](insights-records.json) | insights | `-years --static-body -settings.weightUnit kg` |
+| [insights-records-scrolled](insights-records-scrolled.json) | insights | `-years --static-body -settings.weightUnit kg` |
 | [insights-rhythm-cadence](insights-rhythm-cadence.json) | insights | `--ui-test-insights-dimensions --static-body` |
 | [insights-shape-drillouts](insights-shape-drillouts.json) | insights | `--ui-test-insights-showcase` |
 | [insights-showcase](insights-showcase.json) | insights | `--ui-test-insights-showcase` |
+| [insights-strength-trend](insights-strength-trend.json) | insights | `--ui-test-insights-showcase --static-body` |
 | [library-favorite-exercise](library-favorite-exercise.json) | library | `--static-body` |
 | [library-first-visit-accessibility](library-first-visit-accessibility.json) | today | `--static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [library-first-visit-dark](library-first-visit-dark.json) | today | `--static-body -UIPreferredContentSizeCategoryName UICTContentSizeCategoryL` |
@@ -237,7 +246,12 @@ Scenario files: 533.
 | [replace-active-exercise](replace-active-exercise.json) | today | `--ui-test-active-replaceable` |
 | [routine-individual-sets](routine-individual-sets.json) | today | `--static-body --ui-test-template-starting-loads -settings.weightUnit lb` |
 | [routine-schedule-options](routine-schedule-options.json) | library | `--seed-templates --ui-test-strength-routine-builder --static-body` |
-| [settings-preferences](settings-preferences.json) (includes Rest timer sound persistence) | me | `--static-body -settings.hapticsEnabled YES -settings.soundsEnabled YES` |
+| [settings-preferences](settings-preferences.json) (rest timer sound persistence and reset menu) | me | `--static-body -settings.hapticsEnabled YES -settings.soundsEnabled YES` |
+| [settings-export](settings-export.json) | me | `--seed-history --static-body` |
+| [settings-export-empty](settings-export-empty.json) | me | `--static-body` |
+| [settings-print](settings-print.json) | me | `--static-body` |
+| [settings-reset](settings-reset.json) | me | `--seed-history --seed-templates --static-body` |
+| [settings-reset-active](settings-reset-active.json) | me | `--ui-test-active-assistance --static-body` |
 | [start-complete-rest](start-complete-rest.json) | today | `--ui-test-scheduled-template` |
 | [strength-routine-builder-entry](strength-routine-builder-entry.json) | today | `--static-body` |
 | [strength-routine-builder-insufficient-catalog](strength-routine-builder-insufficient-catalog.json) | library | `--ui-test-strength-routine-builder` |

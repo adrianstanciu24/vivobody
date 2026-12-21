@@ -1,0 +1,17 @@
+{
+  "name": "consistency-empty",
+  "launch": {"reset": true, "tab": "today", "arguments": ["--static-body"]},
+  "steps": [
+    {"swipe": {"direction": "up", "count": 1}},
+    {"tap": {"identifier": "todayConsistencyOverview", "role": "AXButton"}},
+    {"wait": {"role": "AXHeading", "label": "Consistency"}},
+    {"wait": {"identifier": "consistencyTrainingDays", "label": "0 training days"}}
+  ],
+  "required": [
+    {"label": "Current streak, 0 weeks"},
+    {"label": "Longest streak, 0 weeks"},
+    {"labelContains": "Today, "},
+    {"identifier": "consistencyToday", "role": "AXButton", "label": "Today"}
+  ],
+  "forbidden": [{"labelContains": ", workout"}]
+}
