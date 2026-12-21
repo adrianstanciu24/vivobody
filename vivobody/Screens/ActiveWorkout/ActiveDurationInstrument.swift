@@ -11,6 +11,7 @@ import VivoKit
 
 struct ActiveDurationInstrument: View {
     let input: ActiveDurationInstrumentInput
+    let stepMenu: ActiveStepMenu?
     @Binding var weight: Double
     @Binding var duration: Double
     let onScrubEnded: () -> Void
@@ -41,6 +42,7 @@ struct ActiveDurationInstrument: View {
                 onScrubEnded: onScrubEnded
             )
 
+            stepMenu
             loadControl
         }
     }

@@ -303,11 +303,21 @@ enum ThermalSculpture {
         heat *= lit;
         heat.g *= 1.0 + 1.4 * (1.0 - lit);
     }
-    float energy = (0.07 + 5.9 * fiber * fiber) * (0.67 + 0.63 * key) + 2.5 * edge;
-    float3 fire = heat * energy;
-    fire.g *= 0.46 + 0.36 * energy;
-    fire.b *= 0.43 + 0.54 * energy;
-    float3 reflection = mix(silver * satin, silver * float3(2.8, 1.3, 0.44), heat.r);
+    // Roll off bright strands before tinting so the red channel doesn't
+    // clip across the whole muscle and leave only yellow detail.
+    float energy = (0.045 + 3.8 * fiber * fiber * fiber) * (0.68 + 0.92 * key);
+    float peak = max(energy - 0.72, 0.0);
+    float strand = min(energy, 0.72) + peak / (1.0 + peak);
+    float3 fire = heat * strand;
+    fire.g *= 0.54 + 0.36 * strand;
+    fire.b *= 0.65 + 0.62 * strand;
+
+    // Reserve the hottest light for the shoulder of the form, following
+    // the weave even where the surface turns away from the camera.
+    float grazingLight = edge * (0.28 + 1.45 * key) + 0.55 * canopy + 0.42 * blade;
+    float glint = grazingLight * (0.25 + 1.65 * fiber * fiber);
+    fire += heat.r * glint * float3(1.0, 0.52, 0.16);
+    float3 reflection = mix(silver * satin, silver * float3(1.9, 1.15, 0.54), sqrt(heat.r));
     float3 outline = float3(0.84, 0.91, 1.0) * (0.38 * rim + 0.026 * crown);
     float3 silhouette = outline + 0.06 * graphite + 0.018 * silver;
     float3 finish = graphite + reflection;

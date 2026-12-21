@@ -14,12 +14,12 @@ Scenario files: 232.
 |---|---|---|
 | [active-ab-wheel-no-load](active-ab-wheel-no-load.json) | today | `--ui-test-active-ab-wheel` |
 | [active-autosave-failure-alert](active-autosave-failure-alert.json) | today | `--ui-test-scheduled-template --ui-test-fail-workout-autosave` |
-| [active-assistance](active-assistance.json) | today | `--ui-test-active-assistance` |
+| [active-assistance](active-assistance.json) (assisted reps and one-tap set count) | today | `--ui-test-active-assistance` |
 | [active-completion-restoration](active-completion-restoration.json) | today | `--ui-test-completion-restoration -settings.weightUnit lb` |
-| [active-duration](active-duration.json) | today | `--ui-test-active-bodyweight-duration` |
+| [active-duration](active-duration.json) (inline time increment) | today | `--ui-test-active-bodyweight-duration` |
 | [active-finished-ledger-accessibility](active-finished-ledger-accessibility.json) | today | `--ui-test-active-finished-all --static-body -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL` |
 | [active-finished-ledger-timed](active-finished-ledger-timed.json) | today | `--ui-test-active-finished-hold --static-body -settings.weightUnit lb` |
-| [active-finished-ledger](active-finished-ledger.json) | today | `--ui-test-active-finished --static-body -settings.weightUnit lb` |
+| [active-finished-ledger](active-finished-ledger.json) (ledger and inline weight increment) | today | `--ui-test-active-finished --static-body -settings.weightUnit lb` |
 | [active-no-load](active-no-load.json) | today | `--ui-test-active-no-load` |
 | [active-remove-exercise](active-remove-exercise.json) | today | `--ui-test-superset --static-body` |
 | [active-resistance](active-resistance.json) | today | `--ui-test-active-band` |

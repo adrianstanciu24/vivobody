@@ -72,7 +72,7 @@ struct ActiveExerciseCard: View {
         Group {
             if let lanes {
                 splitContent(lanes)
-            } else if dynamicTypeSize.isAccessibilitySize || dynamicTypeSize >= .xxLarge || (pageHeight > 0 && pageHeight < 510) {
+            } else if dynamicTypeSize.isAccessibilitySize || dynamicTypeSize >= .xxLarge || (pageHeight > 0 && pageHeight < 510 + stepMenuHeight) {
                 VStack(spacing: Space.sm) {
                     ScrollView(.vertical, showsIndicators: false) {
                         cardContent(expandsVertically: false)
@@ -166,11 +166,17 @@ struct ActiveExerciseCard: View {
         )
     }
 
+    private var stepMenuHeight: CGFloat {
+        guard exercise.trackingMode == .duration || exercise.tracksResistance,
+              session.activeSet(for: exercise) != nil else { return 0 }
+        return Space.tapMin + Space.sm
+    }
+
     /// The lanes and the scrolling accessibility column have room to spare;
     /// only the fixed phone column packs tighter on a short page.
     var density: ActiveExerciseCardDensity {
         guard lanes == nil, !dynamicTypeSize.isAccessibilitySize else { return .regular }
-        return ActiveExerciseCardDensity(pageHeight: pageHeight)
+        return ActiveExerciseCardDensity(pageHeight: max(0, pageHeight - stepMenuHeight))
     }
 
     // MARK: - Scrub increments
@@ -270,7 +276,7 @@ struct ActiveExerciseCard: View {
     /// Remove a still-pending set (the count went too high). Never
     /// drops the last remaining set — an exercise needs at least one.
     func removeSet(_ set: WorkoutSet) {
-        guard exercise.sets.count > 1,
+        guard !set.isCompleted, exercise.sets.count > 1,
               let idx = exercise.sets.firstIndex(where: { $0.id == set.id })
         else { return }
         withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85)) {

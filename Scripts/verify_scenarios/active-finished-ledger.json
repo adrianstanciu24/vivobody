@@ -147,11 +147,6 @@
     },
     {
       "tap": {
-        "identifier": "activeSetOptionsButton"
-      }
-    },
-    {
-      "tap": {
         "label": "Weight increment",
         "role": "AXPopUpButton"
       }
@@ -167,6 +162,8 @@
         "value": "1 lb"
       }
     },
+    { "tap": { "identifier": "activeSetOptionsButton" } },
+    { "wait": { "label": "Weight increment", "value": "1 lb" } },
     {
       "wait": {
         "label": "Sets",
@@ -181,6 +178,7 @@
     }
   ],
   "required": [
+    { "label": "Weight increment", "value": "1 lb" },
     {
       "label": "Barbell Bent-Over Row",
       "role": "AXHeading"

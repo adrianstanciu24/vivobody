@@ -57,6 +57,11 @@ Today capture as proof of an unrelated feature change.
 When adding or changing a scenario, update its row in `index.md`. Update this
 curated map when the recommended starting flow or evidence changes.
 
+For one-tap set count changes and the single-set lower bound, run
+[active-assistance](active-assistance.json). Use [active-duration](active-duration.json)
+and [active-finished-ledger](active-finished-ledger.json) to change time and weight
+increments directly and confirm the same values appear in set options.
+
 ## Runtime log assertions
 
 Scenarios may also declare `requiredLogs` and `forbiddenLogs` as arrays of

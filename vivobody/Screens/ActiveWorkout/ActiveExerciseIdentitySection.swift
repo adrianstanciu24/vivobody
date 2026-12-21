@@ -19,7 +19,7 @@ struct ActiveSetIndicatorActions {
 struct ActiveExerciseConfigurationActions {
     let addSet: () -> Void
     let removeSet: (UUID) -> Void
-    let selectStep: (Double) -> Void
+    let selectStep: @MainActor @Sendable (Double) -> Void
 }
 
 struct ActiveExerciseNameSection<MenuContent: View>: View {
@@ -74,9 +74,9 @@ struct ActiveExerciseNameSection<MenuContent: View>: View {
     }
 }
 
-struct ActiveSetStatusSection<Settings: View>: View {
+struct ActiveSetStatusSection: View {
     let compact: Bool
-    @ViewBuilder let settings: () -> Settings
+    let settings: ActiveExerciseConfigurationSection
     let input: ActiveExerciseIdentityInput
     let actions: ActiveSetIndicatorActions
 
@@ -86,46 +86,19 @@ struct ActiveSetStatusSection<Settings: View>: View {
     @State private var showingSettings = false
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize || !compact
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
-            : AnyLayout(HStackLayout(spacing: Space.sm))
-        layout {
+        VStack(alignment: .leading, spacing: compact ? 0 : Space.xs) {
             if let current = input.sets.first(where: { $0.status == .current }) {
                 let label = "Set \(current.number) of \(input.sets.count)"
                 if compact {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        HStack(spacing: Space.sm) {
-                            Text(String(format: "SET %02d / %02d", current.number, input.sets.count))
-                                .font(.system(.subheadline, design: .monospaced, weight: .bold))
-                            Image(systemName: "chevron.down")
-                                .font(.caption.bold())
+                    let layout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+                        : AnyLayout(HStackLayout(spacing: Space.sm))
+                    layout {
+                        optionsButton(number: current.number, label: label)
+                        if !dynamicTypeSize.isAccessibilitySize {
+                            Spacer(minLength: 0)
                         }
-                        .foregroundStyle(Ink.primary)
-                        .frame(minHeight: Space.tapMin)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .accessibilityLabel(label)
-                    .accessibilityHint("Manage sets and increments")
-                    .accessibilityIdentifier("activeSetOptionsButton")
-                    .popover(isPresented: $showingSettings) {
-                        VStack(alignment: .leading, spacing: Space.md) {
-                            HStack {
-                                Text("Set options").font(Typography.headline)
-                                Spacer()
-                                Button("Done") { showingSettings = false }
-                                    .frame(minHeight: Space.tapMin)
-                            }
-                            if let last = input.sets.last(where: { $0.status == .completed })?.completedValue {
-                                Text("Last \(last)").foregroundStyle(Ink.secondary)
-                            }
-                            settings()
-                        }
-                        .padding(Space.lg)
-                        .presentationCompactAdaptation(.popover)
+                        settings.quickSetControls
                     }
                 } else {
                     Text(label.uppercased())
@@ -134,6 +107,43 @@ struct ActiveSetStatusSection<Settings: View>: View {
                 }
             }
             timeline
+        }
+    }
+
+    private func optionsButton(number: Int, label: String) -> some View {
+        Button {
+            showingSettings = true
+        } label: {
+            HStack(spacing: Space.sm) {
+                Text(String(format: "SET %02d / %02d", number, input.sets.count))
+                    .font(.system(.subheadline, design: .monospaced, weight: .bold))
+                Image(systemName: "chevron.down")
+                    .font(.caption.bold())
+            }
+            .foregroundStyle(Ink.primary)
+            .frame(minHeight: Space.tapMin)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityLabel(label)
+        .accessibilityHint("Manage sets and increments")
+        .accessibilityIdentifier("activeSetOptionsButton")
+        .popover(isPresented: $showingSettings) {
+            VStack(alignment: .leading, spacing: Space.md) {
+                HStack {
+                    Text("Set options").font(Typography.headline)
+                    Spacer()
+                    Button("Done") { showingSettings = false }
+                        .frame(minHeight: Space.tapMin)
+                }
+                if let last = input.sets.last(where: { $0.status == .completed })?.completedValue {
+                    Text("Last \(last)").foregroundStyle(Ink.secondary)
+                }
+                settings
+            }
+            .padding(Space.lg)
+            .presentationCompactAdaptation(.popover)
         }
     }
 
@@ -252,9 +262,22 @@ struct ActiveExerciseConfigurationSection: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 Spacer(minLength: 0)
             }
-            if let increment = input.stepIncrement {
-                stepButton(increment)
-            }
+            stepMenu
+        }
+    }
+
+    var stepMenu: ActiveStepMenu? {
+        input.stepIncrement.map { ActiveStepMenu(increment: $0, select: actions.selectStep) }
+    }
+
+    var quickSetControls: some View {
+        HStack(spacing: Space.sm) {
+            setCountButton("minus", action: removeSetAction)
+                .background(Ink.primary.opacity(0.10), in: Circle())
+                .accessibilityLabel("Remove set")
+            setCountButton("plus", action: actions.addSet)
+                .background(Ink.primary.opacity(0.10), in: Circle())
+                .accessibilityLabel("Add set")
         }
     }
 
@@ -305,7 +328,7 @@ struct ActiveExerciseConfigurationSection: View {
             Image(systemName: systemImage)
                 .font(Typography.sectionLabel)
                 .foregroundStyle(action == nil ? Ink.quaternary : Ink.secondary)
-                .frame(width: 44, height: 44)
+                .frame(width: Space.tapMin, height: Space.tapMin)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -317,12 +340,16 @@ struct ActiveExerciseConfigurationSection: View {
         let removeSet = actions.removeSet
         return { removeSet(setID) }
     }
+}
 
-    private func stepButton(_ increment: ActiveStepIncrementInput) -> some View {
-        let setStepperWidth = (Space.tapMin * 2) + 22
+struct ActiveStepMenu: View {
+    let increment: ActiveStepIncrementInput
+    let select: @MainActor @Sendable (Double) -> Void
+
+    var body: some View {
         let selection = Binding(
             get: { increment.selected },
-            set: { actions.selectStep($0) }
+            set: select
         )
         return Menu {
             Picker(increment.accessibilityLabel, selection: selection) {
@@ -333,13 +360,18 @@ struct ActiveExerciseConfigurationSection: View {
             .pickerStyle(.inline)
         } label: {
             HStack(spacing: Space.sm) {
-                Text("Step").instrumentCaption()
+                Text("Step").foregroundStyle(Ink.secondary)
+                Text("·").foregroundStyle(Ink.secondary).accessibilityHidden(true)
                 Text(increment.label)
                     .font(.system(.footnote, design: .monospaced, weight: .medium))
                 Image(systemName: "chevron.down").font(.caption)
             }
+            .font(.footnote.weight(.medium))
             .foregroundStyle(Ink.primary)
-            .frame(minWidth: setStepperWidth, minHeight: Space.tapMin)
+            .padding(.horizontal, Space.md)
+            .padding(.vertical, Space.sm)
+            .background(Ink.primary.opacity(0.10), in: Capsule())
+            .frame(minHeight: Space.tapMin)
             .contentShape(Rectangle())
         }
         .menuStyle(.button)

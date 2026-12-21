@@ -25,9 +25,20 @@
         "identifier": "assistanceDirectionHint",
         "label": "Less assistance = harder"
       }
-    }
+    },
+    { "wait": { "identifier": "activeSetOptionsButton", "label": "Set 1 of 3" } },
+    { "tap": { "label": "Remove set", "role": "AXButton" } },
+    { "wait": { "identifier": "activeSetOptionsButton", "label": "Set 1 of 2" } },
+    { "tap": { "label": "Remove set", "role": "AXButton" } },
+    { "wait": { "identifier": "activeSetOptionsButton", "label": "Set 1 of 1" } },
+    { "wait": { "label": "Remove set", "role": "AXButton", "enabled": false } },
+    { "tap": { "label": "Add set", "role": "AXButton" } },
+    { "wait": { "identifier": "activeSetOptionsButton", "label": "Set 1 of 2" } },
+    { "tap": { "label": "Add set", "role": "AXButton" } }
   ],
   "required": [
+    { "identifier": "activeSetOptionsButton", "label": "Set 1 of 3" },
+    { "label": "Remove set", "role": "AXButton", "enabled": true },
     {
       "label": "Machine-Assisted Pull-Up"
     },

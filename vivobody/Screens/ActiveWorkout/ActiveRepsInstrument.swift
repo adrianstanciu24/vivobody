@@ -12,6 +12,7 @@ import VivoKit
 
 struct ActiveRepsInstrument: View {
     let input: ActiveRepsInstrumentInput
+    let stepMenu: ActiveStepMenu?
     @Binding var weight: Double
     @Binding var reps: Double
     let onScrubEnded: () -> Void
@@ -60,6 +61,7 @@ struct ActiveRepsInstrument: View {
                     onScrubEnded: onScrubEnded
                 )
             }
+            stepMenu
             ActiveAssistanceDirectionHint(instrument: input.instrument)
 
             repsRow
@@ -104,6 +106,7 @@ struct ActiveRepsInstrument: View {
                 )
             }
 
+            stepMenu
             repsRow
         }
     }

@@ -29,7 +29,7 @@ extension ActiveExerciseCard {
     var setPips: some View {
         ActiveSetStatusSection(
             compact: lanes == nil,
-            settings: { configurationSection },
+            settings: configurationSection,
             input: cardInput.identity,
             actions: ActiveSetIndicatorActions(
                 tapCompleted: { id in
@@ -91,7 +91,7 @@ extension ActiveExerciseCard {
         .padding(.top, Space.sm)
     }
 
-    var configurationSection: some View {
+    var configurationSection: ActiveExerciseConfigurationSection {
         ActiveExerciseConfigurationSection(
             input: cardInput.configuration,
             actions: ActiveExerciseConfigurationActions(
@@ -113,6 +113,7 @@ extension ActiveExerciseCard {
 
     @ViewBuilder
     var metricInstrument: some View {
+        let stepMenu = lanes == nil ? configurationSection.stepMenu : nil
         switch cardInput.metric {
         case .empty:
             ActiveExerciseEmptyInstrument()
@@ -122,6 +123,7 @@ extension ActiveExerciseCard {
         case let .reps(input):
             ActiveRepsInstrument(
                 input: input,
+                stepMenu: stepMenu,
                 weight: weightDisplayBinding,
                 reps: repsBinding,
                 onScrubEnded: activeScrubDidEnd,
@@ -130,6 +132,7 @@ extension ActiveExerciseCard {
         case let .duration(input):
             ActiveDurationInstrument(
                 input: input,
+                stepMenu: stepMenu,
                 weight: weightDisplayBinding,
                 duration: durationBinding,
                 onScrubEnded: activeScrubDidEnd,
