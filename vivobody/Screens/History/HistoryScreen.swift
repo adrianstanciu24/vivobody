@@ -36,13 +36,14 @@ struct HistoryContent: View {
     var appState: AppState
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.catalogReady) private var catalogReady
+    @Environment(\.catalogReady) var catalogReady
 
     @State private var olderSessions: [WorkoutSession] = []
     @State private var reachedArchiveEnd = false
     @State private var isLoadingPage = false
     @State private var selectedSessionID: UUID?
     @State private var isStartRequested = false
+    @State var showsManualLog = false
     @State private var pendingDeletion: HistoryDeletionRequest?
     @State private var saveError: SaveErrorBox?
 
@@ -109,6 +110,10 @@ struct HistoryContent: View {
             .screenBackground()
             .navigationTitle("History")
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showsManualLog) {
+                HistoryWorkoutSheet(controller: appState.workout, day: selectedDay ?? browsedMonth ?? .now,
+                                    onSaved: showSavedWorkout)
+            }
             .toolbar(sessions.isEmpty || navigation.showsDetailBeside ? .visible : .hidden, for: .navigationBar)
         } detail: { id, navigation in
             sessionDetail(for: id, navigation: navigation)
@@ -174,6 +179,8 @@ struct HistoryContent: View {
                     requestDeletion(of: session, navigation: navigation, fromDetail: true)
                 },
                 onEdit: { appState.workout.beginEditing(session) },
+                timingController: appState.workout,
+                onTimingSaved: showSavedWorkout,
                 canEdit: catalogReady && appState.workout.canEditArchivedWorkout
             )
         } else if sessions.isEmpty {
@@ -187,6 +194,14 @@ struct HistoryContent: View {
         } else {
             Color.clear.screenBackground()
         }
+    }
+
+    private func showSavedWorkout(_ session: WorkoutSession) {
+        olderSessions.removeAll()
+        reachedArchiveEnd = false
+        selectedDay = nil
+        browsedMonth = calendar.isDate(session.date, equalTo: today, toGranularity: .month) ? nil : session.date
+        selectedSessionID = session.id
     }
 
     /// The start flow opens only while the archive is empty, so nothing

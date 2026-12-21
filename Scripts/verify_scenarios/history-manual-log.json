@@ -1,0 +1,26 @@
+{
+  "name": "history-manual-log",
+  "launch": { "reset": true, "tab": "history", "arguments": ["--static-body"] },
+  "steps": [
+    { "tap": { "identifier": "historyLogWorkout", "enabled": true } },
+    { "wait": { "identifier": "historySaveWorkout", "enabled": false } },
+    { "tap": { "identifier": "manualAddExercise" } },
+    { "scrollTo": { "selector": { "labelContains": "Barbell Bench Press" }, "direction": "up" } },
+    { "tap": { "labelContains": "Barbell Bench Press", "role": "AXButton" } },
+    { "tap": { "identifier": "manualWorkoutSet" } },
+    { "wait": { "label": "Reps left in the tank", "value": "-1" } },
+    { "tapIn": { "selector": { "label": "Reps left in the tank" }, "xFraction": 0.417, "yFraction": 0.74 } },
+    { "wait": { "label": "Reps left in the tank", "value": "2" } },
+    { "tap": { "identifier": "editSetDoneButton" } },
+    { "wait": { "identifier": "manualWorkoutSet", "labelContains": "RIR 2" } },
+    { "tap": { "label": "Add set" } },
+    { "assert": { "required": [{ "identifier": "manualWorkoutSet", "labelContains": "Set 2" }],
+                  "forbidden": [{ "identifier": "manualWorkoutSet", "labelRegex": "Set 2.*RIR" }] } },
+    { "tap": { "identifier": "historySaveWorkout", "enabled": true } },
+    { "wait": { "identifierContains": "historySessionRow", "labelContains": "2 sets" } },
+    { "relaunch": { "reset": false, "tab": "history", "arguments": ["--static-body"] } }
+  ],
+  "required": [{ "identifierContains": "historySessionRow", "labelContains": "2 sets" }],
+  "forbidden": [{ "identifier": "activeWorkoutResumeBar" }],
+  "forbiddenLogs": ["event=storage.open outcome=fallback_memory"]
+}

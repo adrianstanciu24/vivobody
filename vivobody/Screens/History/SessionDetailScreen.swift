@@ -12,6 +12,9 @@ struct SessionDetailScreen: View {
     /// Opens this workout in the workout screen. Without it the screen
     /// offers no edit.
     var onEdit: (() -> Void)? = nil
+    var timingController: WorkoutSessionController?
+    var onTimingSaved: ((WorkoutSession) -> Void)?
+    @State private var showsTiming = false
     /// False while another workout is in progress, which keeps the edit
     /// action visible but unavailable.
     var canEdit: Bool = true
@@ -167,6 +170,10 @@ struct SessionDetailScreen: View {
                 .disabled(!canEdit)
             }
             if let onDelete {
+                if timingController != nil {
+                    Button("Edit date and duration", systemImage: "clock") { showsTiming = true }
+                        .disabled(!canEdit)
+                }
                 Button(role: .destructive, action: onDelete) {
                     Label("Delete workout", systemImage: "trash")
                 }
@@ -175,6 +182,12 @@ struct SessionDetailScreen: View {
             Label("Workout options", systemImage: "ellipsis")
         }
         .accessibilityIdentifier("sessionDetailOptions")
+        .sheet(isPresented: $showsTiming) {
+            if let timingController, let onTimingSaved {
+                HistoryWorkoutSheet(controller: timingController, day: session.date, session: session,
+                                    onSaved: onTimingSaved)
+            }
+        }
     }
 
     private func loadComparison(

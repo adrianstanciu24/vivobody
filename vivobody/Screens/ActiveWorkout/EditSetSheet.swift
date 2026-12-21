@@ -160,11 +160,9 @@ struct EditSetSheet: View {
     /// can tell a real reading apart from the default-2 placeholder.
     private var rirBinding: Binding<Int?> {
         Binding(
-            get: { set.rirLogged ? set.repsInReserve : nil },
+            get: { set.rating },
             set: {
-                guard let rir = $0 else { return }
-                set.repsInReserve = rir
-                set.rirLogged = true
+                set.rating = $0
                 saveImmediately()
             }
         )

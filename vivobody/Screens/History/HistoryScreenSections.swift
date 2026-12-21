@@ -23,11 +23,13 @@ extension HistoryContent {
                 CloudRestoreStatus(phase: restore)
             }
         } else {
-            ContentUnavailableView(
-                "No workouts yet",
-                systemImage: "figure.strengthtraining.traditional",
-                description: Text("Finish your first workout and it lands here.")
-            )
+            ContentUnavailableView {
+                Label("No workouts yet", systemImage: "figure.strengthtraining.traditional")
+            } description: {
+                Text("Finish your first workout or log one you’ve already done.")
+            } actions: {
+                logWorkoutButton
+            }
         }
     }
 
@@ -66,8 +68,10 @@ extension HistoryContent {
                         besideDetail: navigation.showsDetailBeside
                     )
                     .padding(.horizontal, Space.gutter)
+                    logWorkoutButton
+                        .padding(.horizontal, Space.gutter)
+                        .padding(.vertical, Space.md)
                     logHeader(count: visible.count)
-                        .padding(.top, navigation.showsDetailBeside ? 0 : Space.md)
                     if visible.isEmpty {
                         Text("No workouts this month")
                             .foregroundStyle(Ink.secondary)
@@ -123,28 +127,39 @@ extension HistoryContent {
             HStack {
                 heading(title, count: count)
                 Spacer()
-                logAccessory
+                showAllButton
             }
             VStack(alignment: .leading) {
                 heading(title, count: count)
-                logAccessory
+                showAllButton
             }
         }
         .frame(minHeight: 44)
         .padding(.horizontal, Space.gutter)
     }
 
+    private var logWorkoutButton: some View {
+        let enabled = catalogReady && appState.workout.canEditArchivedWorkout
+        return PrimaryActionButton(
+            instrument: true,
+            title: "Log workout",
+            icon: "plus",
+            accent: Ink.studio,
+            feedback: { Haptics.soft() }
+        ) {
+            showsManualLog = true
+        }
+        .accessibilityIdentifier("historyLogWorkout")
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+    }
+
     @ViewBuilder
-    private var logAccessory: some View {
+    private var showAllButton: some View {
         if selectedDay != nil {
             Button("Show all") { selectedDay = nil }
                 .frame(minHeight: 44)
                 .foregroundStyle(Tint.primaryText)
-        } else {
-            Text(month.start.formatted(.dateTime.month(.wide)).uppercased())
-                .font(.caption.monospaced())
-                .tracking(1)
-                .foregroundStyle(Ink.secondary)
         }
     }
 

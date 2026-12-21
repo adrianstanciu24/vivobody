@@ -82,7 +82,7 @@ struct ExercisePickerSheet: View {
                                     .tint(Ink.primary)
                             }
                         }
-                    case .addToTemplate, .compare, .routineInclude, .routineAvoid, .routineSwap:
+                    case .addToTemplate, .addToHistory, .compare, .routineInclude, .routineAvoid, .routineSwap:
                         catalogList(browser, actions: actions)
                             .background(Surface.background.ignoresSafeArea())
                             .toolbar { toolbarContent }

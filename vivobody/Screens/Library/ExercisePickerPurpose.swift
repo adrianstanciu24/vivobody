@@ -21,6 +21,7 @@ enum ExercisePickerPurpose: Equatable {
 
     /// Adds a row directly to the template draft before configuration.
     case addToTemplate
+    case addToHistory
 
     /// Selects a comparison target directly while hiding the anchor.
     case compare(anchorID: UUID, anchorName: String)
@@ -40,7 +41,7 @@ enum ExercisePickerPurpose: Equatable {
 
     var navigationTitle: String {
         switch self {
-        case .explore, .addToActiveWorkout, .addToTemplate: "Add Exercise"
+        case .explore, .addToActiveWorkout, .addToTemplate, .addToHistory: "Add Exercise"
         case .compare: "Compare With"
         case .routineInclude: "Include Exercise"
         case .routineAvoid: "Avoid Exercise"
@@ -61,7 +62,7 @@ enum ExercisePickerPurpose: Equatable {
     var rowAccessory: ExercisePickerRowAccessory {
         switch self {
         case .explore, .addToActiveWorkout: .disclosure
-        case .addToTemplate, .routineInclude, .routineAvoid: .add
+        case .addToTemplate, .addToHistory, .routineInclude, .routineAvoid: .add
         case .compare: .compare
         case .routineSwap: .swap
         }
@@ -71,6 +72,7 @@ enum ExercisePickerPurpose: Equatable {
         switch self {
         case .explore, .addToActiveWorkout: "Shows exercise details"
         case .addToTemplate: "Adds this exercise to your template"
+        case .addToHistory: "Adds this exercise to your workout"
         case let .compare(_, anchorName): "Compares this exercise with \(anchorName)"
         case .routineInclude: "Includes this exercise in the routine"
         case .routineAvoid: "Excludes this exercise from the routine"

@@ -146,8 +146,7 @@ extension ActiveExerciseCard {
         Binding(
             get: { session.displayedRIR(for: exercise) },
             set: {
-                guard let rir = $0 else { return }
-                session.updateActiveRIR(for: exercise, rir: rir)
+                session.updateActiveRIR(for: exercise, rir: $0)
                 saveActiveSessionChanges()
             }
         )

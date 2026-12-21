@@ -29,6 +29,11 @@
       }
     },
     { "wait": { "identifier": "activeSetOptionsButton", "label": "Set 1 of 3" } },
+    { "wait": { "label": "Reps left in the tank", "value": "-1" } },
+    { "tapIn": { "selector": { "label": "Reps left in the tank" }, "xFraction": 0.417, "yFraction": 0.74 } },
+    { "wait": { "label": "Reps left in the tank", "value": "2" } },
+    { "tapIn": { "selector": { "label": "Reps left in the tank" }, "xFraction": 0.417, "yFraction": 0.74 } },
+    { "wait": { "label": "Reps left in the tank", "value": "-1" } },
     { "tap": { "label": "Remove set", "role": "AXButton" } },
     { "wait": { "identifier": "activeSetOptionsButton", "label": "Set 1 of 2" } },
     { "tap": { "label": "Remove set", "role": "AXButton" } },

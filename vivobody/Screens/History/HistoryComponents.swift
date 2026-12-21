@@ -21,8 +21,18 @@ struct HistoryPrintBackground: View {
             ], startPoint: .top, endPoint: .bottom)
             EllipticalGradient(colors: [Color(red: 1, green: 0.77, blue: 0.10), .clear],
                                center: .top, endRadiusFraction: 0.74)
-            Image(uiImage: Self.grain).resizable(resizingMode: .tile).opacity(0.08)
+            PrintGrain()
         }
+    }
+}
+
+struct PrintGrain: View {
+    var body: some View {
+        Image(uiImage: Self.grain)
+            .resizable(resizingMode: .tile)
+            .opacity(0.08)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private static let grain = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { renderer in

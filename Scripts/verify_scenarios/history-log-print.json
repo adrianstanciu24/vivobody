@@ -1,0 +1,10 @@
+{
+  "name": "history-log-print",
+  "launch": { "reset": true, "tab": "history", "arguments": ["--static-body"] },
+  "steps": [{ "tap": { "identifier": "historyLogWorkout", "enabled": true } }],
+  "required": [
+    { "identifier": "historySaveWorkout", "enabled": false },
+    { "identifier": "manualAddExercise" },
+    { "label": "Duration in minutes", "value": "60" }
+  ]
+}

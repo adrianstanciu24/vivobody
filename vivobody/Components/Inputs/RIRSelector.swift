@@ -40,7 +40,7 @@ struct RIRSelector: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             if instrument {
-                Text("Reps left in the tank").font(.system(.callout, design: .rounded, weight: .semibold))
+                Text("Reps left in the tank · Optional").font(.system(.callout, design: .rounded, weight: .semibold))
                 scale
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
@@ -55,7 +55,12 @@ struct RIRSelector: View {
                 SegmentedPicker(
                     selection: $value,
                     options: options,
-                    feedback: { Self.effortFeedback(for: $0) },
+                    feedback: { option in
+                        if value == option {
+                            value = nil
+                        }
+                        Self.effortFeedback(for: option)
+                    },
                     feedbackOnReselection: true,
                     label: { Self.displayLabel($0) }
                 )
@@ -73,7 +78,7 @@ struct RIRSelector: View {
                 Text("Reps left in the tank")
             }
             .accessibilityValue(accessibilityValue)
-            .accessibilityHint("Swipe up or down to change")
+            .accessibilityHint("Optional. Swipe down past zero to clear.")
         }
     }
 
@@ -81,7 +86,7 @@ struct RIRSelector: View {
         HStack(spacing: 0) {
             ForEach(options, id: \.self) { option in
                 Button {
-                    value = option
+                    value = value == option ? nil : option
                     Self.effortFeedback(for: option)
                 } label: {
                     Text(Self.displayLabel(option))
@@ -118,8 +123,11 @@ struct RIRSelector: View {
             set: { newValue in
                 guard newValue.isFinite else { return }
                 let next = min(5, Int(newValue.rounded()))
-                // A rating cannot be cleared, matching the pill.
-                guard next >= 0, next != value else { return }
+                if next < 0 {
+                    value = nil
+                    return
+                }
+                guard next != value else { return }
                 value = next
                 Self.effortFeedback(for: next)
             }

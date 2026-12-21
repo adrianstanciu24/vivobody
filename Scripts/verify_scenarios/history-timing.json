@@ -1,0 +1,16 @@
+{
+  "name": "history-timing",
+  "launch": { "reset": true, "tab": "history", "arguments": ["--seed-history", "--static-body", "-settings.weightUnit", "lb"] },
+  "steps": [
+    { "tap": { "identifierContains": "historySessionRow", "labelContains": "14880 pounds of volume" } },
+    { "tap": { "identifier": "sessionDetailOptions" } },
+    { "tap": { "label": "Edit date and duration" } },
+    { "tap": { "identifier": "durationMinutesStepper-Increment", "value": "45" } },
+    { "wait": { "label": "Duration in minutes", "value": "46" } },
+    { "tap": { "identifier": "historySaveWorkout", "enabled": true } },
+    { "wait": { "identifier": "sessionDetailOptions" } },
+    { "relaunch": { "reset": false, "tab": "history", "arguments": ["--static-body", "-settings.weightUnit", "lb"] } }
+  ],
+  "required": [{ "identifierContains": "historySessionRow", "labelContains": "46 min" }],
+  "forbiddenLogs": ["event=storage.open outcome=fallback_memory"]
+}

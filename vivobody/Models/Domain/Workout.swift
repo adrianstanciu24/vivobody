@@ -327,6 +327,16 @@ final class WorkoutSet: Identifiable {
 }
 
 extension WorkoutSet {
+    var rating: Int? {
+        get { rirLogged ? repsInReserve : nil }
+        set {
+            if let newValue {
+                repsInReserve = newValue
+            }
+            rirLogged = newValue != nil
+        }
+    }
+
     /// True when both sets were spawned from the same planned
     /// prescription. Zero-valued plans (ad-hoc sets, pre-snapshot
     /// data) compare equal to each other, which is the desired
