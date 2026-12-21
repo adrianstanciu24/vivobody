@@ -1,0 +1,12 @@
+{
+  "name": "settings-export-empty",
+  "launch": { "reset": true, "tab": "me", "arguments": ["--static-body"] },
+  "steps": [
+    { "tap": { "label": "Settings", "role": "AXButton" } },
+    { "scrollTo": { "selector": { "identifier": "exportWorkoutHistory" }, "direction": "up" } },
+    { "tap": { "identifier": "exportWorkoutHistory" } },
+    { "wait": { "labelContains": "at least one completed set" } },
+    { "tap": { "label": "OK", "role": "AXButton" } }
+  ],
+  "required": [{ "label": "Your Data" }, { "identifier": "exportWorkoutHistory", "enabled": true }]
+}

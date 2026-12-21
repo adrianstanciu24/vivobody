@@ -31,6 +31,34 @@ enum PreferenceCloudSync {
     private static var pendingPush: Task<Void, Never>?
     private static var onRemoteChange: (@MainActor () -> Void)?
 
+    static func resetPreferences() {
+        pendingPush?.cancel()
+        let defaults = UserDefaults.standard
+        let cloud = observers.isEmpty ? nil : NSUbiquitousKeyValueStore.default
+        var keys = Set(defaults.dictionaryRepresentation().keys)
+        if let cloud {
+            keys.formUnion(cloud.dictionaryRepresentation.keys)
+        }
+        for key in keys where syncedKeyPrefixes.contains(where: { key.hasPrefix($0) }) {
+            defaults.removeObject(forKey: key)
+            cloud?.removeObject(forKey: key)
+        }
+        defaults.set(SettingsDefaults.hapticsEnabled, forKey: SettingsKey.hapticsEnabled)
+        defaults.set(SettingsDefaults.restTimerSoundEnabled, forKey: SettingsKey.restTimerSoundEnabled)
+        defaults.set(SettingsDefaults.defaultRestSeconds, forKey: SettingsKey.defaultRestSeconds)
+        defaults.set(SettingsDefaults.weightUnit, forKey: SettingsKey.weightUnit)
+        defaults.set(SettingsDefaults.bodyDriftSpeed, forKey: SettingsKey.bodyDriftSpeed)
+        for key in [SettingsKey.restNotificationsEnabled, SettingsKey.hasSeenRestNotificationPrimer,
+                    SettingsKey.hasScrubbedNumber, SettingsKey.spotlightReindexFingerprint]
+        {
+            defaults.removeObject(forKey: key)
+        }
+        if let cloud {
+            pushLocalValues()
+            cloud.synchronize()
+        }
+    }
+
     /// Cloud values win at launch: the key-value store's local cache already
     /// holds this device's earlier changes, so anything newer in it came from
     /// another device. Keys iCloud lacks are then uploaded.
@@ -66,17 +94,21 @@ enum PreferenceCloudSync {
         syncedKeys.contains(key) || syncedKeyPrefixes.contains { key.hasPrefix($0) }
     }
 
-    /// Removals never propagate in either direction. A fresh install has no
-    /// local values, and mirroring that absence would erase the user's
-    /// settings everywhere.
+    /// Only explicit remote deletions of per-exercise steps propagate.
+    /// A fresh install's missing local keys never erase another device's choices.
     private static func applyCloudValues(for keys: [String]) {
         let cloud = NSUbiquitousKeyValueStore.default
         let defaults = UserDefaults.standard
         var changedKeys: Set<String> = []
         for key in keys where isSynced(key) {
-            guard let value = cloud.object(forKey: key),
-                  !isEqual(defaults.object(forKey: key), value)
-            else { continue }
+            guard let value = cloud.object(forKey: key) else {
+                if syncedKeyPrefixes.contains(where: { key.hasPrefix($0) }) {
+                    defaults.removeObject(forKey: key)
+                    changedKeys.insert(key)
+                }
+                continue
+            }
+            guard !isEqual(defaults.object(forKey: key), value) else { continue }
             defaults.set(value, forKey: key)
             changedKeys.insert(key)
         }

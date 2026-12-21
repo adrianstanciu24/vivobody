@@ -106,6 +106,10 @@ nonisolated enum SettingsDefaults {
 /// Typed reads and writes for the keys above, so call sites outside
 /// @AppStorage share one decoding and one default per preference.
 nonisolated extension UserDefaults {
+    func resetOnboarding() {
+        set(false, forKey: SettingsKey.onboardingCompleted)
+    }
+
     var hapticsEnabled: Bool {
         object(forKey: SettingsKey.hapticsEnabled) as? Bool ?? SettingsDefaults.hapticsEnabled
     }

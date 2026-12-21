@@ -1,0 +1,22 @@
+{
+  "name": "settings-reset",
+  "launch": { "reset": true, "tab": "me", "arguments": ["--seed-history", "--seed-templates", "--static-body"] },
+  "steps": [
+    { "tap": { "label": "Settings", "role": "AXButton" } },
+    { "scrollTo": { "selector": { "identifier": "resetAllData" }, "direction": "up" } },
+    { "wait": { "labelContains": "iCloud sync, Off" } },
+    { "tap": { "identifier": "resetAllData", "enabled": true } },
+    { "tap": { "label": "Continue", "role": "AXButton" } },
+    { "tap": { "label": "Cancel", "role": "AXButton" } },
+    { "tap": { "identifier": "resetAllData" } },
+    { "tap": { "label": "Continue", "role": "AXButton" } },
+    { "tap": { "label": "Delete all data", "role": "AXButton" } },
+    { "wait": { "identifier": "onboardingBodyWeightRow", "value": "Not added" } },
+    { "tap": { "identifier": "onboardingStartButton" } },
+    { "wait": { "identifier": "todayStartWorkoutButton", "label": "Start fresh workout" } },
+    { "tap": { "label": "History", "role": "AXRadioButton" } }
+  ],
+  "required": [{ "label": "No workouts yet" }, { "identifier": "historyLogWorkout" }],
+  "forbidden": [{ "identifierContains": "historySessionRow" }],
+  "forbiddenLogs": ["event=storage.open outcome=fallback_memory"]
+}

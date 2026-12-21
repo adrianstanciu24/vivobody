@@ -307,6 +307,19 @@ final class SessionAnalytics {
     /// Forces the next visible consumer to build a new generation even
     /// when an archived correction leaves count and completion time
     /// unchanged. Existing reports remain visible until replacement.
+    func clearArchive() {
+        invalidate()
+        coreFingerprint = nil
+        deepFingerprint = nil
+        let empty = AnalyticsAccumulator.replay(AnalyticsSnapshot(sessions: [AnalyticsSessionSnapshot]()))
+        coreReports = CoreReports.make(from: empty, now: Date())
+        widgetReports = Self.makeWidgetReports(core: coreReports)
+        deepReports = nil
+        insightsReports = nil
+        exerciseHistorySummaries = [:]
+        lastInstances = [:]
+    }
+
     func invalidate() {
         invalidationRevision &+= 1
         generation &+= 1

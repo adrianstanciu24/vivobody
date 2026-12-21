@@ -91,6 +91,9 @@ struct AppRoot: View {
     @State private var displayLayout: AppDisplayLayout = .compact
     @State private var hasHinge = false
     @State private var todayPath: [TodayScreen.Route] = []
+    #if DEBUG
+        @State private var appliedLaunchRoute = false
+    #endif
     @Namespace private var workoutTransition
     @Environment(\.modelContext) private var modelContext
 
@@ -114,6 +117,11 @@ struct AppRoot: View {
         .tint(Tint.primaryText)
         .environment(\.sessionAnalytics, appState.analytics)
         .environment(appState.cloudSync)
+        .onChange(of: onboardingCompleted) { _, completed in
+            if !completed {
+                todayPath.removeAll()
+            }
+        }
         // Attached above onboarding and catalog preparation so an action
         // delivered on a cold launch waits in the router instead of being lost.
         .modifier(ExternalActionHandlers(workout: appState.workout, router: router))
@@ -201,7 +209,10 @@ struct AppRoot: View {
         WidgetSnapshotWriter.removeRetiredKeys()
         #if DEBUG
             // Fixtures land in the store before the restore reads it.
-            applyDebugLaunchRoute()
+            if !appliedLaunchRoute {
+                appliedLaunchRoute = true
+                applyDebugLaunchRoute()
+            }
         #endif
         workout.connect(to: modelContext)
         router.attach()

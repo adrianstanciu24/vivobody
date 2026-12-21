@@ -50,6 +50,9 @@ enum CloudRestorePhase: Equatable {
 @Observable
 final class CloudSyncMonitor {
     private(set) var state: CloudSyncState = .checking
+    private(set) var lastUpload: Date?
+    private(set) var lastDownload: Date?
+    private(set) var failedTransfers: Set<String> = []
 
     /// Advances after another device's changes land in this store or in the
     /// synced preferences. Observers re-derive their data on each change.
@@ -108,10 +111,20 @@ final class CloudSyncMonitor {
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                self.resetTransferStatus()
                 Task { await self.refreshAccountStatus() }
             }
         })
         Task { await refreshAccountStatus() }
+    }
+
+    private func resetTransferStatus() {
+        lastUpload = nil
+        lastDownload = nil
+        failedTransfers.removeAll()
+        isQuotaExceeded = false
+        accountStatus = nil
+        state = .checking
     }
 
     func refreshAccountStatus() async {
@@ -144,6 +157,18 @@ final class CloudSyncMonitor {
             succeeded: outcome.succeeded,
             errorCode: outcome.errorCode
         )
+        if outcome.kind == "import" || outcome.kind == "export" {
+            if outcome.succeeded {
+                failedTransfers.remove(outcome.kind)
+                if outcome.kind == "export" {
+                    lastUpload = outcome.endDate
+                } else {
+                    lastDownload = outcome.endDate
+                }
+            } else {
+                failedTransfers.insert(outcome.kind)
+            }
+        }
         if outcome.isQuotaExceeded {
             isQuotaExceeded = true
         } else if outcome.kind == "export", outcome.succeeded {
@@ -276,7 +301,11 @@ final class CloudSyncMonitor {
 /// read on the posting queue because the event itself is not Sendable.
 private nonisolated struct CloudSyncEventOutcome: Sendable {
     let kind: String
-    let isFinished: Bool
+    let endDate: Date?
+    var isFinished: Bool {
+        endDate != nil
+    }
+
     let succeeded: Bool
     let errorCode: Int?
     let isQuotaExceeded: Bool
@@ -288,7 +317,7 @@ private nonisolated struct CloudSyncEventOutcome: Sendable {
         case .export: kind = "export"
         @unknown default: kind = "unknown"
         }
-        isFinished = event.endDate != nil
+        endDate = event.endDate
         succeeded = event.succeeded
         let error = event.error as NSError?
         errorCode = error?.code

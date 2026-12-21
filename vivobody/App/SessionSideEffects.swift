@@ -77,6 +77,12 @@ enum SessionSideEffects {
         RestNotificationController.scheduleIfResting(for: session)
     }
 
+    static func clearAfterReset() {
+        RestNotificationController.cancelPending()
+        WorkoutLiveActivityController.end(for: nil)
+        WidgetSnapshotWriter.clearAfterReset()
+    }
+
     static func handle(
         _ event: SessionEvent,
         session: WorkoutSession,

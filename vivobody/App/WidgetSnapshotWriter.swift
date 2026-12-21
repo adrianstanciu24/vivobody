@@ -47,6 +47,15 @@ enum WidgetSnapshotWriter {
         self.snapshotStore = snapshotStore
     }
 
+    static func clearAfterReset() {
+        pendingWriteAllTask?.cancel()
+        pendingWriteActiveTask?.cancel()
+        lastSnapshotFingerprint = nil
+        WidgetAppGroupStorage.removeSnapshots()
+        WidgetAppGroupStorage.setWeightUnit(.current)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     /// Mark full-widget inputs changed after their durable save, then
     /// coalesce a publish for that exact revision.
     static func writeAll(in context: ModelContext, reload: Bool = true) {

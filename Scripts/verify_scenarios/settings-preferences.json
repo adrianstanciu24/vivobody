@@ -365,14 +365,21 @@
     },
     {
       "wait": {
-        "label": "About",
+        "label": "Workout",
         "role": "AXHeading"
+      }
+    },
+    {
+      "scrollTo": {
+        "selector": { "label": "About", "role": "AXHeading" },
+        "direction": "up",
+        "maxSwipes": 5
       }
     }
   ],
   "required": [
     {
-      "label": "Workout",
+      "label": "Reset",
       "role": "AXHeading"
     },
     {

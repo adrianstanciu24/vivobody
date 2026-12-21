@@ -12,7 +12,6 @@ import VivoKit
 struct SettingsAboutSection: View {
     let onOpenPrivacyPolicy: () -> Void
     let onComposeSupportMail: () -> Void
-    let onRequestCatalogReset: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -22,14 +21,10 @@ struct SettingsAboutSection: View {
                 .accessibilityHint("Opens in this app")
             link("Contact support", action: onComposeSupportMail)
                 .accessibilityHint("Opens a new email")
-            Divider().padding(.vertical, Space.sm)
-            Button(role: .destructive, action: onRequestCatalogReset) {
-                Text("Reset exercise catalog")
-                    .foregroundStyle(Tint.danger)
-                    .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityHint("Asks before removing custom exercises and edits")
+            Text("VIVOBODY  \(SupportMail.appVersion)")
+                .font(.footnote.monospaced())
+                .foregroundStyle(Ink.secondary)
+                .padding(.top, Space.md)
         }
         .buttonStyle(.plain)
     }

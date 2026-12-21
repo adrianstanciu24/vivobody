@@ -1,0 +1,12 @@
+{
+  "name": "settings-export",
+  "launch": { "reset": true, "tab": "me", "arguments": ["--seed-history", "--static-body"] },
+  "steps": [
+    { "tap": { "label": "Settings", "role": "AXButton" } },
+    { "scrollTo": { "selector": { "identifier": "exportWorkoutHistory" }, "direction": "up" } },
+    { "wait": { "label": "Your Data" } },
+    { "tap": { "identifier": "exportWorkoutHistory" } }
+  ],
+  "required": [{ "label": "Save", "role": "AXButton" }],
+  "forbidden": [{ "label": "Couldn’t export workouts" }]
+}

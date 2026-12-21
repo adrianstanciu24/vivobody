@@ -1,0 +1,14 @@
+{
+  "name": "settings-reset-active",
+  "launch": { "reset": true, "tab": "me", "arguments": ["--ui-test-active-assistance", "--static-body"] },
+  "steps": [
+    { "tap": { "label": "Settings", "role": "AXButton" } },
+    { "scrollTo": { "selector": { "identifier": "resetAllData" }, "direction": "up" } },
+    { "swipe": { "direction": "up", "count": 1 } }
+  ],
+  "required": [
+    { "identifier": "resetAllData", "enabled": false },
+    { "labelContains": "Finish or discard the current workout" },
+    { "identifier": "activeWorkoutMiniBar" }
+  ]
+}

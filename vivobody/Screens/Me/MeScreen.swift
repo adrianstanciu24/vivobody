@@ -63,7 +63,7 @@ struct MeScreen: View {
 
     private var settings: some View {
         NavigationLink {
-            SettingsScreen()
+            SettingsScreen(appState: appState)
         } label: {
             Image(systemName: "gearshape")
                 .font(.title2)

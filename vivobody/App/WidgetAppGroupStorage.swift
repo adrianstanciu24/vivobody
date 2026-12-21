@@ -72,6 +72,16 @@ enum WidgetAppGroupStorage {
         }
     }
 
+    static func removeSnapshots() {
+        guard let defaults else { return }
+        for key in [WidgetShared.upNextSnapshotKey, WidgetShared.consistencySnapshotKey,
+                    WidgetShared.signatureSnapshotKey, WidgetShared.trainingLoadSnapshotKey,
+                    WidgetShared.activeWorkoutSnapshotKey]
+        {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
     static func setWeightUnit(_ unit: WeightUnit) {
         defaults?.set(unit.rawValue, forKey: WidgetShared.weightUnitKey)
     }

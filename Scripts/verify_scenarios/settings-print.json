@@ -1,0 +1,6 @@
+{
+  "name": "settings-print",
+  "launch": { "reset": true, "tab": "me", "arguments": ["--static-body"] },
+  "steps": [{ "tap": { "label": "Settings", "role": "AXButton" } }],
+  "required": [{ "label": "Settings", "role": "AXHeading" }, { "label": "Workout", "role": "AXHeading" }]
+}

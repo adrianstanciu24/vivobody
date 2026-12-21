@@ -14,6 +14,7 @@ import UIKit
 import VivoKit
 
 struct SettingsScreen: View {
+    let appState: AppState
     @Environment(\.modelContext) private var modelContext
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -49,27 +50,24 @@ struct SettingsScreen: View {
     private var content: some View {
         DashboardLanesReader { lanes in
             ScrollView {
+                SettingsPrintHeader(unit: weightUnit, rest: defaultRestSeconds)
                 VStack(spacing: Space.section) {
-                    SettingsSyncWarning(state: cloudSync?.state ?? .localOnly)
                     if let lanes {
                         HStack(alignment: .top, spacing: lanes.separation) {
                             workoutSection.frame(width: lanes.width(of: .leading))
-                            aboutSection.frame(width: lanes.width(of: .trailing))
+                            dataAndAbout.frame(width: lanes.width(of: .trailing))
                         }
                     } else {
                         workoutSection
-                        aboutSection
+                        dataAndAbout
                     }
-                    Text("VIVOBODY  \(SupportMail.appVersion)")
-                        .font(.footnote.monospaced())
-                        .foregroundStyle(Ink.tertiary)
                 }
                 .font(.body)
                 .foregroundStyle(Ink.primary)
-                .padding(.top, Space.md)
+                .padding(.horizontal, Space.gutter)
+                .padding(.top, Space.lg)
                 .padding(.bottom, Space.section)
             }
-            .contentMargins(.horizontal, Space.gutter, for: .scrollContent)
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
         }
@@ -87,19 +85,23 @@ struct SettingsScreen: View {
         )
     }
 
-    private var aboutSection: some View {
-        SettingsAboutSection(
-            onOpenPrivacyPolicy: { openURL(PublicLinks.privacyPolicy, prefersInApp: true) },
-            onComposeSupportMail: composeSupportMail,
-            onRequestCatalogReset: requestCatalogReset
-        )
+    private var dataAndAbout: some View {
+        VStack(alignment: .leading, spacing: Space.section) {
+            SettingsDataSection(unit: WeightUnit(rawValue: weightUnitRaw) ?? .lb)
+            SettingsResetSection(appState: appState, onRequestCatalogReset: requestCatalogReset)
+            SettingsAboutSection(
+                onOpenPrivacyPolicy: { openURL(PublicLinks.privacyPolicy, prefersInApp: true) },
+                onComposeSupportMail: composeSupportMail
+            )
+        }
     }
 
     var body: some View {
         content
             .screenBackground()
-            .navigationTitle("Settings")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .task {
                 await refreshRestNotificationAuthorization()
                 await cloudSync?.refreshAccountStatus()
@@ -282,7 +284,7 @@ struct SettingsScreen: View {
 
 #Preview {
     NavigationStack {
-        SettingsScreen()
+        SettingsScreen(appState: AppState())
     }
     .preferredColorScheme(.dark)
 }

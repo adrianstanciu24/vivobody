@@ -2,6 +2,8 @@
 //  SettingsPreferencesSection.swift
 //  vivobody
 //
+//  Shared print headings keep workout controls and data management visually distinct.
+//
 
 import SwiftUI
 import VivoKit
@@ -15,11 +17,16 @@ struct SettingsHeading: View {
     let title: String
 
     var body: some View {
-        HStack(spacing: Space.xs) {
-            Circle().frame(width: 8, height: 8)
-            Text(title.uppercased()).font(.subheadline.monospaced())
+        HStack(spacing: Space.md) {
+            Text(title.uppercased())
+                .font(.system(.title, design: .default, weight: .bold))
+                .tracking(-1.2)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+            Rectangle().fill(Ink.secondary.opacity(0.28)).frame(height: 1)
+            Rectangle().fill(Tint.primary).frame(width: 9, height: 9)
         }
-        .foregroundStyle(Tint.primaryText)
+        .foregroundStyle(Ink.studio)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isHeader)
