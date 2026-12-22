@@ -28,82 +28,61 @@ struct UpNextWidget: Widget {
         .configurationDisplayName("Up Next")
         .description("Today's scheduled workout or the next rest-day target.")
         .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
     }
 }
 
 struct UpNextWidgetView: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.showsWidgetContainerBackground) private var hasBackground
     let snapshot: UpNextSnapshot
 
-    var body: some View {
-        // Extra Large already needs the compact hierarchy in a small widget.
-        card(showDetails: dynamicTypeSize <= .large)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .widgetURL(URL(string: "vivobody://today"))
-            .widgetBackground(warmAccent: true)
+    private var printed: Bool {
+        mode == .fullColor && hasBackground
     }
 
-    private func card(showDetails: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if showDetails {
-                Text("Today")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
-            }
-            Spacer(minLength: Space.xs)
-            Text(title)
-                .font(showDetails ? .system(.title2, weight: .bold) : Typography.headline)
-                .fontWeight(.bold)
-                .foregroundStyle(Ink.primary)
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            WidgetCardHeader(title: "Up next", timeframe: "Today")
+            Text(title.uppercased())
+                .font(.system(size: 36, weight: .bold))
+                .tracking(-1.4)
                 .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Spacer(minLength: Space.xs)
+                .minimumScaleFactor(0.48)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .accessibilityLabel(title)
             if snapshot.kind == .scheduled {
-                scheduledFooter(showDetails: showDetails)
+                scheduledFooter
             } else {
                 Text(subtitle)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.secondary)
+                    .font(.caption.monospaced().bold())
                     .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .minimumScaleFactor(0.8)
             }
         }
-        .accessibilityElement(children: .contain)
+        .foregroundStyle(printed ? Color.black : .white)
+        .padding(15)
+        .widgetURL(URL(string: "vivobody://today"))
+        .widgetBackground(print: true)
     }
 
-    private func scheduledFooter(showDetails: Bool) -> some View {
-        HStack(alignment: .bottom, spacing: Space.sm) {
-            Group {
-                if showDetails {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                        Text(snapshot.totalSets, format: .number)
-                            .font(Typography.statValue)
-                            .fontWeight(.bold)
-                            .foregroundStyle(Tint.primaryText)
-                            .monospacedDigit()
-                            .widgetAccentable()
-                        Text(snapshot.totalSets == 1 ? "set" : "sets")
-                            .font(Typography.caption)
-                            .foregroundStyle(Ink.secondary)
-                    }
-                } else {
-                    Text(subtitle)
-                        .font(Typography.caption)
-                        .foregroundStyle(Tint.primaryText)
-                        .widgetAccentable()
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(snapshot.totalSets) planned \(snapshot.totalSets == 1 ? "set" : "sets")")
+    private var scheduledFooter: some View {
+        HStack(spacing: Space.xs) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(snapshot.totalSets, format: .number)
+                    .font(.system(size: 26, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                Text(snapshot.totalSets == 1 ? "set" : "sets").notation()
+            }.accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(snapshot.totalSets) planned \(snapshot.totalSets == 1 ? "set" : "sets")")
             Spacer(minLength: 0)
             Button(intent: StartTodaysWorkoutIntent()) {
                 Image(systemName: "arrow.up.right")
                     .font(Typography.headline)
-                    .foregroundStyle(Tint.onAccent)
+                    .foregroundStyle(printed ? Tint.primary : Color.white)
                     .frame(width: Space.tapMin, height: Space.tapMin)
-                    .background(Tint.primary, in: Circle())
+                    .background(printed ? Color.black : .white.opacity(0.2))
             }
             .buttonStyle(.plain)
             .widgetAccentable()

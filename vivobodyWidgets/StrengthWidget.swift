@@ -29,6 +29,7 @@ struct TrainingLoadWidget: Widget {
         .configurationDisplayName("Training Load")
         .description("Your rolling seven-day workload against your personal range.")
         .supportedFamilies([.systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
@@ -38,7 +39,8 @@ struct TrainingLoadWidgetView: View {
 
     var body: some View {
         large
-            .padding()
+            .foregroundStyle(Ink.primary)
+            .padding(18)
             .widgetURL(URL(string: "vivobody://insights"))
             .widgetBackground()
     }
@@ -53,6 +55,7 @@ struct TrainingLoadWidgetView: View {
                 currentReadout
                 chart
                     .frame(maxHeight: .infinity)
+                Rectangle().frame(height: 1)
                 contextFooter
             }
         }
@@ -66,42 +69,25 @@ struct TrainingLoadWidgetView: View {
     }
 
     private var currentReadout: some View {
-        HStack(alignment: .bottom, spacing: Space.lg) {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                    Text(formatMeasure(snapshot.currentLoad))
-                        .font(Typography.metricLg)
-                        .foregroundStyle(metricColor)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    if snapshot.measure == .volumeLoad {
-                        Text(WidgetFormat.volumeUnit)
-                            .font(Typography.metricUnit)
-                            .foregroundStyle(Ink.secondary)
-                    }
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                Text(formatMeasure(snapshot.currentLoad))
+                    .font(.system(size: 68, weight: .bold))
+                    .tracking(-2.5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.52)
+                if snapshot.measure == .volumeLoad {
+                    Text(WidgetFormat.volumeUnit).notation()
                 }
+            }
+            HStack(spacing: Space.sm) {
                 Text(metricLabel)
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
-                    .textCase(.uppercase)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-
-            Spacer(minLength: 0)
-
-            VStack(alignment: .leading, spacing: 1) {
+                Spacer(minLength: 0)
                 Text(verdictTitle)
-                    .font(Typography.title)
                     .foregroundStyle(verdictColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text("vs personal range")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
-                    .lineLimit(1)
+                    .widgetAccentable()
             }
+            .notation()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(currentAccessibilityLabel)
@@ -118,7 +104,7 @@ struct TrainingLoadWidgetView: View {
                         yStart: .value("Range lower", chartValue(lower)),
                         yEnd: .value("Range upper", chartValue(upper))
                     )
-                    .foregroundStyle(lineColor.opacity(0.14))
+                    .foregroundStyle(Ink.primary.opacity(0.18))
                 }
 
                 LineMark(
@@ -126,7 +112,7 @@ struct TrainingLoadWidgetView: View {
                     y: .value(chartValueLabel, chartValue(point.load))
                 )
                 .foregroundStyle(lineColor)
-                .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                .lineStyle(StrokeStyle(lineWidth: 2))
             }
 
             if let latest = snapshot.points.last {
@@ -135,14 +121,15 @@ struct TrainingLoadWidgetView: View {
                     y: .value("Latest load", chartValue(latest.load))
                 )
                 .foregroundStyle(verdictColor)
-                .symbolSize(46)
+                .symbol(.square)
+                .symbolSize(48)
             }
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine().foregroundStyle(Surface.edge)
-                AxisValueLabel(format: .dateTime.month(.abbreviated))
-                    .font(Typography.metricMicro)
+                AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                    .font(.system(size: 10, design: .monospaced))
                     .foregroundStyle(Ink.tertiary)
             }
         }
@@ -154,7 +141,7 @@ struct TrainingLoadWidgetView: View {
                         Text(formatChartValue(load))
                     }
                 }
-                .font(Typography.metricMicro)
+                .font(.system(size: 10, design: .monospaced))
                 .foregroundStyle(Ink.tertiary)
             }
         }
@@ -166,11 +153,11 @@ struct TrainingLoadWidgetView: View {
 
     private var rangeLegend: some View {
         HStack(spacing: Space.sm) {
-            RoundedRectangle(cornerRadius: Radius.pill)
-                .fill(lineColor.opacity(0.22))
+            Rectangle()
+                .fill(Ink.primary.opacity(0.18))
                 .frame(width: 28, height: 7)
             Text(rangeText)
-                .font(Typography.caption)
+                .notation()
                 .foregroundStyle(Ink.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -182,8 +169,8 @@ struct TrainingLoadWidgetView: View {
     @ViewBuilder
     private var contextFooter: some View {
         if snapshot.verdict == .insufficient {
-            Text("\(min(snapshot.observedBaselineDays, 28)) of 28 days logged · \(min(snapshot.activeBaselineWeeks, 3)) of 3 active weeks")
-                .font(Typography.caption)
+            Text("\(min(snapshot.observedBaselineDays, 28))/28 days · \(min(snapshot.activeBaselineWeeks, 3))/3 active weeks")
+                .notation()
                 .foregroundStyle(Ink.secondary)
                 .monospacedDigit()
                 .accessibilityLabel(
@@ -197,8 +184,11 @@ struct TrainingLoadWidgetView: View {
     private var baselineBuilding: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             Spacer(minLength: 0)
-            Text("Baseline building")
-                .font(Typography.title)
+            Text("BASELINE BUILDING")
+                .font(.system(size: 34, weight: .bold))
+                .tracking(-1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .foregroundStyle(Ink.primary)
             HStack(spacing: Space.sm) {
                 baselineProgress(
@@ -228,22 +218,22 @@ struct TrainingLoadWidgetView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text("\(min(value, target))/\(target)")
-                .font(Typography.statValueCompact)
+                .font(.system(size: 32, weight: .bold))
                 .foregroundStyle(Ink.primary)
                 .monospacedDigit()
             Text(label)
-                .font(Typography.caption)
+                .notation()
                 .foregroundStyle(Ink.tertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.md)
-        .background(Surface.cardTint, in: RoundedRectangle(cornerRadius: Radius.small))
+        .padding(.vertical, Space.sm)
+        .overlay(alignment: .top) { Rectangle().frame(height: 1) }
     }
 
     private var metricLabel: String {
         switch snapshot.measure {
         case .volumeLoad: "Volume load · 7 days"
-        case .hardSets: "Estimated hard sets · 7 days"
+        case .hardSets: "Est. hard sets · 7 days"
         }
     }
 
@@ -288,12 +278,8 @@ struct TrainingLoadWidgetView: View {
         snapshot.measure == .volumeLoad ? "Volume load" : "Estimated hard sets"
     }
 
-    private var metricColor: Color {
-        renderingMode == .vibrant ? .white : Tint.primaryText
-    }
-
     private var lineColor: Color {
-        renderingMode == .vibrant ? .white : Tint.primary
+        renderingMode == .fullColor ? Tint.primary : .white
     }
 
     private var verdictColor: Color {

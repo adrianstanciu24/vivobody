@@ -27,6 +27,7 @@ struct ConsistencyWidget: Widget {
         .configurationDisplayName("Consistency")
         .description("Your six-month training heatmap.")
         .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
     }
 }
 
@@ -34,37 +35,31 @@ struct ConsistencyWidgetView: View {
     let snapshot: ConsistencySnapshot
 
     var body: some View {
-        graph.padding()
-            .widgetURL(URL(string: "vivobody://insights/consistency"))
-            .widgetBackground()
-    }
-
-    private var graph: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            WidgetCardHeader(title: "Consistency", timeframe: "last 6 months", titleFont: Typography.headline)
-            WeeklyVolumeSparkline(values: snapshot.weeklyVolume, height: 24)
-            HStack(spacing: Space.md) {
-                ConsistencyHeatmapGrid(weeks: snapshot.weeks, cellSpacing: 3)
-                    .accessibilityLabel("Training heatmap, \(daysTrainedAccessibilityLabel) in the last six months")
-
-                Spacer(minLength: 0)
-
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(snapshot.daysTrained, format: .number)
-                        .font(Typography.metricLg)
-                        .fontWeight(.black)
-                        .foregroundStyle(Ink.primary)
-                        .monospacedDigit()
-                    Text(daysTrainedLabel)
-                        .font(Typography.caption)
-                        .foregroundStyle(Ink.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+        VStack(alignment: .leading, spacing: 7) {
+            WidgetCardHeader(title: "Consistency", timeframe: "Last 6 months")
+            HStack(spacing: Space.lg) {
+                VStack(spacing: Space.sm) {
+                    WeeklyVolumeSparkline(values: snapshot.weeklyVolume)
+                    ConsistencyHeatmapGrid(weeks: snapshot.weeks)
+                        .accessibilityLabel("Training heatmap, \(daysTrainedAccessibilityLabel) in the last six months")
                 }
-                .accessibilityHidden(true)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(snapshot.daysTrained, format: .number)
+                        .font(.system(size: 54, weight: .bold))
+                        .tracking(-2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.65)
+                    Text(daysTrainedLabel).notation()
+                    Spacer(minLength: 4)
+                    HeatmapLegend()
+                }
+                .fixedSize(horizontal: true, vertical: false)
             }
-            HeatmapLegend()
         }
+        .foregroundStyle(Ink.primary)
+        .padding(16)
+        .widgetURL(URL(string: "vivobody://insights/consistency"))
+        .widgetBackground()
     }
 
     private var daysTrainedLabel: String {

@@ -1,215 +1,116 @@
-//
-//  WidgetChrome.swift
-//  vivobodyWidgets
-//
-//  Shared view primitives for vivobody widgets: compact stat strips,
-//  heatmap cells, sparklines, and Liquid Glass wrappers. These keep
-//  the four widget surfaces visually aligned without importing app UI.
-//
-
 import Charts
 import SwiftUI
 import VivoKit
 import WidgetKit
 
-private struct WidgetBackgroundModifier: ViewModifier {
-    var warmAccent = false
-
-    @Environment(\.widgetRenderingMode) private var renderingMode
-
-    func body(content: Content) -> some View {
-        content
-            .environment(\.colorScheme, .dark)
+extension View {
+    func widgetBackground(print: Bool = false) -> some View {
+        environment(\.colorScheme, .dark)
             .containerBackground(for: .widget) {
-                Surface.background
-                    .overlay {
-                        if warmAccent, renderingMode == .fullColor {
-                            RadialGradient(
-                                colors: [Tint.primary.opacity(0.16), .clear],
-                                center: .topTrailing,
-                                startRadius: 0,
-                                endRadius: 220
-                            )
-                        }
-                    }
+                if print {
+                    HistoryPrintBackground()
+                } else {
+                    Surface.background
+                }
             }
     }
-}
 
-extension View {
-    func widgetBackground(warmAccent: Bool = false) -> some View {
-        modifier(WidgetBackgroundModifier(warmAccent: warmAccent))
+    func notation() -> some View {
+        font(.system(size: 10, weight: .semibold, design: .monospaced))
+            .tracking(0.6)
+            .textCase(.uppercase)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
     }
 }
 
-/// A widget's name and the timeframe its data covers, stacking when the
-/// tile is too narrow for one row.
 struct WidgetCardHeader: View {
     let title: String
     let timeframe: String
-    var titleFont: Font = Typography.title
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline) {
-                titleText
-                Spacer(minLength: Space.sm)
-                timeframeText
+        VStack(spacing: 6) {
+            HStack(spacing: Space.xs) {
+                Text(title)
+                Spacer(minLength: 0)
+                Text(timeframe)
             }
-            VStack(alignment: .leading, spacing: 1) {
-                titleText
-                timeframeText
-            }
+            .notation()
+            Rectangle().frame(height: 1)
         }
         .accessibilityElement(children: .combine)
     }
+}
 
-    private var titleText: some View {
-        Text(title)
-            .font(titleFont)
-            .foregroundStyle(Ink.primary)
-            .lineLimit(1)
-    }
+struct HeatmapCell: View {
+    let level: Int
+    @Environment(\.widgetRenderingMode) private var mode
 
-    private var timeframeText: some View {
-        Text(timeframe)
-            .font(Typography.panelLegend)
-            .foregroundStyle(Ink.tertiary)
-            .tracking(Typography.panelLegendTracking)
-            .textCase(.uppercase)
-            .lineLimit(1)
+    var body: some View {
+        Rectangle()
+            .fill(mode == .fullColor && level > 0 ? Tint.primary : .white)
+            .opacity([0.13, 0.35, 0.55, 0.78, 1][min(max(level, 0), 4)])
+            .widgetAccentable(level > 0)
     }
 }
 
 struct ConsistencyHeatmapGrid: View {
     let weeks: [[ConsistencyDaySnapshot]]
-    var cellSpacing: CGFloat = 3
-    var cornerRadius: CGFloat = 2
-
-    @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
-        Grid(horizontalSpacing: cellSpacing, verticalSpacing: cellSpacing) {
-            ForEach(0 ..< 7, id: \.self) { dayIndex in
-                GridRow {
-                    ForEach(weeks.indices, id: \.self) { weekIndex in
-                        if weeks[weekIndex].indices.contains(dayIndex) {
-                            cell(weeks[weekIndex][dayIndex])
+        HStack(spacing: 2) {
+            ForEach(weeks.indices, id: \.self) { week in
+                VStack(spacing: 2) {
+                    ForEach(0 ..< 7, id: \.self) { index in
+                        if weeks[week].indices.contains(index) {
+                            let day = weeks[week][index]
+                            HeatmapCell(level: day.level)
+                                .opacity(day.isInRange ? 1 : 0.28)
+                                .overlay {
+                                    if day.isToday {
+                                        Rectangle().strokeBorder(Ink.primary, lineWidth: 1)
+                                    }
+                                }
                         } else {
-                            Color.clear.aspectRatio(1, contentMode: .fit)
+                            Color.clear
                         }
                     }
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Training heatmap")
-    }
-
-    private func cell(_ day: ConsistencyDaySnapshot) -> some View {
-        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(heatmapFill(day.level))
-            .opacity(day.isInRange ? 1 : 0.28)
-            .aspectRatio(1, contentMode: .fit)
-            .overlay {
-                if day.isToday {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .stroke(Ink.secondary, lineWidth: 1.2)
-                }
-            }
-            .widgetAccentable(day.level > 0)
-    }
-
-    private func heatmapFill(_ level: Int) -> Color {
-        if renderingMode == .vibrant {
-            let opacities = [0.10, 0.30, 0.55, 0.78, 1.0]
-            let index = Swift.min(Swift.max(level, 0), 4)
-            return .white.opacity(opacities[index])
-        }
-        guard level > 0 else { return Surface.cardTint }
-        let opacities = [0.30, 0.55, 0.78, 1.0]
-        let index = Swift.min(level - 1, 3)
-        return Tint.primary.opacity(opacities[index])
     }
 }
 
 struct WeeklyVolumeSparkline: View {
     let values: [Int]
-    var height: CGFloat = 48
 
     var body: some View {
-        let points = values.enumerated().map { WeeklyVolumePoint(week: $0.offset, sets: $0.element) }
-        Chart(points) { point in
-            AreaMark(
-                x: .value("Week", point.week),
-                y: .value("Sets", point.sets)
-            )
-            .interpolationMethod(.monotone)
-            .foregroundStyle(
-                LinearGradient(
-                    colors: [Tint.primary.opacity(0.28), Tint.primary.opacity(0)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-
-            LineMark(
-                x: .value("Week", point.week),
-                y: .value("Sets", point.sets)
-            )
-            .interpolationMethod(.monotone)
-            .foregroundStyle(Tint.primary.opacity(Opacity.strong))
+        Chart(values.indices, id: \.self) { week in
+            LineMark(x: .value("Week", week), y: .value("Sets", values[week]))
+                .lineStyle(StrokeStyle(lineWidth: 1.5))
+                .foregroundStyle(Ink.primary)
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .frame(height: height)
+        .frame(height: 20)
         .accessibilityLabel("Weekly volume trend")
     }
 }
 
-private struct WeeklyVolumePoint: Identifiable {
-    var id: Int {
-        week
-    }
-
-    let week: Int
-    let sets: Int
-}
-
 struct HeatmapLegend: View {
-    @Environment(\.widgetRenderingMode) private var renderingMode
-
     var body: some View {
-        HStack(spacing: Space.sm) {
+        HStack(spacing: 3) {
             Text("Less")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
             ForEach(0 ... 4, id: \.self) { level in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(fill(level))
-                    .frame(width: 10, height: 10)
-                    .widgetAccentable(level > 0)
-                    .accessibilityHidden(true)
+                HeatmapCell(level: level).frame(width: 7, height: 7)
             }
             Text("More")
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
         }
+        .notation()
+        .foregroundStyle(Ink.secondary)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Heatmap legend: less to more training")
-    }
-
-    private func fill(_ level: Int) -> Color {
-        if renderingMode == .vibrant {
-            return level == 0 ? .white.opacity(0.10) : .white.opacity([0.30, 0.55, 0.78, 1.0][level - 1])
-        }
-        switch level {
-        case 1: return Tint.primary.opacity(0.30)
-        case 2: return Tint.primary.opacity(0.55)
-        case 3: return Tint.primary.opacity(0.78)
-        case 4: return Tint.primary
-        default: return Surface.cardTint
-        }
     }
 }
 
