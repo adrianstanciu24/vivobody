@@ -8,7 +8,7 @@ initial launch only; later steps may navigate or relaunch with other settings.
 An omitted accessibility option is not evidence of coverage.
 Listing a scenario does not mean it has been run or its screenshots reviewed.
 
-Scenario files: 533.
+Scenario files: 548.
 
 | Scenario | Initial tab | Initial launch arguments |
 |---|---|---|
@@ -233,6 +233,7 @@ Scenario files: 533.
 | [me-accessibility](me-accessibility.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL` |
 | [me-empty](me-empty.json) | me | |
 | [me-print](me-print.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |
+| [me-print-first](me-print-first.json) | me | `--ui-test-single-exercise-history --static-body` |
 | [me-print-return](me-print-return.json) | me | `--static-body` (preserves data; run immediately after me-print to compare impressions) |
 | [me-print-years](me-print-years.json) | me | `-years --static-body` |
 | [me-showcase](me-showcase.json) | me | `--ui-test-me-showcase --static-body -settings.weightUnit lb` |

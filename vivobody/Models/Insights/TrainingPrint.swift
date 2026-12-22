@@ -1,7 +1,14 @@
+//  TrainingPrint.swift
+//  Turns completed workouts into the numbers that draw one person's fingerprint.
+
 import Foundation
 
 nonisolated struct TrainingPrint {
-    private(set) var seed: UInt64 = 0
+    /// Raise this when the drawing changes, so widgets replace their saved print.
+    static let artworkVersion = 2
+
+    /// Until the first workout replaces it, this centers the empty outline.
+    private(set) var seed: UInt64 = 0x6000_FFFF_8000_8000
     private(set) var grain: UInt64 = 0
     private(set) var closeIntervals = 0
     private(set) var sets: [MuscleGroup: Int] = [:]
@@ -49,12 +56,15 @@ nonisolated struct TrainingPrint {
         func share(_ group: MuscleGroup) -> Float {
             Float(sets[group, default: 0]) / Float(max(1, totalSets))
         }
-        let count = Float(workouts)
+        // The logarithm lets each early workout widen the print visibly and still
+        // leaves room to grow for a year of daily training.
+        let reach = pow(min(1, log2(1 + Float(workouts)) / log2(1 + 365)), 1.25)
+        let density = Float(workouts) / Float(workouts + 250)
         let intervals = Float(closeIntervals)
         let records = Float(records)
         return Ink(seed: [part(0), part(16), part(32), part(48)],
-                   history: [count / (count + 80), intervals / (intervals + 18), records / (records + 12), Float(grain >> 48) / 65535],
-                   upper: [share(.chest), share(.back), share(.shoulders), 0],
+                   history: [reach, intervals / (intervals + 60), records / (records + 20), Float(grain >> 48) / 65535],
+                   upper: [share(.chest), share(.back), share(.shoulders), density],
                    lower: [share(.legs), share(.arms), share(.core), 0])
     }
 

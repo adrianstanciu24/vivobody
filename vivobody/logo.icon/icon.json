@@ -1,50 +1,51 @@
 {
   "fill" : {
-    "linear-gradient" : [
-      "display-p3:0.91650,0.46118,0.18262,1.00000",
-      "display-p3:0.91602,0.45435,0.18164,1.00000"
-    ],
-    "orientation" : {
-      "start" : {
-        "x" : 0.5,
-        "y" : 0
-      },
-      "stop" : {
-        "x" : 0.5,
-        "y" : 0.7
-      }
-    }
+    "solid" : "srgb:0.00000,0.00000,0.00000,1.00000"
   },
   "groups" : [
     {
-      "blur-material" : null,
-      "hidden" : false,
       "layers" : [
         {
-          "image-name" : "leaf.svg",
-          "name" : "leaf"
-        },
+          "image-name" : "Thermal.png",
+          "name" : "Thermal"
+        }
+      ],
+      "lighting" : "individual",
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.12
+      }
+    },
+    {
+      "layers" : [
         {
-          "blend-mode" : "normal",
-          "hidden" : false,
-          "image-name-specializations" : [
-            {
-              "value" : "forge_background 3.png"
-            }
-          ],
-          "name" : "forge_background_light",
-          "opacity" : 1
+          "image-name" : "Carbon.png",
+          "name" : "Carbon"
         }
       ],
       "lighting" : "individual",
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.6
+        "opacity" : 0.35
       },
       "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.2
+        "value" : 0.08
+      }
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "Titanium.png",
+          "name" : "Titanium"
+        }
+      ],
+      "specular" : false,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
       }
     }
   ],

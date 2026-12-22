@@ -26,7 +26,7 @@ enum WidgetArtworkWriter {
 
         if board.lifetime != nil {
             let print = reports.overview.trainingPrint
-            let name = "print-\(print.seed)-\(print.grain)-\(reports.overview.totalSets)-\(print.records).png"
+            let name = "print-\(TrainingPrint.artworkVersion)-\(print.seed)-\(print.grain)-\(reports.overview.totalSets)-\(print.records).png"
             let ink = print.ink(workouts: reports.overview.totalWorkouts, totalSets: reports.overview.totalSets)
             let ready = await store(name, in: folder) { Self.impression(ink, pixels: printPixels) }
             if ready {

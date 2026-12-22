@@ -1,0 +1,10 @@
+{
+  "name": "me-print-first",
+  "launch": {"reset": true, "tab": "me", "arguments": ["--ui-test-single-exercise-history", "--static-body"]},
+  "steps": [{"wait": {"label": "1 Workout"}}],
+  "required": [
+    {"identifier": "meTrainingPrint", "role": "AXHeading"},
+    {"labelContains": "Training time,"}
+  ],
+  "forbidden": [{"label": "Your training starts here."}]
+}

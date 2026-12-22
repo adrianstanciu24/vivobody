@@ -14,7 +14,7 @@ static float paper(float2 p) {
                mix(speckle(cell + float2(0, 1)), speckle(cell + 1), t.x), t.y) - .5;
 }
 
-static half4 impression(float2 position, float2 size, float4 seed, float4 history, float3 upper, float3 lower) {
+static half4 impression(float2 position, float2 size, float4 seed, float4 history, float4 upper, float3 lower) {
     float2 p = (position / size - .5) * 2.;
     float2 edge = p * float2(1.52 + .13 * p.y, 1.05);
     float radius = length(edge);
@@ -28,7 +28,8 @@ static half4 impression(float2 position, float2 size, float4 seed, float4 histor
 
     // Bend the ridge field, not the outside of the impression. The two triples
     // are chest/back/shoulders and legs/arms/core shares of lifetime sets.
-    float2 q = p - (seed.xy - .5) * float2(.34, .46);
+    float2 center = (seed.xy - .5) * float2(.34, .46);
+    float2 q = p - center;
     float hand = seed.z < .5 ? -1. : 1.;
     q.x += (.13 + upper.x * .21) * q.y * sin(4. * q.y + seed.w * 6.28);
     q.x += (.17 * upper.y - .10 * lower.y) * q.y + .12 * upper.z * sin(3. * q.y);
@@ -42,22 +43,29 @@ static half4 impression(float2 position, float2 size, float4 seed, float4 histor
     // Smoothly flatten the lower loops into the transverse ridges at the base.
     float arch = q.y + .42 * q.x * q.x + .16 * smoothstep(.10, .68, q.y);
     float field = mix(distance, arch, smoothstep(-.14, .12, arch - distance));
-    float phase = field * (28. + 12. * history.x + 3. * seed.x);
+    float phase = field * (25. + 20. * upper.w + 3. * seed.x);
     phase += hand * atan2(core.y, core.x) / 6.2831853;
     phase += .42 * paper(tissue * 10.) + .18 * tooth;
     float ridge = abs(fract(phase) - .5);
     float dryness = paper(tissue * 32.) + .56 * tooth;
     float ink = 1. - smoothstep(.18, .32, ridge + .09 * (grit - .5) + .11 * tooth);
-    ink *= smoothstep(-.52, -.19, dryness + .24 * history.y);
+    ink *= smoothstep(-.52, -.19, dryness - .05 + .36 * history.y);
     ink *= 1. - smoothstep(.82, 1.025, rim);
-    float heat = exp(-6. * dot(p + .24, p + .24)) + .42 * pressure;
-    float3 pigment = float3(1., .32 + (.17 + .29 * history.z) * heat, .018 + .08 * history.z * heat);
+    // The front starts at the core and slides to the middle of the print as it
+    // widens, so ink that has appeared never retreats and the last step covers it all.
+    float front = length(edge - center * float2(1.52, 1.05) * (1. - history.x));
+    front += pressure * .22 + tooth * .10 + (grit - .5) * .10;
+    float reach = mix(.24, 1.24, history.x);
+    float inked = history.x > 0. ? 1. - smoothstep(reach - .07, reach + .07, front) : 0.;
+    ink *= mix(.20, 1., inked);
+    float heat = exp(-(6. - 3. * history.z) * dot(p + .24, p + .24)) + .42 * pressure;
+    float3 pigment = float3(1., .29 + (.12 + .46 * history.z) * heat, .018 + .10 * history.z * heat);
     float intensity = clamp(.94 + .66 * (grit - .5) + .57 * pressure + .44 * tooth, .12, 1.25);
     return half4(half3(saturate(pigment * intensity) * ink), half(ink));
 }
 
 [[ stitchable ]] half4 trainingImpression(float2 position, half4 color, float2 size,
-                                         float4 seed, float4 history, float3 upper, float3 lower) {
+                                         float4 seed, float4 history, float4 upper, float3 lower) {
     return impression(position, size, seed, history, upper, lower) * color.a;
 }
 
@@ -73,5 +81,5 @@ kernel void trainingImpressionImage(texture2d<half, access::write> image [[ text
                                     constant ImpressionInput &input [[ buffer(0) ]],
                                     uint2 pixel [[ thread_position_in_grid ]]) {
     float2 size = float2(image.get_width(), image.get_height());
-    image.write(impression(float2(pixel) + .5, size, input.seed, input.history, input.upper.xyz, input.lower.xyz), pixel);
+    image.write(impression(float2(pixel) + .5, size, input.seed, input.history, input.upper, input.lower.xyz), pixel);
 }

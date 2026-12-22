@@ -91,10 +91,7 @@ struct OnboardingScreen: View {
             Color.clear
                 .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 120 : 180, maxHeight: 440)
                 .overlay {
-                    StarterPrint()
-                        .stroke(Tint.primary, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                        .aspectRatio(1, contentMode: .fit)
-                        .rotationEffect(.degrees(15))
+                    TrainingImpression()
                 }
 
             HStack {
@@ -239,31 +236,6 @@ struct OnboardingScreen: View {
         // Commit the first frame before warming feedback.
         await Task.yield()
         Haptics.prepare()
-    }
-}
-
-private nonisolated struct StarterPrint: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: 26, y: 23))
-        path.addCurve(to: CGPoint(x: 74, y: 23), control1: CGPoint(x: 37, y: 8), control2: CGPoint(x: 62, y: 8))
-
-        for index in 0 ..< 4 {
-            let inset = CGFloat(index) * 6
-            let left = 20 + inset
-            let right = 80 - inset
-            let top = 19 + inset
-            path.move(to: CGPoint(x: left - 3, y: 61 + inset))
-            path.addCurve(to: CGPoint(x: left, y: 49), control1: CGPoint(x: left, y: 56 + inset), control2: CGPoint(x: left, y: 54))
-            path.addCurve(to: CGPoint(x: 50, y: top), control1: CGPoint(x: left, y: 32 + inset), control2: CGPoint(x: 33 + inset * 0.5, y: top))
-            path.addCurve(to: CGPoint(x: right, y: 49), control1: CGPoint(x: 67 - inset * 0.5, y: top), control2: CGPoint(x: right, y: 32 + inset))
-            path.addCurve(to: CGPoint(x: right - 8, y: 66 + inset), control1: CGPoint(x: right, y: 56 + inset), control2: CGPoint(x: right - 4, y: 62 + inset))
-        }
-        path.move(to: CGPoint(x: 41, y: 84))
-        path.addCurve(to: CGPoint(x: 44, y: 55), control1: CGPoint(x: 44, y: 73), control2: CGPoint(x: 44, y: 64))
-        path.addCurve(to: CGPoint(x: 56, y: 55), control1: CGPoint(x: 44, y: 39), control2: CGPoint(x: 56, y: 39))
-        path.addCurve(to: CGPoint(x: 47, y: 87), control1: CGPoint(x: 56, y: 69), control2: CGPoint(x: 51, y: 81))
-        return path.applying(CGAffineTransform(scaleX: rect.width / 100, y: rect.height / 100))
     }
 }
 

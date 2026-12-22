@@ -18,14 +18,11 @@ struct MeJourneySection: View {
                         let w = proxy.size.width
                         let h = proxy.size.height
                         ZStack(alignment: .topLeading) {
-                            impression
+                            TrainingImpression(print: overview.trainingPrint, workouts: overview.totalWorkouts, totalSets: overview.totalSets)
                                 .frame(width: w * 1.02, height: w * 1.02)
-                                .rotationEffect(.degrees(angle))
-                                .saturation(1.12)
                                 .blendMode(.screen)
                                 .position(x: w * 0.655, y: h * 0.57)
                                 .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-                                .accessibilityHidden(true)
                             Text("ME")
                                 .font(.system(size: w * 0.43, weight: .bold, design: .rounded))
                                 .tracking(-w * 0.035)
@@ -64,32 +61,5 @@ struct MeJourneySection: View {
                 Divider()
             }
         }
-    }
-
-    private var angle: Double {
-        overview.trainingSince == nil ? 19 : overview.trainingPrint.angle
-    }
-
-    @ViewBuilder
-    private var impression: some View {
-        if loading || overview.trainingSince == nil {
-            Image(.trainingPrint).resizable().scaledToFit()
-        } else {
-            GeometryReader { proxy in
-                Rectangle().fill(.white)
-                    .colorEffect(printShader(size: proxy.size))
-            }
-        }
-    }
-
-    private func printShader(size: CGSize) -> Shader {
-        let ink = overview.trainingPrint.ink(workouts: overview.totalWorkouts, totalSets: overview.totalSets)
-        return ShaderLibrary.trainingImpression(
-            .float2(size),
-            .float4(ink.seed.x, ink.seed.y, ink.seed.z, ink.seed.w),
-            .float4(ink.history.x, ink.history.y, ink.history.z, ink.history.w),
-            .float3(ink.upper.x, ink.upper.y, ink.upper.z),
-            .float3(ink.lower.x, ink.lower.y, ink.lower.z)
-        )
     }
 }
