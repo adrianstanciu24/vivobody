@@ -34,6 +34,10 @@ struct TodayBodyWorkout {
         phase == .completed
     }
 
+    func setLabel(_ sets: Int) -> String {
+        CountLabel.string(sets, logged ? "logged set" : "planned set")
+    }
+
     func involvement(at index: Int?) -> Muscle.Involvement {
         if let index, movements.indices.contains(index) {
             return movements[index].involvement

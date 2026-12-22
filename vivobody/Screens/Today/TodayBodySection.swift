@@ -15,15 +15,79 @@ struct TodayBodySection: View {
     let workout: TodayBodyWorkout
 
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var expanded = false
+    @State private var selection: UUID?
 
     var body: some View {
+        VStack(spacing: Space.sm) {
+            hero
+            if expanded {
+                exercises
+            }
+        }
+        .onChange(of: workout.phase) { collapse() }
+        .onChange(of: workout.movements.map(\.id)) { collapse() }
+        .onChange(of: workout.current) { selection = nil }
+    }
+
+    private func collapse() {
+        expanded = false
+        selection = nil
+    }
+
+    private var exercises: some View {
+        VStack(spacing: 0) {
+            ForEach(workout.movements, id: \.id) { row in
+                Divider()
+                let selected = selection == row.id
+                Button {
+                    selection = selected ? nil : row.id
+                    Haptics.selection()
+                } label: {
+                    HStack(spacing: Space.sm) {
+                        Image(systemName: selected ? "scope" : "figure.strengthtraining.traditional")
+                            .frame(width: 24)
+                            .foregroundStyle(selected ? Tint.primary : Ink.secondary)
+                        Text(row.name)
+                            .multilineTextAlignment(.leading)
+                            .foregroundStyle(Ink.studio)
+                        Spacer(minLength: 0)
+                        Text(CountLabel.string(row.sets, "set"))
+                            .font(.subheadline)
+                            .foregroundStyle(Ink.secondary)
+                    }
+                    .padding(.vertical, Space.xs)
+                    .frame(minHeight: Space.tapMin)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(row.name), \(workout.setLabel(row.sets))")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityHint(selected ? "Show all workout muscles" : "Highlight muscles on the body model")
+                .accessibilityIdentifier("todayExerciseRow")
+            }
+        }
+    }
+
+    private var hero: some View {
         GeometryReader { proxy in
             let scale = min(proxy.size.width, max(1, height) * 0.89)
             let inset = min(height, scale * 0.13)
             ZStack(alignment: .top) {
                 masthead(scale: scale)
-                ThermalStage(height: height - inset, visible: visible, workout: workout)
-                    .padding(.top, inset)
+                ThermalStage(height: height - inset, visible: visible, workout: workout,
+                             selection: selection, expanded: expanded)
+                {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
+                        if expanded {
+                            collapse()
+                        } else {
+                            expanded = true
+                        }
+                    }
+                }
+                .padding(.top, inset)
                 dateStamp(scale: scale)
                     .padding(.top, scale * 0.32)
                     .allowsHitTesting(false)

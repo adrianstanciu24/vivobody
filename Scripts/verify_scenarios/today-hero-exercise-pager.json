@@ -31,15 +31,75 @@
     },
     {
       "wait": {
-        "identifier": "todayExercisePreview",
-        "label": "Scheduled Test · 01 / 01, Barbell Bench Press, 2 planned sets"
+        "identifier": "todayExerciseRow",
+        "label": "Barbell Bench Press, 2 planned sets"
       }
+    },
+    {
+      "tap": {
+        "identifier": "todayExerciseRow"
+      }
+    },
+    {
+      "wait": {
+        "label": "Interactive body model",
+        "valueContains": "Barbell Bench Press"
+      }
+    },
+    {
+      "tapIn": {
+        "selector": { "label": "Interactive body model" },
+        "xFraction": 0.44,
+        "yFraction": 0.49
+      }
+    },
+    {
+      "wait": {
+        "label": "2 PLANNED SETS"
+      }
+    },
+    {
+      "assert": {
+        "required": [
+          { "label": "Upper Chest" },
+          { "label": "Barbell Bench Press, 2 sets" }
+        ]
+      }
+    },
+    {
+      "tap": {
+        "label": "Close"
+      }
+    },
+    {
+      "wait": {
+        "label": "Interactive body model",
+        "valueContains": "Barbell Bench Press"
+      }
+    },
+    {
+      "tap": { "identifier": "todayExercisePreview" }
+    },
+    {
+      "waitAbsent": { "identifier": "todayExerciseRow" }
+    },
+    {
+      "tap": { "identifier": "todayExercisePreview" }
     }
   ],
   "required": [
     {
       "identifier": "todayExercisePreview",
-      "labelContains": "Scheduled Test · 01 / 01"
+      "labelContains": "Up next, Scheduled Test",
+      "value": "Expanded"
+    },
+    {
+      "identifier": "todayExerciseRow",
+      "label": "Barbell Bench Press, 2 planned sets"
+    },
+    {
+      "label": "Interactive body model",
+      "valueContains": "Scheduled Test"
     }
   ]
 }
