@@ -9,7 +9,7 @@
 import SceneKit
 import UIKit
 
-enum ThermalSculpture {
+nonisolated enum ThermalSculpture {
     private static let travelKey = "fiberTravel"
     private static let lightKey = "studioLight"
     private static let originKey = "fiberOrigin"

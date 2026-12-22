@@ -13,6 +13,7 @@
 
     public struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
         public struct ContentState: Codable, Hashable, Sendable {
+            public var nextExercise: String?
             public var exerciseName: String
             public var exerciseIndex: Int
             public var setNumber: Int
@@ -28,7 +29,8 @@
             /// offering a tap that can no-op.
             public var isExerciseComplete: Bool
 
-            public init(exerciseName: String, exerciseIndex: Int, setNumber: Int, plannedSets: Int, setSpec: String, isResting: Bool, restEndsAt: Date?, restDuration: TimeInterval, totalVolume: Double, totalSetsCompleted: Int, isExerciseComplete: Bool) {
+            public init(exerciseName: String, exerciseIndex: Int, setNumber: Int, plannedSets: Int, setSpec: String, isResting: Bool, restEndsAt: Date?, restDuration: TimeInterval, totalVolume: Double, totalSetsCompleted: Int, isExerciseComplete: Bool, nextExercise: String? = nil) {
+                self.nextExercise = nextExercise
                 self.exerciseName = exerciseName
                 self.exerciseIndex = exerciseIndex
                 self.setNumber = setNumber

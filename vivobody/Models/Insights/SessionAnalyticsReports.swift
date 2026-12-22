@@ -28,6 +28,7 @@ extension SessionAnalytics {
         let lastInstances: [String: LastExerciseInstance]
         let exerciseDetail: ExerciseDetailReports
         let overview: ArchiveOverview
+        let trainingDays: [TrainingBoard.Day]
 
         nonisolated static func make(
             from common: AnalyticsAccumulator,
@@ -105,7 +106,8 @@ extension SessionAnalytics {
                 exerciseHistory: exercise.history,
                 lastInstances: exercise.lastInstances,
                 exerciseDetail: exercise.detail,
-                overview: overview
+                overview: overview,
+                trainingDays: common.trainingDays(now: now)
             )
         }
 
@@ -321,8 +323,10 @@ extension SessionAnalytics {
     /// same accumulator.
     nonisolated struct WidgetReports {
         let consistency: ConsistencySnapshot
-        let signature: SignatureSnapshot
-        let trainingLoad: TrainingLoadSnapshot
+        let board: TrainingBoard
+        let history: [String: ExerciseHistorySummary]
         let load: TrainingLoadReport
+        let record: RecordStep?
+        let overview: ArchiveOverview
     }
 }

@@ -74,10 +74,7 @@ enum WidgetAppGroupStorage {
 
     static func removeSnapshots() {
         guard let defaults else { return }
-        for key in [WidgetShared.upNextSnapshotKey, WidgetShared.consistencySnapshotKey,
-                    WidgetShared.signatureSnapshotKey, WidgetShared.trainingLoadSnapshotKey,
-                    WidgetShared.activeWorkoutSnapshotKey]
-        {
+        for key in [WidgetShared.boardKey, WidgetShared.consistencySnapshotKey, WidgetShared.activeWorkoutSnapshotKey] {
             defaults.removeObject(forKey: key)
         }
     }

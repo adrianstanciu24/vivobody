@@ -13,10 +13,13 @@ public nonisolated enum WidgetShared {
     public static let appGroup = "group.astanciu.vivobody.shared"
     public static let upNextKind = "vivobody.upNext"
     public static let consistencyKind = "vivobody.consistency"
-    public static let signatureKind = "vivobody.signature"
-    /// Keeps the former Strength widget's identity so existing placements
-    /// receive the replacement Training Load presentation in place.
-    public static let trainingLoadKind = "vivobody.strength"
+    public static let recoveryKind = "vivobody.signature"
+    public static let boardKey = "widgets.board.snapshot"
+    public static let quickKind = "vivobody.quick"
+    public static let exerciseKind = "vivobody.exercise"
+    public static let weekKind = "vivobody.strength"
+    public static let recordKind = "vivobody.record"
+    public static let printKind = "vivobody.print"
     public static let activeWorkoutKind = "vivobody.activeWorkout"
     public static let startWorkoutControlKind = "vivobody.startWorkoutControl"
     public static let upNextSnapshotKey = "widgets.upNext.snapshot"
@@ -29,6 +32,7 @@ public nonisolated enum WidgetShared {
     /// Pro entitlement mirror, and appearance mirror. Nothing reads them; the
     /// app deletes them at launch.
     public static let retiredKeys = [
+        signatureSnapshotKey, trainingLoadSnapshotKey, upNextSnapshotKey,
         "widgets.intent.startWorkoutRequestedAt",
         "widgets.intent.completeSetRequestedAt",
         "widgets.intent.startTemplateId",
@@ -36,6 +40,22 @@ public nonisolated enum WidgetShared {
         "settings.proUnlocked",
         "settings.appearance",
     ]
+}
+
+// MARK: - Artwork
+
+/// Images the app draws for one person, which the extension cannot draw
+/// itself. A snapshot names the file it was published with, so a widget never
+/// pairs new numbers with an old picture.
+public nonisolated enum WidgetArtwork {
+    public static var folder: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetShared.appGroup)?
+            .appendingPathComponent("WidgetArtwork", isDirectory: true)
+    }
+
+    public static func url(_ name: String) -> URL? {
+        folder?.appendingPathComponent(name, isDirectory: false)
+    }
 }
 
 // MARK: - Versioned envelope
@@ -61,7 +81,7 @@ public struct VersionedSnapshot<T: Codable>: Codable {
 /// of presenting an obsolete interpretation.
 public nonisolated enum WidgetSnapshotVersion {
     /// Snapshot payload contract version.
-    public static let current = 5
+    public static let current = 8
 }
 
 /// Encode/decode helpers that wrap payloads in a `VersionedSnapshot`
@@ -95,86 +115,6 @@ public nonisolated enum WidgetSnapshotCodec {
     }
 }
 
-public struct UpNextSnapshot: Codable, Hashable, Sendable {
-    public enum KindValue: String, Codable, Hashable, Sendable {
-        case scheduled, rest, unscheduled
-    }
-
-    public enum RestReasonValue: String, Codable, Hashable, Sendable {
-        case offDay, doneToday
-    }
-
-    public var kind: KindValue
-    public var templateName: String?
-    public var exerciseCount: Int
-    public var totalSets: Int
-    public var totalVolume: Double
-    public var easeOff: Bool
-    public var restReason: RestReasonValue?
-    public var nextTemplateName: String?
-    public var daysUntil: Int
-    public var readinessPhrase: String?
-    public var exercises: [UpNextExerciseSnapshot]
-
-    public init(
-        kind: KindValue,
-        templateName: String?,
-        exerciseCount: Int,
-        totalSets: Int,
-        totalVolume: Double,
-        easeOff: Bool,
-        restReason: RestReasonValue?,
-        nextTemplateName: String?,
-        daysUntil: Int,
-        readinessPhrase: String?,
-        exercises: [UpNextExerciseSnapshot]
-    ) {
-        self.kind = kind
-        self.templateName = templateName
-        self.exerciseCount = exerciseCount
-        self.totalSets = totalSets
-        self.totalVolume = totalVolume
-        self.easeOff = easeOff
-        self.restReason = restReason
-        self.nextTemplateName = nextTemplateName
-        self.daysUntil = daysUntil
-        self.readinessPhrase = readinessPhrase
-        self.exercises = exercises
-    }
-
-    public static let placeholder = UpNextSnapshot(
-        kind: .scheduled,
-        templateName: "Push Day",
-        exerciseCount: 4,
-        totalSets: 12,
-        totalVolume: 12600,
-        easeOff: false,
-        restReason: nil,
-        nextTemplateName: nil,
-        daysUntil: 0,
-        readinessPhrase: "Fresh and in the zone.",
-        exercises: [
-            UpNextExerciseSnapshot(name: "Barbell Bench Press", setSpec: "3 × 8 @ 135 lb"),
-            UpNextExerciseSnapshot(name: "Overhead Press", setSpec: "3 × 8 @ 95 lb"),
-            UpNextExerciseSnapshot(name: "Incline Press", setSpec: "3 × 10 @ 105 lb"),
-        ]
-    )
-
-    public static let empty = UpNextSnapshot(
-        kind: .unscheduled,
-        templateName: nil,
-        exerciseCount: 0,
-        totalSets: 0,
-        totalVolume: 0,
-        easeOff: false,
-        restReason: nil,
-        nextTemplateName: nil,
-        daysUntil: 0,
-        readinessPhrase: nil,
-        exercises: []
-    )
-}
-
 public struct UpNextExerciseSnapshot: Codable, Hashable, Identifiable, Sendable {
     public var id: String {
         name + setSpec
@@ -183,7 +123,9 @@ public struct UpNextExerciseSnapshot: Codable, Hashable, Identifiable, Sendable 
     public var name: String
     public var setSpec: String
 
-    public init(name: String, setSpec: String) {
+    public var previous: String?
+    public init(name: String, setSpec: String, previous: String? = nil) {
+        self.previous = previous
         self.name = name
         self.setSpec = setSpec
     }
@@ -247,164 +189,6 @@ public struct ConsistencyDaySnapshot: Codable, Hashable, Identifiable, Sendable 
         self.level = level
         self.isInRange = isInRange
         self.isToday = isToday
-    }
-}
-
-public struct SignatureSnapshot: Codable, Hashable, Sendable {
-    public var petals: [SignaturePetalSnapshot]
-    public var cadence: Double
-    public var balance: Double
-    public var dominantGroup: String?
-    public var hasSignature: Bool
-    public var verdictLine: String
-
-    public init(
-        petals: [SignaturePetalSnapshot],
-        cadence: Double,
-        balance: Double,
-        dominantGroup: String?,
-        hasSignature: Bool,
-        verdictLine: String
-    ) {
-        self.petals = petals
-        self.cadence = cadence
-        self.balance = balance
-        self.dominantGroup = dominantGroup
-        self.hasSignature = hasSignature
-        self.verdictLine = verdictLine
-    }
-
-    public static let placeholder = SignatureSnapshot(
-        petals: [
-            SignaturePetalSnapshot(group: "Chest", volumeShare: 0.24),
-            SignaturePetalSnapshot(group: "Back", volumeShare: 0.31),
-            SignaturePetalSnapshot(group: "Shoulders", volumeShare: 0.13),
-            SignaturePetalSnapshot(group: "Legs", volumeShare: 0.18),
-            SignaturePetalSnapshot(group: "Arms", volumeShare: 0.09),
-            SignaturePetalSnapshot(group: "Core", volumeShare: 0.05),
-        ],
-        cadence: 2.5,
-        balance: 0.78,
-        dominantGroup: "Back",
-        hasSignature: true,
-        verdictLine: "Back-led · all 6 regions. 2.5x/week all-time average."
-    )
-
-    public static let empty = SignatureSnapshot(
-        petals: [],
-        cadence: 0,
-        balance: 0,
-        dominantGroup: nil,
-        hasSignature: false,
-        verdictLine: "Log training to see your signature"
-    )
-}
-
-public struct SignaturePetalSnapshot: Codable, Hashable, Identifiable, Sendable {
-    public var id: String {
-        group
-    }
-
-    public var group: String
-    public var volumeShare: Double
-
-    public init(group: String, volumeShare: Double) {
-        self.group = group
-        self.volumeShare = volumeShare
-    }
-}
-
-public struct TrainingLoadSnapshot: Codable, Hashable, Sendable {
-    public enum Measure: String, Codable, Hashable, Sendable {
-        case volumeLoad
-        case hardSets
-    }
-
-    public enum Verdict: String, Codable, Hashable, Sendable {
-        case insufficient
-        case low
-        case within
-        case high
-    }
-
-    /// The Insights report owns at most 84 rolling daily samples.
-    public static let maxPoints = 84
-
-    public var measure: Measure
-    /// Canonical pounds for volume load; estimated-set count otherwise.
-    public var currentLoad: Double
-    public var verdict: Verdict
-    /// Canonical pounds for volume load; estimated-set counts otherwise.
-    public var rangeLower: Double?
-    public var rangeUpper: Double?
-    public var observedBaselineDays: Int
-    public var activeBaselineWeeks: Int
-    public var points: [TrainingLoadPointSnapshot]
-
-    public init(
-        measure: Measure,
-        currentLoad: Double,
-        verdict: Verdict,
-        rangeLower: Double?,
-        rangeUpper: Double?,
-        observedBaselineDays: Int,
-        activeBaselineWeeks: Int,
-        points: [TrainingLoadPointSnapshot]
-    ) {
-        self.measure = measure
-        self.currentLoad = currentLoad
-        self.verdict = verdict
-        self.rangeLower = rangeLower
-        self.rangeUpper = rangeUpper
-        self.observedBaselineDays = observedBaselineDays
-        self.activeBaselineWeeks = activeBaselineWeeks
-        self.points = points
-    }
-
-    public static let placeholder = TrainingLoadSnapshot(
-        measure: .volumeLoad,
-        currentLoad: 67700,
-        verdict: .low,
-        rangeLower: 79400,
-        rangeUpper: 134_500,
-        observedBaselineDays: 28,
-        activeBaselineWeeks: 4,
-        points: WidgetSampleData.trainingLoadPoints
-    )
-
-    public static let empty = TrainingLoadSnapshot(
-        measure: .hardSets,
-        currentLoad: 0,
-        verdict: .insufficient,
-        rangeLower: nil,
-        rangeUpper: nil,
-        observedBaselineDays: 0,
-        activeBaselineWeeks: 0,
-        points: []
-    )
-}
-
-public struct TrainingLoadPointSnapshot: Codable, Hashable, Identifiable, Sendable {
-    public var id: String {
-        date.timeIntervalSinceReferenceDate.description
-    }
-
-    public var date: Date
-    /// Canonical pounds for volume load; estimated-set count otherwise.
-    public var load: Double
-    public var rangeLower: Double?
-    public var rangeUpper: Double?
-
-    public init(
-        date: Date,
-        load: Double,
-        rangeLower: Double?,
-        rangeUpper: Double?
-    ) {
-        self.date = date
-        self.load = load
-        self.rangeLower = rangeLower
-        self.rangeUpper = rangeUpper
     }
 }
 
@@ -484,20 +268,6 @@ public struct ActiveWorkoutSnapshot: Codable, Hashable, Sendable {
 public enum WidgetSampleData {
     public static var consistencyWeeks: [[ConsistencyDaySnapshot]] {
         makeWeeks(active: true)
-    }
-
-    public static var trainingLoadPoints: [TrainingLoadPointSnapshot] {
-        let values: [Double] = [98000, 94000, 90000, 104_000, 91000, 83000, 96000, 92000, 88000, 196_000, 102_000, 67700]
-        let today = Calendar.current.startOfDay(for: Date())
-        return values.enumerated().map { index, value in
-            let date = Calendar.current.date(byAdding: .day, value: -7 * (values.count - 1 - index), to: today) ?? today
-            return TrainingLoadPointSnapshot(
-                date: date,
-                load: value,
-                rangeLower: 79400,
-                rangeUpper: 134_500
-            )
-        }
     }
 
     public static var emptyWeeks: [[ConsistencyDaySnapshot]] {

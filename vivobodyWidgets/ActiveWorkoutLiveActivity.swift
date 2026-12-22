@@ -29,10 +29,24 @@ private func restTimerRange(endingAt end: Date) -> ClosedRange<Date> {
 struct ActiveWorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
-            ActiveWorkoutActivityView(state: context.state, isStale: context.isStale)
+            ActiveWorkoutActivityView(state: context.state, isStale: context.isStale, started: context.attributes.sessionStartedAt)
+                .widgetURL(URL(string: "vivobody://workout"))
         } dynamicIsland: { context in
             let showsRest = context.state.isResting && !context.isStale
             let island = DynamicIsland {
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        if let next = context.state.nextExercise {
+                            Text("Next · \(next)").notation()
+                        }
+                        Spacer()
+                        if showsRest, let end = context.state.restEndsAt {
+                            RestActions(end: end)
+                        } else {
+                            Text(context.attributes.sessionStartedAt, style: .timer).monospacedDigit().fixedSize()
+                        }
+                    }
+                }
                 DynamicIslandExpandedRegion(.leading) {
                     Group {
                         if showsRest {
@@ -108,7 +122,9 @@ struct ActiveWorkoutLiveActivity: Widget {
                 .font(Typography.metricUnit)
                 .foregroundStyle(Ink.secondary)
             if !showsRest {
-                if state.isExerciseComplete {
+                if state.plannedSets == 0 {
+                    Text("Add exercise")
+                } else if state.isExerciseComplete {
                     Label("Done", systemImage: "checkmark")
                         .font(Typography.caption)
                         .foregroundStyle(Tint.primaryText)
@@ -155,7 +171,7 @@ struct ActiveWorkoutLiveActivity: Widget {
                 .foregroundStyle(Ink.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text("Set \(state.setNumber) of \(state.plannedSets)")
+            Text(state.plannedSets == 0 ? "Empty workout" : "Set \(state.setNumber) of \(state.plannedSets)")
                 .font(Typography.metricUnit)
                 .foregroundStyle(Ink.secondary)
         }
@@ -174,6 +190,7 @@ private struct RestTransitionArrow: View {
 struct ActiveWorkoutActivityView: View {
     let state: WorkoutActivityAttributes.ContentState
     var isStale = false
+    var started: Date?
 
     var body: some View {
         content
@@ -183,17 +200,27 @@ struct ActiveWorkoutActivityView: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack {
+                if let started {
+                    Text(started, style: .timer).monospacedDigit().fixedSize()
+                }
+                Spacer()
+                if let next = state.nextExercise {
+                    Text("Next · \(next)")
+                }
+            }.notation().foregroundStyle(Tint.primaryText)
             if state.isResting, !isStale, let restEndsAt = state.restEndsAt {
                 Text(state.exerciseName)
                     .font(Typography.sectionLabel)
                     .foregroundStyle(Ink.tertiary)
                     .lineLimit(1)
                 let range = restTimerRange(endingAt: restEndsAt)
-                Text(timerInterval: range, countsDown: true)
-                    .font(Typography.metricLg)
-                    .foregroundStyle(Ink.primary)
-                    .monospacedDigit()
+                HStack {
+                    Text(timerInterval: range, countsDown: true)
+                        .font(Typography.metricLg).monospacedDigit()
+                    RestActions(end: restEndsAt)
+                }
                 // Empty labels: the default currentValueLabel repeats the
                 // countdown under the bar, duplicating the hero timer.
                 ProgressView(timerInterval: range, countsDown: true) {
@@ -203,7 +230,7 @@ struct ActiveWorkoutActivityView: View {
                 }
                 .tint(Tint.inProgress)
                 .frame(height: 3)
-                Text("Set \(state.setNumber) of \(state.plannedSets)")
+                Text(state.plannedSets == 0 ? "Empty workout" : "Set \(state.setNumber) of \(state.plannedSets)")
                     .font(Typography.metricUnit)
                     .foregroundStyle(Ink.secondary)
             } else {
@@ -212,7 +239,7 @@ struct ActiveWorkoutActivityView: View {
                     .fontWeight(.bold)
                     .foregroundStyle(Ink.primary)
                     .lineLimit(1)
-                Text("Set \(state.setNumber) of \(state.plannedSets)")
+                Text(state.plannedSets == 0 ? "Empty workout" : "Set \(state.setNumber) of \(state.plannedSets)")
                     .font(Typography.metricUnit)
                     .foregroundStyle(Ink.secondary)
                 HStack(alignment: .center, spacing: Space.md) {
@@ -223,7 +250,9 @@ struct ActiveWorkoutActivityView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
                     Spacer(minLength: Space.sm)
-                    if state.isExerciseComplete {
+                    if state.plannedSets == 0 {
+                        Text("Add exercise")
+                    } else if state.isExerciseComplete {
                         Label("Done", systemImage: "checkmark")
                             .font(Typography.headline)
                             .foregroundStyle(Tint.primaryText)
@@ -241,5 +270,22 @@ struct ActiveWorkoutActivityView: View {
             }
         }
         .padding()
+    }
+}
+
+private struct RestActions: View {
+    let end: Date
+    var body: some View {
+        HStack {
+            Button(intent: ChangeRestIntent(extend: false, end: end)) {
+                Text("Skip").frame(minWidth: 44, minHeight: 44)
+            }
+            Button(intent: ChangeRestIntent(extend: true, end: end)) {
+                Text("+30s").frame(minWidth: 44, minHeight: 44)
+            }
+        }
+        .font(.system(size: 14, weight: .bold))
+        .buttonStyle(.bordered)
+        .tint(Tint.primary)
     }
 }

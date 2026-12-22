@@ -46,6 +46,9 @@
     }
 
     public enum Ink {
+        /// Bone white for display words, figures and primary controls.
+        public static let studio = Color(red: 0.96, green: 0.955, blue: 0.935)
+
         /// The normal-contrast tertiary and quaternary roles clear 4.5:1
         /// against the black background, even at caption sizes. High
         /// Contrast keeps the same hierarchy while increasing separation.

@@ -30,7 +30,7 @@ enum WidgetSnapshotWriter {
     /// body-weight saves, archive changes) into a single deferred
     /// update so the main thread isn't blocked synchronously on every
     /// trigger. The 300 ms window is imperceptible to the user but
-    /// prevents stacking heavy fetches + analytics + 4 widget reloads.
+    /// prevents stacking heavy fetches + analytics + widget reloads.
     private static var pendingWriteAllTask: Task<Void, Never>?
 
     /// Same coalescing for `writeActiveWorkout`, which fires on every
@@ -52,6 +52,7 @@ enum WidgetSnapshotWriter {
         pendingWriteActiveTask?.cancel()
         lastSnapshotFingerprint = nil
         WidgetAppGroupStorage.removeSnapshots()
+        WidgetArtworkWriter.removeAll()
         WidgetAppGroupStorage.setWeightUnit(.current)
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -149,7 +150,6 @@ enum WidgetSnapshotWriter {
     ) async {
         let templates = fetchTemplates(in: context)
         let active = fetchActiveSession(in: context)
-        let bodyweight = fetchCurrentBodyweight(in: context)
         let unit = WeightUnit.current
         guard let analytics else { return }
         let reports: SessionAnalytics.WidgetReports
@@ -169,28 +169,15 @@ enum WidgetSnapshotWriter {
         }
         guard !Task.isCancelled else { return }
 
-        let latestCompletedAt = fetchLatestCompletedSession(in: context)?.completedAt
-        let trainedToday = hasCompletedSession(on: now, in: context)
-
+        var board = WidgetSnapshotBuilder.trainingBoard(templates: templates, reports: reports, unit: unit)
+        let latest = fetchLatestCompletedSession(in: context)
+        board.lastWorkout = latest?.completedAt
+        let complete = await WidgetArtworkWriter.publish(for: &board, reports: reports, templates: templates, latest: latest)
+        guard !Task.isCancelled else { return }
         mirrorPreferences(unit: unit)
         let snapshots: [(key: String, data: Data?)] = [
-            (
-                WidgetShared.upNextSnapshotKey,
-                WidgetAppGroupStorage.encode(
-                    WidgetSnapshotBuilder.upNext(
-                        templates: templates,
-                        trainedToday: trainedToday,
-                        latestCompletedAt: latestCompletedAt,
-                        unit: unit,
-                        bodyweight: bodyweight,
-                        load: reports.load,
-                        now: now
-                    )
-                )
-            ),
+            (WidgetShared.boardKey, WidgetAppGroupStorage.encode(board)),
             (WidgetShared.consistencySnapshotKey, WidgetAppGroupStorage.encode(reports.consistency)),
-            (WidgetShared.signatureSnapshotKey, WidgetAppGroupStorage.encode(reports.signature)),
-            (WidgetShared.trainingLoadSnapshotKey, WidgetAppGroupStorage.encode(reports.trainingLoad)),
             (
                 WidgetShared.activeWorkoutSnapshotKey,
                 WidgetAppGroupStorage.encode(
@@ -203,18 +190,13 @@ enum WidgetSnapshotWriter {
             AppDiagnostics.snapshotWrite(kind: "all", outcome: "failure")
             return
         }
-        lastSnapshotFingerprint = snapshotFingerprint(
-            revision: revision,
-            now: now
-        )
+        // Without a fingerprint the next foreground publishes again and draws
+        // the figures a background publish could not.
+        lastSnapshotFingerprint = complete ? snapshotFingerprint(revision: revision, now: now) : nil
         AppDiagnostics.snapshotWrite(kind: "all", outcome: "success")
 
         guard reload else { return }
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.upNextKind)
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.consistencyKind)
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.signatureKind)
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.trainingLoadKind)
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.activeWorkoutKind)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: - Revision
@@ -275,35 +257,6 @@ enum WidgetSnapshotWriter {
         )
         descriptor.fetchLimit = 1
         return (try? context.fetch(descriptor))?.first
-    }
-
-    private static func hasCompletedSession(
-        on date: Date,
-        in context: ModelContext,
-        calendar: Calendar = .current
-    ) -> Bool {
-        guard let interval = calendar.dateInterval(of: .day, for: date)
-        else { return false }
-        let start = interval.start
-        let end = interval.end
-        var descriptor = FetchDescriptor<WorkoutSession>(
-            predicate: #Predicate {
-                $0.completedAt != nil
-                    && $0.completedAt! >= start
-                    && $0.completedAt! < end
-            }
-        )
-        descriptor.fetchLimit = 1
-        return !((try? context.fetch(descriptor)) ?? []).isEmpty
-    }
-
-    private static func fetchCurrentBodyweight(in context: ModelContext) -> Double? {
-        var descriptor = FetchDescriptor<BodyWeightEntry>(
-            predicate: #Predicate { $0.weight > 0 },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        descriptor.fetchLimit = 1
-        return (try? context.fetch(descriptor))?.first?.weight
     }
 
     /// Delete App Group payloads that no release writes anymore, including

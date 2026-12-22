@@ -10,7 +10,7 @@ import SceneKit
 
 @MainActor
 struct ThermalMove {
-    static let cameraZ: CGFloat = 3.70
+    nonisolated static let cameraZ: CGFloat = 3.70
     private var lastFrame: CFTimeInterval?
     private var elapsed: TimeInterval = 0
     private let origin: SCNVector3

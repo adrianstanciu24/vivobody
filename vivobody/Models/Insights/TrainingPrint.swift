@@ -34,6 +34,34 @@ nonisolated struct TrainingPrint {
         return total
     }
 
+    /// The numbers behind one person's print, laid out for the shader.
+    struct Ink {
+        var seed: SIMD4<Float>
+        var history: SIMD4<Float>
+        var upper: SIMD4<Float>
+        var lower: SIMD4<Float>
+    }
+
+    func ink(workouts: Int, totalSets: Int) -> Ink {
+        func part(_ shift: Int) -> Float {
+            Float((seed >> shift) & 0xFFFF) / 65535
+        }
+        func share(_ group: MuscleGroup) -> Float {
+            Float(sets[group, default: 0]) / Float(max(1, totalSets))
+        }
+        let count = Float(workouts)
+        let intervals = Float(closeIntervals)
+        let records = Float(records)
+        return Ink(seed: [part(0), part(16), part(32), part(48)],
+                   history: [count / (count + 80), intervals / (intervals + 18), records / (records + 12), Float(grain >> 48) / 65535],
+                   upper: [share(.chest), share(.back), share(.shoulders), 0],
+                   lower: [share(.legs), share(.arms), share(.core), 0])
+    }
+
+    var angle: Double {
+        14 + Double(seed % 1200) / 100
+    }
+
     mutating func includeRecords(_ progress: [ExerciseProgress]) {
         records = progress.count(where: { $0.recordPoint != nil })
     }

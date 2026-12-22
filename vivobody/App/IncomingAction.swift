@@ -22,6 +22,8 @@ enum IncomingAction: Equatable {
     case startTodaysWorkout
     /// Start a workout from a specific saved template.
     case startTemplate(UUID)
+    case startEmpty
+    case changeRest(Bool, Double)
     /// Resume a specific session by UUID (Handoff / Siri Suggestion).
     case continueSession(UUID)
     /// Present a catalog exercise's detail as a modal sheet.
@@ -36,6 +38,8 @@ enum IncomingAction: Equatable {
         case .openTab: "open_tab"
         case .resumeWorkout: "resume_workout"
         case .startTodaysWorkout: "start_today"
+        case .startEmpty: "start_empty"
+        case .changeRest: "change_rest"
         case .startTemplate: "start_template"
         case .continueSession: "continue_session"
         case .showExercise: "show_exercise"
@@ -53,7 +57,7 @@ enum IncomingActionParser {
     // MARK: URL scheme
 
     /// `vivobody://today`, `vivobody://library`, `vivobody://insights`,
-    /// `vivobody://workout`
+    /// `vivobody://history`, `vivobody://me`, `vivobody://workout`
     static func from(url: URL) -> IncomingAction? {
         guard url.scheme == "vivobody" else { return nil }
         let route = [url.host, url.path]
@@ -66,9 +70,18 @@ enum IncomingActionParser {
             return .openTab(.insights)
         case "library", "library/":
             return .openTab(.library)
+        case "history", "history/":
+            return .openTab(.history)
+        case "me", "me/":
+            return .openTab(.me)
+        case "start/blank": return .startEmpty
+        case "start/today": return .startTodaysWorkout
         case "workout":
             return .resumeWorkout
         default:
+            if url.host == "start", let id = UUID(uuidString: url.lastPathComponent) {
+                return .startTemplate(id)
+            }
             return .openTab(.today)
         }
     }

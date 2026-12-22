@@ -278,7 +278,8 @@ enum WorkoutLiveActivityController {
             restDuration: session.restDuration,
             totalVolume: session.totalVolume,
             totalSetsCompleted: session.totalSets,
-            isExerciseComplete: isExerciseComplete
+            isExerciseComplete: isExerciseComplete,
+            nextExercise: exercises.dropFirst(safeIndex + 1).first { session.activeSetIndex(for: $0) != nil }?.name
         )
     }
 

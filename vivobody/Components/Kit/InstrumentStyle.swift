@@ -9,7 +9,6 @@ import SwiftUI
 import VivoKit
 
 extension Ink {
-    static let studio = Color(red: 0.96, green: 0.955, blue: 0.935)
     static let training = Color(UIColor { traits in
         traits.accessibilityContrast == .high ? .white : UIColor(studio)
     })

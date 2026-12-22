@@ -27,3 +27,33 @@ struct StartWorkoutControl: ControlWidget {
         .description("Start today's vivobody workout.")
     }
 }
+
+struct EmptyWorkoutControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "vivobody.emptyWorkout") {
+            ControlWidgetButton(action: StartRoutineIntent(.blank)) {
+                Label("Empty Workout", systemImage: "plus")
+            }
+        }
+        .displayName("Empty Workout")
+        .description("Start without a routine.")
+    }
+}
+
+struct FavoriteConfiguration: ControlConfigurationIntent {
+    static let title: LocalizedStringResource = "Favorite Routine"
+    @Parameter(title: "Routine") var routine: RoutineChoice?
+}
+
+struct FavoriteControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        AppIntentControlConfiguration(kind: "vivobody.favoriteWorkout", intent: FavoriteConfiguration.self) { configuration in
+            let choice = configuration.routine ?? .blank
+            ControlWidgetButton(action: StartRoutineIntent(choice)) {
+                Label(choice.name, systemImage: "dumbbell.fill")
+            }
+        }
+        .displayName("Favorite Routine")
+        .description("Start a saved routine.")
+    }
+}

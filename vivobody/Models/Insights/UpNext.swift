@@ -99,7 +99,7 @@ struct UpNext {
 
     /// Least-recently-used first: never-used templates lead, then by
     /// oldest `lastUsedAt`, then Library order.
-    private nonisolated static func rotationOrder(_ a: WorkoutTemplate, _ b: WorkoutTemplate) -> Bool {
+    nonisolated static func rotationOrder(_ a: WorkoutTemplate, _ b: WorkoutTemplate) -> Bool {
         switch (a.lastUsedAt, b.lastUsedAt) {
         case let (x?, y?): x < y
         case (nil, .some): true

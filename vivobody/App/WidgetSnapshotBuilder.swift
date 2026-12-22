@@ -11,64 +11,76 @@ import Foundation
 import VivoKit
 
 enum WidgetSnapshotBuilder {
-    static func upNext(
-        templates: [WorkoutTemplate],
-        trainedToday: Bool,
-        latestCompletedAt: Date?,
-        unit: WeightUnit,
-        bodyweight: Double?,
-        load: TrainingLoadReport,
-        now: Date
-    ) -> UpNextSnapshot {
-        let upNext = UpNext.compute(
-            templates: templates,
-            sessions: [],
-            load: load,
-            now: now,
-            trainedToday: trainedToday
-        )
-        let readiness = ReadinessLine.readiness(
-            lastCompletedAt: latestCompletedAt,
-            load: load,
-            now: now
-        )?.phrase
-
-        switch upNext.kind {
-        case let .scheduled(template, _, easeOff):
-            return UpNextSnapshot(
-                kind: .scheduled,
-                templateName: template.name,
-                exerciseCount: template.orderedExercises.count,
-                totalSets: template.totalPlannedSets,
-                totalVolume: plannedVolume(template, bodyweight: bodyweight),
-                easeOff: easeOff,
-                restReason: nil,
-                nextTemplateName: nil,
-                daysUntil: 0,
-                readinessPhrase: readiness,
-                exercises: template.orderedExercises.map { exerciseSnapshot($0, unit: unit) }
-            )
-
-        case let .rest(reason, next, daysUntil, _):
-            return UpNextSnapshot(
-                kind: .rest,
-                templateName: nil,
-                exerciseCount: next?.orderedExercises.count ?? 0,
-                totalSets: next?.totalPlannedSets ?? 0,
-                totalVolume: next.map {
-                    plannedVolume($0, bodyweight: bodyweight)
-                } ?? 0,
-                easeOff: false,
-                restReason: reason == .offDay ? .offDay : .doneToday,
-                nextTemplateName: next?.name,
-                daysUntil: daysUntil,
-                readinessPhrase: readiness,
-                exercises: next?.orderedExercises.map { exerciseSnapshot($0, unit: unit) } ?? []
-            )
-
-        case .unscheduled:
-            return UpNextSnapshot.empty
+    static func trainingBoard(templates: [WorkoutTemplate], reports: SessionAnalytics.WidgetReports, unit: WeightUnit) -> TrainingBoard {
+        var board = reports.board
+        let lifts = Dictionary(board.lifts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        board.routines = templates.sorted(by: UpNext.rotationOrder).map { template in
+            let exercises = template.orderedExercises.map { exercise in
+                let previous = lifts[exercise.historyKey].flatMap { lift in
+                    lift.values.last.map { lift.label($0, unit: unit) }
+                }
+                let resolved = exercise.resolveLoad(history: reports.history[exercise.historyKey])
+                return UpNextExerciseSnapshot(name: exercise.name, setSpec: templateSpec(exercise, unit: unit, weight: resolved.weights?.first), previous: previous)
+            }
+            return TrainingBoard.Routine(id: template.id, name: template.name, weekdays: template.scheduledWeekdays, groups: groups(template), minutes: TodayUpNextPresentation.estimatedMinutes(sets: template.totalPlannedSets, defaultRestSeconds: UserDefaults.standard.defaultRestSeconds), exercises: exercises)
         }
+        board.record = reports.record.map { record($0, unit: unit) }
+        if let since = reports.overview.trainingSince, reports.overview.totalWorkouts > 0 {
+            board.lifetime = .init(workouts: reports.overview.totalWorkouts, since: since, angle: reports.overview.trainingPrint.angle)
+        }
+        return board
+    }
+
+    /// Most planned sets first, so the first group names the workout.
+    private static func groups(_ template: WorkoutTemplate) -> [String] {
+        var sets: [MuscleGroup: Int] = [:]
+        for exercise in template.orderedExercises {
+            sets[exercise.group, default: 0] += exercise.effectiveSetCount
+        }
+        let order = template.muscleGroups
+        return order.indices.sorted {
+            let a = sets[order[$0], default: 0], b = sets[order[$1], default: 0]
+            return a == b ? $0 < $1 : a > b
+        }.map { order[$0].displayName }
+    }
+
+    /// The part that names the record goes in `value`, drawn large. Everything
+    /// that qualifies it goes in `detail`.
+    private static func record(_ step: RecordStep, unit: WeightUnit) -> TrainingBoard.Record {
+        let point = step.record.point
+        let weighted = point.topWeight > 0 && (point.trackingMode == .reps || point.performanceSemanticKind.comparesLoad)
+        let value: String
+        let detail: String
+        if weighted {
+            let amount = point.trackingMode == .reps ? "\(point.topReps)" : DurationFormatter.string(point.topDuration)
+            let load = WeightFormatter.string(point.topWeight, unit: unit, includeUnit: false)
+            value = point.loadMode == .bodyweightAdded ? "+\(load)" : load
+            detail = "\(unit.symbol)\(point.loadMode == .assistanceSubtracted ? " assist" : "") × \(amount)"
+        } else if point.trackingMode == .duration {
+            value = DurationFormatter.string(point.topDuration)
+            detail = "min"
+        } else {
+            value = "\(point.topReps)"
+            detail = point.topReps == 1 ? "rep" : "reps"
+        }
+        return .init(name: step.record.name, value: value, detail: detail, gain: gain(step, unit: unit), date: step.record.date)
+    }
+
+    private static func gain(_ step: RecordStep, unit: WeightUnit) -> String? {
+        guard let previous = step.previous else { return nil }
+        let point = step.record.point
+        let load = point.topWeight - previous.topWeight
+        if point.performanceSemanticKind.comparesLoad || point.trackingMode == .reps, abs(load) >= 0.05 {
+            // Less help is the improvement on an assisted lift.
+            let improved = point.loadMode == .assistanceSubtracted ? load < 0 : load > 0
+            return improved ? "\(load > 0 ? "+" : "−")\(WeightFormatter.string(abs(load), unit: unit))" : nil
+        }
+        if point.trackingMode == .duration {
+            let seconds = Int((point.topDuration - previous.topDuration).rounded())
+            return seconds > 0 ? "+\(seconds)s" : nil
+        }
+        let reps = point.topReps - previous.topReps
+        return reps > 0 ? "+\(reps) \(reps == 1 ? "rep" : "reps")" : nil
     }
 
     static func activeWorkout(session: WorkoutSession?, unit: WeightUnit) -> ActiveWorkoutSnapshot {
@@ -100,11 +112,7 @@ enum WidgetSnapshotBuilder {
 
     // MARK: - Formatting
 
-    private static func exerciseSnapshot(_ exercise: TemplateExercise, unit: WeightUnit) -> UpNextExerciseSnapshot {
-        UpNextExerciseSnapshot(name: exercise.name, setSpec: templateSpec(exercise, unit: unit))
-    }
-
-    private static func templateSpec(_ exercise: TemplateExercise, unit: WeightUnit) -> String {
+    private static func templateSpec(_ exercise: TemplateExercise, unit: WeightUnit, weight: Double?) -> String {
         if let first = exercise.orderedSets.first {
             let count = exercise.orderedSets.count
             switch exercise.trackingMode {
@@ -134,7 +142,7 @@ enum WidgetSnapshotBuilder {
         case .reps:
             let base = "\(exercise.plannedSets) × \(exercise.plannedReps)"
             guard let load = exercise.loadMode.summaryLoadLabel(
-                exercise.trackedWeight(exercise.plannedWeight),
+                exercise.trackedWeight(weight ?? 0),
                 unit: unit
             ) else { return base }
             return "\(base) @ \(load)"
@@ -142,64 +150,10 @@ enum WidgetSnapshotBuilder {
             let duration = DurationFormatter.compact(exercise.plannedDuration)
             let base = "\(exercise.plannedSets) × \(duration) \(exercise.modality.durationLabelLowercased)"
             guard let load = exercise.loadMode.summaryLoadLabel(
-                exercise.trackedWeight(exercise.plannedWeight),
+                exercise.trackedWeight(weight ?? 0),
                 unit: unit
             ) else { return base }
             return "\(base) @ \(load)"
-        }
-    }
-
-    private static func plannedVolume(
-        _ template: WorkoutTemplate,
-        bodyweight: Double?
-    ) -> Double {
-        template.exercises.reduce(0) { total, exercise in
-            guard exercise.modality.supportsComparableTonnage(
-                for: exercise.trackingMode,
-                loadMode: exercise.loadMode
-            ) else { return total }
-            if !exercise.orderedSets.isEmpty {
-                return total + exercise.orderedSets.reduce(0) { subtotal, set in
-                    guard let load = plannedLoad(
-                        for: exercise,
-                        loggedWeight: set.weight,
-                        bodyweight: bodyweight
-                    ) else {
-                        return subtotal
-                    }
-                    return subtotal + load * Double(set.reps)
-                }
-            }
-            guard let load = plannedLoad(
-                for: exercise,
-                loggedWeight: exercise.plannedWeight,
-                bodyweight: bodyweight
-            ) else { return total }
-            return total + Double(exercise.plannedSets * exercise.plannedReps) * load
-        }
-    }
-
-    /// Bodyweight-derived tonnage is unavailable until the user has
-    /// supplied body weight. External load remains independently known.
-    private static func plannedLoad(
-        for exercise: TemplateExercise,
-        loggedWeight: Double,
-        bodyweight: Double?
-    ) -> Double? {
-        switch exercise.loadMode {
-        case .external:
-            return exercise.loadProfile.effectiveLoad(
-                loggedWeight: loggedWeight,
-                bodyweight: 0
-            )
-        case .bodyweightAdded, .assistanceSubtracted:
-            guard let bodyweight else { return nil }
-            return exercise.loadProfile.effectiveLoad(
-                loggedWeight: loggedWeight,
-                bodyweight: bodyweight
-            )
-        case .nonComparable:
-            return nil
         }
     }
 

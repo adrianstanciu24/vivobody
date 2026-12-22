@@ -67,7 +67,7 @@ struct MeJourneySection: View {
     }
 
     private var angle: Double {
-        overview.trainingSince == nil ? 19 : 14 + Double(overview.trainingPrint.seed % 1200) / 100
+        overview.trainingSince == nil ? 19 : overview.trainingPrint.angle
     }
 
     @ViewBuilder
@@ -83,23 +83,13 @@ struct MeJourneySection: View {
     }
 
     private func printShader(size: CGSize) -> Shader {
-        let print = overview.trainingPrint
-        func part(_ shift: Int) -> Float {
-            Float((print.seed >> shift) & 0xFFFF) / 65535
-        }
-        func share(_ group: MuscleGroup) -> Float {
-            Float(print.sets[group, default: 0]) / Float(max(1, overview.totalSets))
-        }
-        let workouts = Float(overview.totalWorkouts)
-        let intervals = Float(print.closeIntervals)
-        let records = Float(print.records)
+        let ink = overview.trainingPrint.ink(workouts: overview.totalWorkouts, totalSets: overview.totalSets)
         return ShaderLibrary.trainingImpression(
             .float2(size),
-            .float4(part(0), part(16), part(32), part(48)),
-            .float4(workouts / (workouts + 80), intervals / (intervals + 18),
-                    records / (records + 12), Float(print.grain >> 48) / 65535),
-            .float3(share(.chest), share(.back), share(.shoulders)),
-            .float3(share(.legs), share(.arms), share(.core))
+            .float4(ink.seed.x, ink.seed.y, ink.seed.z, ink.seed.w),
+            .float4(ink.history.x, ink.history.y, ink.history.z, ink.history.w),
+            .float3(ink.upper.x, ink.upper.y, ink.upper.z),
+            .float3(ink.lower.x, ink.lower.y, ink.lower.z)
         )
     }
 }

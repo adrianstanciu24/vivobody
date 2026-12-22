@@ -106,6 +106,7 @@ struct VivobodyApp: App {
     init() {
         #if DEBUG
             DebugLibraryThumbnailBaker.bakeIfRequested()
+            DebugWidgetArtBaker.bakeIfRequested()
             let resetRequest = UITestSupport.route().resetRequest
             // Reset launches define their own onboarding state; a previous
             // run's completed flag must not pin a unit into the fixture.

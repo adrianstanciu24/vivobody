@@ -1,16 +1,8 @@
 //
 //  vivobodyWidgetsBundle.swift
-//  vivobodyWidgets
+//  vivobody
 //
-//  WidgetKit entry point for vivobody's glanceable surfaces. The
-//  individual widget implementations live in their own files:
-//    • UpNextWidget.swift (small only)
-//    • SignatureWidget.swift (small only)
-//    • ConsistencyWidget.swift (medium only)
-//    • StrengthWidget.swift (Training Load, large only)
-//    • StartWorkoutControl.swift
-//    • ActiveWorkoutLiveActivity.swift
-//  Shared view primitives are in WidgetChrome.swift.
+//  Widget and control registration, with midnight refreshes for calendar-based timelines.
 //
 
 import ActivityKit
@@ -22,16 +14,25 @@ import WidgetKit
 @main
 struct VivobodyWidgetsBundle: WidgetBundle {
     var body: some Widget {
-        UpNextWidget()
-        SignatureWidget()
-        ConsistencyWidget()
-        TrainingLoadWidget()
+        TodayWidget()
+        HeatWidget()
+        MonthWidget()
+        SignalWidget()
+        RecordWidget()
+        PrintWidget()
+        ExerciseWidget()
+        QuickWidget()
+        LastWorkoutWidget()
         ActiveWorkoutLiveActivity()
         StartWorkoutControl()
+        EmptyWorkoutControl()
+        FavoriteControl()
     }
 }
 
 // MARK: - Timeline plumbing
+
+let boardProvider = SnapshotProvider(key: WidgetShared.boardKey, galleryPlaceholder: TrainingBoard.sample, empty: TrainingBoard(), refreshInterval: 86400)
 
 struct SnapshotEntry<Snapshot>: TimelineEntry {
     let date: Date
@@ -50,14 +51,14 @@ struct SnapshotProvider<Snapshot: Codable>: TimelineProvider {
         SnapshotEntry(date: Date(), snapshot: galleryPlaceholder)
     }
 
-    func getSnapshot(in _: Context, completion: @escaping (SnapshotEntry<Snapshot>) -> Void) {
-        completion(SnapshotEntry(date: Date(), snapshot: readSnapshot()))
+    func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry<Snapshot>) -> Void) {
+        completion(SnapshotEntry(date: Date(), snapshot: context.isPreview ? galleryPlaceholder : readSnapshot()))
     }
 
     func getTimeline(in _: Context, completion: @escaping (Timeline<SnapshotEntry<Snapshot>>) -> Void) {
         let now = Date()
         let entry = SnapshotEntry(date: now, snapshot: readSnapshot())
-        let next = now.addingTimeInterval(refreshInterval)
+        let next = Calendar.current.dateInterval(of: .day, for: now)?.end ?? now.addingTimeInterval(refreshInterval)
         completion(Timeline(entries: [entry], policy: .after(next)))
     }
 

@@ -9,7 +9,7 @@
 
 import Foundation
 
-struct ThermalFocus: Equatable {
+nonisolated struct ThermalFocus: Equatable {
     struct Pick: Equatable {
         let muscle: Muscle
         /// VoiceOver can inspect muscles without a visible mesh or a tap.

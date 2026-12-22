@@ -19,6 +19,20 @@ extension WorkoutSessionController {
         case .resumeWorkout:
             appState?.selectedTab = .today
             expandIfActive()
+        case .startEmpty:
+            guard availableStartContext() != nil else { return }
+            startTodaysWorkout()
+            appState?.selectedTab = .today
+        case let .changeRest(extend, deadline):
+            guard pendingDiscardSession == nil, let session = activeSession, session.isResting,
+                  let end = session.restEndsAt, end > Date(),
+                  abs(end.timeIntervalSinceReferenceDate - deadline) < 0.001 else { return }
+            if extend {
+                session.didExtendRest(by: 30)
+            } else {
+                session.skipRest()
+            }
+            _ = saveActiveSessionChanges(for: session.id)
         case .startTodaysWorkout:
             handleStartToday()
         case let .startTemplate(id):

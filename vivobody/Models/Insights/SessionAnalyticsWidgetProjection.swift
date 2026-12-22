@@ -34,72 +34,78 @@ extension SessionAnalytics {
             }
         )
 
-        let signature = TrainingSignature(
-            groupVolume: core.groupVolume,
-            cadence: core.overview.averageWorkoutsPerWeek
-        )
-        let signatureSnapshot: SignatureSnapshot = if signature.hasSignature {
-            SignatureSnapshot(
-                petals: signature.petals.map {
-                    SignaturePetalSnapshot(
-                        group: $0.group.displayName,
-                        volumeShare: $0.volumeShare
-                    )
-                },
-                cadence: signature.cadence,
-                balance: signature.balance,
-                dominantGroup: signature.dominantGroup?.displayName,
-                hasSignature: true,
-                verdictLine: signatureVerdict(signature)
-            )
+        var board = TrainingBoard()
+        let today = consistency.weeks.joined().first(where: \.isToday)?.date ?? Date()
+        for entry in core.muscleMap.entries {
+            guard let days = entry.daysSinceLastTrained,
+                  let date = Calendar.current.date(byAdding: .day, value: -days, to: today) else { continue }
+            let group = entry.muscle.group.displayName
+            board.lastTrained[group] = max(board.lastTrained[group] ?? .distantPast, date)
+        }
+        board.lifts = core.progress.compactMap(lift).sorted { $0.date > $1.date }
+        board.easeOff = core.load.verdict == .high
+        board.days = core.trainingDays
+        return WidgetReports(consistency: consistencySnapshot, board: board, history: core.exerciseHistory, load: core.load,
+                             record: core.progress.compactMap(RecordStep.init).max { $0.recency < $1.recency }, overview: core.overview)
+    }
+
+    private nonisolated static func lift(_ progress: ExerciseProgress) -> TrainingBoard.Lift? {
+        guard let last = progress.points.last else { return nil }
+        let metric: TrainingBoard.Lift.Metric = if last.trackingMode == .duration {
+            .seconds
+        } else if let load = last.historyTopLoad, load > 0, last.loadMode != .nonComparable {
+            .load
         } else {
-            .empty
+            .reps
         }
-
-        return WidgetReports(
-            consistency: consistencySnapshot,
-            signature: signatureSnapshot,
-            trainingLoad: trainingLoadSnapshot(core.load),
-            load: core.load
-        )
-    }
-
-    private nonisolated static func trainingLoadSnapshot(
-        _ report: TrainingLoadReport
-    ) -> TrainingLoadSnapshot {
-        let range = report.recentRange
-        let measure: TrainingLoadSnapshot.Measure = switch report.measure {
-        case .volumeLoad: .volumeLoad
-        case .hardSets: .hardSets
-        }
-        let verdict: TrainingLoadSnapshot.Verdict = switch report.verdict {
-        case .insufficient: .insufficient
-        case .low: .low
-        case .productive: .within
-        case .high: .high
-        }
-        return TrainingLoadSnapshot(
-            measure: measure,
-            currentLoad: report.currentLoad,
-            verdict: verdict,
-            rangeLower: range?.lowerBound,
-            rangeUpper: range?.upperBound,
-            observedBaselineDays: report.observedBaselineDays,
-            activeBaselineWeeks: report.activeBaselineWeeks,
-            points: report.points.suffix(TrainingLoadSnapshot.maxPoints).map {
-                TrainingLoadPointSnapshot(
-                    date: $0.date,
-                    load: $0.load,
-                    rangeLower: $0.rangeLower,
-                    rangeUpper: $0.rangeUpper
-                )
+        let values = progress.points.compactMap { point -> Double? in
+            guard point.performanceSignature == last.performanceSignature else { return nil }
+            switch metric {
+            case .seconds: return point.topDuration
+            case .load: return point.historyTopLoad
+            case .reps: return Double(point.topReps)
             }
-        )
+        }
+        guard let best = values.max() else { return nil }
+        return .init(id: progress.id, name: progress.name, metric: metric, values: Array(values.suffix(24)), best: best, date: last.date, detail: metric == .load ? "\(last.topReps) reps" : "")
+    }
+}
+
+/// A standing record and the record it replaced, if both were measured the same way.
+nonisolated struct RecordStep {
+    let record: StandingRecord
+    let previous: ExerciseProgressPoint?
+
+    init?(_ progress: ExerciseProgress) {
+        guard let record = StandingRecord(progress) else { return nil }
+        self.record = record
+        previous = progress.points.last {
+            $0.isStrengthPR && $0.date < record.date && $0.performanceSignature == record.point.performanceSignature
+        }
     }
 
-    private nonisolated static func signatureVerdict(
-        _ signature: TrainingSignature
-    ) -> String {
-        "\(signature.identityLine). \(InsightsFormat.perWeekLabel(signature.cadence))x/week all-time average."
+    /// Records from one workout share a date. One that beat an earlier result comes first.
+    var recency: (Date, Int, String) {
+        (record.date, previous == nil ? 0 : 1, record.id)
+    }
+}
+
+nonisolated extension AnalyticsAccumulator {
+    /// Trained days inside the widgets' history window, oldest first.
+    func trainingDays(now: Date, calendar: Calendar = .current) -> [TrainingBoard.Day] {
+        let today = calendar.startOfDay(for: now)
+        guard let start = calendar.date(byAdding: .day, value: -TrainingBoard.historyDays, to: today) else { return [] }
+        var days: [Date: (workouts: Int, sets: [String: Int])] = [:]
+        for session in sessions where session.isCompleted && session.date >= start && session.date <= now {
+            let day = calendar.startOfDay(for: session.date)
+            days[day, default: (0, [:])].workouts += 1
+            for replay in session.exercises {
+                let count = replay.exercise.sets.count(where: \.isCompleted)
+                if count > 0 {
+                    days[day, default: (0, [:])].sets[replay.exercise.group.displayName, default: 0] += count
+                }
+            }
+        }
+        return days.sorted { $0.key < $1.key }.map { TrainingBoard.Day(date: $0.key, workouts: $0.value.workouts, sets: $0.value.sets) }
     }
 }

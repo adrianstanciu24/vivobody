@@ -32,8 +32,10 @@ final class AppIntentRouter {
     /// The actions the shared VivoKit intents call through their dependency.
     var workoutIntentActions: WorkoutIntentActions {
         WorkoutIntentActions(
+            startRoutine: { [self] id in perform(id.map(IncomingAction.startTemplate) ?? .startEmpty) },
+            changeRest: { [self] extend, deadline in await performInBackground(.changeRest(extend, deadline)) },
             startTodaysWorkout: { [self] in perform(.startTodaysWorkout) },
-            completeActiveSet: { [self] in await completeActiveSetInBackground() }
+            completeActiveSet: { [self] in await performInBackground(.completeActiveSet) }
         )
     }
 
@@ -63,13 +65,13 @@ final class AppIntentRouter {
     /// the app in the background for this, before any scene connects, and
     /// can suspend it as soon as this returns, so external presentation is
     /// published before returning.
-    func completeActiveSetInBackground() async {
+    private func performInBackground(_ action: IncomingAction) async {
         guard let container else { return }
         let workout = appState.workout
         // AppRoot's environment context is this same main context, so a
         // scene that connects later adopts the restored session as is.
         workout.connect(to: container.mainContext)
-        workout.handle(.completeActiveSet)
+        workout.handle(action)
         guard let context = workout.modelContext else { return }
         await SessionSideEffects.flushExternalPresentation(
             for: workout.activeSession,

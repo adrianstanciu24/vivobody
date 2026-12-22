@@ -14,8 +14,7 @@ static float paper(float2 p) {
                mix(speckle(cell + float2(0, 1)), speckle(cell + 1), t.x), t.y) - .5;
 }
 
-[[ stitchable ]] half4 trainingImpression(float2 position, half4 color, float2 size,
-                                         float4 seed, float4 history, float3 upper, float3 lower) {
+static half4 impression(float2 position, float2 size, float4 seed, float4 history, float3 upper, float3 lower) {
     float2 p = (position / size - .5) * 2.;
     float2 edge = p * float2(1.52 + .13 * p.y, 1.05);
     float radius = length(edge);
@@ -54,5 +53,25 @@ static float paper(float2 p) {
     float heat = exp(-6. * dot(p + .24, p + .24)) + .42 * pressure;
     float3 pigment = float3(1., .32 + (.17 + .29 * history.z) * heat, .018 + .08 * history.z * heat);
     float intensity = clamp(.94 + .66 * (grit - .5) + .57 * pressure + .44 * tooth, .12, 1.25);
-    return half4(half3(saturate(pigment * intensity) * ink), half(ink)) * color.a;
+    return half4(half3(saturate(pigment * intensity) * ink), half(ink));
+}
+
+[[ stitchable ]] half4 trainingImpression(float2 position, half4 color, float2 size,
+                                         float4 seed, float4 history, float3 upper, float3 lower) {
+    return impression(position, size, seed, history, upper, lower) * color.a;
+}
+
+// Widgets cannot run shaders, so the app draws the same print once into an image.
+struct ImpressionInput {
+    float4 seed;
+    float4 history;
+    float4 upper;
+    float4 lower;
+};
+
+kernel void trainingImpressionImage(texture2d<half, access::write> image [[ texture(0) ]],
+                                    constant ImpressionInput &input [[ buffer(0) ]],
+                                    uint2 pixel [[ thread_position_in_grid ]]) {
+    float2 size = float2(image.get_width(), image.get_height());
+    image.write(impression(float2(pixel) + .5, size, input.seed, input.history, input.upper.xyz, input.lower.xyz), pixel);
 }

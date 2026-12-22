@@ -15,7 +15,7 @@
 import SceneKit
 import UIKit
 
-enum BodyModelScene {
+nonisolated enum BodyModelScene {
     /// Loads the baked geometry, applies materials + lights,
     /// and adds the camera. `channels` maps a mesh's node name to its
     /// muscle-map channels; absent nodes render at no-data. Returns nil

@@ -11,28 +11,82 @@ import SwiftUI
 import VivoKit
 import WidgetKit
 
-#Preview("Up Next Small", as: .systemSmall) {
-    UpNextWidget()
+#Preview("TodayWidget Small", as: .systemSmall) {
+    TodayWidget()
 } timeline: {
-    SnapshotEntry(date: .now, snapshot: UpNextSnapshot.placeholder)
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
 }
 
-#Preview("Signature Small", as: .systemSmall) {
-    SignatureWidget()
+#Preview("TodayWidget Medium", as: .systemMedium) {
+    TodayWidget()
 } timeline: {
-    SnapshotEntry(date: .now, snapshot: SignatureSnapshot.placeholder)
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
 }
 
-#Preview("Consistency Medium", as: .systemMedium) {
-    ConsistencyWidget()
+#Preview("TodayWidget Large", as: .systemLarge) {
+    TodayWidget()
+} timeline: {
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
+}
+
+#Preview("HeatWidget Small", as: .systemSmall) {
+    HeatWidget()
+} timeline: {
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
+}
+
+#Preview("HeatWidget Large", as: .systemLarge) {
+    HeatWidget()
+} timeline: {
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
+}
+
+#Preview("MonthWidget Small", as: .systemSmall) {
+    MonthWidget()
 } timeline: {
     SnapshotEntry(date: .now, snapshot: ConsistencySnapshot.placeholder)
 }
 
-#Preview("Training Load Large", as: .systemLarge) {
-    TrainingLoadWidget()
+#Preview("MonthWidget Medium", as: .systemMedium) {
+    MonthWidget()
 } timeline: {
-    SnapshotEntry(date: .now, snapshot: TrainingLoadSnapshot.placeholder)
+    SnapshotEntry(date: .now, snapshot: ConsistencySnapshot.placeholder)
+}
+
+#Preview("SignalWidget Small", as: .systemSmall) {
+    SignalWidget()
+} timeline: {
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
+}
+
+#Preview("SignalWidget Medium", as: .systemMedium) {
+    SignalWidget()
+} timeline: {
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
+}
+
+#Preview("RecordWidget Small", as: .systemSmall) {
+    RecordWidget()
+} timeline: {
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
+}
+
+#Preview("PrintWidget Small", as: .systemSmall) {
+    PrintWidget()
+} timeline: {
+    SnapshotEntry(date: .now, snapshot: TrainingBoard.sample)
+}
+
+#Preview("ExerciseWidget Small", as: .systemSmall) {
+    ExerciseWidget()
+} timeline: {
+    SelectionEntry(board: .sample, intent: ExerciseSelection())
+}
+
+#Preview("ExerciseWidget Medium", as: .systemMedium) {
+    ExerciseWidget()
+} timeline: {
+    SelectionEntry(board: .sample, intent: ExerciseSelection())
 }
 
 #Preview("Live Activity Rest") {
