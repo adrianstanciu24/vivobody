@@ -32,6 +32,30 @@ extension View {
     }
 }
 
+struct EmptyTrainingMessage: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.md) {
+            HStack(spacing: Space.sm) {
+                Rectangle().fill(Tint.primary).frame(width: 9, height: 9)
+                Rectangle().fill(Ink.secondary.opacity(0.3)).frame(height: 1)
+            }
+            .accessibilityHidden(true)
+            Text(title.uppercased())
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .tracking(-1.3)
+                .foregroundStyle(Ink.studio)
+                .accessibilityLabel(title)
+            Text(detail)
+                .font(.body)
+                .foregroundStyle(Ink.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 struct InstrumentLamp: View {
     var size: CGFloat = 7
 

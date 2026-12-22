@@ -29,10 +29,10 @@ struct InsightsScreen: View {
                 DashboardLanesReader { lanes in
                     InsightsReport(reports: appState.analytics.insightsReports, lanes: lanes)
                 }
-                .toolbar(.hidden, for: .navigationBar)
             }
         }
         .screenBackground()
+        .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(Surface.background, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }
@@ -67,39 +67,29 @@ struct InsightsScreen: View {
             }
         } else {
             emptyMessage(hasArchivedWorkout: hasArchivedWorkout)
-                .padding(.horizontal, Space.gutter)
         }
     }
 
     private func emptyMessage(hasArchivedWorkout: Bool) -> some View {
-        VStack(spacing: Space.xl) {
-            Spacer(minLength: Space.xxl)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                InsightsAnatomy(heatmap: nil, pastMap: .constant(false))
+                    .emptyStage
+                    .padding(.top, Space.sm)
 
-            InsightsEmptyMark()
-                .frame(width: 190, height: 150)
-                .accessibilityHidden(true)
-
-            VStack(spacing: Space.sm) {
-                Text(hasArchivedWorkout ? "Not enough data yet" : "No training logged yet")
-                    .font(Typography.title)
-                    .foregroundStyle(Ink.primary)
-                    .multilineTextAlignment(.center)
-                    .accessibilityIdentifier("insightsEmptyState")
-
-                Text(
-                    hasArchivedWorkout
-                        ? "Complete working sets in your next workout. Insights appear once your recent workouts include enough sets to compare."
-                        : "Complete a workout and Insights will read back your load, consistency, and training shape."
+                EmptyTrainingMessage(
+                    title: hasArchivedWorkout ? "Not enough data yet" : "No training logged yet",
+                    detail: hasArchivedWorkout
+                        ? "Log working sets in your next workout to see how your training compares."
+                        : "Finish a workout to see which muscles you trained and track your load and consistency."
                 )
-                .font(Typography.body)
-                .foregroundStyle(Ink.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("insightsEmptyState")
             }
-
-            Spacer(minLength: Space.xxl)
+            .padding(.horizontal, displayLayout.showsDashboardColumns ? 0 : Space.gutter)
+            .padding(.bottom, Space.xxl)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+        .background(Surface.instrument)
     }
 }
 

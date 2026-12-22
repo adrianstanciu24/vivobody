@@ -100,21 +100,15 @@ struct HistoryContent: View {
 
     var body: some View {
         BrowserColumns(selection: $selectedSessionID) { navigation in
-            Group {
-                if sessions.isEmpty {
-                    emptyState
-                } else {
-                    content(navigation: navigation)
+            content(navigation: navigation)
+                .screenBackground()
+                .navigationTitle("History")
+                .navigationBarTitleDisplayMode(.inline)
+                .sheet(isPresented: $showsManualLog) {
+                    HistoryWorkoutSheet(controller: appState.workout, day: selectedDay ?? browsedMonth ?? .now,
+                                        onSaved: showSavedWorkout)
                 }
-            }
-            .screenBackground()
-            .navigationTitle("History")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheet(isPresented: $showsManualLog) {
-                HistoryWorkoutSheet(controller: appState.workout, day: selectedDay ?? browsedMonth ?? .now,
-                                    onSaved: showSavedWorkout)
-            }
-            .toolbar(sessions.isEmpty || navigation.showsDetailBeside ? .visible : .hidden, for: .navigationBar)
+                .toolbar(navigation.showsDetailBeside ? .visible : .hidden, for: .navigationBar)
         } detail: { id, navigation in
             sessionDetail(for: id, navigation: navigation)
         }

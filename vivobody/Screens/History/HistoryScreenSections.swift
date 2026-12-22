@@ -11,26 +11,25 @@ import VivoKit
 extension HistoryContent {
     // MARK: - Empty state
 
-    @ViewBuilder
-    var emptyState: some View {
+    private var emptyState: some View {
         let restore = appState.cloudSync.restore
-        if restore.isVisible {
-            ContentUnavailableView {
-                Label("Restoring your history", systemImage: "icloud.and.arrow.down")
-            } description: {
-                Text("Workouts from your other devices appear here as they arrive.")
-            } actions: {
+        return VStack(alignment: .leading, spacing: Space.xl) {
+            if restore.isVisible {
+                EmptyTrainingMessage(
+                    title: "Restoring your history",
+                    detail: "Workouts from your other devices appear here as they arrive."
+                )
                 CloudRestoreStatus(phase: restore)
-            }
-        } else {
-            ContentUnavailableView {
-                Label("No workouts yet", systemImage: "figure.strengthtraining.traditional")
-            } description: {
-                Text("Finish your first workout or log one you’ve already done.")
-            } actions: {
+            } else {
+                EmptyTrainingMessage(
+                    title: "No workouts yet",
+                    detail: "Finish your first workout or log one you’ve already done."
+                )
                 logWorkoutButton
             }
         }
+        .padding(.horizontal, Space.gutter)
+        .padding(.top, Space.xl)
     }
 
     // MARK: - Content
@@ -57,40 +56,44 @@ extension HistoryContent {
                         browsedMonth: $browsedMonth,
                         selectedDay: $selectedDay
                     )
-                    let records = appState.analytics.hasCoreReports || monthSessions.isEmpty
-                        ? monthSessions.reduce(0) { $0 + appState.analytics.prExerciseIDs(for: $1.id).count }
-                        : nil
-                    TrainingTotals(
-                        workouts: monthSessions.count,
-                        seconds: monthSessions.reduce(0) { $0 + max(0, $1.duration) },
-                        count: records,
-                        label: records == 1 ? "Record" : "Records",
-                        besideDetail: navigation.showsDetailBeside
-                    )
-                    .padding(.horizontal, Space.gutter)
-                    logWorkoutButton
+                    if sessions.isEmpty {
+                        emptyState
+                    } else {
+                        let records = appState.analytics.hasCoreReports || monthSessions.isEmpty
+                            ? monthSessions.reduce(0) { $0 + appState.analytics.prExerciseIDs(for: $1.id).count }
+                            : nil
+                        TrainingTotals(
+                            workouts: monthSessions.count,
+                            seconds: monthSessions.reduce(0) { $0 + max(0, $1.duration) },
+                            count: records,
+                            label: records == 1 ? "Record" : "Records",
+                            besideDetail: navigation.showsDetailBeside
+                        )
                         .padding(.horizontal, Space.gutter)
-                        .padding(.vertical, Space.md)
-                    logHeader(count: visible.count)
-                    if visible.isEmpty {
-                        Text("No workouts this month")
-                            .foregroundStyle(Ink.secondary)
-                            .padding(Space.gutter)
-                    }
-                    rows(visible, navigation: navigation)
-                    ForEach(groups.keys.sorted(by: >), id: \.self) { date in
-                        let workouts = groups[date] ?? []
-                        let partial = hasMoreSessions && date == groups.keys.min()
-                        heading(date.formatted(.dateTime.month(.wide).year()), count: partial ? nil : workouts.count, archive: true)
-                            .padding(Space.gutter)
-                        rows(workouts, navigation: navigation)
-                    }
-                    if includeArchive, hasMoreSessions {
-                        InstrumentLoading(label: "Loading older workouts")
+                        logWorkoutButton
                             .padding(.horizontal, Space.gutter)
-                            .padding(.vertical, Space.lg)
-                            .id(earlier.last?.id ?? sessions.last?.id)
-                            .onAppear(perform: loadMoreSessions)
+                            .padding(.vertical, Space.md)
+                        logHeader(count: visible.count)
+                        if visible.isEmpty {
+                            Text("No workouts this month")
+                                .foregroundStyle(Ink.secondary)
+                                .padding(Space.gutter)
+                        }
+                        rows(visible, navigation: navigation)
+                        ForEach(groups.keys.sorted(by: >), id: \.self) { date in
+                            let workouts = groups[date] ?? []
+                            let partial = hasMoreSessions && date == groups.keys.min()
+                            heading(date.formatted(.dateTime.month(.wide).year()), count: partial ? nil : workouts.count, archive: true)
+                                .padding(Space.gutter)
+                            rows(workouts, navigation: navigation)
+                        }
+                        if includeArchive, hasMoreSessions {
+                            InstrumentLoading(label: "Loading older workouts")
+                                .padding(.horizontal, Space.gutter)
+                                .padding(.vertical, Space.lg)
+                                .id(earlier.last?.id ?? sessions.last?.id)
+                                .onAppear(perform: loadMoreSessions)
+                        }
                     }
                 }
                 .padding(.bottom, Space.xxl)

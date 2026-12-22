@@ -95,7 +95,12 @@ struct InsightsAnatomy: View {
         return "\(change) vs prior \(period.label)"
     }
 
-    private func stage(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?) -> some View {
+    var emptyStage: some View {
+        stage(AnatomyHeatmap.Snapshot(), detail: nil, preview: true)
+            .allowsHitTesting(false)
+    }
+
+    private func stage(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?, preview: Bool = false) -> some View {
         let wide = layout.showsDashboardColumns
         let inset = wide ? 0 : Space.gutter
         let bleed: CGFloat = wide ? 0 : 140
@@ -130,18 +135,20 @@ struct InsightsAnatomy: View {
                         .padding(.top, width * 0.22)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
-                    Text("Pinch to zoom")
-                        .instrumentCaption()
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                        .padding(.horizontal, Space.gutter)
-                        .padding(.bottom, Space.xs)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                    if !preview {
+                        Text("Pinch to zoom")
+                            .instrumentCaption()
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                            .padding(.horizontal, Space.gutter)
+                            .padding(.bottom, Space.xs)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                 }
             }
         }
-        .aspectRatio(wide ? 0.90 : 0.70, contentMode: .fit)
+        .aspectRatio(wide || preview ? 0.90 : 0.70, contentMode: .fit)
         .frame(maxHeight: wide ? 510 : 630)
         .background {
             GeometryReader { proxy in

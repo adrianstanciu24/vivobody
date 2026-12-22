@@ -8,7 +8,7 @@
 //  Deliberately NOT a wizard. workout-app-principles.md cuts
 //  onboarding wizards, tutorial carousels, and motivational hero copy,
 //  so this stays a single calm beat built from the same parts as the
-//  rest of the app: a left-aligned title, one setup card, and one way in.
+//  rest of the app: a left-aligned title, two setup rows, and one way in.
 //  Permissions (Health, notifications) remain contextual.
 //
 //  The unit row writes straight to SettingsKey.weightUnit. The body-weight
@@ -54,17 +54,25 @@ struct OnboardingScreen: View {
     @Environment(CloudSyncMonitor.self) private var cloudSync: CloudSyncMonitor?
 
     var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
+        VStack(spacing: Space.xl) {
+            GeometryReader { proxy in
                 ScrollView {
-                    accessibilityLayout
+                    VStack(alignment: .leading, spacing: Space.xl) {
+                        brand
+                        restoreStatus
+                        setupSection
+                    }
+                    .padding(.top, Space.lg)
+                    .frame(minHeight: proxy.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-                .scrollIndicators(.hidden)
-            } else {
-                standardLayout
             }
+            startButton
+                .padding(.bottom, Space.lg)
         }
+        .padding(.horizontal, Space.gutter)
+        .frame(maxWidth: 580)
+        .frame(maxWidth: .infinity)
         .screenBackground()
         .task(prepareFeedback)
         .sheet(isPresented: $isLoggingBodyWeight) {
@@ -72,72 +80,36 @@ struct OnboardingScreen: View {
         }
     }
 
-    /// The brand sits where every tab's large title sits; the setup card
-    /// and Continue stay together at the bottom, within thumb reach.
-    private var standardLayout: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            brand
-                .padding(.top, Space.section)
-
-            restoreStatus
-                .padding(.top, Space.xl)
-
-            Spacer(minLength: Space.section)
-
-            setupSection
-
-            startButton
-                .padding(.top, Space.xl)
-        }
-        .padding(.horizontal, Space.gutter)
-        .padding(.bottom, Space.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-    }
-
-    /// Accessibility categories trade the fixed, spacer-driven stage
-    /// for a single continuous scroll so every label and control can
-    /// grow at its requested size without clipping the Continue action.
-    private var accessibilityLayout: some View {
-        VStack(alignment: .leading, spacing: Space.section) {
-            brand
-            restoreStatus
-            setupSection
-            startButton
-        }
-        .padding(.horizontal, Space.gutter)
-        .padding(.vertical, Space.section)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    // MARK: - Brand
-
-    private static let descriptor = "Every set, logged. Every muscle, mapped."
-
     private var brand: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            Image("LogoMark")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 52, height: 52)
-                .foregroundStyle(Tint.primary)
-                .accessibilityHidden(true)
+        VStack(spacing: Space.md) {
+            Text("VIVOBODY")
+                .font(.system(size: 116, weight: .bold))
+                .tracking(-2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.3)
 
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("vivobody")
-                    .font(Typography.display)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .foregroundStyle(Ink.primary)
+            Color.clear
+                .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 120 : 180, maxHeight: 440)
+                .overlay {
+                    StarterPrint()
+                        .stroke(Tint.primary, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .aspectRatio(1, contentMode: .fit)
+                        .rotationEffect(.degrees(15))
+                }
 
-                Text(Self.descriptor)
-                    .font(Typography.body)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Text("EVERY SET,\nLOGGED.")
+                Spacer()
+                Text("EVERY MUSCLE,\nMAPPED.")
+                    .multilineTextAlignment(.trailing)
             }
+            .font(.system(.caption, design: .monospaced, weight: .medium))
+            .tracking(0.8)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("vivobody. \(Self.descriptor)")
+        .foregroundStyle(Ink.studio)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("vivobody. Every set, logged. Every muscle, mapped.")
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("onboardingBrand")
     }
@@ -162,52 +134,44 @@ struct OnboardingScreen: View {
 
     private var setupSection: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: "Setup")
-
-            VStack(alignment: .leading, spacing: 0) {
-                unitRow
-                rowDivider
-                bodyWeightRow
+            SettingsHeading(title: "Setup")
+            rowLayout {
+                rowTitle("Weight unit", subtitle: "Change anytime in Settings.")
+                HStack(spacing: Space.xs) {
+                    ForEach(WeightUnit.allCases, id: \.self) { unit in
+                        unitButton(unit)
+                    }
+                }
             }
-            .contentCard()
+            Divider()
+            bodyWeightRow
         }
     }
 
-    private var unitRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Space.md) {
-                rowTitle("Weight Unit", subtitle: "You can change it in Settings")
-                Spacer(minLength: Space.sm)
-                unitPicker
-                    .frame(width: 128)
-            }
-
-            VStack(alignment: .leading, spacing: Space.md) {
-                rowTitle("Weight Unit", subtitle: "You can change it in Settings")
-                unitPicker
-            }
-        }
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.md)
-        .frame(minHeight: Space.rowMin)
+    private var rowLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm))
+            : AnyLayout(HStackLayout(spacing: Space.md))
     }
 
-    private var unitPicker: some View {
-        SegmentedPicker(
-            selection: unitSelection,
-            options: WeightUnit.allCases,
-            accessibilityLabel: \.displayName,
-            stacksAtAccessibilitySizes: true
-        ) { unit, isSelected in
-            SegmentedPickerText(text: unit.symbol, font: Typography.metricInline, isSelected: isSelected)
+    private func unitButton(_ unit: WeightUnit) -> some View {
+        let selected = unit == weightUnit
+        return Button {
+            guard !selected else { return }
+            weightUnitRaw = unit.rawValue
+            Haptics.selection()
+        } label: {
+            Text(unit.symbol.uppercased())
+                .font(.system(.body, design: .monospaced, weight: .semibold))
+                .foregroundStyle(selected ? Surface.instrument : Ink.studio)
+                .padding(.horizontal, Space.md)
+                .frame(minWidth: 56, minHeight: Space.tapMin)
+                .background(selected ? Ink.studio : Surface.instrument,
+                            in: RoundedRectangle(cornerRadius: Radius.chip))
         }
-    }
-
-    private var unitSelection: Binding<WeightUnit> {
-        Binding(
-            get: { weightUnit },
-            set: { weightUnitRaw = $0.rawValue }
-        )
+        .buttonStyle(.plain)
+        .accessibilityLabel(unit.displayName)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private var bodyWeightRow: some View {
@@ -219,21 +183,17 @@ struct OnboardingScreen: View {
             Haptics.selection()
             isLoggingBodyWeight = true
         } label: {
-            HStack(spacing: Space.md) {
-                rowTitle("Body Weight", subtitle: "Optional. Used for bodyweight exercise load")
-                Spacer(minLength: Space.sm)
-                Text(value ?? "Add")
-                    .font(value == nil ? Typography.sectionLabel : Typography.metricInline)
-                    .monospacedDigit()
-                    .foregroundStyle(value == nil ? Tint.primaryText : Ink.primary)
-                    .fixedSize()
-                Image(systemName: "chevron.right")
-                    .font(Typography.caption)
-                    .foregroundStyle(Ink.tertiary)
-                    .accessibilityHidden(true)
+            rowLayout {
+                rowTitle("Body weight", subtitle: "Optional. Used to calculate bodyweight exercise load.")
+                HStack(spacing: Space.sm) {
+                    Text(value ?? "ADD")
+                        .font(.system(.body, design: .monospaced, weight: .semibold))
+                    Image(systemName: value == nil ? "plus" : "arrow.up.right")
+                        .font(.body)
+                }
+                .foregroundStyle(Tint.primaryText)
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
             }
-            .padding(.horizontal, Space.lg)
-            .padding(.vertical, Space.md)
             .frame(maxWidth: .infinity, minHeight: Space.rowMin, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -249,30 +209,19 @@ struct OnboardingScreen: View {
     private func rowTitle(_ title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(title)
-                .font(Typography.sectionHeading)
+                .font(.body.weight(.medium))
                 .foregroundStyle(Ink.primary)
             Text(subtitle)
-                .font(Typography.caption)
-                .foregroundStyle(Ink.tertiary)
+                .font(.subheadline)
+                .foregroundStyle(Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    private var rowDivider: some View {
-        Rectangle()
-            .fill(Surface.edge)
-            .frame(height: 0.5)
-            .padding(.horizontal, Space.lg)
-            .accessibilityHidden(true)
-    }
-
-    // MARK: - Start
 
     private var startButton: some View {
-        // No extra softElevation: the prominent glass button draws its
-        // own depth, and this static screen has no scrolling content
-        // the CTA needs to lift off of.
         PrimaryActionButton(
+            instrument: true,
             title: "Continue",
             icon: "arrow.right",
             inputLabels: ["Continue", "Start", "Get started"]
@@ -290,6 +239,31 @@ struct OnboardingScreen: View {
         // Commit the first frame before warming feedback.
         await Task.yield()
         Haptics.prepare()
+    }
+}
+
+private nonisolated struct StarterPrint: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: 26, y: 23))
+        path.addCurve(to: CGPoint(x: 74, y: 23), control1: CGPoint(x: 37, y: 8), control2: CGPoint(x: 62, y: 8))
+
+        for index in 0 ..< 4 {
+            let inset = CGFloat(index) * 6
+            let left = 20 + inset
+            let right = 80 - inset
+            let top = 19 + inset
+            path.move(to: CGPoint(x: left - 3, y: 61 + inset))
+            path.addCurve(to: CGPoint(x: left, y: 49), control1: CGPoint(x: left, y: 56 + inset), control2: CGPoint(x: left, y: 54))
+            path.addCurve(to: CGPoint(x: 50, y: top), control1: CGPoint(x: left, y: 32 + inset), control2: CGPoint(x: 33 + inset * 0.5, y: top))
+            path.addCurve(to: CGPoint(x: right, y: 49), control1: CGPoint(x: 67 - inset * 0.5, y: top), control2: CGPoint(x: right, y: 32 + inset))
+            path.addCurve(to: CGPoint(x: right - 8, y: 66 + inset), control1: CGPoint(x: right, y: 56 + inset), control2: CGPoint(x: right - 4, y: 62 + inset))
+        }
+        path.move(to: CGPoint(x: 41, y: 84))
+        path.addCurve(to: CGPoint(x: 44, y: 55), control1: CGPoint(x: 44, y: 73), control2: CGPoint(x: 44, y: 64))
+        path.addCurve(to: CGPoint(x: 56, y: 55), control1: CGPoint(x: 44, y: 39), control2: CGPoint(x: 56, y: 39))
+        path.addCurve(to: CGPoint(x: 47, y: 87), control1: CGPoint(x: 56, y: 69), control2: CGPoint(x: 51, y: 81))
+        return path.applying(CGAffineTransform(scaleX: rect.width / 100, y: rect.height / 100))
     }
 }
 
