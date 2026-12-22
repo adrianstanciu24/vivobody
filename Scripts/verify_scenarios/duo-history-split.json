@@ -37,6 +37,20 @@
       }
     },
     {
+      "scrollTo": {
+        "selector": {
+          "identifierContains": "historySessionRow",
+          "labelContains": "14640 pounds of volume",
+          "role": "AXButton"
+        },
+        "direction": "up",
+        "maxSwipes": 2,
+        "lane": {
+          "identifierContains": "historySessionRow"
+        }
+      }
+    },
+    {
       "tap": {
         "identifierContains": "historySessionRow",
         "labelContains": "14640 pounds of volume",
@@ -51,10 +65,6 @@
     {
       "assert": {
         "required": [
-          {
-            "label": "History",
-            "role": "AXHeading"
-          },
           {
             "identifierContains": "historySessionRow",
             "labelContains": "14880 pounds of volume",
@@ -104,8 +114,7 @@
         "direction": "up",
         "maxSwipes": 6,
         "lane": {
-          "label": "History",
-          "role": "AXHeading"
+          "identifierContains": "historySessionRow"
         }
       }
     },
@@ -123,10 +132,6 @@
     }
   ],
   "required": [
-    {
-      "label": "History",
-      "role": "AXHeading"
-    },
     {
       "identifierContains": "historySessionRow",
       "labelContains": "10800 pounds of volume",

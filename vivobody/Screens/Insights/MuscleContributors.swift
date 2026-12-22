@@ -2,8 +2,8 @@
 //  MuscleContributors.swift
 //  vivobody
 //
-//  Ranked exercise credit uses the same muscle and calendar window
-//  as the total above, independent of the lifetime training split.
+//  Ranked muscle and exercise credit uses the same calendar window as
+//  the total above, independent of the lifetime training split.
 //
 
 import SwiftUI
@@ -13,7 +13,6 @@ struct MuscleContributors: View {
     let muscle: Muscle
     let detail: AnatomyHeatmap.Detail
     let period: AnatomyHeatmap.Period
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
@@ -26,7 +25,9 @@ struct MuscleContributors: View {
                     .accessibilityIdentifier("insightsMuscleEmpty")
             } else {
                 ForEach(detail.exercises) { exercise in
-                    row(exercise)
+                    EffectiveSetsRow(name: exercise.name, sets: exercise.sets,
+                                     share: exercise.sets / detail.sets, period: period)
+                        .accessibilityIdentifier("insightsMuscleExercise")
                 }
             }
             Text("Effective sets account for effort and the muscle’s role in each exercise.")
@@ -36,15 +37,53 @@ struct MuscleContributors: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    private func row(_ exercise: AnatomyHeatmap.Contribution) -> some View {
+/// The muscles behind the brightest areas of the figure beside it.
+struct MostTrainedMuscles: View {
+    let snapshot: AnatomyHeatmap.Snapshot
+    let period: AnatomyHeatmap.Period
+
+    private static let limit = 5
+
+    private var ranked: [(muscle: Muscle, sets: Double)] {
+        snapshot.muscles
+            .filter { $0.key.isVisualized && $0.value.sets > 0 }
+            .map { (muscle: $0.key, sets: $0.value.sets) }
+            .sorted { $0.sets == $1.sets ? $0.muscle.displayName < $1.muscle.displayName : $0.sets > $1.sets }
+    }
+
+    var body: some View {
+        let ranked = ranked
+        let top = ranked.first?.sets ?? 1
+        VStack(alignment: .leading, spacing: Space.md) {
+            Divider()
+            SectionHeader(title: "Most trained", trailing: period.label)
+            ForEach(ranked.prefix(Self.limit), id: \.muscle) { entry in
+                EffectiveSetsRow(name: entry.muscle.displayName, sets: entry.sets,
+                                 share: entry.sets / top, period: period)
+                    .accessibilityIdentifier("insightsMostTrainedMuscle")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct EffectiveSetsRow: View {
+    let name: String
+    let sets: Double
+    let share: Double
+    let period: AnatomyHeatmap.Period
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.md))
-        let sets = InsightsFormat.setsLabel(exercise.sets)
-        return VStack(alignment: .leading, spacing: Space.sm) {
+        let sets = InsightsFormat.setsLabel(sets)
+        VStack(alignment: .leading, spacing: Space.sm) {
             layout {
-                Text(exercise.name)
+                Text(name)
                     .font(.system(.body, design: .rounded, weight: .medium))
                     .foregroundStyle(Ink.training)
                     .fixedSize(horizontal: false, vertical: true)
@@ -58,14 +97,13 @@ struct MuscleContributors: View {
                 Rectangle().fill(Surface.cardTint)
                     .overlay(alignment: .leading) {
                         Rectangle().fill(Tint.primary)
-                            .frame(width: proxy.size.width * CGFloat(exercise.sets / detail.sets))
+                            .frame(width: proxy.size.width * CGFloat(share))
                     }
             }
             .frame(height: 3)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(exercise.name)
+        .accessibilityLabel(name)
         .accessibilityValue("\(sets) effective sets in \(period.label)")
-        .accessibilityIdentifier("insightsMuscleExercise")
     }
 }

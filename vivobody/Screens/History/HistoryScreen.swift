@@ -108,7 +108,7 @@ struct HistoryContent: View {
                     HistoryWorkoutSheet(controller: appState.workout, day: selectedDay ?? browsedMonth ?? .now,
                                         onSaved: showSavedWorkout)
                 }
-                .toolbar(navigation.showsDetailBeside ? .visible : .hidden, for: .navigationBar)
+                .toolbar(.hidden, for: .navigationBar)
         } detail: { id, navigation in
             sessionDetail(for: id, navigation: navigation)
         }

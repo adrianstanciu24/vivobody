@@ -252,6 +252,12 @@ def swipe_lane(
     # scrolling row come and go, so any visible match in the row will do.
     if matches and direction in HORIZONTAL_SWIPE_DIRECTIONS:
         return matches[0].node
+    # The rows of one list share a center line, so any of them gives the
+    # same vertical swipe.
+    areas = [visible_intersection(match.node, tree) for match in matches]
+    centers = [area[0] + area[2] * 0.5 for area in areas if area is not None]
+    if centers and len(centers) == len(matches) and max(centers) - min(centers) <= 1:
+        return matches[0].node
     rendered = json.dumps(selector, sort_keys=True)
     if not matches:
         raise ScenarioFailure(f"No visible swipe lane matched selector {rendered}.")

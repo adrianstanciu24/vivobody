@@ -161,14 +161,16 @@ enum BrowserSelection {
 
 extension View {
     /// Marks the row whose detail shows beside the list. The outline keeps
-    /// the mark readable with Differentiate Without Color.
+    /// the mark readable with Differentiate Without Color. It reaches into the
+    /// list's gutter so the row's content stays aligned with its headings.
     func browserRowSelection(_ isSelected: Bool) -> some View {
         background {
             if isSelected {
                 RoundedRectangle(cornerRadius: Radius.small, style: .continuous)
                     .fill(Tint.primary.opacity(0.12))
                     .strokeBorder(Tint.primaryDim, lineWidth: 1)
-                    .padding(Space.xs)
+                    .padding(.vertical, Space.xs)
+                    .padding(.horizontal, -Space.sm)
             }
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])

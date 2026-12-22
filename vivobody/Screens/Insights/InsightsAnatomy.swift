@@ -20,6 +20,8 @@ struct InsightsAnatomy: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.appDisplayLayout) private var layout
 
+    private static let bleed: CGFloat = 140
+
     var body: some View {
         let snapshot = heatmap?[period] ?? AnatomyHeatmap.Snapshot()
         let detail = pick.map { snapshot.muscles[$0.muscle] ?? AnatomyHeatmap.Detail() }
@@ -54,6 +56,9 @@ struct InsightsAnatomy: View {
                 .padding(.top, Space.sm)
             if let pick, let detail {
                 MuscleContributors(muscle: pick.muscle, detail: detail, period: period)
+                    .padding(.top, Space.md)
+            } else if lanes != nil, !snapshot.channels.isEmpty {
+                MostTrainedMuscles(snapshot: snapshot, period: period)
                     .padding(.top, Space.md)
             }
         }
@@ -102,8 +107,7 @@ struct InsightsAnatomy: View {
 
     private func stage(_ snapshot: AnatomyHeatmap.Snapshot, detail: AnatomyHeatmap.Detail?, preview: Bool = false) -> some View {
         let wide = layout.showsDashboardColumns
-        let inset = wide ? 0 : Space.gutter
-        let bleed: CGFloat = wide ? 0 : 140
+        let trailingInset = lanes.map { $0.leadingHalf.upperBound - $0.leading.upperBound } ?? Space.gutter
         return GeometryReader { proxy in
             let width = proxy.size.width
             let offset = width * 0.036
@@ -125,7 +129,7 @@ struct InsightsAnatomy: View {
                     .accessibilityHidden(heatmap == nil)
                     .padding(.top, offset)
                 if let pick, let detail {
-                    MuscleFocusOverlay(pick: pick, trend: trend(snapshot, detail), offset: offset, bleed: bleed, close: clearSelection)
+                    MuscleFocusOverlay(pick: pick, trend: trend(snapshot, detail), offset: offset, bleed: Self.bleed, close: clearSelection)
                 } else if !zoom.enlarged {
                     Text("Training\nheatmap")
                         .instrumentCaption()
@@ -155,11 +159,12 @@ struct InsightsAnatomy: View {
                 Rectangle().fill(.white)
                     .colorEffect(ShaderLibrary.graphite(.float2(proxy.size), .float(displayScale)))
             }
-            .padding(.top, -bleed)
+            .padding(.top, -Self.bleed)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
-        .padding(.horizontal, -inset)
+        .padding(.leading, -(lanes?.leading.lowerBound ?? Space.gutter))
+        .padding(.trailing, -trailingInset)
     }
 
     private func masthead(_ width: CGFloat) -> some View {

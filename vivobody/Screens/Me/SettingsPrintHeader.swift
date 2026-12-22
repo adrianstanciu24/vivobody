@@ -11,20 +11,24 @@ import VivoKit
 struct SettingsPrintHeader: View {
     let unit: WeightUnit
     let rest: Int
+    /// Spans a wide window so the readings meet the edges of the columns below.
+    let fillsWidth: Bool
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         VStack(spacing: 0) {
             Text("SETTINGS")
-                .font(.system(size: 106, weight: .bold))
-                .tracking(-3.7)
+                .font(.system(size: fillsWidth ? 186 : 106, weight: .bold))
+                .tracking(fillsWidth ? -6.5 : -3.7)
                 .lineLimit(1)
                 .minimumScaleFactor(0.35)
+                .fixedSize(horizontal: false, vertical: fillsWidth)
+                .frame(height: fillsWidth ? 150 : nil)
                 .accessibilityLabel("Settings")
                 .accessibilityAddTraits(.isHeader)
             ZStack(alignment: .bottom) {
                 coil
-                    .frame(height: 138)
+                    .frame(height: fillsWidth ? 116 : 138)
                     .accessibilityHidden(true)
                 HStack(alignment: .bottom) {
                     reading("WEIGHT", unit.rawValue.uppercased(), alignment: .leading)
@@ -35,7 +39,7 @@ struct SettingsPrintHeader: View {
             }
             .padding(.top, -7)
         }
-        .frame(maxWidth: 540)
+        .frame(maxWidth: fillsWidth ? .infinity : 540)
         .padding(.horizontal, Space.gutter)
         .padding(.bottom, Space.lg)
         .frame(maxWidth: .infinity)

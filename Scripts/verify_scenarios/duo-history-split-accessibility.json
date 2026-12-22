@@ -20,6 +20,23 @@
       }
     },
     {
+      "swipe": {
+        "direction": "up",
+        "lane": {
+          "label": "History",
+          "role": "AXHeading"
+        }
+      }
+    },
+    {
+      "swipe": {
+        "direction": "up",
+        "lane": {
+          "identifier": "historyLogWorkout"
+        }
+      }
+    },
+    {
       "scrollTo": {
         "selector": {
           "identifierContains": "historySessionRow",
@@ -29,8 +46,7 @@
         "direction": "up",
         "maxSwipes": 6,
         "lane": {
-          "label": "History",
-          "role": "AXHeading"
+          "identifierContains": "historySessionRow"
         }
       }
     },
@@ -48,10 +64,6 @@
     }
   ],
   "required": [
-    {
-      "label": "History",
-      "role": "AXHeading"
-    },
     {
       "identifierContains": "historySessionRow",
       "labelContains": "14640 pounds of volume",

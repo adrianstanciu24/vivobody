@@ -38,9 +38,10 @@ struct LibraryExercisesContent: View {
         ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 if case let .library(navigation) = presentation, !searchActive {
+                    let beside = navigation.showsDetailBeside
                     LibraryAnatomy(listing: listing, filter: $exerciseFilter)
-                        .aspectRatio(dynamicTypeSize.isAccessibilitySize ? 1.45 : 1, contentMode: .fit)
-                        .frame(maxHeight: navigation.showsDetailBeside ? 265 : 420)
+                        .aspectRatio(beside ? 1.6 : dynamicTypeSize.isAccessibilitySize ? 1.45 : 1, contentMode: .fit)
+                        .frame(maxHeight: beside ? nil : 420)
                         .onScrollVisibilityChange(threshold: 0.01) { visible in
                             pastMap = !visible
                         }

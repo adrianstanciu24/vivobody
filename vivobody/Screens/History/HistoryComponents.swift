@@ -13,7 +13,7 @@ struct HistoryCalendar: View {
     let today: Date
     let earliest: Date
     let counts: [Date: Int]
-    let showsTitle: Bool
+    let besideDetail: Bool
     let topInset: CGFloat
     @Binding var browsedMonth: Date?
     @Binding var selectedDay: Date?
@@ -25,7 +25,7 @@ struct HistoryCalendar: View {
     private let calendarScale: CGFloat = 0.7
 
     private var cell: CGFloat {
-        showsTitle ? max(44, min(62, width * 0.93 / 7)) : 44
+        besideDetail ? 44 : max(44, min(62, width * 0.93 / 7))
     }
 
     private var inset: CGFloat {
@@ -42,16 +42,14 @@ struct HistoryCalendar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if showsTitle {
-                Text("HISTORY")
-                    .font(.system(size: min(114, width * 0.226), weight: .bold))
-                    .tracking(-width * 0.012)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel("History")
-                    .accessibilityAddTraits(.isHeader)
-            }
+            Text("HISTORY")
+                .font(.system(size: min(114, width * 0.226), weight: .bold))
+                .tracking(-width * 0.012)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel("History")
+                .accessibilityAddTraits(.isHeader)
             controls
             Rectangle().frame(height: 1)
             weekdays
@@ -59,8 +57,8 @@ struct HistoryCalendar: View {
         }
         .frame(maxWidth: 480)
         .padding(.horizontal, inset)
-        .padding(.top, topInset + (showsTitle ? 6 : 0))
-        .padding(.bottom, showsTitle ? 12 : 7)
+        .padding(.top, topInset + 6)
+        .padding(.bottom, besideDetail ? 7 : 12)
         .frame(maxWidth: .infinity)
         .foregroundStyle(.black)
         .background {

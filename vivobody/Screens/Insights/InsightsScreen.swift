@@ -60,7 +60,7 @@ struct InsightsScreen: View {
                 )
                 ZStack {
                     emptyMessage(hasArchivedWorkout: hasArchivedWorkout)
-                        .horizontallyPlaced(in: lanes.leading)
+                        .horizontallyPlaced(in: lanes.leadingHalf)
                     InsightsEmptyDetail()
                         .horizontallyPlaced(in: lanes.trailing)
                 }
@@ -85,7 +85,7 @@ struct InsightsScreen: View {
                 )
                 .accessibilityIdentifier("insightsEmptyState")
             }
-            .padding(.horizontal, displayLayout.showsDashboardColumns ? 0 : Space.gutter)
+            .padding(.horizontal, Space.gutter)
             .padding(.bottom, Space.xxl)
         }
         .scrollBounceBehavior(.basedOnSize, axes: .vertical)

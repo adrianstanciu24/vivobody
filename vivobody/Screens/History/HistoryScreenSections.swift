@@ -51,8 +51,8 @@ extension HistoryContent {
                         today: today,
                         earliest: oldestSessions.first?.date ?? month.start,
                         counts: byDay.mapValues(\.count),
-                        showsTitle: !navigation.showsDetailBeside,
-                        topInset: navigation.showsDetailBeside ? 0 : proxy.safeAreaInsets.top,
+                        besideDetail: navigation.showsDetailBeside,
+                        topInset: proxy.safeAreaInsets.top,
                         browsedMonth: $browsedMonth,
                         selectedDay: $selectedDay
                     )
@@ -99,7 +99,7 @@ extension HistoryContent {
                 .padding(.bottom, Space.xxl)
             }
             .background(Surface.instrument)
-            .ignoresSafeArea(.container, edges: navigation.showsDetailBeside ? [] : .top)
+            .ignoresSafeArea(.container, edges: .top)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
         }
     }

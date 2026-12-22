@@ -68,17 +68,12 @@
         "direction": "up",
         "maxSwipes": 80,
         "lane": {
-          "label": "History",
-          "role": "AXHeading"
+          "identifierContains": "historySessionRow"
         }
       }
     }
   ],
   "required": [
-    {
-      "label": "History",
-      "role": "AXHeading"
-    },
     {
       "labelRegex": "^[0-9]+ pounds of volume$"
     },

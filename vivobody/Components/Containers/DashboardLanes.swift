@@ -57,6 +57,12 @@ nonisolated struct DashboardLanes: Equatable {
         return extent.upperBound - extent.lowerBound
     }
 
+    /// The leading lane widened to the display's edge and to the fold, or to
+    /// the middle of the gap without one. For artwork that fills its half.
+    var leadingHalf: ClosedRange<CGFloat> {
+        0 ... leading.upperBound + min(separation / 2, leading.lowerBound)
+    }
+
     /// The space between the two lanes, including any fold.
     var separation: CGFloat {
         trailing.lowerBound - leading.upperBound

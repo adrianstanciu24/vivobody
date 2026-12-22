@@ -69,7 +69,7 @@ struct InsightsReport: View {
             ScrollView(.vertical) {
                 VStack(spacing: 0) {
                     InsightsAnatomy(heatmap: reports?.deep.anatomy, lanes: lanes, pastMap: $pastMap)
-                        .padding(.top, lanes == nil ? Space.sm : Space.lg)
+                        .padding(.top, Space.sm)
 
                     ForEach(InsightsChapter.allCases) { chapter in
                         InsightsChapterContent(chapter: chapter, reports: reports, lanes: lanes, heading: $heading)

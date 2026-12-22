@@ -19,7 +19,7 @@
     },
     {
       "wait": {
-        "role": "AXStaticText",
+        "role": "AXHeading",
         "label": "Flat Dumbbell Fly"
       }
     },
@@ -45,7 +45,7 @@
     },
     {
       "waitAbsent": {
-        "role": "AXStaticText",
+        "role": "AXHeading",
         "label": "Flat Dumbbell Fly"
       }
     },
@@ -117,7 +117,7 @@
     },
     {
       "wait": {
-        "role": "AXStaticText",
+        "role": "AXHeading",
         "label": "Flat Dumbbell Fly"
       }
     },
@@ -146,7 +146,7 @@
     },
     {
       "wait": {
-        "role": "AXStaticText",
+        "role": "AXHeading",
         "label": "Standing Band Fly"
       }
     },
@@ -190,7 +190,7 @@
   ],
   "forbidden": [
     {
-      "role": "AXStaticText",
+      "role": "AXHeading",
       "label": "Flat Dumbbell Fly"
     },
     {

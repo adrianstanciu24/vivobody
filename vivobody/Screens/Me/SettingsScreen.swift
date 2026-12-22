@@ -50,7 +50,7 @@ struct SettingsScreen: View {
     private var content: some View {
         DashboardLanesReader { lanes in
             ScrollView {
-                SettingsPrintHeader(unit: weightUnit, rest: defaultRestSeconds)
+                SettingsPrintHeader(unit: weightUnit, rest: defaultRestSeconds, fillsWidth: lanes != nil)
                 VStack(spacing: Space.section) {
                     if let lanes {
                         HStack(alignment: .top, spacing: lanes.separation) {
