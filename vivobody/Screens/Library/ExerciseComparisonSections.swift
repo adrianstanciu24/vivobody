@@ -1,338 +1,113 @@
-//
 //  ExerciseComparisonSections.swift
 //  vivobody
-//
-//  Focused Movement and Tracking instruments for Exercise Comparison.
-//  Large paired dials carry the leading difference, compact head-to-head
-//  lanes handle the remaining authored facts, and longer explanations stay
-//  collapsed until requested. Technique links own all setup information.
-//
 
 import SwiftUI
 import VivoKit
 
 extension ExerciseComparisonScreen {
-    // MARK: - Movement panel
-
     var movementPanel: some View {
-        VStack(alignment: .leading, spacing: Space.section) {
-            VStack(alignment: .leading, spacing: Space.lg) {
-                SectionHeader(title: "Movement")
-                    .accessibilityIdentifier("comparison-movement")
-
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Space.md) {
-                        movementDial(for: anchor, side: "A", tint: .accent)
-                        movementDial(for: other, side: "B", tint: .compare)
-                    }
-
-                    VStack(spacing: Space.md) {
-                        movementDial(for: anchor, side: "A", tint: .accent)
-                        movementDial(for: other, side: "B", tint: .compare)
-                    }
-                }
-
-                if !movementDetailRows.isEmpty {
-                    comparisonFactBoard(rows: movementDetailRows)
-                }
-
-                directionDisclosure
+        VStack(alignment: .leading, spacing: Space.lg) {
+            Text("Movement").panelLegend()
+                .accessibilityIdentifier("comparison-movement")
+            HStack(alignment: .top, spacing: Space.lg) {
+                movementReading(anchor, side: "A", tint: .accent)
+                movementReading(other, side: "B", tint: .compare)
             }
-
+            factBoard(comparison.movementRows.filter { !["Pattern", "Mechanic"].contains($0.label) })
+            if let note = comparison.directionNote {
+                explanation("Why this direction?", note, expanded: $showsDirectionExplanation)
+                    .accessibilityIdentifier("comparison-direction-explanation")
+            }
             instructionsSection
         }
     }
 
-    private func movementDial(
-        for item: ExerciseCatalogItem,
-        side: String,
-        tint: MuscleMapTint
-    ) -> some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            HStack {
-                Text(side)
-                    .font(Typography.metricInline)
-                    .foregroundStyle(comparisonLabelColor(tint))
-                Spacer(minLength: Space.sm)
-                Image(systemName: directionSymbol(for: item.direction))
-                    .font(.system(size: 34, weight: .semibold))
-                    .foregroundStyle(comparisonLabelColor(tint))
-                    .accessibilityHidden(true)
+    private func movementReading(_ item: ExerciseCatalogItem, side: String, tint: MuscleMapTint) -> some View {
+        let title = item.movementLabel ?? item.trainingRole?.displayName ?? (item.mechanic == .isolation ? "Isolation" : "Not set")
+        return VStack(alignment: .leading, spacing: Space.xs) {
+            reading(title, tint: tint)
+            if title != item.mechanic.displayName {
+                Text(item.mechanic.displayName)
+                    .font(Typography.headline)
+                    .foregroundStyle(Ink.secondary)
             }
-
-            Spacer(minLength: 0)
-
-            Text(movementDialTitle(for: item))
-                .font(Typography.title)
-                .foregroundStyle(Ink.primary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text(item.mechanic.displayName)
-                .font(Typography.sectionHeading)
-                .foregroundStyle(Ink.tertiary)
         }
-        .padding(Space.lg)
-        .frame(maxWidth: .infinity, minHeight: 154, alignment: .leading)
-        .contentCard(bright: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            "Exercise \(side), \(item.name). \(movementDialTitle(for: item)), \(item.mechanic.displayName)."
-        )
+        .accessibilityLabel("Exercise \(side), \(item.name). \(title), \(item.mechanic.displayName).")
     }
-
-    private var movementDetailRows: [ExerciseComparison.FactRow] {
-        comparison.movementRows.filter { $0.label != "Pattern" }
-    }
-
-    private func movementDialTitle(for item: ExerciseCatalogItem) -> String {
-        if let movementLabel = item.movementLabel {
-            return movementLabel
-        }
-        if let trainingRole = item.trainingRole {
-            return trainingRole.displayName
-        }
-        return item.mechanic == .isolation ? "Isolation" : "Not authored"
-    }
-
-    private func directionSymbol(for direction: PushPullDirection?) -> String {
-        switch direction {
-        case .horizontal: "arrow.left.and.right"
-        case .vertical: "arrow.up.and.down"
-        case .diagonal: "arrow.up.right"
-        case nil: "minus"
-        }
-    }
-
-    @ViewBuilder
-    private var directionDisclosure: some View {
-        if let note = comparison.directionNote {
-            DisclosureGroup(isExpanded: $showsDirectionExplanation) {
-                Text(note)
-                    .font(Typography.body)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, Space.md)
-            } label: {
-                Label("Why this direction?", systemImage: "info.circle")
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(Ink.secondary)
-                    .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-            }
-            .tint(Ink.tertiary)
-            .accessibilityIdentifier("comparison-direction-explanation")
-        }
-    }
-
-    // MARK: - Tracking panel
 
     var trackingPanel: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            SectionHeader(title: "Tracking")
+        let rows = comparison.trackingRows
+        return VStack(alignment: .leading, spacing: Space.lg) {
+            Text("Personal records").panelLegend()
                 .accessibilityIdentifier("comparison-tracking")
-
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Space.md) {
-                    recordDial(
-                        side: "A",
-                        item: anchor,
-                        value: anchorRecordValue,
-                        tint: .accent
-                    )
-                    recordDial(
-                        side: "B",
-                        item: other,
-                        value: otherRecordValue,
-                        tint: .compare
-                    )
-                }
-
-                VStack(spacing: Space.md) {
-                    recordDial(
-                        side: "A",
-                        item: anchor,
-                        value: anchorRecordValue,
-                        tint: .accent
-                    )
-                    recordDial(
-                        side: "B",
-                        item: other,
-                        value: otherRecordValue,
-                        tint: .compare
-                    )
-                }
-            }
-            .accessibilityElement(children: .contain)
-
-            if !trackingDetailRows.isEmpty {
-                comparisonFactBoard(rows: trackingDetailRows)
-            }
-
-            trackingDisclosure
-        }
-    }
-
-    private func recordDial(
-        side: String,
-        item: ExerciseCatalogItem,
-        value: String,
-        tint: MuscleMapTint
-    ) -> some View {
-        let hasRecord = value != "No records"
-        return VStack(alignment: .leading, spacing: Space.md) {
-            HStack {
-                Text(side)
-                    .font(Typography.metricInline)
-                    .foregroundStyle(comparisonLabelColor(tint))
-                Spacer(minLength: Space.sm)
-                Image(systemName: hasRecord ? "trophy.fill" : "minus.circle")
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(hasRecord ? comparisonLabelColor(tint) : Ink.tertiary)
-                    .accessibilityHidden(true)
-            }
-
-            Spacer(minLength: 0)
-
-            Text(value)
-                .font(Typography.title)
-                .foregroundStyle(Ink.primary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Text("Record format")
-                .font(Typography.sectionHeading)
-                .foregroundStyle(Ink.tertiary)
-        }
-        .padding(Space.lg)
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
-        .contentCard(bright: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Records. \(item.name): \(value).")
-    }
-
-    private var trackingDetailRows: [ExerciseComparison.FactRow] {
-        comparison.trackingRows.filter { $0.label != "Records" }
-    }
-
-    private var anchorRecordValue: String {
-        recordRow?.anchorValue ?? "No records"
-    }
-
-    private var otherRecordValue: String {
-        recordRow?.otherValue ?? "No records"
-    }
-
-    private var recordRow: ExerciseComparison.FactRow? {
-        comparison.trackingRows.first { $0.label == "Records" }
-    }
-
-    @ViewBuilder
-    private var trackingDisclosure: some View {
-        if let note = comparison.progressionNote {
-            DisclosureGroup(isExpanded: $showsTrackingExplanation) {
-                Text(note)
-                    .font(Typography.body)
-                    .foregroundStyle(Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, Space.md)
-            } label: {
-                Label("How tracking differs", systemImage: "info.circle")
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(Ink.secondary)
-                    .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
-            }
-            .tint(Ink.tertiary)
-            .accessibilityIdentifier("comparison-tracking-explanation")
-        }
-    }
-
-    // MARK: - Compact comparison board
-
-    private func comparisonFactBoard(
-        rows: [ExerciseComparison.FactRow]
-    ) -> some View {
-        VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                if index > 0 {
-                    SectionDivider()
-                }
-                comparisonFactLane(row)
-            }
-        }
-        .padding(.horizontal, Space.lg)
-        .contentCard()
-    }
-
-    @ViewBuilder
-    private func comparisonFactLane(_ row: ExerciseComparison.FactRow) -> some View {
-        if row.differs {
-            VStack(spacing: Space.md) {
-                factLaneLabel(row.label)
+            if let records = rows.first(where: { $0.label == "Records" }) {
                 HStack(alignment: .top, spacing: Space.lg) {
-                    factLaneValue(side: "A", value: row.anchorValue, tint: .accent)
-                    factLaneValue(side: "B", value: row.otherValue, tint: .compare)
+                    reading(records.anchorValue, tint: .accent)
+                        .accessibilityLabel("Records. \(anchor.name): \(records.anchorValue).")
+                    reading(records.otherValue, tint: .compare)
+                        .accessibilityLabel("Records. \(other.name): \(records.otherValue).")
                 }
             }
-            .padding(.vertical, Space.lg)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(factAccessibilityLabel(row))
-        } else {
-            VStack(spacing: Space.sm) {
-                factLaneLabel(row.label)
-                Text(row.anchorValue)
-                    .font(Typography.title)
-                    .foregroundStyle(Ink.primary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("Both")
-                    .font(Typography.metricUnit)
-                    .foregroundStyle(Ink.tertiary)
-                    .textCase(.uppercase)
+            factBoard(rows.filter { $0.label != "Records" })
+            if let note = comparison.progressionNote {
+                explanation("How tracking differs", note, expanded: $showsTrackingExplanation)
+                    .accessibilityIdentifier("comparison-tracking-explanation")
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Space.lg)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(factAccessibilityLabel(row))
         }
     }
 
-    private func factLaneLabel(_ label: String) -> some View {
-        Label(label, systemImage: factSymbol(for: label))
-            .font(Typography.metricUnit)
-            .foregroundStyle(Ink.tertiary)
-            .textCase(.uppercase)
+    private func reading(_ title: String, tint: MuscleMapTint) -> some View {
+        Text(title)
+            .font(.system(.title, weight: .bold))
+            .tracking(-0.9)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(comparisonLabelColor(tint))
     }
 
-    private func factLaneValue(
-        side: String,
-        value: String,
-        tint: MuscleMapTint
-    ) -> some View {
-        VStack(alignment: side == "A" ? .leading : .trailing, spacing: Space.xs) {
-            Text(side)
-                .font(Typography.metricUnit)
-                .foregroundStyle(comparisonLabelColor(tint))
-            Text(value)
-                .font(Typography.headline)
-                .foregroundStyle(Ink.primary)
-                .multilineTextAlignment(side == "A" ? .leading : .trailing)
+    private func explanation(_ title: String, _ note: String, expanded: Binding<Bool>) -> some View {
+        DisclosureGroup(isExpanded: expanded) {
+            Text(note)
+                .font(Typography.body)
+                .foregroundStyle(Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+        } label: {
+            Label(title, systemImage: "info.circle")
+                .font(Typography.sectionHeading)
+                .foregroundStyle(Ink.secondary)
+                .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .leading)
         }
-        .frame(
-            maxWidth: .infinity,
-            alignment: side == "A" ? .leading : .trailing
-        )
+        .tint(Ink.tertiary)
     }
 
-    private func factSymbol(for label: String) -> String {
-        switch label {
-        case "Training": "figure.strengthtraining.traditional"
-        case "Mechanic": "link"
-        case "Planes": "rotate.3d"
-        case "Laterality": "person.2"
-        case "Equipment": "dumbbell.fill"
-        case "Type": "bolt.fill"
-        case "Measured": "ruler"
-        case "Load": "scalemass.fill"
-        default: "circle.grid.2x2"
+    private func factBoard(_ rows: [ExerciseComparison.FactRow]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(rows.filter(\.differs) + rows.filter { !$0.differs }, id: \.label) { row in
+                SectionDivider()
+                VStack(alignment: .leading, spacing: Space.sm) {
+                    Text(row.differs ? row.label : "\(row.label) / Both").panelLegend()
+                    if row.differs {
+                        HStack(alignment: .top, spacing: Space.lg) {
+                            Text(row.anchorValue)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .foregroundStyle(comparisonLabelColor(.accent))
+                            Text(row.otherValue)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .foregroundStyle(comparisonLabelColor(.compare))
+                        }
+                    } else {
+                        Text(row.anchorValue).foregroundStyle(Ink.studio)
+                    }
+                }
+                .font(Typography.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, Space.md)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(factAccessibilityLabel(row))
+            }
+            SectionDivider()
         }
     }
 
@@ -352,7 +127,7 @@ extension ExerciseComparisonScreen {
         let otherHasSteps = other.execution != nil
         if anchorHasSteps || otherHasSteps {
             VStack(alignment: .leading, spacing: Space.md) {
-                SectionHeader(title: "How to perform")
+                Text("How to perform").panelLegend()
 
                 VStack(spacing: Space.sm) {
                     if anchorHasSteps {
@@ -391,9 +166,8 @@ extension ExerciseComparisonScreen {
                     .foregroundStyle(Ink.tertiary)
                     .accessibilityHidden(true)
             }
-            .padding(Space.lg)
-            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
-            .contentCard(bright: true)
+            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .overlay(alignment: .bottom) { SectionDivider() }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("How to perform \(item.name)")

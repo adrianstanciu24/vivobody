@@ -19,7 +19,7 @@ struct CustomExerciseLoggingDefaultsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: "Logging defaults")
+            ExerciseFieldHeading(title: "Logging defaults")
 
             loadModeField
                 .id(CatalogDraftValidation.Anchor.loadMode)

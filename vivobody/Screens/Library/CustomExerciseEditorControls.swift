@@ -11,6 +11,43 @@
 import SwiftUI
 import VivoKit
 
+private struct ExerciseFieldRow<Trailing: View>: View {
+    let title: String
+    var subtitle: String?
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: Space.md) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(title).font(Typography.headline).foregroundStyle(Ink.studio)
+                if let subtitle {
+                    Text(subtitle).font(Typography.sectionLabel).foregroundStyle(Ink.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            trailing()
+        }
+        .frame(minHeight: Space.tapMin)
+        .padding(.vertical, Space.xs)
+        .overlay(alignment: .bottom) { SectionDivider() }
+        .contentShape(Rectangle())
+    }
+}
+
+struct ExerciseFieldHeading: View {
+    let title: String
+
+    var body: some View {
+        Text(title.uppercased())
+            .font(.system(.title2, weight: .bold))
+            .tracking(-0.6)
+            .foregroundStyle(Ink.studio)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, Space.sm)
+    }
+}
+
 struct CustomExercisePickerRow: View {
     let title: String
     let subtitle: String?
@@ -34,19 +71,19 @@ struct CustomExercisePickerRow: View {
             Haptics.selection()
             action()
         } label: {
-            KitRow(title: title, subtitle: subtitle) {
+            ExerciseFieldRow(title: title, subtitle: subtitle) {
                 HStack(spacing: Space.sm) {
                     if let value {
                         Text(value)
                             .font(Typography.body)
                             .foregroundStyle(Ink.secondary)
-                            .lineLimit(1)
+                            .multilineTextAlignment(.trailing)
                             .minimumScaleFactor(0.7)
                     }
 
                     Image(systemName: "chevron.right")
                         .font(Typography.caption)
-                        .foregroundStyle(Ink.quaternary)
+                        .foregroundStyle(Tint.primaryText)
                 }
             }
         }
@@ -58,9 +95,6 @@ struct CustomExercisePickerRow: View {
     }
 }
 
-/// A card row whose tap opens a native menu of single choices. The system
-/// draws the options and the checkmark; the row keeps the card look and
-/// speaks its title and current value.
 struct CustomExerciseChoiceRow<Option: Hashable>: View {
     let title: String
     let value: String
@@ -78,17 +112,17 @@ struct CustomExerciseChoiceRow<Option: Hashable>: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            KitRow(title: title) {
+            ExerciseFieldRow(title: title) {
                 HStack(spacing: Space.sm) {
                     Text(value)
                         .font(Typography.body)
                         .foregroundStyle(Ink.secondary)
-                        .lineLimit(1)
+                        .multilineTextAlignment(.trailing)
                         .minimumScaleFactor(0.7)
 
                     Image(systemName: "chevron.up.chevron.down")
                         .font(Typography.caption)
-                        .foregroundStyle(Ink.quaternary)
+                        .foregroundStyle(Tint.primaryText)
                 }
             }
         }

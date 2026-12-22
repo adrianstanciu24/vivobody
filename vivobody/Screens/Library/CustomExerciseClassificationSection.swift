@@ -18,7 +18,7 @@ struct CustomExerciseClassificationSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: "Classification")
+            ExerciseFieldHeading(title: "Movement")
             modalityField
             mechanicField
             trainingRoleField

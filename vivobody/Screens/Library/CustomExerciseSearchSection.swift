@@ -16,7 +16,7 @@ struct CustomExerciseSearchSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(title: "Search")
+            ExerciseFieldHeading(title: "Search")
             aliasesField
                 .id(CatalogDraftValidation.Anchor.aliases)
         }

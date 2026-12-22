@@ -97,13 +97,6 @@ struct CustomExerciseEditorSheet: View {
         return draft != initialDraft || scrubSteps != initialScrubSteps
     }
 
-    private var isEditMode: Bool {
-        if case .edit = target {
-            return true
-        }
-        return false
-    }
-
     /// Bundled records own a stable semantic identity. Users may tune
     /// logging defaults, but changing anatomy, mechanics, modality, or
     /// load interpretation in place would merge an unrelated movement
@@ -153,7 +146,7 @@ struct CustomExerciseEditorSheet: View {
                     VStack(alignment: .leading, spacing: Space.section) {
                         editorContent
                     }
-                    .padding(.top, Space.md)
+                    .padding(.top, isBundledEdit ? Space.md : 0)
                     .padding(.bottom, Space.xxl)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -193,7 +186,7 @@ struct CustomExerciseEditorSheet: View {
                     if initialDraft == nil {
                         initialDraft = draft
                     }
-                    if !isEditMode {
+                    if case .create = target {
                         // Focus the name field for create-mode; the
                         // keyboard slides up immediately so the user can
                         // start typing without an extra tap.
@@ -225,9 +218,6 @@ struct CustomExerciseEditorSheet: View {
                 )
             }
         } else {
-            if let source = duplicateSource {
-                duplicateOriginNote(source: source)
-            }
             editorFields
         }
     }
@@ -239,6 +229,7 @@ struct CustomExerciseEditorSheet: View {
             validation: validation,
             showsValidationErrors: showsValidationErrors,
             nameFieldFocus: $nameFieldFocused,
+            sourceName: duplicateSource?.name,
             onPresentMuscleEditor: {
                 nameFieldFocused = false
                 isMuscleEditorPresented = true
@@ -275,16 +266,6 @@ struct CustomExerciseEditorSheet: View {
                 .font(Typography.caption)
                 .foregroundStyle(Ink.quaternary)
         }
-    }
-
-    /// The one consequence of duplicating the form can't show: the
-    /// copy gets a fresh identity, so logged history stays with the
-    /// bundled original.
-    private func duplicateOriginNote(source: ExerciseCatalogItem) -> some View {
-        Text("Starts its own history. Past workouts stay with \(source.name).")
-            .font(Typography.caption)
-            .foregroundStyle(Ink.quaternary)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func attemptSave(using scrollProxy: ScrollViewProxy) {

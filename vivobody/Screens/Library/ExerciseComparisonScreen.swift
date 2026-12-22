@@ -30,13 +30,10 @@ struct ExerciseComparisonScreen: View {
     let other: ExerciseCatalogItem
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
 
     @State var selectedPanel: ExerciseComparisonPanel = .muscles
-    @State var anatomySide: ExerciseComparison.Side = .anchor
     @State var muscleScope: ExerciseComparison.AnatomyScope = .trainingVolume
-    @State var anatomyScope: ExerciseComparison.AnatomyScope = .trainingVolume
     @State var showsDirectionExplanation = false
     @State var showsTrackingExplanation = false
 
@@ -48,7 +45,7 @@ struct ExerciseComparisonScreen: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
-                LazyVStack(alignment: .leading, spacing: Space.xxl) {
+                VStack(alignment: .leading, spacing: 0) {
                     Color.clear
                         .frame(height: 1)
                         .id("comparison-panel-top")
@@ -56,7 +53,7 @@ struct ExerciseComparisonScreen: View {
                     selectedPanelContent
                         .id(selectedPanel)
                 }
-                .padding(.top, Space.sm)
+                .padding(.top, Space.lg)
                 .padding(.bottom, Space.section)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .containerRelativeFrame(.horizontal)
@@ -97,97 +94,90 @@ struct ExerciseComparisonScreen: View {
     // MARK: - Persistent controls
 
     private var comparisonControlDeck: some View {
-        VStack(spacing: Space.sm) {
-            comparisonIdentityKey
-            panelSelector
-        }
-        .padding(.horizontal, Space.gutter)
-        .padding(.top, Space.xs)
-        .padding(.bottom, Space.sm)
-        .background(Surface.background)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .overlay(alignment: .bottom) {
-            Rectangle()
-                .fill(Surface.edge)
-                .frame(height: 0.5)
-                .accessibilityHidden(true)
-        }
-    }
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 2) {
+                identityItem(label: "A", name: anchor.name)
+                identityItem(label: "B", name: other.name)
+            }
+            .background {
+                HStack(spacing: 2) {
+                    comparisonControlFillColor(.accent)
+                    comparisonControlFillColor(.compare)
+                }
+                PrintGrain()
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Comparing \(anchor.name) with \(other.name)")
 
-    private var comparisonIdentityKey: some View {
-        HStack(spacing: Space.md) {
-            identityItem(label: "A", name: anchor.name, tint: .accent)
-            Rectangle()
-                .fill(Surface.edge)
-                .frame(width: 1, height: 34)
-                .accessibilityHidden(true)
-            identityItem(label: "B", name: other.name, tint: .compare)
-        }
-        .frame(maxWidth: .infinity, minHeight: Space.tapMin)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Comparing \(anchor.name) with \(other.name)")
-    }
-
-    private func identityItem(
-        label: String,
-        name: String,
-        tint: MuscleMapTint
-    ) -> some View {
-        HStack(alignment: .center, spacing: Space.sm) {
-            Text(label)
-                .font(Typography.metricInline)
-                .foregroundStyle(comparisonLabelColor(tint))
-
-            Text(name)
-                .font(Typography.headline)
-                .foregroundStyle(Ink.primary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.82)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var panelSelector: some View {
-        GlassEffectContainer(spacing: 4) {
-            HStack(spacing: 4) {
+            HStack(spacing: 0) {
                 ForEach(ExerciseComparisonPanel.allCases, id: \.self) { panel in
-                    panelButton(panel)
+                    choiceButton(label: panel.title, selected: selectedPanel == panel, tab: true) {
+                        selectedPanel = panel
+                    }
+                    .accessibilityIdentifier("comparison-panel-\(panel.rawValue)")
                 }
             }
-            .padding(4)
-            .coloredGlassControl(cornerRadius: Radius.pill)
         }
+        .background(Surface.background)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    private func panelButton(_ panel: ExerciseComparisonPanel) -> some View {
-        let isSelected = selectedPanel == panel
-        return Button {
-            guard !isSelected else { return }
+    private func identityItem(label: String, name: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(spacing: Space.sm) {
+                Text(label)
+                    .font(Typography.metricInline.bold())
+                Rectangle().frame(height: 1)
+                Image(systemName: "plus").font(.caption2)
+            }
+            .accessibilityHidden(true)
+            Text(name)
+                .font(.system(.title2, weight: .bold))
+                .tracking(-0.7)
+                .lineLimit(3)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(.black)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Space.lg)
+        .padding(.vertical, Space.md)
+    }
+
+    func choiceButton(
+        label: String,
+        selected: Bool,
+        tint: Color = Ink.studio,
+        tab: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            guard !selected else { return }
             Haptics.selection()
-            selectedPanel = panel
+            action()
         } label: {
-            Text(panel.title)
-                .font(Typography.sectionHeading)
-                .foregroundStyle(isSelected ? Tint.onAccent : Ink.secondary)
+            Text(label.uppercased())
+                .font(Typography.metricUnit.bold())
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.72)
+                .foregroundStyle(selected ? (tab ? Ink.studio : comparisonControlForegroundColor) : Ink.secondary)
                 .frame(maxWidth: .infinity, minHeight: Space.tapMin)
                 .background {
-                    if isSelected {
-                        Color.clear
-                            .coloredGlassControl(
-                                cornerRadius: Radius.pill,
-                                fill: Tint.inProgress
-                            )
+                    if tab {
+                        Rectangle()
+                            .fill(selected ? Ink.studio : Surface.edge)
+                            .frame(height: selected ? 3 : 1)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                    } else {
+                        selected ? tint : Surface.cardTintBright
                     }
                 }
-                .contentShape(Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityValue(isSelected ? "Selected" : "Not selected")
-        .accessibilityIdentifier("comparison-panel-\(panel.rawValue)")
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityValue(selected ? "Selected" : "Not selected")
     }
 
     private func scrollToPanelTop(_ proxy: ScrollViewProxy) {
@@ -212,11 +202,6 @@ struct ExerciseComparisonScreen: View {
 
     var comparisonControlForegroundColor: Color {
         color(ExerciseComparisonPalette.controlForegroundRGB)
-    }
-
-    func anatomyTintColor(_ tint: MuscleMapTint, intensity: Double = 1) -> Color {
-        let rgb = MuscleColor.rgb(for: MuscleMapChannels(intensity: intensity, tint: tint))
-        return color(rgb)
     }
 
     private func color(_ rgb: MuscleColor.RGB) -> Color {

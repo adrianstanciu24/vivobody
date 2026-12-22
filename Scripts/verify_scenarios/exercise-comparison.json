@@ -16,20 +16,19 @@
     {
       "scrollTo": {
         "selector": {
-          "labelContains": "Barbell Bench Press, Barbell · Horizontal Push"
+          "label": "Barbell Bench Press, Barbell"
         },
         "direction": "up"
       }
     },
     {
       "tap": {
-        "labelContains": "Barbell Bench Press, Barbell · Horizontal Push"
+        "label": "Barbell Bench Press, Barbell"
       }
     },
     {
-      "tapAt": {
-        "xFraction": 0.89,
-        "yFraction": 0.11
+      "tap": {
+        "label": "More options"
       }
     },
     {
@@ -58,7 +57,7 @@
         ],
         "forbidden": [
           {
-            "label": "Barbell Bench Press, Barbell · Horizontal Push"
+            "label": "Barbell Bench Press, Barbell"
           }
         ]
       }
@@ -121,63 +120,31 @@
       }
     },
     {
-      "scrollTo": {
-        "selector": {
-          "identifier": "comparison-anatomy-side-a"
-        },
-        "direction": "up"
+      "tap": {
+        "identifier": "comparison-muscle-scope-all"
       }
     },
     {
       "assert": {
         "required": [
+          {
+            "identifier": "comparison-muscle-scope-all",
+            "value": "Selected"
+          },
+          {
+            "labelContains": "Standing Band Fly: Stabilizer role"
+          }
+        ],
+        "forbidden": [
           {
             "identifier": "comparison-anatomy"
-          },
-          {
-            "identifier": "comparison-anatomy-side-a",
-            "value": "Selected"
-          },
-          {
-            "identifier": "comparison-anatomy-scope-volume",
-            "value": "Selected"
           }
         ]
       }
     },
     {
       "tap": {
-        "identifier": "comparison-anatomy-scope-all"
-      }
-    },
-    {
-      "tap": {
-        "identifier": "comparison-anatomy-side-b"
-      }
-    },
-    {
-      "scrollTo": {
-        "selector": {
-          "labelContains": "All-involvement muscle map for Exercise B, Standing Band Fly"
-        },
-        "direction": "up"
-      }
-    },
-    {
-      "assert": {
-        "required": [
-          {
-            "identifier": "comparison-anatomy-scope-all",
-            "value": "Selected"
-          },
-          {
-            "identifier": "comparison-anatomy-side-b",
-            "value": "Selected"
-          },
-          {
-            "labelContains": "All-involvement muscle map for Exercise B, Standing Band Fly"
-          }
-        ]
+        "identifier": "comparison-muscle-scope-volume"
       }
     },
     {
@@ -244,7 +211,7 @@
     {
       "scrollTo": {
         "selector": {
-          "identifier": "comparison-how-to-a"
+          "identifier": "comparison-how-to-b"
         },
         "direction": "up"
       }

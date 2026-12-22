@@ -26,11 +26,6 @@ nonisolated struct ExerciseComparison {
     /// comparison tint.
     let other: ExerciseCatalogItem
 
-    enum Side: Hashable {
-        case anchor
-        case other
-    }
-
     /// The two honest readings of authored muscle roles. Training
     /// volume applies the hard-set gate and omits zero-credit roles;
     /// all involvement describes anatomy and retains stabilizers.
@@ -133,59 +128,6 @@ nonisolated struct ExerciseComparison {
         case (true, false): .anchorOnly
         case (false, true): .otherOnly
         case (false, false): .neither
-        }
-    }
-
-    /// One exercise at a time, with no stronger-side merging. The
-    /// training-volume scope is empty for power and mismatched strength
-    /// modality/tracking pairs.
-    func anatomyChannels(
-        for side: Side,
-        scope: AnatomyScope
-    ) -> [String: MuscleMapChannels] {
-        let item = item(for: side)
-        let credits = effectiveVolumeCredits(for: item)
-        let tint: MuscleMapTint = side == .anchor ? .accent : .compare
-        var result: [String: MuscleMapChannels] = [:]
-
-        for contribution in item.muscleInvolvement.contributions
-            where contribution.muscle.isVisualized
-        {
-            let intensity: Double = switch scope {
-            case .trainingVolume:
-                credits[contribution.muscle] ?? 0
-            case .allInvolvement:
-                contribution.role.anatomyIntensity
-            }
-            guard intensity > 0 else { continue }
-
-            let channels = MuscleMapChannels(intensity: intensity, tint: tint)
-            for node in contribution.muscle.nodeNames {
-                result[node] = channels
-            }
-        }
-        return result
-    }
-
-    /// Authored regions omitted from the mesh for one side and scope.
-    /// The same inclusion rule as `anatomyChannels` keeps the figure's
-    /// textual fallback accurate.
-    func unvisualizedMuscles(
-        for side: Side,
-        scope: AnatomyScope
-    ) -> [Muscle] {
-        let item = item(for: side)
-        let credits = effectiveVolumeCredits(for: item)
-        return item.muscleInvolvement.contributions.compactMap { contribution in
-            guard !contribution.muscle.isVisualized else { return nil }
-            switch scope {
-            case .trainingVolume:
-                return (credits[contribution.muscle] ?? 0) > 0
-                    ? contribution.muscle
-                    : nil
-            case .allInvolvement:
-                return contribution.muscle
-            }
         }
     }
 
@@ -321,10 +263,6 @@ nonisolated struct ExerciseComparison {
     }
 
     // MARK: - Training volume
-
-    private func item(for side: Side) -> ExerciseCatalogItem {
-        side == .anchor ? anchor : other
-    }
 
     /// Mirrors SetStimulus's exact exercise-level gate. Role credit is
     /// meaningful only for repeated dynamic strength and timed

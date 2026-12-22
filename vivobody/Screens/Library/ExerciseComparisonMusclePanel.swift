@@ -2,12 +2,6 @@
 //  ExerciseComparisonMusclePanel.swift
 //  vivobody
 //
-//  Muscle-first comparison instrument. Mirrored beams put each authored
-//  muscle role on one common visual scale, while a compact scope switch and
-//  per-side anatomy view preserve the distinction between training volume
-//  and anatomical involvement without explanatory walls of text.
-//
-
 import SwiftUI
 import VivoKit
 
@@ -16,139 +10,86 @@ extension ExerciseComparisonScreen {
 
     @ViewBuilder
     var musclesPanel: some View {
+        let deltas = displayedMuscleDeltas
         if comparison.muscleDeltas.isEmpty {
             emptyMusclePanel
         } else {
-            VStack(alignment: .leading, spacing: Space.section) {
-                volumeEligibilityInstrument
-                muscleGaugeInstrument
-                GroupSeparator(verticalPadding: 0)
-                anatomyInstrument
-            }
-        }
-    }
-
-    private var volumeEligibilityInstrument: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(
-                title: "Training volume",
-                trailing: dynamicTypeSize.isAccessibilitySize
-                    ? nil
-                    : volumeAvailabilityShortLabel
-            )
-
-            HStack(spacing: 0) {
-                volumeEligibilityCell(
-                    side: "A",
-                    eligible: anchorIsVolumeEligible,
-                    tint: .accent
-                )
-
-                Rectangle()
-                    .fill(Surface.edge)
-                    .frame(width: 1, height: 46)
-                    .accessibilityHidden(true)
-
-                volumeEligibilityCell(
-                    side: "B",
-                    eligible: otherIsVolumeEligible,
-                    tint: .compare
-                )
-            }
-            .padding(.vertical, Space.md)
-            .contentCard(bright: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Training volume, \(volumeAvailabilityAccessibilityLabel)")
-        .accessibilityIdentifier("comparison-stimulus")
-    }
-
-    private func volumeEligibilityCell(
-        side: String,
-        eligible: Bool,
-        tint: MuscleMapTint
-    ) -> some View {
-        HStack(spacing: Space.md) {
-            Text(side)
-                .font(Typography.statValueCompact)
-                .foregroundStyle(comparisonLabelColor(tint))
-                .monospacedDigit()
-
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Image(systemName: eligible ? "checkmark" : "minus")
-                    .font(Typography.title)
-                    .foregroundStyle(eligible ? comparisonLabelColor(tint) : Ink.tertiary)
-                    .accessibilityHidden(true)
-
-                Text(eligible ? "Eligible" : "No credit")
-                    .font(Typography.sectionHeading)
-                    .foregroundStyle(Ink.primary)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: Space.tapMin, alignment: .center)
-    }
-
-    private var muscleGaugeInstrument: some View {
-        VStack(alignment: .leading, spacing: Space.lg) {
-            SectionHeader(
-                title: "Muscle balance",
-                trailing: dynamicTypeSize.isAccessibilitySize
-                    ? nil
-                    : (muscleScope == .trainingVolume ? "volume credit" : "all roles")
-            )
-            .accessibilityIdentifier("comparison-muscles")
-
-            scopeSelector
-
-            if displayedMuscleDeltas.isEmpty {
-                noVolumeGaugeState
-            } else {
-                VStack(spacing: Space.xl) {
-                    ForEach(displayedMuscleDeltas, id: \.muscle) { delta in
-                        MuscleComparisonGauge(
-                            delta: delta,
-                            scope: muscleScope,
-                            anchorName: anchor.name,
-                            otherName: other.name,
-                            anchorLabelColor: Tint.primaryText,
-                            otherLabelColor: Ink.secondary,
-                            anchorBeamColor: Tint.primary,
-                            otherBeamColor: Ink.secondary
-                        )
+            VStack(alignment: .leading, spacing: Space.xl) {
+                scopeSelector
+                if deltas.isEmpty {
+                    noVolumeGaugeState
+                } else {
+                    let changed = deltas.filter { differs($0) }
+                    let shared = deltas.filter { !differs($0) }
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text(summary(count: changed.count))
+                            .font(Typography.display)
+                            .tracking(-1.2)
+                            .foregroundStyle(Ink.studio)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("comparison-muscles")
+                        if muscleScope == .trainingVolume {
+                            Text(volumeNote)
+                                .font(Typography.sectionHeading)
+                                .foregroundStyle(Ink.secondary)
+                                .accessibilityLabel("Training volume, \(volumeAvailabilityAccessibilityLabel)")
+                                .accessibilityIdentifier("comparison-stimulus")
+                        }
                     }
+                    muscleRows(changed)
+                    if !changed.isEmpty, !shared.isEmpty {
+                        Text("Same in both").panelLegend()
+                    }
+                    muscleRows(shared)
                 }
-                .padding(.vertical, Space.sm)
             }
         }
     }
 
-    private var scopeSelector: some View {
-        choiceBar {
-            choiceButton(
-                label: "Volume",
-                selected: muscleScope == .trainingVolume,
-                tint: comparisonControlFillColor(.accent)
-            ) {
-                muscleScope = .trainingVolume
-            }
-            .accessibilityLabel("Training volume")
-            .accessibilityIdentifier("comparison-muscle-scope-volume")
+    private func differs(_ delta: ExerciseComparison.MuscleDelta) -> Bool {
+        switch muscleScope {
+        case .trainingVolume: delta.anchorVolumeCredit != delta.otherVolumeCredit
+        case .allInvolvement: delta.anchorRole != delta.otherRole
+        }
+    }
 
-            choiceButton(
-                label: "All roles",
-                selected: muscleScope == .allInvolvement,
-                tint: comparisonControlFillColor(.accent)
-            ) {
-                muscleScope = .allInvolvement
+    private func summary(count: Int) -> String {
+        if count == 0 {
+            return muscleScope == .trainingVolume ? "Same volume credit" : "Same muscle roles"
+        }
+        return count == 1 ? "1 muscle differs" : "\(count) muscles differ"
+    }
+
+    private var volumeNote: String {
+        switch comparison.trainingVolumeAvailability {
+        case .both: "Volume credit per hard set for each muscle."
+        case .anchorOnly: "Only A counts toward training volume."
+        case .otherOnly: "Only B counts toward training volume."
+        case .neither: "Neither counts toward training volume."
+        }
+    }
+
+    @ViewBuilder
+    private func muscleRows(_ rows: [ExerciseComparison.MuscleDelta]) -> some View {
+        if !rows.isEmpty {
+            VStack(spacing: Space.lg) {
+                ForEach(rows, id: \.muscle) { delta in
+                    MuscleComparisonGauge(
+                        delta: delta,
+                        scope: muscleScope,
+                        anchorName: anchor.name,
+                        otherName: other.name,
+                        anchorColor: comparisonLabelColor(.accent),
+                        otherColor: comparisonLabelColor(.compare)
+                    )
+                }
             }
-            .accessibilityLabel("All involvement")
-            .accessibilityIdentifier("comparison-muscle-scope-all")
         }
     }
 
     private var noVolumeGaugeState: some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text("No training-volume signal")
+            Text("Neither exercise earns volume credit")
                 .font(Typography.title)
                 .foregroundStyle(Ink.primary)
 
@@ -176,215 +117,24 @@ extension ExerciseComparisonScreen {
         }
     }
 
-    // MARK: - Anatomy instrument
-
-    private var anatomyInstrument: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            SectionHeader(
-                title: "Anatomy",
-                trailing: dynamicTypeSize.isAccessibilitySize
-                    ? nil
-                    : "\(sideLabel) · \(selectedItem.name)"
-            )
-            .accessibilityIdentifier("comparison-anatomy")
-
-            choiceBar {
-                choiceButton(
-                    label: "A",
-                    selected: anatomySide == .anchor,
-                    tint: comparisonControlFillColor(.accent)
-                ) {
-                    anatomySide = .anchor
-                }
-                .accessibilityLabel("Exercise A, \(anchor.name)")
-                .accessibilityIdentifier("comparison-anatomy-side-a")
-
-                choiceButton(
-                    label: "B",
-                    selected: anatomySide == .other,
-                    tint: comparisonControlFillColor(.compare)
-                ) {
-                    anatomySide = .other
-                }
-                .accessibilityLabel("Exercise B, \(other.name)")
-                .accessibilityIdentifier("comparison-anatomy-side-b")
+    private var scopeSelector: some View {
+        HStack(spacing: 1) {
+            choiceButton(label: "Volume credit", selected: muscleScope == .trainingVolume) {
+                muscleScope = .trainingVolume
             }
-
-            choiceBar {
-                choiceButton(
-                    label: "Volume",
-                    selected: anatomyScope == .trainingVolume,
-                    tint: comparisonControlFillColor(.accent)
-                ) {
-                    anatomyScope = .trainingVolume
-                }
-                .accessibilityLabel("Training volume")
-                .accessibilityIdentifier("comparison-anatomy-scope-volume")
-
-                choiceButton(
-                    label: "All roles",
-                    selected: anatomyScope == .allInvolvement,
-                    tint: comparisonControlFillColor(.accent)
-                ) {
-                    anatomyScope = .allInvolvement
-                }
-                .accessibilityLabel("All involvement")
-                .accessibilityIdentifier("comparison-anatomy-scope-all")
+            .accessibilityLabel("Training volume")
+            .accessibilityIdentifier("comparison-muscle-scope-volume")
+            choiceButton(label: "All roles", selected: muscleScope == .allInvolvement) {
+                muscleScope = .allInvolvement
             }
-
-            VStack(alignment: .leading, spacing: Space.md) {
-                anatomyFigure
-                anatomyRoleLegend
-                unvisualizedNote
-            }
-            .padding(Space.md)
-            .contentCard()
+            .accessibilityLabel("All involvement")
+            .accessibilityIdentifier("comparison-muscle-scope-all")
         }
-    }
-
-    private func choiceBar(
-        @ViewBuilder content: () -> some View
-    ) -> some View {
-        GlassEffectContainer(spacing: 4) {
-            HStack(spacing: 4) {
-                content()
-            }
-            .padding(4)
-            .coloredGlassControl(cornerRadius: Radius.pill)
-        }
-    }
-
-    private func choiceButton(
-        label: String,
-        selected: Bool,
-        tint: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button {
-            guard !selected else { return }
-            Haptics.selection()
-            action()
-        } label: {
-            Text(label)
-                .font(Typography.sectionHeading)
-                .foregroundStyle(selected ? comparisonControlForegroundColor : Ink.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity, minHeight: Space.tapMin)
-                .background {
-                    if selected {
-                        Color.clear
-                            .coloredGlassControl(cornerRadius: Radius.pill, fill: tint)
-                    }
-                }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityValue(selected ? "Selected" : "Not selected")
-    }
-
-    @ViewBuilder
-    private var anatomyFigure: some View {
-        let channels = comparison.anatomyChannels(for: anatomySide, scope: anatomyScope)
-        if channels.isEmpty {
-            VStack(spacing: Space.sm) {
-                Image(systemName: "figure.stand")
-                    .font(.system(size: 38, weight: .light))
-                    .foregroundStyle(Ink.tertiary)
-                    .accessibilityHidden(true)
-                Text(emptyAnatomyMessage)
-                    .font(Typography.title)
-                    .foregroundStyle(Ink.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, minHeight: 220)
-            .accessibilityLabel(emptyAnatomyMessage)
-        } else {
-            StagedBodyModel(renderHeight: 260, channels: channels, warmth: 0.55)
-                .frame(height: 260)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(anatomyAccessibilityLabel)
-        }
-    }
-
-    private var anatomyRoleLegend: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Space.lg) {
-                anatomyLegendItem("Primary", intensity: 1)
-                anatomyLegendItem("Secondary", intensity: 0.5)
-                if anatomyScope == .allInvolvement {
-                    anatomyLegendItem("Stabilizer", intensity: 0.2)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: Space.sm) {
-                anatomyLegendItem("Primary", intensity: 1)
-                anatomyLegendItem("Secondary", intensity: 0.5)
-                if anatomyScope == .allInvolvement {
-                    anatomyLegendItem("Stabilizer", intensity: 0.2)
-                }
-            }
-        }
-    }
-
-    private func anatomyLegendItem(_ role: String, intensity: Double) -> some View {
-        HStack(spacing: Space.sm) {
-            Capsule()
-                .fill(anatomyTintColor(selectedTint, intensity: intensity))
-                .frame(width: 26, height: 7)
-                .accessibilityHidden(true)
-            Text(role)
-                .font(Typography.sectionHeading)
-                .foregroundStyle(Ink.secondary)
-        }
-    }
-
-    @ViewBuilder
-    private var unvisualizedNote: some View {
-        let muscles = comparison.unvisualizedMuscles(for: anatomySide, scope: anatomyScope)
-        if !muscles.isEmpty {
-            Text("3D view unavailable for " + muscles.map(\.displayName).joined(separator: " · "))
-                .font(Typography.caption)
-                .foregroundStyle(Ink.quaternary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var selectedItem: ExerciseCatalogItem {
-        anatomySide == .anchor ? anchor : other
-    }
-
-    private var selectedTint: MuscleMapTint {
-        anatomySide == .anchor ? .accent : .compare
-    }
-
-    private var sideLabel: String {
-        anatomySide == .anchor ? "A" : "B"
-    }
-
-    private var emptyAnatomyMessage: String {
-        switch anatomyScope {
-        case .trainingVolume: "No visual training-volume signal"
-        case .allInvolvement: "No visualized muscle roles"
-        }
-    }
-
-    private var anatomyAccessibilityLabel: String {
-        let scope = anatomyScope == .trainingVolume
-            ? "Training-volume"
-            : "All-involvement"
-        return "\(scope) muscle map for Exercise \(sideLabel), \(selectedItem.name)."
     }
 
     private var emptyMusclePanel: some View {
         VStack(spacing: Space.md) {
-            Image(systemName: "figure.stand")
-                .font(.system(size: 42, weight: .light))
-                .foregroundStyle(Ink.tertiary)
-                .accessibilityHidden(true)
-            Text("No authored muscle roles")
+            Text("No muscle data")
                 .font(Typography.title)
                 .foregroundStyle(Ink.primary)
         }
@@ -393,25 +143,6 @@ extension ExerciseComparisonScreen {
     }
 
     // MARK: - Volume status
-
-    private var anchorIsVolumeEligible: Bool {
-        comparison.trainingVolumeAvailability == .both
-            || comparison.trainingVolumeAvailability == .anchorOnly
-    }
-
-    private var otherIsVolumeEligible: Bool {
-        comparison.trainingVolumeAvailability == .both
-            || comparison.trainingVolumeAvailability == .otherOnly
-    }
-
-    private var volumeAvailabilityShortLabel: String {
-        switch comparison.trainingVolumeAvailability {
-        case .both: "both eligible"
-        case .anchorOnly: "A only"
-        case .otherOnly: "B only"
-        case .neither: "neither eligible"
-        }
-    }
 
     private var volumeAvailabilityAccessibilityLabel: String {
         switch comparison.trainingVolumeAvailability {
@@ -434,77 +165,50 @@ private struct MuscleComparisonGauge: View {
     let scope: ExerciseComparison.AnatomyScope
     let anchorName: String
     let otherName: String
-    let anchorLabelColor: Color
-    let otherLabelColor: Color
-    let anchorBeamColor: Color
-    let otherBeamColor: Color
-
-    private let barHeight = InstrumentBarHeight.standard
-    private let centerGap: CGFloat = 4
+    let anchorColor: Color
+    let otherColor: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            Text(delta.muscle.displayName)
-                .font(Typography.headline)
-                .foregroundStyle(Ink.primary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: Space.md) {
-                Text(roleLabel(role: delta.anchorRole, strength: anchorStrength))
-                    .foregroundStyle(anchorLabelColor)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(roleLabel(role: delta.otherRole, strength: otherStrength))
-                    .foregroundStyle(otherLabelColor)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+        VStack(spacing: Space.sm) {
+            ViewThatFits(in: .horizontal) {
+                ZStack {
+                    roles
+                    Text(delta.muscle.displayName)
+                        .font(Typography.headline)
+                        .fixedSize()
+                        .padding(.horizontal, roleInset)
+                }
+                VStack(spacing: Space.xs) {
+                    Text(delta.muscle.displayName).font(Typography.headline)
+                    roles
+                }
             }
-            .font(Typography.metricUnit)
-            .textCase(.uppercase)
-
-            mirroredBeam
+            HStack(spacing: Space.xs) {
+                SegmentLadder(fraction: anchorStrength, segments: 20, tint: anchorColor, height: 12)
+                    .scaleEffect(x: -1, y: 1)
+                SegmentLadder(fraction: otherStrength, segments: 20, tint: otherColor, height: 12)
+            }
         }
+        .foregroundStyle(Ink.studio)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }
 
-    private var mirroredBeam: some View {
-        GeometryReader { geometry in
-            let halfWidth = (geometry.size.width - centerGap) / 2
-            ZStack {
-                HStack(spacing: centerGap) {
-                    beamHalf(
-                        width: halfWidth * anchorStrength,
-                        color: anchorBeamColor,
-                        alignment: .trailing
-                    )
-                    beamHalf(
-                        width: halfWidth * otherStrength,
-                        color: otherBeamColor,
-                        alignment: .leading
-                    )
-                }
-
-                Capsule()
-                    .fill(Ink.primary.opacity(0.72))
-                    .frame(width: 2, height: barHeight + 8)
-                    .shadow(color: Ink.primary.opacity(0.18), radius: 4)
-            }
-        }
-        .frame(height: barHeight)
+    @ScaledMetric(relativeTo: .footnote) private var roleWidth: CGFloat = 94
+    private var roleInset: CGFloat {
+        scope == .trainingVolume ? roleWidth * 0.72 : roleWidth
     }
 
-    private func beamHalf(
-        width: CGFloat,
-        color: Color,
-        alignment: Alignment
-    ) -> some View {
-        ZStack(alignment: alignment) {
-            Capsule()
-                .fill(Surface.cardTintBright)
-            Capsule()
-                .fill(color)
-                .frame(width: width)
+    private var roles: some View {
+        HStack {
+            Text(roleLabel(role: delta.anchorRole, strength: anchorStrength))
+                .foregroundStyle(anchorColor)
+            Spacer()
+            Text(roleLabel(role: delta.otherRole, strength: otherStrength))
+                .foregroundStyle(otherColor)
         }
+        .font(Typography.metricUnit)
+        .textCase(.uppercase)
     }
 
     private var anchorStrength: Double {
@@ -525,15 +229,9 @@ private struct MuscleComparisonGauge: View {
     private func roleLabel(role: MuscleRole?, strength: Double) -> String {
         switch scope {
         case .trainingVolume:
-            if strength >= 0.999 {
-                return "Full"
-            }
-            if strength > 0 {
-                return "Partial"
-            }
-            return "—"
+            strength.formatted(.percent)
         case .allInvolvement:
-            return role?.displayName ?? "—"
+            role?.displayName ?? "—"
         }
     }
 
@@ -544,7 +242,7 @@ private struct MuscleComparisonGauge: View {
                 return "full training-volume credit"
             }
             if strength > 0 {
-                return "partial training-volume credit"
+                return "\(strength.formatted(.percent)) training-volume credit"
             }
             return "no training-volume credit"
         case .allInvolvement:
