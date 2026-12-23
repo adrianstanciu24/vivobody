@@ -63,9 +63,35 @@
             ]
         }
 
+        @MainActor
+        private static func bakeOpening(in folder: URL) {
+            guard let scene = BodyModelScene.make(thermal: true),
+                  let eye = scene.rootNode.childNodes.first(where: { $0.camera != nil }),
+                  let pivot = scene.rootNode.childNode(withName: "bodyPivot", recursively: true) else { return }
+            let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
+            scene.background.contents = UIColor.clear
+            renderer.scene = scene
+            renderer.pointOfView = eye
+            for pose in [ThermalFocus.Pose.portrait, .init(angle: -0.34, y: 0.65, field: 15.5)] {
+                let focus = ThermalFocus(pose: pose, exerciseID: nil, history: false, pick: nil)
+                let sweeps = ThermalSculpture.transition(in: scene, channels: [:], focus: focus,
+                                                         workoutPortrait: false, opening: true, duration: 0)
+                let move = ThermalMove(eye: eye, pivot: pivot, previous: nil, next: focus,
+                                       opening: true, reveal: false, sweeps: sweeps)
+                move.apply(0, eye: eye, pivot: pivot)
+                let image = renderer.snapshot(atTime: 0, with: CGSize(width: 1600, height: 1600), antialiasingMode: .multisampling4X)
+                let name = focus.cropped ? "TodayOpeningCropped.png" : "TodayOpening.png"
+                try? image.pngData()?.write(to: folder.appendingPathComponent(name))
+            }
+        }
+
         /// `--bake-widget-art <folder>`; see `Scripts/install_widget_art.py`.
         @MainActor
         static func bakeIfRequested(arguments: [String] = CommandLine.arguments) {
+            if let flag = arguments.firstIndex(of: "--bake-today-opening"), arguments.indices.contains(flag + 1) {
+                bakeOpening(in: URL(fileURLWithPath: arguments[flag + 1], isDirectory: true))
+                return
+            }
             guard let flag = arguments.firstIndex(of: "--bake-widget-art"),
                   arguments.indices.contains(flag + 1) else { return }
             let folder = URL(fileURLWithPath: arguments[flag + 1], isDirectory: true)

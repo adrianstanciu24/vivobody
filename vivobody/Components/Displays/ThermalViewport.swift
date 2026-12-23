@@ -7,7 +7,31 @@
 //
 
 import MetalKit
+import Observation
 import SceneKit
+
+@MainActor
+@Observable
+final class TodaySculpture {
+    private(set) var scene: SCNScene?
+    var didPresent = false
+    var lastFocus: ThermalFocus?
+    private var preparing = false
+
+    func prepare() {
+        guard scene == nil, !preparing else { return }
+        preparing = true
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let scene = await BodyModelScene.prepareThermalScene()
+            await self?.install(scene)
+        }
+    }
+
+    private func install(_ scene: sending SCNScene?) {
+        self.scene = scene
+        preparing = false
+    }
+}
 
 /// The workout pager and its scrolling receipt take turns displaying one
 /// scene. Keep the last camera mark across the change of viewport.
@@ -20,6 +44,7 @@ final class WorkoutSculpture {
 
 final class ThermalViewport: MTKView {
     let renderer: SCNRenderer
+    var onFirstPresentation: (@MainActor @Sendable () -> Void)?
     private let queue: MTLCommandQueue?
     private var presentedSize: CGSize = .zero
 
@@ -91,6 +116,12 @@ final class ThermalViewport: MTKView {
         if firstFrame {
             // Transactional presentation must be submitted on the UI thread
             // after scheduling, not by the command buffer's completion handler.
+            if let onFirstPresentation {
+                self.onFirstPresentation = nil
+                buffer.addCompletedHandler { _ in
+                    Task { @MainActor in onFirstPresentation() }
+                }
+            }
             buffer.commit()
             buffer.waitUntilScheduled()
             drawable.present()

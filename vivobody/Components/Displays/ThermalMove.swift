@@ -21,8 +21,8 @@ struct ThermalMove {
     private let turn: Float
     private let clearance: CGFloat
     private let duration: TimeInterval
-    private let opening: Bool
-    private let sweeps: [ThermalSculpture.Sweep]
+    let opening: Bool
+    var sweeps: [ThermalSculpture.Sweep]
     private let timeline: Bool
     private var manual = false
 
@@ -95,7 +95,7 @@ struct ThermalMove {
     }
 
     func apply(_ fraction: Double, eye: SCNNode, pivot: SCNNode) {
-        let ease = opening ? smoothstep(fraction, from: 0.15, to: 0.94) : smoothstep(fraction, from: 0, to: 1)
+        let ease = smoothstep(fraction, from: 0, to: opening ? 0.94 : 1)
         var field = initialField + CGFloat(ease) * (finalField - initialField)
         var t = Float(ease)
         if timeline, initialField != finalField, fraction > 0, fraction < 1 {
@@ -120,7 +120,9 @@ struct ThermalMove {
         )
         eye.camera?.fieldOfView = field + clearance * CGFloat(4 * ease * (1 - ease))
         if !manual {
-            pivot.eulerAngles.y = initialAngle + Float(ease) * turn
+            // Give the opening turn initial velocity while the camera eases in.
+            let rotation = opening ? fraction * (1 + fraction * (1 - fraction)) : ease
+            pivot.eulerAngles.y = initialAngle + Float(rotation) * turn
         }
         for sweep in sweeps {
             sweep.apply(heat: Float(heat), light: Float(light))

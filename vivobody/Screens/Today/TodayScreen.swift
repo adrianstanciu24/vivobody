@@ -157,6 +157,7 @@ struct TodayScreen: View {
                 templates: templates, restSeconds: defaultRestSeconds
             )
         )
+        .environment(appState.todaySculpture)
     }
 
     @ViewBuilder

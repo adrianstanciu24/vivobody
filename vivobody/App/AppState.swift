@@ -45,6 +45,7 @@ enum AppTab: String, CaseIterable, Hashable {
 final class AppState {
     /// Which tab is selected.
     var selectedTab: AppTab = .today
+    let todaySculpture = TodaySculpture()
 
     /// Lightweight archive presence published by the canonical analytics
     /// snapshot feeder. Insights uses this instead of mounting a SwiftData

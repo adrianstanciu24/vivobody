@@ -26,6 +26,7 @@ struct ThermalStage: View {
     }
 
     @State private var inViewport = false
+    @Environment(TodaySculpture.self) private var sculpture
     @State private var inspection: Inspection?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.appDisplayLayout) private var displayLayout
@@ -41,15 +42,35 @@ struct ThermalStage: View {
         let caption = readout
         let recedes = !reduceMotion && !displayLayout.showsDashboardColumns
         ZStack(alignment: .bottomLeading) {
-            RotatableBodyModel(
-                renderHeight: height,
-                channels: involvement.anatomyNodeChannels,
-                thermal: focus, thermalVisible: visible && inViewport, onPick: { pick in
-                    if let pick {
-                        inspect(pick.muscle)
-                    }
+            ZStack {
+                Color.clear
+                if sculpture.scene != nil {
+                    RotatableBodyModel(
+                        renderHeight: height,
+                        channels: involvement.anatomyNodeChannels,
+                        thermal: focus, thermalVisible: visible && inViewport,
+                        todaySculpture: sculpture, onPick: { pick in
+                            if let pick {
+                                inspect(pick.muscle)
+                            }
+                        }
+                    )
                 }
-            )
+            }
+            .frame(height: height)
+            .overlay {
+                if !sculpture.didPresent, !reduceMotion, !RotatableBodyModel.isStaticBodyForced,
+                   let still = UIImage(named: focus.cropped ? "TodayOpeningCropped.png" : "TodayOpening.png")
+                {
+                    // The camera's field of view is vertical, regardless of pane width.
+                    Image(uiImage: still)
+                        .resizable()
+                        .frame(width: height, height: height)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+            }
+            .clipped()
             .accessibilityElement()
             .accessibilityLabel("Interactive body model")
             .accessibilityValue(modelDescription(involvement, title: exerciseIndex.map { workout.movements[$0].name } ?? caption.description))
@@ -92,6 +113,7 @@ struct ThermalStage: View {
             .padding(.bottom, Space.xs)
         }
         .frame(height: height)
+        .onAppear { sculpture.prepare() }
         .onScrollVisibilityChange(threshold: 0.15) { inViewport = $0 }
         .onChange(of: workout.phase) { inspection = nil }
         .onChange(of: workout.movements.map(\.id)) { inspection = nil }

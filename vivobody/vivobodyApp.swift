@@ -25,12 +25,11 @@ struct VivobodyApp: App {
         let appState: AppState
         let router: AppIntentRouter
 
-        init(container: ModelContainer, mirrorsToICloud: Bool) {
+        init(container: ModelContainer, mirrorsToICloud: Bool, appState: AppState) {
             self.container = container
             analyticsSnapshotStore = AnalyticsSnapshotStore(modelContainer: container)
             catalogReconciliationStore = CatalogReconciliationStore(modelContainer: container)
             spotlightIndexStore = SpotlightIndexStore(modelContainer: container)
-            let appState = AppState()
             self.appState = appState
             router = AppIntentRouter(appState: appState, container: container)
             appState.cloudSync.start(
@@ -61,6 +60,10 @@ struct VivobodyApp: App {
     /// fail — in that case `body` presents a recovery view instead of
     /// crashing.
     private let dependencies: Dependencies? = {
+        let appState = AppState()
+        if UIApplication.shared.applicationState != .background {
+            appState.todaySculpture.prepare()
+        }
         do {
             let mirrorsToICloud = VivobodyStore.mirrorsToICloud
             let container = try VivobodyStore.makeContainer(
@@ -68,7 +71,7 @@ struct VivobodyApp: App {
                 isStoredInMemoryOnly: false,
                 mirrorsToICloud: mirrorsToICloud
             )
-            return Dependencies(container: container, mirrorsToICloud: mirrorsToICloud)
+            return Dependencies(container: container, mirrorsToICloud: mirrorsToICloud, appState: appState)
         } catch {
             AppDiagnostics.storageFallbackAttempt(error: error)
             // A CloudKit setup failure must not hide the user's on-disk
@@ -80,7 +83,7 @@ struct VivobodyApp: App {
                )
             {
                 AppDiagnostics.storageOpenedWithoutICloud()
-                return Dependencies(container: container, mirrorsToICloud: false)
+                return Dependencies(container: container, mirrorsToICloud: false, appState: appState)
             }
             // A failed on-disk store open must not crash every launch.
             // Fall back to an in-memory store so the app stays usable;
@@ -93,7 +96,7 @@ struct VivobodyApp: App {
                     isStoredInMemoryOnly: true
                 )
                 AppDiagnostics.storageFallbackSucceeded()
-                return Dependencies(container: memory, mirrorsToICloud: false)
+                return Dependencies(container: memory, mirrorsToICloud: false, appState: appState)
             } catch {
                 AppDiagnostics.storageUnavailable(error: error)
             }

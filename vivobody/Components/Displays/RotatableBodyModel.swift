@@ -109,6 +109,7 @@ struct RotatableBodyModel: UIViewRepresentable {
 
     var thermal: ThermalFocus?
     var thermalVisible = true
+    var todaySculpture: TodaySculpture?
     var workoutSculpture: WorkoutSculpture?
     var onPick: ((ThermalFocus.Pick?) -> Void)?
     var anatomyZoom: Binding<AnatomyZoom>?
@@ -152,12 +153,24 @@ struct RotatableBodyModel: UIViewRepresentable {
             scene = workoutSculpture.scene
             context.coordinator.workoutSculpture = workoutSculpture
             container.isUserInteractionEnabled = false
+        } else if let todaySculpture {
+            scene = todaySculpture.scene
+            context.coordinator.todaySculpture = todaySculpture
         } else {
             scene = BodyModelScene.make(channels: channels, thermal: thermal != nil)
         }
         let viewport: UIView
         if thermal != nil {
-            viewport = ThermalViewport(scene: scene)
+            let view = ThermalViewport(scene: scene)
+            if let todaySculpture, !todaySculpture.didPresent {
+                let animate = !context.environment.accessibilityReduceMotion && !Self.isStaticBodyForced
+                view.onFirstPresentation = {
+                    withAnimation(animate ? .easeOut(duration: 0.18) : nil) {
+                        todaySculpture.didPresent = true
+                    }
+                }
+            }
+            viewport = view
         } else {
             let scnView = SCNView()
             scnView.allowsCameraControl = false
@@ -273,6 +286,7 @@ struct RotatableBodyModel: UIViewRepresentable {
         var driftSpeed: BodyDriftSpeed = .low
         weak var viewport: UIView?
         weak var pivot: SCNNode?
+        var todaySculpture: TodaySculpture?
         var workoutSculpture: WorkoutSculpture?
         var onPick: ((ThermalFocus.Pick?) -> Void)?
         var anatomyZoom: Binding<AnatomyZoom>?
@@ -315,13 +329,22 @@ struct RotatableBodyModel: UIViewRepresentable {
                 }
                 return
             }
-            let previous = focus ?? workoutSculpture?.lastFocus
-            let opening = workoutSculpture == nil && focus == nil && next.pick == nil && !next.history && animated
+            // A routine can arrive after the first draw without changing the
+            // camera mark. Replace its lighting, not the turn already in flight.
+            if todaySculpture != nil, next == focus, animated, move?.opening == true {
+                move?.sweeps = ThermalSculpture.transition(in: scene, channels: channels, focus: next,
+                                                           workoutPortrait: false, opening: true, duration: 0)
+                appliedChannels = channels
+                return
+            }
+            let returning = focus == nil && todaySculpture?.didPresent == true
+            let previous = focus ?? workoutSculpture?.lastFocus ?? (returning ? todaySculpture?.lastFocus : nil)
+            let opening = !returning && workoutSculpture == nil && focus == nil && next.pick == nil && !next.history && animated
             let reveal = workoutSculpture?.didReveal == false && next.exerciseID == nil
             // A sheet may first propose zero height. Follow layout changes
             // immediately; only travel between distinct workout pages.
             let changesPage = previous != nil && previous?.exerciseID != next.exerciseID
-            let animate = next.timeline ? liveHistory : animated && (opening || visible && (workoutSculpture == nil || changesPage))
+            let animate = next.timeline ? liveHistory : animated && !returning && (opening || visible && (workoutSculpture == nil || changesPage))
             let sweeps: [ThermalSculpture.Sweep]
             if next.timeline {
                 if history == nil {
@@ -350,6 +373,7 @@ struct RotatableBodyModel: UIViewRepresentable {
             let path = ThermalMove(eye: eye, pivot: pivot, previous: previous, next: next,
                                    opening: opening, reveal: reveal && animate, sweeps: sweeps)
             workoutSculpture?.lastFocus = next
+            todaySculpture?.lastFocus = next
             if reveal {
                 workoutSculpture?.didReveal = true
             }

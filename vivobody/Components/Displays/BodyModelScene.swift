@@ -16,6 +16,11 @@ import SceneKit
 import UIKit
 
 nonisolated enum BodyModelScene {
+    @concurrent
+    static func prepareThermalScene() async -> sending SCNScene? {
+        make(thermal: true)
+    }
+
     /// Loads the baked geometry, applies materials + lights,
     /// and adds the camera. `channels` maps a mesh's node name to its
     /// muscle-map channels; absent nodes render at no-data. Returns nil

@@ -10,8 +10,7 @@
 import Foundation
 import SwiftData
 
-@ModelActor
-actor AnalyticsSnapshotStore {
+nonisolated struct AnalyticsSnapshotStore: Sendable {
     nonisolated struct PreparedSnapshot {
         let snapshot: AnalyticsSnapshot
         let archiveRevision: Int
@@ -19,6 +18,29 @@ actor AnalyticsSnapshotStore {
         let usedFullReload: Bool
         let didChangeArchive: Bool
     }
+
+    private let archive: Task<AnalyticsArchive, Never>
+
+    init(modelContainer: ModelContainer) {
+        // SwiftData chooses the context's queue at construction, not when
+        // prepare is awaited. The widget writer and app share one history token.
+        archive = Task.detached(priority: .userInitiated) {
+            AnalyticsArchive(modelContainer: modelContainer)
+        }
+    }
+
+    /// Leave the UI executor before calling the archive, even when the actor is uncontended.
+    @concurrent
+    func prepare(forceFullReload: Bool = false) async throws -> PreparedSnapshot {
+        let store = await archive.value
+        try Task.checkCancellation()
+        return try await store.prepare(forceFullReload: forceFullReload)
+    }
+}
+
+@ModelActor
+private actor AnalyticsArchive {
+    typealias PreparedSnapshot = AnalyticsSnapshotStore.PreparedSnapshot
 
     private var snapshotsBySessionID: [UUID: AnalyticsSessionSnapshot] = [:]
     private var ownerByPersistentID: [PersistentIdentifier: UUID] = [:]
@@ -35,7 +57,7 @@ actor AnalyticsSnapshotStore {
         var deleted: Set<PersistentIdentifier> = []
     }
 
-    func prepare(forceFullReload: Bool = false) throws -> PreparedSnapshot {
+    func prepare(forceFullReload: Bool) throws -> PreparedSnapshot {
         if forceFullReload || !hasLoaded {
             return try logged(reloadAll(capturingHistoryToken: true))
         }
