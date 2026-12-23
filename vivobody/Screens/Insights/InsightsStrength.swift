@@ -78,9 +78,9 @@ struct InsightsStrength: View {
         let recent = Array(points.suffix(12))
         let value = WeightFormatter.string(stat.currentE1RM, unit: unit)
         return NavigationLink {
-            InsightsPrintReport(
+            InsightsReportScreen(
                 title: stat.exercise, scope: "All time",
-                summary: "Strength", headingID: "insightsStrengthHeading", wrapsTitle: true
+                summary: "Strength", summaryID: "insightsStrengthHeading"
             ) {
                 ExerciseStrengthTrendCard(exerciseName: stat.exercise, stat: stat, readinessDates: [],
                                           visiblePoints: Array(points), rangeLabel: "All time", unit: unit, printed: true)

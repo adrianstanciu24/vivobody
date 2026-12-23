@@ -63,23 +63,18 @@ private struct MuscleDirectnessList: View {
     let report: MuscleDirectness
 
     var body: some View {
-        ReportPrintScroll { topInset in
+        InsightsDrilloutScreen(title: "Muscle work") {
             LazyVStack(alignment: .leading, spacing: 0) {
-                ReportPrintHeader(
-                    topInset: topInset,
-                    title: "Muscle work",
-                    countLabel: CountLabel.string(report.trained.count, "muscle"),
-                    headingID: "muscleDirectnessRoster"
-                )
+                ReportSummaryLine(summary: CountLabel.string(report.trained.count, "muscle"))
+                    .accessibilityIdentifier("muscleDirectnessRoster")
                 group("Targeted work", rows: report.targeted)
                 group("Supporting work only", rows: report.supportingOnly)
                 if report.trained.isEmpty {
                     Text("No muscle work recorded")
                         .foregroundStyle(Ink.secondary)
-                        .padding(Space.gutter)
+                        .padding(.vertical, Space.gutter)
                 }
             }
-            .padding(.bottom, Space.section)
         }
     }
 
@@ -97,7 +92,6 @@ private struct MuscleDirectnessList: View {
                     .foregroundStyle(Ink.secondary)
             }
             .foregroundStyle(Ink.studio)
-            .padding(.horizontal, Space.gutter)
             .padding(.top, Space.xl)
             .padding(.bottom, Space.md)
             ForEach(rows) { row in
@@ -115,7 +109,6 @@ private struct MuscleDirectnessList: View {
                 MuscleRoleBeam(row: row, roster: true)
                     .padding(.vertical, Space.lg)
             }
-            .padding(.horizontal, Space.gutter)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

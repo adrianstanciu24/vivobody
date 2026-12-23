@@ -52,7 +52,7 @@
     },
     {
       "wait": {
-        "identifier": "personalRecordsHeading"
+        "identifier": "personalRecordsSummary"
       }
     },
     {
@@ -63,7 +63,7 @@
     },
     {
       "waitAbsent": {
-        "identifier": "personalRecordsHeading"
+        "identifier": "personalRecordsSummary"
       }
     }
   ],

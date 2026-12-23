@@ -8,9 +8,10 @@
     {"wait": {"identifier": "insightsJumpPerformance", "value": "Current chapter"}},
     {"scrollTo": {"selector": {"identifier": "insightsRecordsLink"}, "direction": "up", "maxSwipes": 20}},
     {"tap": {"identifier": "insightsStrengthTrend", "labelContains": "Barbell Bench Press"}},
-    {"wait": {"identifier": "insightsStrengthHeading", "label": "Barbell Bench Press"}}
+    {"wait": {"identifier": "insightsStrengthHeading"}}
   ],
   "required": [
+    {"label": "Barbell Bench Press", "role": "AXHeading"},
     {"labelContains": "estimated one-rep max over all time"}
   ]
 }

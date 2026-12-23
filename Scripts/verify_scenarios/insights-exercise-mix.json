@@ -8,9 +8,10 @@
     {"scrollTo": {"selector": {"identifier": "insightsExerciseMixLink"}, "direction": "up"}},
     {"swipe": {"direction": "up", "count": 1}},
     {"tap": {"identifier": "insightsExerciseMixLink"}},
-    {"wait": {"identifier": "insightsExerciseMixInstrument", "role": "AXHeading"}}
+    {"wait": {"identifier": "insightsExerciseMixInstrument"}}
   ],
   "required": [
+    {"label": "Exercise mix", "role": "AXHeading"},
     {"label": "Exercise allocation"},
     {"labelContains": "Barbell Bench Press"},
     {"labelContains": "sets classified"}

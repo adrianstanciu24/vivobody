@@ -8,7 +8,7 @@
     {"wait": {"identifier": "insightsJumpPerformance", "value": "Current chapter"}},
     {"scrollTo": {"selector": {"identifier": "insightsRecordsLink"}, "direction": "up", "maxSwipes": 20}},
     {"tap": {"identifier": "insightsRecordsLink"}},
-    {"wait": {"identifier": "personalRecordsHeading"}}
+    {"wait": {"identifier": "personalRecordsSummary"}}
   ],
   "required": [
     {"label": "Personal Records", "role": "AXHeading"},

@@ -7,11 +7,12 @@
     {"wait": {"role": "AXHeading", "label": "Consistency"}},
     {"wait": {"labelContains": ", workout"}},
     {"swipe": {"direction": "up", "count": 2}},
-    {"waitAbsent": {"role": "AXHeading", "label": "Consistency"}},
+    {"waitAbsent": {"labelContains": "Current streak,"}},
     {"tap": {"identifier": "consistencyToday", "label": "Today", "role": "AXButton"}},
-    {"wait": {"role": "AXHeading", "label": "Consistency"}}
+    {"wait": {"labelContains": "Current streak,"}}
   ],
   "required": [
+    {"role": "AXHeading", "label": "Consistency"},
     {"labelContains": "Current streak,"},
     {"labelContains": "Longest streak,"},
     {"identifier": "consistencyTrainingDays", "labelContains": "training day"},

@@ -43,8 +43,7 @@
     },
     {
       "wait": {
-        "identifier": "insightsExerciseMixInstrument",
-        "role": "AXHeading"
+        "identifier": "insightsExerciseMixInstrument"
       }
     },
     {
@@ -70,15 +69,13 @@
     },
     {
       "wait": {
-        "identifier": "insightsRepMixInstrument",
-        "role": "AXHeading"
+        "identifier": "insightsRepMixInstrument"
       }
     }
   ],
   "required": [
     {
-      "identifier": "insightsRepMixInstrument",
-      "role": "AXHeading"
+      "identifier": "insightsRepMixInstrument"
     },
     {
       "labelContains": "1–5 reps, 6–12 reps, 13+ reps"

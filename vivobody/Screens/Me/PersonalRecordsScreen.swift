@@ -23,35 +23,29 @@ struct PersonalRecordsScreen: View {
         let records = sessionAnalytics?.standingRecords ?? []
 
         let loading = sessionAnalytics?.hasCoreReports == false
-        ReportPrintScroll { topInset in
+        InsightsDrilloutScreen(title: "Personal Records") {
             LazyVStack(alignment: .leading, spacing: 0) {
-                ReportPrintHeader(
-                    topInset: topInset,
-                    title: "Personal Records",
-                    countLabel: loading ? nil : CountLabel.string(records.count, "record"),
-                    headingID: "personalRecordsHeading"
-                )
+                ReportSummaryLine(summary: loading ? nil : CountLabel.string(records.count, "record"))
+                    .accessibilityIdentifier("personalRecordsSummary")
                 if loading {
                     VStack(spacing: Space.lg) {
                         InstrumentLoading(label: "Checking records")
                         PendingTrainingRows()
                     }
-                    .padding(Space.gutter)
+                    .padding(.vertical, Space.gutter)
                 } else if records.isEmpty {
                     VStack(alignment: .leading, spacing: Space.sm) {
                         Text("No records yet").font(.title2.bold())
                         Text("Log an exercise across two or more workouts and your best set lands here.")
                             .foregroundStyle(Ink.secondary)
                     }
-                    .padding(Space.gutter)
+                    .padding(.vertical, Space.gutter)
                 } else {
                     ForEach(records) { record in
                         PRRow(record: record, unit: weightUnit)
-                            .padding(.horizontal, Space.gutter)
                     }
                 }
             }
-            .padding(.bottom, Space.section + Space.md)
         }
     }
 }

@@ -52,9 +52,9 @@ struct ExerciseMixLink: View {
 
     var body: some View {
         NavigationLink {
-            InsightsPrintReport(
+            InsightsReportScreen(
                 title: "Exercise mix", scope: "Last 4 weeks",
-                summary: "Strength composition", headingID: "insightsExerciseMixInstrument"
+                summary: "Strength composition", summaryID: "insightsExerciseMixInstrument"
             ) {
                 ExerciseDominanceSection(board: board, split: split)
             }
@@ -114,9 +114,9 @@ struct RepMixLink: View {
 
     var body: some View {
         NavigationLink {
-            InsightsPrintReport(
+            InsightsReportScreen(
                 title: "Rep mix", scope: "Last 12 weeks",
-                summary: CountLabel.string(mix.total, "set"), headingID: "insightsRepMixInstrument"
+                summary: CountLabel.string(mix.total, "set"), summaryID: "insightsRepMixInstrument"
             ) {
                 IntensityMixSection(mix: mix, weeks: weeks, migration: migration)
             }

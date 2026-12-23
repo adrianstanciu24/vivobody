@@ -25,7 +25,7 @@
             "role": "AXHeading"
           },
           {
-            "label": "Workout",
+            "label": "Full body",
             "role": "AXHeading"
           },
           {
@@ -83,8 +83,7 @@
         "direction": "up",
         "count": 1,
         "lane": {
-          "label": "Workout",
-          "role": "AXHeading"
+          "label": "14640 pounds of volume"
         }
       }
     },

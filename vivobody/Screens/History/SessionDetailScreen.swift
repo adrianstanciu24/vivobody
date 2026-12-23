@@ -28,94 +28,73 @@ struct SessionDetailScreen: View {
         WeightUnit(rawValue: unitRaw) ?? .lb
     }
 
-    @State private var collapsed = false
-
     var body: some View {
         let presentation = SessionDetailPresentation(session: session, unit: unit)
         let prExerciseIDs = sessionAnalytics?.prExerciseIDs(for: session.id) ?? []
-        GeometryReader { proxy in
-            ScrollView {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                summary(presentation)
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    header(presentation)
-                        .padding(.top, proxy.safeAreaInsets.top + Space.md)
-                        .background(HistoryPrintBackground())
-                    VStack(alignment: .leading, spacing: Space.xl) {
-                        if sessionAnalytics?.hasCoreReports == false {
-                            ReceiptReadout(metric: presentation.receiptMetric)
-                            InstrumentLoading(label: "Comparing workouts")
-                        } else if let comparison = loadComparison(for: presentation) {
-                            WorkoutLoadComparisonChart(
-                                comparison: comparison, unit: unit, receipt: presentation.receiptMetric
-                            )
-                        } else {
-                            ReceiptReadout(metric: presentation.receiptMetric)
-                        }
-                        HStack {
-                            Text("TOP SET").font(.subheadline.monospaced()).foregroundStyle(Ink.secondary)
-                            Spacer()
-                            Text(presentation.topSetValue).font(Typography.metricInline)
-                        }
-                        .padding(.vertical, Space.md)
-                        .overlay(alignment: .top) { Divider() }
-                        .overlay(alignment: .bottom) { Divider() }
-                        .accessibilityElement(children: .combine)
+                    if sessionAnalytics?.hasCoreReports == false {
+                        ReceiptReadout(metric: presentation.receiptMetric)
+                        InstrumentLoading(label: "Comparing workouts")
+                    } else if let comparison = loadComparison(for: presentation) {
+                        WorkoutLoadComparisonChart(
+                            comparison: comparison, unit: unit, receipt: presentation.receiptMetric
+                        )
+                    } else {
+                        ReceiptReadout(metric: presentation.receiptMetric)
+                    }
+                    HStack {
+                        Text("TOP SET").font(.subheadline.monospaced()).foregroundStyle(Ink.secondary)
+                        Spacer()
+                        Text(presentation.topSetValue).font(Typography.metricInline)
+                    }
+                    .padding(.vertical, Space.md)
+                    .overlay(alignment: .top) { Divider() }
+                    .overlay(alignment: .bottom) { Divider() }
+                    .accessibilityElement(children: .combine)
 
-                        VStack(alignment: .leading, spacing: Space.md) {
-                            Text("Exercises")
-                                .font(.largeTitle.bold()).tracking(-1.5)
-                                .accessibilityAddTraits(.isHeader)
-                            ForEach(Array(presentation.exerciseRows.enumerated()), id: \.element.exercise.id) { index, row in
-                                ExerciseDetailRow(
-                                    presentation: row, unit: unit,
-                                    isPR: prExerciseIDs.contains(row.exercise.id),
-                                    number: index + 1,
-                                    showsContribution: presentation.exerciseRows.count > 1
-                                )
-                            }
+                    VStack(alignment: .leading, spacing: Space.md) {
+                        Text("Exercises")
+                            .font(.largeTitle.bold()).tracking(-1.5)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(Array(presentation.exerciseRows.enumerated()), id: \.element.exercise.id) { index, row in
+                            ExerciseDetailRow(
+                                presentation: row, unit: unit,
+                                isPR: prExerciseIDs.contains(row.exercise.id),
+                                number: index + 1,
+                                showsContribution: presentation.exerciseRows.count > 1
+                            )
                         }
                     }
-                    .padding(.horizontal, Space.gutter)
-                    .padding(.bottom, Space.xxl)
                 }
+                .padding(.horizontal, Space.gutter)
+                .padding(.bottom, Space.xxl)
             }
-            .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top > 84
-            } action: { _, value in
-                collapsed = value
-            }
-            .scrollEdgeEffectHidden(!collapsed, for: .top)
-            .ignoresSafeArea(edges: .top)
         }
         .screenBackground()
-        .navigationTitle(collapsed ? presentation.workoutTitle : "Workout")
+        .navigationTitle(presentation.workoutTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(collapsed ? .visible : .hidden, for: .navigationBar)
-        .toolbarColorScheme(collapsed ? .dark : .light, for: .navigationBar)
         .toolbar {
             if onEdit != nil || onDelete != nil {
                 ToolbarItem(placement: .topBarTrailing) {
-                    optionsMenu.tint(collapsed ? Tint.primaryText : .black)
+                    optionsMenu
                 }
             }
         }
     }
 
-    private func header(_ presentation: SessionDetailPresentation) -> some View {
+    private func summary(_ presentation: SessionDetailPresentation) -> some View {
         VStack(alignment: .leading, spacing: Space.md) {
-            Text(presentation.workoutTitle.uppercased())
-                .font(.system(size: 68, weight: .bold))
-                .tracking(-2.5)
-                .lineLimit(2)
-                .minimumScaleFactor(0.53)
-                .accessibilityLabel(presentation.workoutTitle)
-                .accessibilityAddTraits(.isHeader)
             HStack {
                 Text(WorkoutDateLine.day(session.date).uppercased())
                 Spacer()
                 Text(WorkoutDateLine.time(session.date))
             }
             .font(.subheadline.monospaced())
-            Rectangle().frame(height: 1)
+            .foregroundStyle(Ink.secondary)
+            Divider()
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                     firstStats(presentation)
@@ -128,9 +107,9 @@ struct SessionDetailScreen: View {
                 }
             }
         }
-        .foregroundStyle(.black)
+        .foregroundStyle(Ink.primary)
         .padding(.horizontal, Space.gutter)
-        .padding(.bottom, Space.xl)
+        .padding(.top, Space.sm)
     }
 
     @ViewBuilder private func firstStats(_ presentation: SessionDetailPresentation) -> some View {
@@ -153,7 +132,7 @@ struct SessionDetailScreen: View {
                     Text("min").font(.subheadline.monospaced())
                 }
             }
-            Text(label).font(.footnote.monospaced())
+            Text(label).font(.footnote.monospaced()).foregroundStyle(Ink.secondary)
         }
         .accessibilityElement(children: .combine)
     }

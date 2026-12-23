@@ -38,7 +38,6 @@
   ],
   "required": [
     {
-      "identifier": "muscleDirectnessRoster",
       "role": "AXHeading",
       "label": "Muscle work"
     },

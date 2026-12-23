@@ -19,7 +19,7 @@ struct ConsistencyScreen: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    header(loading ? nil : streak)
+                    streakSummary(loading ? nil : streak)
                         .id("consistencyTop")
                     ForEach(history.monthStartsNewestFirst, id: \.self) { month in
                         let current = month == history.monthStartsNewestFirst.first
@@ -43,7 +43,7 @@ struct ConsistencyScreen: View {
             }
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .background(Surface.instrument.ignoresSafeArea())
-            .navigationTitle("")
+            .navigationTitle("Consistency")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -64,20 +64,11 @@ struct ConsistencyScreen: View {
         }
     }
 
-    private func header(_ streak: WorkoutStreak?) -> some View {
+    private func streakSummary(_ streak: WorkoutStreak?) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.md))
             : AnyLayout(HStackLayout(spacing: Space.gutter))
         return VStack(alignment: .leading, spacing: Space.md) {
-            Text("CONSISTENCY")
-                .font(.system(size: 84, weight: .bold))
-                .tracking(-3.5)
-                .lineLimit(1)
-                .minimumScaleFactor(0.3)
-                .foregroundStyle(Ink.studio)
-                .accessibilityLabel("Consistency")
-                .accessibilityAddTraits(.isHeader)
-            Divider()
             layout {
                 reading(streak?.current, label: "Current", ink: Tint.primaryText)
                 if !typeSize.isAccessibilitySize {
@@ -92,6 +83,7 @@ struct ConsistencyScreen: View {
         }
         .frame(maxWidth: 480)
         .padding(.horizontal, Space.gutter)
+        .padding(.top, Space.sm)
         .padding(.bottom, Space.xl)
     }
 

@@ -52,8 +52,7 @@
       "assert": {
         "required": [
           {
-            "label": "Workout",
-            "role": "AXHeading"
+            "identifier": "sessionDetailOptions"
           }
         ]
       }

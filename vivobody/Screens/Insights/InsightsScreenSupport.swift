@@ -10,23 +10,51 @@
 import SwiftUI
 import VivoKit
 
-struct InsightsPrintReport<Content: View>: View {
+/// A report whose time window and summary sit above its content.
+struct InsightsReportScreen<Content: View>: View {
     let title: String
     let scope: String
     let summary: String
-    let headingID: String
-    var wrapsTitle = false
+    let summaryID: String
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        ReportPrintScroll { topInset in
+        InsightsDrilloutScreen(title: title) {
             VStack(alignment: .leading, spacing: Space.xl) {
-                ReportPrintHeader(topInset: topInset, title: title, countLabel: summary, headingID: headingID, scope: scope, wrapsTitle: wrapsTitle)
+                ReportSummaryLine(scope: scope, summary: summary)
+                    .accessibilityIdentifier(summaryID)
                 content()
-                    .padding(.horizontal, Space.gutter)
             }
-            .padding(.bottom, Space.section)
         }
+    }
+}
+
+struct ReportSummaryLine: View {
+    var scope = "All time"
+    let summary: String?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                Text(scope.uppercased()).fixedSize()
+                Spacer(minLength: Space.sm)
+                if let summary {
+                    Text(summary.uppercased()).fixedSize()
+                }
+            }
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(scope.uppercased())
+                if let summary {
+                    Text(summary.uppercased())
+                }
+            }
+        }
+        .font(.caption.monospaced())
+        .tracking(1)
+        .foregroundStyle(Ink.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([scope, summary].compactMap(\.self).joined(separator: ", "))
     }
 }
 
